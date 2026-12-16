@@ -2,6 +2,27 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-16 23:35 (hora peninsular) — Hito M14c — (a8d) La Juguetería con el estilo nuevo
+- Contexto: tercera tarea de la misma sesión. Otra sesión tiene cogida la (a13) entera (las armas)
+  desde las 22:35; no comparte archivos con esta.
+- Hecho: M14c (a8d), en `src/art/jugueteria-nuevo.ts` (lo usa `src/art/room.ts` en la planta 3; el
+  archivo viejo conserva los colores de las losetas y la decoración del suelo). Material nuevo
+  `ciruela`. Detalle en `docs/ESTILO_ARTE.md`. `tests/estilo-a8d.test.ts` (7 tests).
+- Decisiones: (1) Los colores del suelo no cambian, solo su volumen: son los que ya se probaron
+  contra las balas. (2) El acolchado, en rombos de **24 px**: con 12, las salas en ele tenían media
+  pantalla de rejilla. (3) La loseta desteñida, con muy poco contraste y el hueco descentrado:
+  centrado y más claro parecía un botón que pisar. (4) Sin cajas `fucsia`: con `cartulina` y
+  `violeta`, la pared era toda rosa. (5) Los banderines se pintan al final, por delante de las
+  lámparas y de los juguetes (antes quedaban detrás).
+- Medidas: la simulación no cambia: el bot, 0 fallos, idéntico. `npm run e2e`
+  entero en verde (miradas las capturas de la planta 3 en partida). Mezclado con la (a13) que publicó
+  la otra sesión: 1232 tests en verde.
+- Problemas conocidos: los trastos del suelo, la alfombra de carretera y los carteles siguen con el
+  dibujo viejo ((a9)). La Juguetería sigue siendo la planta con más colores: si el humano dice que
+  las balas cuestan de ver aquí, lo primero es bajar la saturación de `EVA`.
+- Siguiente paso: M14c (a8e), las Oficinas (`fresh` en `src/art/room.ts` y un archivo
+  `oficinas-nuevo.ts`, como las tres anteriores).
+
 ## 2026-12-16 22:55 (hora peninsular) — Hito M14c — (a13) Las diez armas con el estilo nuevo
 - Contexto: al llegar (22:24), la (a8c) estaba cogida desde las 22:04 por otra sesión, y las demás
   (a8) tocan el mismo `src/art/room.ts`; cogí la (a13), que no comparte nada con ella. Salud al

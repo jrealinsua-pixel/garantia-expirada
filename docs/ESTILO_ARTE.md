@@ -388,6 +388,21 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   y la apagada), y un **armario de servidores** de suelo a techo cada 170 px más o menos, nunca
   delante de la puerta norte. **Servidores de dentro de la sala**: tapa clara con ventiladores y
   ranuras, y delante las unidades con sus LED y algún cable.
+- **Planta 3, la Juguetería** (M14c (a8d), `src/art/jugueteria-nuevo.ts`): los cinco colores de las
+  losetas son los de siempre (`EVA`); de cada uno salen su canto de luz (hacia la tostada clara), su
+  canto en sombra y su ranura con `foam()`. La sombra del suelo es **marrón rojizo** (`FOAM_DEEP`) y
+  no ciruela: con ciruela, la planta dejaba de ser la cálida. **Pestañas** de cabeza redonda con
+  luz arriba, sombra abajo y ranura alrededor. Variantes: **letra** suelta en su hueco,
+  **mordisco** de dientes pequeños en un lado, **desteñida** por el sol menos donde hubo algo,
+  **estrella** con una punta despegada y **falta la loseta** (el grosor de las vecinas y tres
+  cordones de cola). **Paredes**: acolchado de parque de bolas en rombos de 24 px con su botón,
+  material nuevo **`ciruela`** (también la madera pintada de las baldas). Tallímetro, borde de goma
+  con una **bola** de espuma en cada esquina y dibujos de niños (la familia: dos personas y una
+  tostadora). **Pared del fondo**: papel de nubes en tiras que se despegan, dos baldas con
+  **juguetes en caja** (ventana de plástico con alguien dentro esperando, el precio tachado dos
+  veces) y **sueltos** (`TOYS`: oso, pato, pelota, robot, camión, cohete, cubos, payaso de muelle,
+  casita y dinosaurio; todos inventados aquí, ninguno de nadie), y los **banderines** colgando por
+  delante. Las estanterías de dentro llevan algún juguete olvidado encima.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas
   cortas con zapatos propios, cabeza grande con actitud (párpados caídos, cejas hacia dentro),
   2 o 3 detalles con chiste por personaje (la pegatina del −70 %, la tostada quemada que humea),

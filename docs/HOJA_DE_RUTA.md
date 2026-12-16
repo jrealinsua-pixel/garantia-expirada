@@ -1026,7 +1026,11 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     bandeja de cables, paneles LED, la pared de pantallas (monitores, tubos, portátiles, torres,
     impresoras; nueve cosas distintas en pantalla) con armarios de servidores, y los servidores de
     dentro de la sala con ventiladores en la tapa; `tests/estilo-a8c.test.ts`.
-  - [ ] (a8d) Planta 3, la Juguetería.
+  - [x] (a8d) Planta 3, la Juguetería. Hecho el 2026-12-16 en `src/art/jugueteria-nuevo.ts`
+    (material nuevo `ciruela`): losetas con canto, pestañas de puzle redondas con su ranura y sus
+    cinco variantes, paredes acolchadas, borde de goma con bolas en las esquinas, tallímetro, papel
+    de nubes despegándose, dos baldas con juguetes en caja y diez juguetes sueltos propios,
+    banderines delante de todo, lámparas y las estanterías de dentro; `tests/estilo-a8d.test.ts`.
   - [ ] (a8e) Planta 4, las Oficinas.
   - [ ] (a8f) Planta 5, Atención al Cliente.
   - [ ] (a8g) Planta 6, el Taller de Reacondicionado.

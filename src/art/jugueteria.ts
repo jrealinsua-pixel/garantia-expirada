@@ -122,7 +122,7 @@ export function matTab(S: Canvas, x: number, y: number, dx: number, dy: number, 
 }
 
 /** A tiny 3×5 font scaled ×2, for the letters cut out of the alphabet mats. */
-function bigLetter(S: Canvas, x: number, y: number, ch: string, c: RGBA): void {
+export function bigLetter(S: Canvas, x: number, y: number, ch: string, c: RGBA): void {
   const tmp = new Canvas(8, 9);
   stencil(tmp, 0, 2, ch, [255, 255, 255, 255]);
   for (let j = 0; j < tmp.h; j++) {

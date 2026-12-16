@@ -4,7 +4,7 @@
 // (tools/referencia/build2.py make_scene), generalised to any size and with the game's seeded RNG.
 import { Rng } from '../sim/rng.ts';
 import { Canvas, hx, type RGBA } from './canvas.ts';
-import { K, WHITE } from './lib.ts';
+import { K } from './lib.ts';
 import * as W from './warehouse.ts';
 import * as I from './informatica.ts';
 import * as J from './jugueteria.ts';
@@ -16,6 +16,7 @@ import * as D from './decor.ts';
 import * as N from './almacen-nuevo.ts';
 import * as E from './almacen-estanterias.ts';
 import * as IN from './informatica-nuevo.ts';
+import * as JN from './jugueteria-nuevo.ts';
 import { MATERIALS } from './paleta.ts';
 
 export interface PaintableRoom {
@@ -243,7 +244,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   /** Any floor above the warehouse. */
   const up = two || three || four || five || six;
   /** Floors already in the new style (M14c (a8)): flat faces, no pixel noise, light and shadow in steps. */
-  const fresh = !up || two;
+  const fresh = !up || two || three;
   const style: W.RoomStyle = STYLES.includes(room.kind as W.RoomStyle) ? (room.kind as W.RoomStyle) : 'combat';
   const features: string[] = [];
   const W_ = room.cols * T;
@@ -368,8 +369,8 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
         mats[r * room.cols + c] = base;
         const v = r >= 2 ? J.pickMatVariant(rng, style) : 'plain';
         matVariant[r * room.cols + c] = v;
-        if (v === 'missing') J.missingMat(S, rng, x, y);
-        else J.mat(S, rng, x, y, base);
+        if (v === 'missing') JN.missingMat(S, rng, x, y);
+        else JN.mat(S, rng, x, y, base);
         if (v !== 'plain') variants.set(v, (variants.get(v) ?? 0) + 1);
         continue;
       }
@@ -419,18 +420,18 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
         if (wall(c, r) || matVariant[i] === 'missing') continue;
         if (!wall(c + 1, r) && matVariant[i + 1] !== 'missing') {
           const out = (c + r) % 2 === 0;
-          J.matTab(S, (c + 1) * T, r * T + 12, out ? 1 : -1, 0, mats[out ? i : i + 1]!);
+          JN.matTab(S, (c + 1) * T, r * T + 12, out ? 1 : -1, 0, mats[out ? i : i + 1]!);
         }
         if (r + 1 < room.rows && !wall(c, r + 1) && matVariant[i + room.cols] !== 'missing') {
           const out = (c + r) % 2 === 1;
-          J.matTab(S, c * T + 12, (r + 1) * T, 0, out ? 1 : -1, mats[out ? i : i + room.cols]!);
+          JN.matTab(S, c * T + 12, (r + 1) * T, 0, out ? 1 : -1, mats[out ? i : i + room.cols]!);
         }
       }
     }
     for (let r = 2; r < room.rows; r++) {
       for (let c = 0; c < room.cols; c++) {
         const v = matVariant[r * room.cols + c];
-        if (!wall(c, r) && v && v !== 'plain' && v !== 'missing') J.paintMat(S, rng, c * T, r * T, mats[r * room.cols + c]!, v);
+        if (!wall(c, r) && v && v !== 'plain' && v !== 'missing') JN.paintMat(S, rng, c * T, r * T, mats[r * room.cols + c]!, v);
       }
     }
   }
@@ -744,7 +745,8 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   if (room.kind !== 'hub') {
     const lv = room.level ?? 1;
     const drng = new Rng('room-deco:' + seed);
-    (fresh ? N.wallShadow : D.wallShadow)(S, floorX0, floorY0, floorX1, floorY1, (x, y) => !wall(Math.floor(x / T), Math.floor(y / T)), two ? MATERIALS.tecnico[6] : undefined);
+    const deepest = two ? MATERIALS.tecnico[6] : three ? JN.FOAM_DEEP : undefined;
+    (fresh ? N.wallShadow : D.wallShadow)(S, floorX0, floorY0, floorX1, floorY1, (x, y) => !wall(Math.floor(x / T), Math.floor(y / T)), deepest);
     count('sombra-paredes');
     const at = (p: D.Piece, x: number, y: number): boolean => {
       const w = p.canvas.w;
@@ -820,6 +822,10 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
         IN.wallTop(S, rng, c * T, r * T);
         continue;
       }
+      if (three) {
+        JN.wallTop(S, c * T, r * T);
+        continue;
+      }
       S.rect(c * T, r * T, T, T, WALL);
       if (r >= 2 && (c === 0 || c === room.cols - 1) && r % 2 === 0) S.rect(c * T, r * T, T, 1, SEAM);
       if (r === room.rows - 1 && c % 2 === 1) S.rect(c * T, r * T, 1, T, SEAM);
@@ -833,7 +839,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   for (let r = 0; r < room.rows; r++) {
     for (let c = 0; c < room.cols; c++) {
       if (!interior(c, r)) continue;
-      (six ? R.cageUnit : five ? A.counterUnit : four ? O.partitionUnit : three ? J.toyShelfUnit : two ? IN.rackUnit : E.shelfUnit)(S, fresh ? goods : rng, c * T, r * T, {
+      (six ? R.cageUnit : five ? A.counterUnit : four ? O.partitionUnit : three ? JN.toyShelfUnit : two ? IN.rackUnit : E.shelfUnit)(S, fresh ? goods : rng, c * T, r * T, {
         front: !wall(c, r + 1),
         up: !wall(c, r - 1),
         left: !wall(c - 1, r),
@@ -846,12 +852,11 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   if (six) R.backWall(S, rng, W_, 47);
   else if (five) A.backWall(S, rng, W_, 47);
   else if (four) O.backWall(S, rng, W_, 47);
-  else if (three) J.cloudWallpaper(S, rng, W_, 47);
 
   // Side and front walls: a conduit with brackets, electrical boxes, an extinguisher, vents.
   const nearDoor = (x: number, y: number, w: number, h: number): boolean => doorsIn.some((d) => hit({ x, y, w, h }, { x: d.x - 6, y: d.y - 6, w: d.w + 12, h: d.h + 12 }));
   if (two) for (const wx of [0, W_ - T]) IN.duct(S, wx + 7, floorY0, floorY1, (y) => nearDoor(wx + 4, y, 9, 4));
-  if (three) for (const wx of [0, W_ - T]) J.heightChart(S, wx + 9, floorY0, floorY1, (y) => nearDoor(wx + 8, y, 6, 4));
+  if (three) for (const wx of [0, W_ - T]) JN.heightChart(S, wx + 9, floorY0, floorY1, (y) => nearDoor(wx + 8, y, 7, 4));
   if (four) {
     for (const wx of [0, W_ - T]) {
       for (let y = floorY0 + 10; y < floorY1 - 24; y += 72) if (!nearDoor(wx + 8, y - 2, 8, 22)) O.radiator(S, wx + 9, y);
@@ -874,7 +879,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
       else if (six) R.safetyPoster(S, wx + 7, y);
       else if (five) A.complaintsNotice(S, wx + 7, y);
       else if (four) O.poster(S, rng, wx + 7, y);
-      else if (three) J.kidDrawing(S, rng, wx + 7, y);
+      else if (three) JN.kidDrawing(S, rng, wx + 7, y);
       else if (two) IN.wallSwitch(S, rng, wx + 5, y);
       else W.junctionBox(S, wx + 5, y);
       boxes++;
@@ -895,7 +900,6 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   if (six) R.truss(S, rng, W_);
   else if (five) A.ceiling(S, rng, W_);
   else if (four) O.dropCeiling(S, rng, W_);
-  else if (three) J.bunting(S, rng, W_);
   else if (two) IN.cableTray(S, W_);
   else E.ceilingPipe(S, W_);
   const lamps: RoomArt['lamps'] = [];
@@ -908,11 +912,6 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     if (six) R.lamp(S, lx, 8);
     else if (five) A.lamp(S, lx, 3);
     else if (four) O.officeLamp(S, lx, 4);
-    else if (three) {
-      S.rect(lx, 12, 44, 3, hx('#e6d2c4'));
-      S.rect(lx + 2, 15, 40, 1, WHITE);
-      S.rect(lx, 12, 44, 1, hx('#b49a8e'));
-    }
     lamps.push({ x: lx + 22, y: floorY0 + (floorY1 - floorY0) * 0.42 });
   }
 
@@ -923,10 +922,6 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     O.binderShelf(S, rng, W_, 26, 13, 8);
     O.deskShelf(S, rng, W_, 40);
   }
-  if (three) {
-    J.toyShelf(S, rng, W_, 26, 13, 8);
-    J.toyShelf(S, rng, W_, 40, 11, 7);
-  }
   const nd = doorsIn.find((d) => d.dir === 'N');
   const northSpan = nd ? ([nd.x, nd.x + nd.w] as const) : null;
   if (two) {
@@ -934,6 +929,13 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     IN.backWall(S, goods, T, W_ - T, northSpan);
     IN.cableLoops(S, goods, W_);
     for (const l of lamps) IN.ledPanel(S, l.x - 22, 8);
+  }
+  if (three) {
+    // M14c (a8d): the wallpaper, the toys on it, the lamps, and the bunting in front of it all.
+    JN.wallpaper(S, goods, T, W_ - T);
+    JN.toyWall(S, goods, T, W_ - T, lamps.map((l) => l.x));
+    for (const l of lamps) JN.lamp(S, l.x - 22, 9);
+    JN.bunting(S, goods, W_);
   }
   if (!up) {
     // M14c (a8b): the pallet rack between the two side walls, then the lamps hanging in front of it.
@@ -1027,12 +1029,12 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
 
   // Yellow and black hazard tape on the inner edge of the walls.
   if (up) {
-    const sk = six ? R.skirting : five ? A.skirting : four ? O.skirting : three ? J.skirting : IN.skirting;
+    const sk = six ? R.skirting : five ? A.skirting : four ? O.skirting : three ? JN.skirting : IN.skirting;
     sk(S, T - 5, floorY0, 5, floorY1 - floorY0, true);
     sk(S, W_ - T, floorY0, 5, floorY1 - floorY0, true, true);
     sk(S, T, H - T, W_ - 2 * T, 5, false);
-    if (two) {
-      for (const [cx, cy] of [[T - 5, H - T], [W_ - T, H - T], [T - 5, floorY0 - 5], [W_ - T, floorY0 - 5]] as const) IN.cornerPiece(S, cx, cy);
+    if (two || three) {
+      for (const [cx, cy] of [[T - 5, H - T], [W_ - T, H - T], [T - 5, floorY0 - 5], [W_ - T, floorY0 - 5]] as const) (two ? IN.cornerPiece : JN.cornerBall)(S, cx, cy);
       count('esquinas');
     }
   }
@@ -1145,7 +1147,7 @@ function cutOut(
   for (let y = 0; y < 48; y++) for (let x = 0; x < S.w; x++) band.put(x, y, S.get(x, y));
   const face = new Set<string>();
   const floorAt = (c: number, r: number): boolean => !wall(c, r);
-  const sk = level >= 6 ? R.skirting : level === 5 ? A.skirting : level === 4 ? O.skirting : level === 3 ? J.skirting : level === 2 ? IN.skirting : null;
+  const sk = level >= 6 ? R.skirting : level === 5 ? A.skirting : level === 4 ? O.skirting : level === 3 ? JN.skirting : level === 2 ? IN.skirting : null;
   const tape = N.tape.bind(null, S);
   const crng = new Rng('room-cut:' + room.cols + 'x' + room.rows);
   let any = false;
@@ -1159,6 +1161,10 @@ function cutOut(
       }
       if (level === 2) {
         IN.wallTop(S, crng, c * T, r * T);
+        continue;
+      }
+      if (level === 3) {
+        JN.wallTop(S, c * T, r * T);
         continue;
       }
       S.rect(c * T, r * T, T, T, WALL);

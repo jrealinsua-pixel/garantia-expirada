@@ -137,6 +137,11 @@ export const MATERIALS = {
    * and darker than its floor, pale grey-green lights, shadows to blue.
    */
   armario: r('#7d9690', '#58706c', '#405453', '#2e3d40', '#222e34', '#19222a', '#121924'),
+  /**
+   * M14c (a8d): the Juguetería's plum: the quilted padding of its walls and the painted wood of its
+   * shelves: dusty mauve lights, shadows to violet.
+   */
+  ciruela: r('#a98ba6', '#80657f', '#5c4660', '#423049', '#31243b', '#281d35', '#1e172f'),
 } as const;
 
 export type Material = keyof typeof MATERIALS;
