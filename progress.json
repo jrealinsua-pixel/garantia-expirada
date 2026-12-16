@@ -1657,6 +1657,11 @@
       "sesion": "2026-12-16 22:04 (hora peninsular)",
       "tarea": "M14c (a8c): suelo, paredes y pared del fondo de la planta 2 (Informática) con el estilo nuevo, en src/art/informatica-nuevo.ts, las ramas de la planta 2 de src/art/room.ts y dos materiales en paleta.ts. No toca armas ni otras plantas",
       "desde": "2026-12-16T22:04:00+01:00"
+    },
+    {
+      "sesion": "2026-12-16 22:35 (hora peninsular)",
+      "tarea": "M14c (a13a): las cinco primeras armas con el estilo nuevo (tools/sprites/armas-nuevo.ts y las líneas de arma-* de build.ts). No toca salas ni plantas",
+      "desde": "2026-12-16T22:35:00+01:00"
     }
   ]
 }
