@@ -177,7 +177,7 @@ import { frameAxis, scrollRange } from './camera.ts';
 import { formLayout, STAMP_SCALE, type FormRole } from './form.ts';
 import { slipLayout, type SlipRole } from './ficha.ts';
 import { returnSlip, slipHint, slipNumber, STORIES } from '../data/stories.ts';
-import { BOSS_BAR, bossBarVeiled, cardLayout, departmentLabelBox, hudLayout, splitTitle, titleLines, stackFloat, TITLE_TOP, titleX, type Box, type HudLayout } from './hud.ts';
+import { BOSS_BAR, bossBarVeiled, cardLayout, departmentLabelBox, GUN_GRIP, GUN_H, GUN_W, hudLayout, splitTitle, titleLines, stackFloat, TITLE_TOP, titleX, type Box, type HudLayout } from './hud.ts';
 import { bulbLit, enemyFrame, rattleOffset, spinMirrored, waddleTilt } from './enemyAnim.ts';
 import { ROLL_SPIN_END, heroFrame } from './heroAnim.ts';
 
@@ -208,8 +208,6 @@ interface PickupView {
 }
 export const VIEW_H = 270;
 
-/** Grip of the hair dryer in its 18x11 sprite. */
-const GUN_GRIP = { x: 6.5, y: 8.5 };
 /** Frames of the toaster sheet: squeezed face when hit, and broken (slices gone, eyes crossed out). */
 /** Seconds from going down to the slices popping out, and to the sick-leave report. */
 const DOWN_POP = 0.35;
@@ -815,14 +813,14 @@ export class GameScene extends Phaser.Scene {
     this.hero = this.add.sprite(0, 0, this.world.player.base.def.look.sheet, 0);
     this.whirl = this.add.sprite(0, 0, 'giro-cuchillas', 0).setVisible(false);
     this.lowBattery = this.add.image(0, 0, 'bateria-baja').setVisible(false);
-    this.gun = this.add.image(0, 0, 'arma-secador').setOrigin(GUN_GRIP.x / 18, GUN_GRIP.y / 11);
+    this.gun = this.add.image(0, 0, 'arma-secador').setOrigin(GUN_GRIP.x / GUN_W, GUN_GRIP.y / GUN_H);
     this.hand = this.add.image(0, 0, 'mano');
     this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(0.15, 0.5).setVisible(false);
 
     // HUD, fixed to the screen.
     this.add.image(0, 0, 'vineta').setOrigin(0, 0).setScrollFactor(0).setDepth(90000);
     this.hudPlates = this.hud(this.add.graphics()).setDepth(94900);
-    this.gunIcon = this.hud(this.add.image(0, VIEW_H - 15, 'arma-secador').setOrigin(0, 0));
+    this.gunIcon = this.hud(this.add.image(0, VIEW_H - 18, 'arma-secador').setOrigin(0, 0));
     this.syncHudSlots();
     this.couponIcon = this.hud(this.add.image(7, 19, 'cupon', 0).setOrigin(0, 0));
     this.couponText = this.hud(this.add.bitmapText(21, 20, FONT, '0', 8));
@@ -5009,7 +5007,9 @@ export class GameScene extends Phaser.Scene {
     const pv = gunPivot(p);
     const gx = pv.x - Math.cos(p.aim) * this.gunKick;
     const gy = pv.y - Math.sin(p.aim) * this.gunKick - lift;
-    const behind = Math.sin(p.aim) < -0.35;
+    // Behind the body only when it points almost straight up (M14c (a13)): the bodies of the new
+    // style are bigger, and from -0.35 the whole gun disappeared behind them.
+    const behind = Math.sin(p.aim) < -0.87;
     // In the Mostrador the gun stays holstered: nobody shoots there.
     const armed = !rolling && !w.over && !w.won && w.room.kind !== 'hub';
     this.gun.setVisible(armed);
@@ -5422,7 +5422,7 @@ export class GameScene extends Phaser.Scene {
         v.shadow.setPosition(Math.round(k.x), Math.round(k.y)).setScale(1 - Math.sin(t * 2.4) * 0.12, 1);
         const p = this.world.player;
         const near = Math.hypot(p.x - k.x, p.y - k.y) < 56;
-        v.label?.setPosition(Math.round(k.x), Math.round(k.y - (k.kind === 'arma' ? 22 : k.kind === 'corazon' || k.kind === 'ticket' ? 21 : 26) - Math.sin(t * 2.4) * 2)).setAlpha(near ? 1 : 0);
+        v.label?.setPosition(Math.round(k.x), Math.round(k.y - (k.kind === 'arma' ? 25 : k.kind === 'corazon' || k.kind === 'ticket' ? 21 : 26) - Math.sin(t * 2.4) * 2)).setAlpha(near ? 1 : 0);
         continue;
       }
       const hop = k.age < PICKUP_DELAY ? Math.sin((Math.PI * k.age) / PICKUP_DELAY) * 12 : Math.max(0, Math.sin(this.time.now / 260 + k.id)) * 1.5;
@@ -6658,7 +6658,7 @@ export class GameScene extends Phaser.Scene {
     this.arsenalMarks.clear();
     if (p.arsenal.length > 1 && this.gunIcon.visible) {
       p.arsenal.forEach((_, i) => {
-        const x = Math.round(this.gunIcon.x) + 9 - p.arsenal.length * 3 + i * 6;
+        const x = Math.round(this.gunIcon.x) + 11 - p.arsenal.length * 3 + i * 6;
         this.arsenalMarks.fillStyle(0x0e0c16, 1).fillRect(x - 1, VIEW_H - 4, 6, 3);
         this.arsenalMarks.fillStyle(i === p.slot ? 0xf6c431 : 0x5a627c, 1).fillRect(x, VIEW_H - 3, 4, 1);
       });

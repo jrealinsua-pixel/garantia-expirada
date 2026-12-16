@@ -2,6 +2,29 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-16 22:55 (hora peninsular) — Hito M14c — (a13) Las diez armas con el estilo nuevo
+- Contexto: al llegar (22:24), la (a8c) estaba cogida desde las 22:04 por otra sesión, y las demás
+  (a8) tocan el mismo `src/art/room.ts`; cogí la (a13), que no comparte nada con ella. Salud al
+  llegar: `check`, `test` (1213) y `build`, en verde.
+- Hecho: M14c (a13a) y (a13b), en `tools/sprites/armas-nuevo.ts`: las diez armas, de 18 × 11 a
+  **22 × 14**, con un solo dibujo para la mano, el suelo, la tienda, las fichas y el marcador.
+  Detalle en «Las armas» de `docs/ESTILO_ARTE.md`. `GUN_W`, `GUN_H` y `GUN_GRIP` viven ahora en
+  `src/render/hud.ts`; el marcador les hace sitio. Borrados los ocho dibujos viejos que ya no usa
+  nadie (el Secador y la Grapadora aprobados siguen en `characters.ts`, contra `art/referencia/`).
+  `tools/ver-armas.ts` saca las diez en la mano, en el juego. `tests/estilo-a13.test.ts` (6 tests).
+- Decisiones: (1) Crecen por detrás y por arriba: la boca y la mano no se mueven, así que ni el
+  alcance ni el origen de las balas cambian. (2) **El arma ya no desaparece al apuntar hacia
+  arriba**: se dibujaba detrás del cuerpo desde unos 20° de elevación y los cuerpos nuevos, más
+  grandes, la tapaban entera; ahora solo a partir de 60°. (3) La Grapadora, abierta en cuña: cerrada
+  parecía una plancha (o un coche con sirena). (4) El Secador, sin la pegatina de «2200 W» en dos
+  puntos, que parecían ojos: una placa roja. (5) Las dos mitades en una sesión: comparten lienzo,
+  clave y agarre.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1219 tests en verde;
+  `npm run e2e` en verde (miradas las diez en la mano a cuatro ángulos y el marcador).
+- Problemas conocidos: apuntando casi recto hacia arriba el arma sigue tapada por el cuerpo. Las balas
+  de las armas son aún las viejas: van en la (a10).
+- Siguiente paso: la (a10), efectos, mientras otra sesión sigue con los suelos (a8).
+
 ## 2026-12-16 22:40 (hora peninsular) — Hito M14c — (a8c) Informática con el estilo nuevo
 - Contexto: segunda tarea de la misma sesión, después de la (a8b).
 - Hecho: M14c (a8c), en `src/art/informatica-nuevo.ts` (lo usa `src/art/room.ts` en la planta 2; el

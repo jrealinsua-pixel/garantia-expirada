@@ -15,7 +15,7 @@
 // The legs and the cable are painted apart from the body so the body can bob over them; the two are
 // stamped together and outlined once (Paint.stamp).
 import { Canvas, type RGBA } from '../../src/art/canvas.ts';
-import { GLOW, GLOW2, RED, WHITE, YEL, box, outline, ramp } from '../../src/art/lib.ts';
+import { GLOW, GLOW2, RED, WHITE, YEL, outline, ramp } from '../../src/art/lib.ts';
 import { INK, MATERIALS, SHINE } from '../../src/art/paleta.ts';
 import { Paint } from '../../src/art/pintor.ts';
 
@@ -460,33 +460,6 @@ export function makePhoneHand(): Canvas {
   const p = new Paint(7, 7);
   p.ellipsoid(3.5, 3.5, 2.4, 2.4, 'ororosa', { dither: 0, bias: -0.15 });
   return p.outline();
-}
-
-/**
- * Notificaciones Push in the hand (18 x 11, mouth to the right): a gold notification bell lying on
- * its side on a black handle, its clapper showing, and the red badge with a «1» on top.
- */
-export function makeNotifier(): Canvas {
-  const cv = new Canvas(18, 11);
-  const BELL = ramp('#fff1a8', '#f6c431', '#d9932a', '#8f5a1c');
-  // Handle.
-  cv.rect(3, 7, 3, 4, SCREEN[2]!);
-  cv.set(3, 7, SCREEN[0]!);
-  cv.rect(1, 6, 7, 2, SCREEN[1]!);
-  // The bell on its side, widening to the right.
-  for (let x = 6; x <= 15; x++) {
-    const r = x < 9 ? 1 : x < 13 ? 2 : 3;
-    cv.rect(x, 5 - r, 1, r * 2 + 1, BELL[1]!);
-    cv.set(x, 5 - r, BELL[0]!);
-    cv.set(x, 5 + r, BELL[2]!);
-  }
-  cv.rect(16, 1, 1, 9, BELL[2]!);
-  cv.set(16, 5, BELL[3]!);
-  cv.set(17, 5, BELL[2]!);
-  // The red badge with its «1».
-  box(cv, 9, 0, 4, 4, RED);
-  cv.rect(11, 1, 1, 2, WHITE);
-  return outline(cv);
 }
 
 /**

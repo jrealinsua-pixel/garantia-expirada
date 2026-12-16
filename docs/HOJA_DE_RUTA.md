@@ -1034,16 +1034,24 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
 - [ ] (a9) Props y decoración de cada planta (con M14b (h11)).
 - [ ] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,
   partículas con color).
+  Partida el 2026-12-16 en tres:
+  - [ ] (a10a) Destellos de disparo, impactos, polvo, explosiones, la muerte de un enemigo y la
+    quemadura del suelo.
+  - [ ] (a10b) Las balas del jugador (las diez armas) y las comunes de los enemigos (roja, cian, cubito).
+  - [ ] (a10c) Las demás balas de enemigos y jefes (tarjetas, facturas, tuercas, calcetines…), los charcos
+    y la escarcha.
 - [ ] (a11) Interfaz: corazones, marcador, minimapa, menús, ventanas, con la fuente «Letra
   Pequeña» revisada.
 - [ ] (a12) Luz y ambiente: sombra bajo cada personaje, luces de color por planta, viñeta, y
   una pasada de capturas comparando antes y después en el panel.
-- [ ] (a13) Las armas con el estilo nuevo, empezando por el Secador (ya dibujado en
+- [x] (a13) Las armas con el estilo nuevo, empezando por el Secador (ya dibujado en
   `art/prueba/tostadora.png`): el dibujo en la mano (sin cambiar el agarre `GUN_GRIP` ni la boca
   del cañón, o cambiándolos para todas a la vez) y el del suelo y la tienda. Partida el 2026-11-14
   en dos (el mismo dibujo de 18 × 11 sirve para la mano, el suelo, la tienda y el marcador):
-  - [ ] (a13a) El Secador, la Grapadora, la Plancha, el Megáfono y la Etiquetadora.
-  - [ ] (a13b) El Picahielos, el Almidón, las Notificaciones, el Soldador y el Mando.
+  - [x] (a13a) El Secador, la Grapadora, la Plancha, el Megáfono y la Etiquetadora.
+  - [x] (a13b) El Picahielos, el Almidón, las Notificaciones, el Soldador y el Mando.
+    Hechas las dos el 2026-12-16 en `tools/sprites/armas-nuevo.ts`: las diez a 22 × 14, con la mano
+    y la boca donde estaban. Sus balas van en la (a10).
 
 ## M15 · Versión de escritorio (lo último)
 

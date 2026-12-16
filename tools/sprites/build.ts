@@ -6,7 +6,7 @@ import { Canvas, hx, scaled } from '../../src/art/canvas.ts';
 import { buildRoom } from '../../src/sim/room.ts';
 import { HUB, ROOMS } from '../../src/data/rooms.ts';
 import { paintRoom } from '../../src/art/room.ts';
-import { miniDryer, miniStapler } from './characters.ts';
+import { GUNS } from './armas-nuevo.ts';
 import { ITEM_GRIDS, makeItem } from './items.ts';
 import * as P from './props.ts';
 import * as LV from './lavadora.ts';
@@ -20,10 +20,10 @@ import * as CL from './clientela.ts';
 import * as TR from './trituradora.ts';
 import * as TRN from './trituradora-nuevo.ts';
 import * as FN from './final.ts';
-import { makeMiniMegaphone, makeSoundWave } from './megafono.ts';
+import { makeSoundWave } from './megafono.ts';
 import { makeMeritSeal } from './meritos.ts';
-import { makeLabelShot, makeMiniLabeller, makeStuckLabels } from './etiquetadora.ts';
-import { makeInfraredPulse, makeMiniRemote, makeMiniSolderingIron, makeTinDrop, makeTinPuddle } from './premios.ts';
+import { makeLabelShot, makeStuckLabels } from './etiquetadora.ts';
+import { makeInfraredPulse, makeTinDrop, makeTinPuddle } from './premios.ts';
 import * as H from './mostrador.ts';
 import * as BV from './batidora-vaso.ts';
 import * as MV from './movil.ts';
@@ -75,7 +75,6 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'batidora-vaso': { canvas: strip(BV.makeBlenderSheet()), frameW: BV.BLENDER_W, frameH: BV.BLENDER_H },
     'mano-batidora': one(BV.makeBlenderHand()),
     'giro-cuchillas': { canvas: strip(BV.makeWhirlFrames()), frameW: BV.WHIRL_SIZE, frameH: BV.WHIRL_SIZE },
-    'arma-picahielos': one(BV.makeMiniIceCrusher()),
     'bala-cubito-zumo': one(BV.makeJuiceCube()),
     // The playable characters (M13): the same eight frames as the toaster (CharacterLook).
     becario: { canvas: strip(makeBecarioSheet()), frameW: BECARIO_W, frameH: BECARIO_H },
@@ -84,12 +83,10 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'plancha-vapor': { canvas: strip(PV.makeIronSheet()), frameW: PV.IRON_W, frameH: PV.IRON_H },
     'mano-plancha': one(PV.makeIronHand()),
     'vapor-suela': { canvas: strip(PV.makeSteamFrames()), frameW: PV.STEAM_W, frameH: PV.STEAM_H },
-    'arma-almidon': one(PV.makeMiniStarchSpray()),
     'bala-almidon': one(PV.makeStarchDrop()),
     movil: { canvas: strip(MV.makePhoneSheet()), frameW: MV.PHONE_W, frameH: MV.PHONE_H },
     'movil-apagado': one(MV.makePhoneOff()),
     'mano-movil': one(MV.makePhoneHand()),
-    'arma-notificaciones': one(MV.makeNotifier()),
     'bala-notificacion': one(MV.makeNotification()),
     'bateria-baja': one(MV.makeLowBattery()),
     // M13 (7c): what flies off each character when it goes down (the toaster's is `despiece`).
@@ -242,24 +239,19 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'telefono-recepcion': { canvas: strip(RC.makeTelefonoNuevoFrames()), frameW: RC.PHONE_W, frameH: RC.PHONE_H },
     'bala-llamada': { canvas: strip(CL.makeCallBullets()), frameW: 13, frameH: 13 },
     maniqui: one(P.makeManiqui()),
-    'arma-secador': one(miniDryer()),
-    'arma-grapadora': one(miniStapler()),
-    'arma-plancha': one(P.makeMiniIron()),
+    // M14c (a13): the ten weapons in the new style (armas-nuevo.ts).
+    ...Object.fromEntries(Object.entries(GUNS).map(([k, make]) => [k, one(make())])),
     'bala-grapa': one(P.makeStaple()),
     'bala-vapor': one(P.makeSteam()),
     // Floor 5's weapons (M11 6c).
-    'arma-megafono': one(makeMiniMegaphone()),
     // M14 (l2): the achievements' seal.
     'sello-merito': one(makeMeritSeal()),
     'bala-onda': one(makeSoundWave()),
-    'arma-etiquetadora': one(makeMiniLabeller()),
     'bala-etiqueta': one(makeLabelShot()),
     'etiqueta-pegada': { canvas: makeStuckLabels(), frameW: 7, frameH: 6 },
     // M14 (l4b): the prize weapons.
-    'arma-soldador': one(makeMiniSolderingIron()),
     'bala-estano': one(makeTinDrop()),
     'charco-estano': { canvas: makeTinPuddle(), frameW: 12, frameH: 10 },
-    'arma-mando': one(makeMiniRemote()),
     'bala-infrarrojo': one(makeInfraredPulse()),
     mano: one(P.makeHand()),
     caja: one(P.makeCaja()),

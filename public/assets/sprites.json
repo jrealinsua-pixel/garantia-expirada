@@ -29,12 +29,6 @@
     "frameH": 34,
     "frames": 4
   },
-  "arma-picahielos": {
-    "file": "arma-picahielos.png",
-    "frameW": 18,
-    "frameH": 11,
-    "frames": 1
-  },
   "bala-cubito-zumo": {
     "file": "bala-cubito-zumo.png",
     "frameW": 6,
@@ -71,12 +65,6 @@
     "frameH": 12,
     "frames": 4
   },
-  "arma-almidon": {
-    "file": "arma-almidon.png",
-    "frameW": 18,
-    "frameH": 11,
-    "frames": 1
-  },
   "bala-almidon": {
     "file": "bala-almidon.png",
     "frameW": 8,
@@ -99,12 +87,6 @@
     "file": "mano-movil.png",
     "frameW": 7,
     "frameH": 7,
-    "frames": 1
-  },
-  "arma-notificaciones": {
-    "file": "arma-notificaciones.png",
-    "frameW": 18,
-    "frameH": 11,
     "frames": 1
   },
   "bala-notificacion": {
@@ -667,20 +649,62 @@
   },
   "arma-secador": {
     "file": "arma-secador.png",
-    "frameW": 18,
-    "frameH": 11,
+    "frameW": 22,
+    "frameH": 14,
     "frames": 1
   },
   "arma-grapadora": {
     "file": "arma-grapadora.png",
-    "frameW": 18,
-    "frameH": 11,
+    "frameW": 22,
+    "frameH": 14,
     "frames": 1
   },
   "arma-plancha": {
     "file": "arma-plancha.png",
-    "frameW": 18,
-    "frameH": 11,
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-megafono": {
+    "file": "arma-megafono.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-etiquetadora": {
+    "file": "arma-etiquetadora.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-picahielos": {
+    "file": "arma-picahielos.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-almidon": {
+    "file": "arma-almidon.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-notificaciones": {
+    "file": "arma-notificaciones.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-soldador": {
+    "file": "arma-soldador.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-mando": {
+    "file": "arma-mando.png",
+    "frameW": 22,
+    "frameH": 14,
     "frames": 1
   },
   "bala-grapa": {
@@ -695,12 +719,6 @@
     "frameH": 9,
     "frames": 1
   },
-  "arma-megafono": {
-    "file": "arma-megafono.png",
-    "frameW": 18,
-    "frameH": 11,
-    "frames": 1
-  },
   "sello-merito": {
     "file": "sello-merito.png",
     "frameW": 26,
@@ -711,12 +729,6 @@
     "file": "bala-onda.png",
     "frameW": 7,
     "frameH": 13,
-    "frames": 1
-  },
-  "arma-etiquetadora": {
-    "file": "arma-etiquetadora.png",
-    "frameW": 18,
-    "frameH": 11,
     "frames": 1
   },
   "bala-etiqueta": {
@@ -731,12 +743,6 @@
     "frameH": 6,
     "frames": 3
   },
-  "arma-soldador": {
-    "file": "arma-soldador.png",
-    "frameW": 18,
-    "frameH": 11,
-    "frames": 1
-  },
   "bala-estano": {
     "file": "bala-estano.png",
     "frameW": 5,
@@ -748,12 +754,6 @@
     "frameW": 12,
     "frameH": 10,
     "frames": 2
-  },
-  "arma-mando": {
-    "file": "arma-mando.png",
-    "frameW": 18,
-    "frameH": 11,
-    "frames": 1
   },
   "bala-infrarrojo": {
     "file": "bala-infrarrojo.png",

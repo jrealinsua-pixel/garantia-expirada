@@ -5,6 +5,11 @@ import { FONT_LINE, textWidth, wrapLines } from '../art/font.ts';
 export const HUD_W = 480;
 export const HUD_H = 270;
 
+/** Size of every weapon's sprite, and where the hand holds it (12 px behind the mouth). */
+export const GUN_W = 22;
+export const GUN_H = 14;
+export const GUN_GRIP = { x: 10.5, y: 11.5 };
+
 export interface Box {
   x: number;
   y: number;
@@ -111,7 +116,7 @@ export function hudLayout(s: HudState): HudLayout {
     const inRow = Math.min(PIPS_PER_ROW, s.magazine - row * PIPS_PER_ROW);
     pips.push({ x: HUD_W - 8 - (inRow - (i % PIPS_PER_ROW)) * 4, y: HUD_H - 14 - row * 8 });
   }
-  const gun = { x: HUD_W - 12 - inFirst * 4 - 20, y: HUD_H - 15 };
+  const gun = { x: HUD_W - 12 - inFirst * 4 - 2 - GUN_W, y: HUD_H - 4 - GUN_H };
   const ammoText = { x: HUD_W - 8, y: HUD_H - 26 - (rows - 1) * 8 };
   // «Recargando» is the widest the ammo count gets.
   const left = Math.min(gun.x, HUD_W - 8 - textWidth('RECARGANDO')) - PAD;

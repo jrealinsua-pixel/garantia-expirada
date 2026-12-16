@@ -112,8 +112,8 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   pantalla y saltan chispas del conector; roto, cristal negro con la grieta de punta a punta, sin
   globo y con el cable desenchufado delante. Apagado (`movil-apagado`), en el mismo marco, solo el
   logo de encendido. Manos de silicona de oro rosa (`mano-movil`), zapatillas blancas con una raya
-  azul y el cable de cargar arrastrando con su cinta amarilla. El arma y sus balas siguen con el
-  dibujo viejo hasta la (a13).
+  azul y el cable de cargar arrastrando con su cinta amarilla. Sus balas siguen con el dibujo
+  viejo hasta la (a10).
 - **Los jefes** (M14c (a7), decidido en la (a7a)): el fotograma crece **un sexto** (la Nevera,
   de 72 × 76 a 84 × 88), no más: la vista es de 480 × 270 y un jefe de 90 px ya ocupa un tercio
   del alto. El **cuerpo se queda del tamaño de su caja de golpes** (que no cambia; el test mira que
@@ -394,6 +394,31 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   el óxido en motas sueltas, y las balas: enemigas saturadas (rojo, cian) con núcleo blanco y
   del jugador en naranja y amarillo. El suelo sigue igual de oscuro (luminancia media entre 0,035
   y 0,075) para que las balas se lean.
+
+- **Las armas** (M14c (a13), `tools/sprites/armas-nuevo.ts`): las diez a **22 × 14** (antes 18 ×
+  11): crecen cuatro píxeles por detrás y tres por arriba, así que la mano (`GUN_GRIP`, en
+  `src/render/hud.ts`) y la boca siguen donde estaban y la simulación no se entera. Un solo dibujo
+  para la mano, el suelo, la tienda, las fichas y el marcador, con la boca a la derecha. Se pintan
+  como filas de letras sobre una clave de materiales (`pixels`), más cilindros y elipsoides donde hay
+  volumen. **Las cuatro filas de abajo las tapa la mano**: ahí solo va la empuñadura; lo que
+  distingue al arma va arriba. Cada una tiene un color y una silueta que no repite otra (el test pide
+  menos de 0,85 de solape):
+  - **Secador**: carcasa redonda rosa con rejilla, aro de cromo, boquilla encendida, la placa roja de
+    los 2200 W y la quemadura junto a la boquilla.
+  - **Grapadora**: abierta en cuña, el brazo rojo sobre su base de acero, una grapa colgando, la
+    bisagra de latón, la pegatina del inventario y una mira de punto rojo que no hacía falta.
+  - **Plancha**: de perfil con su asa en arco, depósito azul, la punta al rojo y una empuñadura de
+    pistola pegada con cinta de embalar.
+  - **Megáfono**: tambor rojo con cinta en la tapa de las pilas, bocina crema y garganta oscura.
+  - **Etiquetadora**: cuña azul, rollo encima, ruedas del precio, palanca y una etiqueta a medio salir.
+  - **Picahielos**: tolva transparente con cubitos de zumo; el enchufe cuelga, sin enchufar.
+  - **Pulverizador de Almidón**: cabezal turquesa, botella blanca con el limón y la costra en la boquilla.
+  - **Notificaciones**: campana dorada tumbada, el badajo fuera y el globo rojo con el «1».
+  - **Soldador**: mango rojo gordo con banda amarilla, anillos, punta al blanco y una gota de estaño.
+  - **Mando**: largo y negro, la tapa de las pilas con cinta, botones y la bombilla infrarroja.
+  El arma se dibuja por detrás del cuerpo solo si apunta casi recto hacia arriba (antes, desde unos
+  20°, y los cuerpos nuevos, más grandes, la tapaban entera). Para mirarlas todas en la mano:
+  `npm run build && node tools/ver-armas.ts`.
 
 ## Lo que el humano pidió expresamente
 
@@ -852,7 +877,7 @@ un muelle suelto saltando del techo. No se reacondiciona: conserva sus colores e
 
 ### Las armas de la planta 5 (`tools/sprites/megafono.ts`)
 
-- **`arma-megafono`** (18×11, la boca a la derecha como todas): el tambor rojo del altavoz detrás,
+- **`arma-megafono`** (dibujo viejo; el de ahora, en «Las armas» de M14c) (18×11, la boca a la derecha como todas): el tambor rojo del altavoz detrás,
   con una tira de cinta gris en la tapa de las pilas; la bocina crema que se abre (de 3 a 9 px)
   con un aro rojo a medio camino y el borde rojo de la boca, por dentro oscuro; la pegatina
   amarilla del precio con el precio tachado; empuñadura de pistola gris oscuro con su gatillo.
@@ -860,7 +885,7 @@ un muelle suelto saltando del techo. No se reacondiciona: conserva sus colores e
   el centro, amarillo pálido en las puntas), un filo amarillo detrás y un arco naranja más pequeño
   dentro. Las siete ondas de un disparo se solapan en un abanico; cada una crece de ×0,9 a ×1,8 y
   se apaga hasta el 40 % (`look.swell`, el mismo mecanismo que el vapor de la plancha).
-- **`arma-etiquetadora`** (18×11, `tools/sprites/etiquetadora.ts`): la pistola de etiquetar de
+- **`arma-etiquetadora`** (dibujo viejo, como el anterior) (18×11): la pistola de etiquetar de
   cualquier pasillo de súper. Cuerpo de plástico azul en cuña (más alto detrás), el rollo de
   etiquetas blanco arriba atrás con su borde crema y las vueltas marcadas (sin un centro oscuro,
   que parecía un ojo), la ventanita crema con los números rojos del precio, la boquilla gris con

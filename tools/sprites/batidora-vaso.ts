@@ -2,11 +2,10 @@
 // Picahielos Turbo), its frozen orange juice cubes and the whirl of her blades while she rolls.
 // M14c (a4c): she herself redrawn in the new style, with her own frames (makeBlenderSheet).
 import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
-import { DSTEEL, FRT, GLOW, GLOW2, K, RED, STEEL, WHITE, YEL, box, outline, ramp } from '../../src/art/lib.ts';
+import { GLOW, GLOW2, STEEL, WHITE, YEL, ramp } from '../../src/art/lib.ts';
 import { INK } from '../../src/art/paleta.ts';
 import { Paint } from '../../src/art/pintor.ts';
 
-type Pt = readonly [number, number];
 
 /** The old 4-tone ramp of her motor: the Mostrador's display case still paints her with it. */
 export const VIOLET = ramp('#c7a6ec', '#9670cf', '#6c4ea3', '#47337a');
@@ -437,35 +436,6 @@ export function makeBlenderHand(): Canvas {
   const p = new Paint(7, 7);
   p.ellipsoid(3.5, 3.5, 2.4, 2.4, 'verde', { dither: 0, bias: -0.1 });
   return p.outline();
-}
-
-/** The ice crusher's clear hopper (the old 4-tone glass; the weapons are redrawn in (a13)). */
-const GLASS = ramp('#f2fbfc', '#cfe8ee', '#9fc3cf', '#6a8f9e');
-
-/**
- * Picahielos Turbo in the hand (18 x 11, spout to the right): a white body with a red TURBO
- * stripe, a clear hopper on top full of orange juice cubes, the chute they come out of and the
- * pistol grip. The plug dangles under it, never plugged in: it runs on «turbo».
- */
-export function makeMiniIceCrusher(): Canvas {
-  const cv = new Canvas(18, 11);
-  // Hopper: clear plastic with cubes inside.
-  box(cv, 3, 0, 7, 4, GLASS);
-  for (const [x, y] of [[4, 1], [6, 2], [7, 1], [5, 2], [8, 2]] as Pt[]) cv.set(x, y, (x + y) % 2 ? GLOW : GLOW2);
-  cv.set(4, 1, YEL[0]!);
-  // Body.
-  box(cv, 1, 4, 12, 4, FRT);
-  cv.rect(2, 6, 10, 1, RED[1]!);
-  cv.set(11, 6, RED[0]!);
-  // Chute.
-  box(cv, 13, 4, 4, 3, DSTEEL);
-  cv.set(16, 5, K);
-  cv.set(16, 6, GLOW);
-  // Grip and trigger.
-  cv.rect(4, 8, 3, 3, DSTEEL[2]!);
-  cv.set(4, 8, DSTEEL[1]!);
-  cv.set(8, 8, DSTEEL[1]!);
-  return outline(cv);
 }
 
 /** A cube of frozen orange juice (player bullet of the Picahielos, radius 2): orange and yellow, as the rules for player bullets ask. */

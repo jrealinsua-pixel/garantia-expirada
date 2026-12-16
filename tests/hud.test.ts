@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BOSS_BAR, CARD_WIDTH, HUD_H, HUD_W, TITLE_BOTTOM, TITLE_TOP, bossBarBox, bossBarVeiled, departmentLabelBox,
+  BOSS_BAR, CARD_WIDTH, GUN_H, GUN_W, HUD_H, HUD_W, TITLE_BOTTOM, TITLE_TOP, bossBarBox, bossBarVeiled, departmentLabelBox,
   hudLayout, inside, overlaps, splitTitle, stackFloat, titleX, type Box, type HudState,
 } from '../src/render/hud.ts';
 import { ROOMS } from '../src/data/rooms.ts';
@@ -49,7 +49,7 @@ test('ninguna parte del HUD pisa a otra, y todo cabe en la pantalla', () => {
     assert.ok(inside({ ...l.ticketText, w: textWidth(String(s.tickets)), h: 7 }, l.status));
     assert.ok(l.ticket.x >= l.couponText.x + textWidth(String(s.coupons)) + 4, 'el ticket no pisa los cupones');
     for (const p of l.pips) assert.ok(inside({ ...p, w: 3, h: 6 }, l.weapon), `munición fuera de su placa con ${what}`);
-    assert.ok(inside({ ...l.gun, w: 18, h: 11 }, l.weapon), `el arma fuera de su placa con ${what}`);
+    assert.ok(inside({ ...l.gun, w: GUN_W, h: GUN_H }, l.weapon), `el arma fuera de su placa con ${what}`);
     for (const p of l.items) assert.ok(l.itemsBox && inside({ ...p, w: 16, h: 16 }, l.itemsBox), `un objeto fuera de su placa con ${what}`);
     for (const h of l.hintLines) assert.ok(l.hintBox && inside({ x: h.x, y: h.y, w: textWidth(h.text), h: 7 }, l.hintBox));
     // The description window (up to 90 px tall) fits up top and down below without covering anything.

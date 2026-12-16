@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16T22:41:00+01:00",
+  "actualizado": "2026-12-16T22:55:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -126,7 +126,7 @@
       "id": "M14c",
       "nombre": "Arte nuevo (nota del humano del 13 de noviembre)",
       "estado": "pendiente",
-      "hechas": 7,
+      "hechas": 8,
       "total": 13
     },
     {
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1219,
-    "tests_ok": 1219,
+    "tests": 1225,
+    "tests_ok": 1225,
     "partidas_bot": 100,
     "fallos_bot": 0,
     "lineas_codigo": 40219
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-16T22:55:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a13): las diez armas con el estilo nuevo, un tercio más grandes (22 × 14) y cada una con su silueta: la Grapadora abierta con una grapa colgando, la Plancha con su asa y la empuñadura pegada con cinta, el Picahielos con su tolva de cubitos de zumo, el Soldador con una gota de estaño… La boca y la mano siguen donde estaban, así que las balas no cambian. El arma ya no desaparece detrás del cuerpo al apuntar hacia arriba. 1219 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-16T22:41:00+01:00",
       "hito": "M14c",
@@ -1605,6 +1610,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/armas-nuevas.png",
+      "pie": "M14c (a13): las diez armas, antes (arriba) y ahora (abajo), a 4×"
+    },
+    {
+      "archivo": "capturas/armas-en-la-mano.png",
+      "pie": "M14c (a13): las diez en la mano de la Tostadora, en el juego, apuntando en cuatro direcciones, y su sitio en el marcador"
+    },
+    {
       "archivo": "capturas/informatica-sala.png",
       "pie": "M14c (a8c): Informática antes (arriba) y ahora (abajo): el suelo técnico, los servidores con ventiladores y la pared de pantallas encendidas"
     },
@@ -1619,17 +1632,9 @@
     {
       "archivo": "capturas/almacen-entrada.png",
       "pie": "M14c (a8b): el Muelle de Entrada en partida; arriba a la izquierda, una caja que mira"
-    },
-    {
-      "archivo": "capturas/almacen-suelo.png",
-      "pie": "M14c (a8a): el almacén antes (izquierda) y ahora (derecha): chapas lisas con bisel y remaches en vez de ruido, muros de bloques, la cinta desconchada con su cantonera, la sombra de las paredes por escalones y una grieta con óxido"
-    },
-    {
-      "archivo": "capturas/almacen-en-juego.png",
-      "pie": "M14c (a8a): el Pasillo de Devoluciones en partida con el suelo nuevo: las balas rojas se leen sobre las chapas lisas"
     }
   ],
-  "proximo": "M14c (a8d), la Juguetería: src/art/jugueteria-nuevo.ts; después (a8e)–(a8h).",
+  "proximo": "M14c (a8d)–(a8h), suelos y puertas, y en paralelo (a10), efectos y balas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1665,8 +1670,8 @@
     },
     {
       "sesion": "2026-12-16 22:35 (hora peninsular)",
-      "tarea": "M14c (a13) entera, (a13a) y (a13b): las diez armas con el estilo nuevo (tools/sprites/armas-nuevo.ts y las líneas de arma-* de build.ts). No toca salas ni plantas",
-      "desde": "2026-12-16T22:35:00+01:00"
+      "tarea": "M14c (a10a) y (a10b): destellos, impactos, polvo, explosiones, muerte y balas (tools/sprites/efectos-nuevo.ts, balas-nuevo.ts y los efectos de GameScene.ts). No toca salas ni plantas",
+      "desde": "2026-12-16T23:00:00+01:00"
     }
   ]
 }

@@ -2,7 +2,7 @@
 // Pulverizador de Almidón), its starch drops and the puffs of steam her soleplate leaves behind.
 // M14c (a4c2): she herself redrawn in the new style, with her own frames (makeIronSheet).
 import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
-import { DSTEEL, FRT, WHITE, YEL, box, outline, ramp } from '../../src/art/lib.ts';
+import { WHITE, YEL, ramp } from '../../src/art/lib.ts';
 import { INK } from '../../src/art/paleta.ts';
 import { Paint } from '../../src/art/pintor.ts';
 
@@ -11,7 +11,6 @@ type Pt = readonly [number, number];
 /** The old 4-tone teal of her shell: the Mostrador's display case still paints her with it. */
 export const TEAL = ramp('#8fd9c8', '#3fa996', '#2a7b74', '#1b4f55');
 /** The handle and the dial: navy rubber. */
-const NAVY = ramp('#7d93c4', '#43588f', '#2d3c6a', '#1d2748');
 
 // M14c (a4c2): the Plancha de Vapor in the new style (src/art/paleta.ts, src/art/pintor.ts), with
 // her own frames after the eight of every character, like the toaster and the blender. The legs,
@@ -367,33 +366,6 @@ export function makeIronHand(): Canvas {
   const p = new Paint(7, 7);
   p.ellipsoid(3.5, 3.5, 2.4, 2.4, 'crema', { dither: 0, bias: -0.15 });
   return p.outline();
-}
-
-/**
- * Pulverizador de Almidón in the hand (18 x 11, nozzle to the right): a white trigger bottle with
- * a lemon-yellow label (the «Brisa de Limón» that smells of neither), the navy trigger head and
- * its nozzle, and starch dried round the nozzle.
- */
-export function makeMiniStarchSpray(): Canvas {
-  const cv = new Canvas(18, 11);
-  // Bottle: white plastic, the label in the middle.
-  box(cv, 1, 3, 9, 8, FRT);
-  cv.rect(2, 5, 7, 4, YEL[1]!);
-  cv.rect(2, 5, 7, 1, YEL[0]!);
-  cv.set(4, 7, WHITE);
-  cv.set(6, 7, WHITE);
-  cv.rect(2, 8, 7, 1, YEL[2]!);
-  // Neck and trigger head.
-  cv.rect(3, 2, 5, 1, NAVY[2]!);
-  box(cv, 2, 0, 12, 3, NAVY);
-  // Nozzle with a crust of starch.
-  cv.rect(14, 0, 3, 2, DSTEEL[1]!);
-  cv.set(16, 0, WHITE);
-  cv.set(16, 1, YEL[0]!);
-  // Trigger.
-  cv.rect(10, 3, 2, 3, NAVY[1]!);
-  cv.set(11, 5, NAVY[2]!);
-  return outline(cv);
 }
 
 /** A drop of starch (player bullet of the Pulverizador, radius 3): lemon yellow with an orange rim, as player bullets go. */
