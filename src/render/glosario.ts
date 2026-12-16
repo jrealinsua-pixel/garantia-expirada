@@ -29,13 +29,14 @@ import {
 import { rewardName } from '../sim/achievements.ts';
 import { GLOSSARY_TAB_ORDER, type GlossaryEntry, type GlossaryTab } from '../sim/glossary.ts';
 import { INVENTORY } from './hud.ts';
+import { fillGauge, GAUGE, gaugeTube, groove, panel, scrollBar, selected, UI, well } from './ventana.ts';
 import { FONT } from './textures.ts';
 
-const GOLD = 0xf6c431;
-const CREAM = 0xd6cdb2;
-const GREY = 0x858ea8;
-const DIM = 0x5a627c;
-const TEAL = 0x69dbd8;
+const GOLD = UI.gold;
+const CREAM = UI.cream;
+const GREY = UI.grey;
+const DIM = UI.dim;
+const TEAL = UI.teal;
 
 /** Where things go (the panel is the inventory's). */
 export const GLOSSARY = { listW: 168, rowH: 12, visible: 14, picW: 110, picH: 92 } as const;
@@ -83,10 +84,7 @@ export function paintGlossary(scene: Phaser.Scene, objs: Phaser.GameObjects.Game
   const cx = x0 + W / 2;
   const g = scene.add.graphics();
   objs.push(g);
-  g.fillStyle(0x0e0c16, 1).fillRect(x0 - 1, y0 - 1, W + 2, H + 2);
-  g.fillStyle(0x101420, 0.97).fillRect(x0, y0, W, H);
-  g.lineStyle(1, GOLD, 0.9).strokeRect(x0 + 0.5, y0 + 0.5, W - 1, H - 1);
-  for (let x = x0 + 1; x < x0 + W - 1; x++) g.fillStyle(Math.floor(x / 4) % 2 === 0 ? 0xb08a1c : 0x191622, 1).fillRect(x, y0 + 1, 1, 3);
+  panel(g, x0, y0, W, H);
   text(cx, y0 + 9, GLOSSARY_TITLE, GOLD, 0.5);
   text(cx, y0 + 20, GLOSSARY_SUB, GREY, 0.5);
 
@@ -110,12 +108,12 @@ export function paintGlossary(scene: Phaser.Scene, objs: Phaser.GameObjects.Game
   const top = y0 + 52;
   const n = v.entries.length;
   const first = listWindow(n, GLOSSARY.visible, Math.min(v.index, n - 1));
-  g.fillStyle(0x2c3048, 1).fillRect(x0 + GLOSSARY.listW + 10, top - 2, 1, GLOSSARY.visible * GLOSSARY.rowH + 2);
+  groove(g, x0 + GLOSSARY.listW + 12, top - 2, GLOSSARY.visible * GLOSSARY.rowH + 2, true);
   v.entries.slice(first, first + GLOSSARY.visible).forEach((e, k) => {
     const i = first + k;
     const on = i === v.index;
     const y = top + k * GLOSSARY.rowH;
-    if (on) g.fillStyle(0x2c3048, 1).fillRect(lx - 4, y - 2, GLOSSARY.listW - 2, GLOSSARY.rowH);
+    if (on) selected(g, lx - 4, y - 2, GLOSSARY.listW - 2, GLOSSARY.rowH);
     // A small mark: a boss (or an earned achievement) gets a gold square, the rest a dot; the unknown ones, dimmed.
     const merit = v.tab === 'merits';
     const big = e.boss || (merit && e.known);
@@ -128,7 +126,7 @@ export function paintGlossary(scene: Phaser.Scene, objs: Phaser.GameObjects.Game
     const track = GLOSSARY.visible * GLOSSARY.rowH;
     const thumb = Math.max(6, Math.round((track * GLOSSARY.visible) / n));
     const at = top - 2 + Math.round(((track - thumb) * first) / (n - GLOSSARY.visible));
-    g.fillStyle(GOLD, 0.9).fillRect(x0 + GLOSSARY.listW + 9, at, 3, thumb);
+    scrollBar(g, x0 + GLOSSARY.listW + 8, top - 2, track, at, thumb);
   }
 
   // Right: the card of the one under the cursor (on «Volver», the last one looked at).
@@ -139,8 +137,7 @@ export function paintGlossary(scene: Phaser.Scene, objs: Phaser.GameObjects.Game
     // The picture, on a dark well, centred and at a whole scale; unknown, a silhouette.
     const pw = GLOSSARY.picW + 10;
     const ph = GLOSSARY.picH + 6;
-    g.fillStyle(0x0e0c16, 0.85).fillRect(rx, top - 2, pw, ph);
-    g.lineStyle(1, 0x2c3048, 1).strokeRect(rx + 0.5, top - 1.5, pw - 1, ph - 1);
+    well(g, rx, top - 2, pw, ph);
     const tex = scene.textures.exists(e.sprite) ? scene.textures.get(e.sprite) : null;
     if (tex) {
       const fr = tex.has(String(e.frame)) ? e.frame : 0;
@@ -170,8 +167,8 @@ export function paintGlossary(scene: Phaser.Scene, objs: Phaser.GameObjects.Game
       ny += 11;
       if (!e.known && needed > 1) {
         const bw = Math.min(nw, 120);
-        g.fillStyle(0x2c3048, 1).fillRect(nx, ny, bw, 4);
-        g.fillStyle(GOLD, 1).fillRect(nx, ny, Math.round((bw * Math.min(e.count, needed)) / needed), 4);
+        gaugeTube(g, nx + 2, ny + 1, bw - 4, 4);
+        fillGauge(g, nx + 2, ny + 1, Math.round(((bw - 4) * Math.min(e.count, needed)) / needed), 4, GAUGE.amarillo);
         ny += 9;
       }
       if (def) text(nx, ny + 2, def.text, CREAM).setMaxWidth(nw);
@@ -206,6 +203,6 @@ export function paintGlossary(scene: Phaser.Scene, objs: Phaser.GameObjects.Game
   const on = v.index === n;
   const b = text(cx, y0 + H - 26, (on ? '» ' : '') + PAUSE_MENU.back + (on ? ' «' : ''), on ? GOLD : CREAM, 0.5);
   b.setInteractive({ useHandCursor: true }).on('pointerdown', () => v.back());
-  text(cx, y0 + H - 13, GLOSSARY_HINT, GREY, 0.5);
+  text(cx, y0 + H - 14, GLOSSARY_HINT, GREY, 0.5);
 }
 

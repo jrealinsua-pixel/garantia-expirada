@@ -457,6 +457,27 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   punto rojo y pulso infrarrojo. El borde de las enemigas es granate o verde azulado, no tinta: con
   tinta parecían más pequeñas de lo que son. Las demás balas de enemigos y jefes, en la (a10c).
 
+### La interfaz (M14c (a11), `src/render/ventana.ts` y `tools/sprites/interfaz-nuevo.ts`)
+
+Todo lo que no es el mundo es el **panel de mandos de un electrodoméstico viejo**: cristal ahumado
+(`GLASS`, casi tinta, azul violeta) y acero. Ninguna pantalla pinta su propio recuadro: se usan
+estas piezas, que solo necesitan `fillStyle` y `fillRect` y se prueban sin navegador.
+
+- `hudPlate`: placa del marcador; cristal que deja ver un poco la sala, bisel de 1 px y esquinas
+  cortadas. `panel`: ventana de menú; marco de acero de 3 px con un tornillo en cada esquina, cinta
+  de peligro inclinada y una línea de acento al pie. `card`: ventana de descripción, bisel fino y
+  cantoneras del color de lo que cuenta. `formSheet`: partes y papeles, con la cabecera del color
+  del impreso y sus agujeros de corte.
+- `well` (hueco hundido para un icono), `selected` (línea elegida: franja azul con lengüeta de oro),
+  `groove`, `scrollBar`, `gaugeTube` con `fillGauge` (barras de tres tonos) y `battery`.
+- Colores de texto en `UI`: oro para títulos y lo elegido, crema para leer, gris para lo secundario,
+  turquesa para lo especial. Todos a 4,5:1 o más sobre el cristal (salvo `dim`, lo no disponible).
+- **Corazones**, 11 × 10 y a 10 px uno de otro (comparten el contorno): plástico rojo con brillo en
+  un casquillo de acero; el vacío **es** el casquillo, con la misma silueta, y el medio se parte en
+  zigzag. Garantía: papel con una marca azul (un sello redondo parecía un ojo). Turbo: franja
+  amarilla inclinada. Sobretensión: rayo de 1 px marrón (ancho y oscuro parecía un corazón roto).
+  En el suelo son los mismos con su extra: etiqueta de recambio, llama, chispas.
+
 ## Lo que el humano pidió expresamente
 
 - Pixel art al estilo de Enter the Gungeon y The Binding of Isaac: cabeza grande, cuerpo

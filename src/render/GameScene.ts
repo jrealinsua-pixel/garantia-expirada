@@ -178,6 +178,8 @@ import { formLayout, STAMP_SCALE, type FormRole } from './form.ts';
 import { slipLayout, type SlipRole } from './ficha.ts';
 import { returnSlip, slipHint, slipNumber, STORIES } from '../data/stories.ts';
 import { BOSS_BAR, bossBarVeiled, cardLayout, departmentLabelBox, GUN_GRIP, GUN_H, GUN_W, hudLayout, splitTitle, titleLines, stackFloat, TITLE_TOP, titleX, type Box, type HudLayout } from './hud.ts';
+import { HEART_X, HEART_Y } from './hud.ts';
+import { battery, card, colour, fillGauge, formSheet, GAUGE, gaugeTube, hazardTape, hudPlate, UI, well } from './ventana.ts';
 import { bulbLit, enemyFrame, rattleOffset, spinMirrored, waddleTilt } from './enemyAnim.ts';
 import { ROLL_SPIN_END, heroFrame } from './heroAnim.ts';
 
@@ -327,6 +329,12 @@ const MAP_LOOT_ICONS: Record<MapLoot, { rows: string[]; color: number }> = {
   // Discount coupons: a coin.
   cupon: { rows: ['.#.', '#.#', '.#.'], color: 0xf6c431 },
 };
+/** A room of the minimap: a small button, lit along the top, in shade at the foot, its corners off. */
+function mapCell(g: Phaser.GameObjects.Graphics, x: number, y: number, top: number, body: number, foot: number): void {
+  g.fillStyle(body, 1).fillRect(x, y + 1, MAP_CELL_W, MAP_CELL_H - 2);
+  g.fillStyle(top, 1).fillRect(x + 1, y, MAP_CELL_W - 2, 1);
+  g.fillStyle(foot, 1).fillRect(x + 1, y + MAP_CELL_H - 1, MAP_CELL_W - 2, 1);
+}
 /** Milliseconds of the fade between rooms. */
 const ROOM_FADE_OUT = 110;
 const ROOM_FADE_IN = 170;
@@ -830,10 +838,10 @@ export class GameScene extends Phaser.Scene {
     this.gunIcon = this.hud(this.add.image(0, VIEW_H - 18, 'arma-secador').setOrigin(0, 0));
     this.syncHudSlots();
     this.couponIcon = this.hud(this.add.image(7, 19, 'cupon', 0).setOrigin(0, 0));
-    this.couponText = this.hud(this.add.bitmapText(21, 20, FONT, '0', 8));
+    this.couponText = this.hud(this.add.bitmapText(21, 18, FONT, '0', 8));
     this.couponText.setTint(0xf6c431);
     this.ticketIcon = this.hud(this.add.image(44, 18, 'ticket', 0).setOrigin(0, 0));
-    this.ticketText = this.hud(this.add.bitmapText(56, 20, FONT, '0', 8));
+    this.ticketText = this.hud(this.add.bitmapText(56, 18, FONT, '0', 8));
     this.ticketText.setTint(0xf4f1e8);
     this.activeSlot = this.hud(this.add.image(7, 31, 'ranura').setOrigin(0, 0)).setAlpha(0.85).setVisible(false);
     this.activeIcon = this.hud(this.add.image(9, 33, 'objeto-caja').setOrigin(0, 0)).setVisible(false);
@@ -877,9 +885,8 @@ export class GameScene extends Phaser.Scene {
     const tw = Math.max(...tLines.map((t) => t.w)) + 8;
     const th = tLines.length * lineH + 3;
     const plate = this.add.graphics();
-    plate.fillStyle(0x0e0c16, 0.78).fillRect(0, 0, tw, th);
-    plate.lineStyle(1, 0x3a3f5c, 1).strokeRect(0.5, 0.5, tw - 1, th - 1);
-    plate.fillStyle(0xf6c431, 1).fillRect(1, th - 1, tw - 2, 1);
+    hudPlate(plate, { x: 0, y: 0, w: tw, h: th }, 1, 0.84);
+    plate.fillStyle(UI.gold, 1).fillRect(2, th - 1, tw - 4, 1);
     parts.push(plate);
     tLines.forEach((t, i) => {
       const y = 3 + i * lineH;
@@ -1285,9 +1292,8 @@ export class GameScene extends Phaser.Scene {
     };
     // Return-slip pink: the carbon copy the warehouse keeps.
     const edge = 0xe08fb0;
-    add(this.add.rectangle(L.x, L.y, L.w, L.h, 0x0e0c16, 0.95).setOrigin(0, 0)).setStrokeStyle(1, edge);
-    add(this.add.rectangle(L.x + 1, L.y + 1, L.w - 2, L.barH, 0xb04a78, 1).setOrigin(0, 0));
     const g = add(this.add.graphics());
+    formSheet(g, L, L.barH, colour(edge), colour(0xb04a78));
     for (let x = L.x + 4; x < L.x + L.w - 4; x += 4) g.fillStyle(0x3a3f5c, 1).fillRect(x, L.rule, 2, 1);
     const tints: Record<SlipRole, number> = {
       title: 0xf4f1e8, ref: 0xffd6e6, reader: 0x858ea8, label: 0x858ea8, value: 0xd6cdb2, signLabel: 0x858ea8, sign: 0x8fe3ff, hint: 0xf6c431,
@@ -1455,9 +1461,8 @@ export class GameScene extends Phaser.Scene {
       parts.push(o);
       return o;
     };
-    add(this.add.rectangle(F.x, F.y, F.w, F.h, 0x0e0c16, 0.93).setOrigin(0, 0)).setStrokeStyle(1, look.color);
     // A form: title bar, ruled lines, perforated edge.
-    add(this.add.rectangle(F.x + 1, F.y + 1, F.w - 2, F.barH, look.color, 1).setOrigin(0, 0));
+    formSheet(add(this.add.graphics()), F, F.barH, colour(look.color), colour(look.color));
     const tints: Record<FormRole, number> = {
       title: 0xf4f1e8,
       ref: look.light,
@@ -1791,9 +1796,9 @@ export class GameScene extends Phaser.Scene {
 
   /** The panel's paper: a dark sheet with a coloured edge and title bar. */
   private panelPaper(L: { x: number; y: number; w: number; h: number; barH: number }, edge: number, bar: number): Phaser.GameObjects.Graphics {
-    this.panelAdd(this.add.rectangle(L.x, L.y, L.w, L.h, 0x0e0c16, 0.93).setOrigin(0, 0)).setStrokeStyle(1, edge);
-    this.panelAdd(this.add.rectangle(L.x + 1, L.y + 1, L.w - 2, L.barH, bar, 1).setOrigin(0, 0));
-    return this.panelAdd(this.add.graphics());
+    const g = this.panelAdd(this.add.graphics());
+    formSheet(g, L, L.barH, colour(edge), colour(bar));
+    return g;
   }
 
   /** The whole panel slides up from the bottom edge. */
@@ -2019,10 +2024,8 @@ export class GameScene extends Phaser.Scene {
       const y = 6;
       const box = this.add.container(VIEW_W + 4, y).setScrollFactor(0).setDepth(97500);
       const g = this.add.graphics();
-      g.fillStyle(0x0e0c16, 1).fillRect(-1, -1, w + 2, h + 2);
-      g.fillStyle(0x101420, 0.96).fillRect(0, 0, w, h);
-      g.lineStyle(1, 0xf6c431, 0.95).strokeRect(0.5, 0.5, w - 1, h - 1);
-      for (let i = 1; i < w - 1; i++) g.fillStyle(Math.floor(i / 4) % 2 === 0 ? 0xb08a1c : 0x191622, 1).fillRect(i, 1, 1, 2);
+      card(g, 0, 0, w, h, UI.gold, 0.97);
+      hazardTape(g, 1, 1, w - 2, 3);
       const seal = this.add.image(18, h / 2 + 1, MERIT_SPRITE).setOrigin(0.5, 0.5);
       const head = this.add.bitmapText(36, 8, FONT, fontText(MERIT_TOAST), 8).setTint(0xf6c431);
       const line = this.add.bitmapText(36, 20, FONT, name, 8).setTint(0xf4f1e8);
@@ -2195,24 +2198,20 @@ export class GameScene extends Phaser.Scene {
     const g = bar.g;
     g.clear().setAlpha(bar.alpha * bar.veil);
     bar.name.setAlpha(bar.alpha * bar.veil);
-    g.fillStyle(0x0e0c16, 0.9).fillRect(x - 2, y - 2, BOSS_BAR_W + 4, BOSS_BAR_H + 4);
-    g.lineStyle(1, 0x3a3f5c, 1).strokeRect(x - 1.5, y - 1.5, BOSS_BAR_W + 3, BOSS_BAR_H + 3);
-    g.fillStyle(0x2a1620, 1).fillRect(x, y, BOSS_BAR_W, BOSS_BAR_H);
+    gaugeTube(g, x, y, BOSS_BAR_W, BOSS_BAR_H);
     const tw = Math.round(bar.trail * BOSS_BAR_W);
     const fw = Math.round(bar.fill * BOSS_BAR_W);
-    if (tw > fw) g.fillStyle(0xf4f1e8, 1).fillRect(x + fw, y, tw - fw, BOSS_BAR_H);
+    if (tw > fw) fillGauge(g, x + fw, y, tw - fw, BOSS_BAR_H, GAUGE.blanco);
     const flashOn = bar.flash > 0 && Math.floor(bar.flash * 16) % 2 === 0;
     const dying = boss?.state === 'dying';
-    g.fillStyle(flashOn ? 0xf4f1e8 : 0xe0453b, 1).fillRect(x, y, fw, BOSS_BAR_H);
-    g.fillStyle(flashOn ? 0xffffff : 0xff7a6a, 1).fillRect(x, y, fw, 1);
-    g.fillStyle(flashOn ? 0xd6cdb2 : 0x9c2a2a, 1).fillRect(x, y + BOSS_BAR_H - 1, fw, 1);
+    fillGauge(g, x, y, fw, BOSS_BAR_H, flashOn ? GAUGE.blanco : GAUGE.rojo);
     // A notch where each later phase starts.
     const brain = boss?.def.brain ?? ENEMIES['nevera-suprema']?.brain;
     if (brain?.kind === 'boss' && !dying) {
       for (const ph of brain.phases.slice(1)) {
         const nx = x + Math.round(ph.from * BOSS_BAR_W);
-        g.fillStyle(0x0e0c16, 1).fillRect(nx, y - 2, 1, BOSS_BAR_H + 4);
-        g.fillStyle(0xd6cdb2, 1).fillRect(nx, y - 3, 1, 2);
+        g.fillStyle(0x140f20, 1).fillRect(nx - 1, y - 3, 3, 3).fillRect(nx, y, 1, BOSS_BAR_H);
+        g.fillStyle(UI.gold, 1).fillRect(nx, y - 3, 1, 2);
       }
     }
   }
@@ -4570,8 +4569,7 @@ export class GameScene extends Phaser.Scene {
     const g = this.hud(this.add.graphics()).setDepth(94000);
     this.mapG = g;
     // Dark enough to read over the colourful back-wall shelves.
-    g.fillStyle(0x0e0c16, 0.85).fillRect(x0, y0, W, H);
-    g.lineStyle(1, 0x3a3f5c, 1).strokeRect(x0 + 0.5, y0 + 0.5, W - 1, H - 1);
+    hudPlate(g, { x: x0, y: y0, w: W, h: H }, 1, 0.88);
     const at = (c: { gx: number; gy: number }): { x: number; y: number } => ({ x: x0 + pad + (c.gx - gx0) * MAP_STEP_X, y: y0 + pad + (c.gy - gy0) * MAP_STEP_Y });
     // Corridors first, so the rooms sit on top of them.
     g.fillStyle(0x6b7090, 1);
@@ -4585,12 +4583,12 @@ export class GameScene extends Phaser.Scene {
     for (const c of cells) {
       const p = at(c);
       if (c.state === 'seen') {
-        g.fillStyle(0x1b1d2e, 1).fillRect(p.x, p.y, MAP_CELL_W, MAP_CELL_H);
-        g.lineStyle(1, 0x4a4f6e, 1).strokeRect(p.x + 0.5, p.y + 0.5, MAP_CELL_W - 1, MAP_CELL_H - 1);
+        // Not been there: a dark recess with a faint rim.
+        mapCell(g, p.x, p.y, 0x3e3f62, 0x3e3f62, 0x3e3f62);
+        g.fillStyle(0x161731, 1).fillRect(p.x + 1, p.y + 1, MAP_CELL_W - 2, MAP_CELL_H - 2);
       } else {
-        g.fillStyle(c.state === 'here' ? 0xf4f1e8 : 0x6b7090, 1).fillRect(p.x, p.y, MAP_CELL_W, MAP_CELL_H);
-        // Shade along the bottom, like the room tiles.
-        g.fillStyle(c.state === 'here' ? 0xb9b3a3 : 0x4a4f6e, 1).fillRect(p.x, p.y + MAP_CELL_H - 1, MAP_CELL_W, 1);
+        if (c.state === 'here') mapCell(g, p.x, p.y, 0xfffbea, 0xf3ead0, 0xb7a582);
+        else mapCell(g, p.x, p.y, 0x8790a9, 0x5e6485, 0x3e3f62);
       }
       // A room left behind with things in it shows them (the boss and the shop keep their icon).
       if (c.state === 'visited' && c.loot.length > 0 && c.kind !== 'boss' && c.kind !== 'shop' && c.kind !== 'rare') {
@@ -4736,11 +4734,9 @@ export class GameScene extends Phaser.Scene {
     });
     c.icon.setTexture(sprite).setPosition(x0 + L.icon.x, y0 + L.icon.y);
     c.plate.clear();
-    c.plate.fillStyle(0x0e0c16, 1).fillRect(x0 - 1, y0 - 1, L.w + 2, h + 2);
-    c.plate.fillStyle(0x101420, big ? 0.96 : 0.92).fillRect(x0, y0, L.w, h);
-    c.plate.lineStyle(1, edge, 0.9).strokeRect(x0 + 0.5, y0 + 0.5, L.w - 1, h - 1);
-    // The icon sits in a darker well.
-    c.plate.fillStyle(0x0e0c16, 0.8).fillRect(x0 + L.well.x, y0 + L.well.y, L.well.w, L.well.h);
+    card(c.plate, x0, y0, L.w, h, edge, big ? 0.97 : 0.94);
+    // The icon sits in a recessed well.
+    well(c.plate, x0 + L.well.x, y0 + L.well.y, L.well.w, L.well.h);
     c.top = y0;
     c.bottom = y0 + h;
     for (const o of parts) o.setAlpha(1);
@@ -6492,14 +6488,14 @@ export class GameScene extends Phaser.Scene {
       if (icon.texture.key !== key) icon.setTexture(key);
     });
     while (this.hearts.length < maxHearts) {
-      const h = this.hud(this.add.image(8, 8, 'corazones', 0).setOrigin(0, 0));
+      const h = this.hud(this.add.image(HEART_X, HEART_Y, 'corazones', 0).setOrigin(0, 0));
       h.setVisible(this.gunIcon.visible);
       this.hearts.push(h);
     }
     const shields = loanIcons(p).length;
     while (this.shieldIcons.length > shields) drop(this.shieldIcons.pop()!);
     while (this.shieldIcons.length < shields) {
-      const h = this.hud(this.add.image(8, 8, 'garantias-hud', 0).setOrigin(0, 0));
+      const h = this.hud(this.add.image(HEART_X, HEART_Y, 'garantias-hud', 0).setOrigin(0, 0));
       h.setVisible(this.gunIcon.visible);
       this.shieldIcons.push(h);
     }
@@ -6557,8 +6553,8 @@ export class GameScene extends Phaser.Scene {
       if (i === 0) lag = icon.y - at.y;
     });
     if (l.itemsBox && lag) l = { ...l, itemsBox: { ...l.itemsBox, y: l.itemsBox.y + lag } };
-    this.hearts.forEach((h, i) => h.setX(l.hearts[i]?.x ?? 8));
-    this.shieldIcons.forEach((h, i) => h.setX(l.shields[i]?.x ?? 8));
+    this.hearts.forEach((h, i) => h.setX(l.hearts[i]?.x ?? HEART_X));
+    this.shieldIcons.forEach((h, i) => h.setX(l.shields[i]?.x ?? HEART_X));
     this.hint.forEach((t, i) => {
       const line = l.hintLines[i];
       t.setText(line?.text ?? '');
@@ -6569,9 +6565,8 @@ export class GameScene extends Phaser.Scene {
     g.clear();
     if (!this.gunIcon.visible) return;
     const plate = (b: Box | null, alpha = 1): void => {
-      if (!b || alpha <= 0) return;
-      g.fillStyle(0x0e0c16, 0.62 * alpha).fillRect(b.x, b.y, b.w, b.h);
-      g.lineStyle(1, 0x3a3f5c, 0.9 * alpha).strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+      if (!b) return;
+      hudPlate(g, b, alpha);
     };
     plate(l.status);
     // In the Mostrador the gun is holstered: no gun, no ammo, no plate for them.
@@ -6602,15 +6597,10 @@ export class GameScene extends Phaser.Scene {
     this.activeIcon.setVisible(true).setX(9 + shake).setAlpha(ready ? 1 : 0.55);
     if (this.activeFlash > 0 && Math.floor(this.activeFlash * 20) % 2 === 0) this.whiteOut(this.activeIcon);
     else this.activeIcon.clearTint();
-    // Battery marks: a column of segments right of the slot, filling from the bottom.
-    const h = Math.max(2, Math.floor(16 / def.charges) - 1);
-    for (let i = 0; i < def.charges; i++) {
-      const y = 49 - (i + 1) * (h + 1) + 1;
-      g.fillStyle(0x0e0c16, 1).fillRect(28, y - 1, 5, h + 2);
-      g.fillStyle(i < a.charge ? (ready ? 0x58b45a : 0xf6c431) : 0x3a3f5c, 1).fillRect(29, y, 3, h);
-    }
+    // Its battery, right of the slot, filling from the bottom.
+    battery(g, 28, 33, 17, def.charges, a.charge);
     // Ready: a small «Q» blinks under the slot.
-    if (ready && Math.floor(this.time.now / 400) % 2 === 0) g.fillStyle(0x58b45a, 1).fillRect(12, 52, 10, 1);
+    if (ready && Math.floor(this.time.now / 400) % 2 === 0) g.fillStyle(0xa6e070, 1).fillRect(12, 52, 10, 1);
   }
 
   private updateHud(dt: number): void {
@@ -6624,8 +6614,7 @@ export class GameScene extends Phaser.Scene {
       const y = Math.round(b.y) - 2;
       const w = Math.round(b.width) + 8;
       const h = Math.round(b.height) + 3;
-      bp.fillStyle(0x0e0c16, 0.62 * ba).fillRect(x, y, w, h);
-      bp.lineStyle(1, 0x3a3f5c, 0.9 * ba).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      hudPlate(bp, { x, y, w, h }, ba);
     }
     this.syncHudSlots();
     const l = this.computeLayout();
@@ -6638,7 +6627,7 @@ export class GameScene extends Phaser.Scene {
       // The heart that just lost a half jumps and blinks white; with one half left, the last heart beats.
       const hit = i === this.heartHit && this.heartHitT > 0;
       const beat = p.hp === 1 && i === 0 && Math.floor(this.time.now / 300) % 3 === 0;
-      h.setY(8 - (hit && this.heartHitT > 0.35 ? 2 : 0) - (beat ? 1 : 0));
+      h.setY(HEART_Y - (hit && this.heartHitT > 0.35 ? 2 : 0) - (beat ? 1 : 0));
       if (hit && Math.floor(this.heartHitT * 16) % 2 === 0) this.whiteOut(h);
       else h.clearTint();
     });
@@ -6651,13 +6640,13 @@ export class GameScene extends Phaser.Scene {
       if (h.texture.key !== l.key) h.setTexture(l.key);
       if (l.key === 'turbo-hud') {
         h.setFrame(Math.floor(this.time.now / 90) % 2);
-        h.setY(8);
+        h.setY(HEART_Y);
       } else if (l.key === 'sobretension-hud') {
         h.setFrame(l.half ? 1 : 0);
-        h.setY(8 + (Math.floor(this.time.now / 60) % 9 === 0 ? 1 : 0));
+        h.setY(HEART_Y + (Math.floor(this.time.now / 60) % 9 === 0 ? 1 : 0));
       } else {
         h.setFrame(l.half ? 1 : 0);
-        h.setY(8 - (Math.floor(this.time.now / 400 + i) % 4 === 0 ? 1 : 0));
+        h.setY(HEART_Y - (Math.floor(this.time.now / 400 + i) % 4 === 0 ? 1 : 0));
       }
     });
     // In turbo, the toaster leaves sparks behind it now and then.
@@ -6705,9 +6694,9 @@ export class GameScene extends Phaser.Scene {
       const k = 1 - ws.reload / ws.def.reloadTime;
       const x = Math.round(p.x) - 9;
       const y = Math.round(p.y) - 46;
-      this.reloadBar.fillStyle(0x0e0c16, 1).fillRect(x - 1, y - 1, 20, 4);
-      this.reloadBar.fillStyle(0x3a3f5c, 1).fillRect(x, y, 18, 2);
-      this.reloadBar.fillStyle(0xf6c431, 1).fillRect(x, y, Math.round(18 * k), 2);
+      this.reloadBar.fillStyle(0x140f20, 1).fillRect(x - 1, y - 1, 20, 5);
+      this.reloadBar.fillStyle(0x3a4a80, 1).fillRect(x, y, 18, 3);
+      fillGauge(this.reloadBar, x, y, Math.round(18 * k), 3, GAUGE.amarillo);
     }
     if (this.hintT > 0) {
       this.hintT -= dt;

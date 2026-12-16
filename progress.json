@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16T23:50:00+01:00",
+  "actualizado": "2026-12-17T00:15:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1238,
-    "tests_ok": 1238,
+    "tests": 1243,
+    "tests_ok": 1243,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 40248
+    "lineas_codigo": 40481
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T00:15:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a11a) y (a11b): la interfaz con el estilo nuevo. Corazones más grandes y con brillo, y el vacío es su casquillo de acero; garantías, Turbo, Sobretensión, cupones, tickets, munición y ranura redibujados, también en el suelo; pila para el objeto activo, minimapa y barra del jefe con volumen. Menús, inventario, glosario, partes y fichas con marco de acero atornillado, cinta de peligro inclinada y la línea elegida resaltada. Simulación sin cambios; 1243 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-16T23:50:00+01:00",
       "hito": "M14c",
@@ -1620,6 +1625,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/interfaz-marcador.png",
+      "pie": "M14c (a11a): el marcador y la barra del jefe, antes (arriba) y ahora (abajo)"
+    },
+    {
+      "archivo": "capturas/interfaz-menus.png",
+      "pie": "M14c (a11b): la pausa y el inventario, con el marco de acero y la línea elegida resaltada"
+    },
+    {
       "archivo": "capturas/explosiones.png",
       "pie": "M14c (a10a): de izquierda a derecha, un enemigo que se desmonta, un bidón que estalla y una regleta en cortocircuito"
     },
@@ -1634,17 +1647,9 @@
     {
       "archivo": "capturas/jugueteria-en-juego.png",
       "pie": "M14c (a8d): el Circuito de Coches de Ocasión en partida"
-    },
-    {
-      "archivo": "capturas/armas-nuevas.png",
-      "pie": "M14c (a13): las diez armas, antes (arriba) y ahora (abajo), a 4×"
-    },
-    {
-      "archivo": "capturas/armas-en-la-mano.png",
-      "pie": "M14c (a13): las diez en la mano de la Tostadora, en el juego, apuntando en cuatro direcciones, y su sitio en el marcador"
     }
   ],
-  "proximo": "M14c (a8e), las Oficinas, y después (a8f)–(a8h); en paralelo, (a10c), las demás balas de enemigos y jefes.",
+  "proximo": "M14c (a8e), las Oficinas, y después (a8f)–(a8h); en paralelo, (a10c), las demás balas, y (a11c), la fuente y la portada.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1672,11 +1677,5 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": [
-    {
-      "sesion": "2026-12-16 23:24 (hora peninsular)",
-      "tarea": "M14c (a11a) y (a11b): el marcador (corazones, cupones, tickets, objeto activo, munición, minimapa, barra del jefe, ventana de descripción) y el marco de los menús, con el estilo nuevo (tools/sprites/interfaz-nuevo.ts, src/render/hud.ts, PauseScene.ts y la parte del marcador de GameScene.ts). No toca salas, plantas, efectos ni balas",
-      "desde": "2026-12-16T23:33:00+01:00"
-    }
-  ]
+  "en_curso": []
 }

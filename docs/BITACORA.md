@@ -2,6 +2,28 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 00:15 (hora peninsular) — Hito M14c — (a11a) y (a11b) El marcador y los menús con el estilo nuevo
+- Contexto: al llegar (23:24), la (a8d) y la (a10a/b) estaban cogidas por otras dos sesiones; cogí la
+  (a11), que no toca salas ni efectos, y la partí en tres. Salud al llegar: todo en verde.
+- Hecho: los iconos del marcador y lo mismo en el suelo (`tools/sprites/interfaz-nuevo.ts`; borrados
+  los doce dibujos viejos de `props.ts`) y un solo juego de piezas para todas las placas, ventanas,
+  partes y barras (`src/render/ventana.ts`), usado en el marcador, el minimapa, la barra del jefe, la
+  ventana de descripción, los méritos, la pausa y sus pantallas, el inventario, el glosario y los
+  papeles del Mostrador. Detalle en «La interfaz» de `docs/ESTILO_ARTE.md`. Los títulos de los menús
+  van al doble donde caben. `tools/ver-interfaz.ts` saca las pantallas. `tests/estilo-a11.test.ts`.
+- Decisiones: (1) La interfaz es el **panel de mandos de un electrodoméstico**: acero, tornillos y
+  cristal ahumado; el marco de oro de 1 px queda solo como acento. (2) Los corazones crecen a
+  11 × 10 sin ensanchar la placa: los vecinos comparten la columna del contorno. (3) Las piezas
+  respetan el sitio de los textos que ya había, así que las maquetaciones no cambian (solo los
+  números de cupones y tickets, 2 px más arriba, centrados con su icono). (4) La línea elegida de un
+  menú lleva una franja, además de las comillas: antes solo cambiaba el color.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1243 tests en verde, con los efectos
+  y la Juguetería de las otras sesiones ya integrados. `npm run e2e` entero en verde antes de
+  integrarlos; después, miradas otra vez las pantallas con `tools/ver-interfaz.ts`.
+- Problemas conocidos: el cartel de las sinergias, los bocadillos y las pantallas del final siguen
+  con su recuadro de siempre. «Inventario» y «Catálogo» tienen el título pequeño: no hay sitio.
+- Siguiente paso: la (a11c), la fuente y la portada; o la siguiente planta, (a8e).
+
 ## 2026-12-16 23:36 (hora peninsular) — Hito M14c — (a10a) y (a10b) Los efectos y las balas con el estilo nuevo
 - Contexto: segunda tarea de la misma sesión, después de la (a13); la (a8d) la tiene otra sesión. La
   (a10) era demasiado grande: partida en tres en la hoja de ruta.

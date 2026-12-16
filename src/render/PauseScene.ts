@@ -2,7 +2,7 @@
 // title screen (TitleScene, the same machinery with its own first screen). Options (effects
 // volume, full screen, camera shake), the controls, credits, a new unit and back to the title,
 // with the keyboard, the mouse or a pad.
-import { fontText, textWidth } from '../art/font.ts';
+import { FONT_LINE, fontText, textWidth } from '../art/font.ts';
 import { paintRoom } from '../art/room.ts';
 import { ROOMS } from '../data/rooms.ts';
 import { buildRoom } from '../sim/room.ts';
@@ -64,6 +64,7 @@ import { Menu, type MenuItem, type MenuResult } from './menu.ts';
 import { keyWords, saveSettings, settings } from './settings.ts';
 import { ACTIONS, copyKeymap, DEFAULT_KEYMAP, keyLabel, rebind, RESERVED_KEYS, type Action } from './keymap.ts';
 import { cardLayout, INVENTORY, inventoryCardAt } from './hud.ts';
+import { card, groove, panel, scrollBar, selected, UI, well } from './ventana.ts';
 import { addCanvasTexture, FONT } from './textures.ts';
 import type { GameScene } from './GameScene.ts';
 
@@ -72,9 +73,9 @@ declare const __VERSION__: string;
 const VIEW_W = 480;
 const VIEW_H = 270;
 const PANEL_W = 300;
-const GOLD = 0xf6c431;
-const CREAM = 0xd6cdb2;
-const GREY = 0x858ea8;
+const GOLD = UI.gold;
+const CREAM = UI.cream;
+const GREY = UI.grey;
 
 type Screen = 'main' | 'daily' | 'history' | 'glossary' | 'inventory' | 'options' | 'keys' | 'controls' | 'credits' | 'confirmNew' | 'confirmQuit';
 
@@ -468,6 +469,9 @@ export class PauseScene extends Phaser.Scene {
     const rows = this.screen === 'controls' ? controlsRows(keyWords()).length + 1 : this.screen === 'credits' ? CREDITS.length : history.length;
     let h = 44 + (sub ? 12 : 0) + (rows ? rows * 11 + 8 : 0) + this.menu.items.length * 13 + 18;
     let w = this.screen === 'controls' || this.screen === 'credits' || this.screen === 'history' || this.screen === 'daily' ? 360 : PANEL_W;
+    // The window's title, twice the size where there is room for it.
+    const titleScale = !titleMain && h + FONT_LINE <= VIEW_H - 16 && textWidth(titles[this.screen]) * 2 <= w - 24 ? 2 : 1;
+    if (titleScale > 1) h += FONT_LINE;
     let y0 = Math.round((VIEW_H - h) / 2) - 6;
     if (titleMain) {
       // The logo up top, the menu in a narrower panel under it, to the right of the toaster.
@@ -482,15 +486,11 @@ export class PauseScene extends Phaser.Scene {
     const tc = titleMain ? cx : mx;
     const g = this.add.graphics();
     this.objs.push(g);
-    g.fillStyle(0x0e0c16, 1).fillRect(x0 - 1, y0 - 1, w + 2, h + 2);
-    g.fillStyle(0x101420, 0.96).fillRect(x0, y0, w, h);
-    g.lineStyle(1, GOLD, 0.9).strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
-    // A strip of hazard tape along the top, like the walls of the warehouse.
-    for (let x = x0 + 1; x < x0 + w - 1; x++) g.fillStyle(Math.floor(x / 4) % 2 === 0 ? 0xb08a1c : 0x191622, 1).fillRect(x, y0 + 1, 1, 3);
+    panel(g, x0, y0, w, h);
     let y = y0 + 12;
     if (!titleMain) {
-      text(tc, y, titles[this.screen], GOLD);
-      y += 14;
+      text(tc, y, titles[this.screen], GOLD).setFontSize(8 * titleScale);
+      y += 4 + FONT_LINE * titleScale;
       if (sub) {
         text(tc, y, sub, GREY);
         y += 12;
@@ -528,6 +528,7 @@ export class PauseScene extends Phaser.Scene {
     }
     this.menu.items.forEach((it, i) => {
       const on = i === this.menu.index;
+      if (on) selected(g, x0 + 16, y - 2, w - 32, 13);
       const t = text(mx, y, (on ? '» ' : '') + Menu.text(it) + (on ? ' «' : ''), on ? GOLD : CREAM);
       t.setInteractive({ useHandCursor: true });
       t.on('pointerover', () => {
@@ -570,15 +571,12 @@ export class PauseScene extends Phaser.Scene {
     const big = settings().bigText;
     const g = this.add.graphics();
     this.objs.push(g);
-    g.fillStyle(0x0e0c16, 1).fillRect(x0 - 1, y0 - 1, W + 2, H + 2);
-    g.fillStyle(0x101420, 0.97).fillRect(x0, y0, W, H);
-    g.lineStyle(1, GOLD, 0.9).strokeRect(x0 + 0.5, y0 + 0.5, W - 1, H - 1);
-    for (let x = x0 + 1; x < x0 + W - 1; x++) g.fillStyle(Math.floor(x / 4) % 2 === 0 ? 0xb08a1c : 0x191622, 1).fillRect(x, y0 + 1, 1, 3);
+    panel(g, x0, y0, W, H);
     text(VIEW_W / 2, y0 + 9, INVENTORY_TITLE, GOLD, 0.5);
     text(VIEW_W / 2, y0 + 20, INVENTORY_SUB, GREY, 0.5);
     // A divider between the two columns.
     const rx = x0 + 232;
-    g.fillStyle(0x2c3048, 1).fillRect(rx - 8, y0 + 34, 1, H - 64);
+    groove(g, rx - 8, y0 + 34, H - 64, true);
 
     // Left: the numbers.
     const lx = x0 + 10;
@@ -618,7 +616,7 @@ export class PauseScene extends Phaser.Scene {
       const on = i === this.menu.index;
       const [kind, id] = it.id.split(':') as [string, string];
       const sprite = kind === 'item' ? ITEMS[id]?.sprite : kind === 'active' ? ACTIVE_ITEMS[id]?.sprite : undefined;
-      if (on) g.fillStyle(0x2c3048, 1).fillRect(rx - 3, ry - 1, W - (rx - x0) - 8, INVENTORY.rowH);
+      if (on) selected(g, rx - 3, ry - 1, W - (rx - x0) - 8, INVENTORY.rowH);
       if (sprite) this.objs.push(this.add.image(rx + 8, ry + 8, sprite).setOrigin(0.5, 0.5));
       const t = text(rx + 20, ry + 4, it.label + (kind === 'active' ? ` (${keyWords().use.own})` : ''), on ? GOLD : kind === 'syn' ? 0x69dbd8 : CREAM);
       t.setInteractive({ useHandCursor: true }).on('pointerover', () => {
@@ -636,9 +634,7 @@ export class PauseScene extends Phaser.Scene {
       const track = VISIBLE * INVENTORY.rowH;
       const thumb = Math.max(6, Math.round((track * VISIBLE) / things.length));
       const at = top + Math.round(((track - thumb) * first) / (things.length - VISIBLE));
-      const bx = x0 + W - 7;
-      g.fillStyle(0x2c3048, 1).fillRect(bx, top, 2, track);
-      g.fillStyle(GOLD, 0.9).fillRect(bx, at, 2, thumb);
+      scrollBar(g, x0 + W - 10, top, track, at, thumb);
     }
 
     // Under the list: the chosen one in full.
@@ -672,7 +668,7 @@ export class PauseScene extends Phaser.Scene {
       // Big: the list already says what kind of thing it is, so the window leaves that line out.
       if (big) this.paintBigCard(sprite, name, '', desc, lines, edge);
       else {
-        g.fillStyle(0x0e0c16, 0.8).fillRect(rx - 3, dy - 3, W - (rx - x0) - 8, H - (dy - y0) - 24);
+        well(g, rx - 3, dy - 3, W - (rx - x0) - 8, H - (dy - y0) - 24);
         const d = text(rx + 2, dy, desc, CREAM).setMaxWidth(W - (rx - x0) - 16);
         let ly = dy + Math.ceil(d.getTextBounds(true).global.height) + 4;
         for (const l of lines) {
@@ -687,7 +683,7 @@ export class PauseScene extends Phaser.Scene {
     const on = this.menu.index === back;
     const b = text(VIEW_W / 2, y0 + H - 26, (on ? '» ' : '') + PAUSE_MENU.back + (on ? ' «' : ''), on ? GOLD : CREAM, 0.5);
     b.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.back());
-    text(VIEW_W / 2, y0 + H - 13, MENU_HINT, GREY, 0.5);
+    text(VIEW_W / 2, y0 + H - 14, MENU_HINT, GREY, 0.5);
   }
 
   /**
@@ -699,10 +695,8 @@ export class PauseScene extends Phaser.Scene {
     const { x, y } = inventoryCardAt(L.w, L.h);
     const g = this.add.graphics();
     this.objs.push(g);
-    g.fillStyle(0x0e0c16, 1).fillRect(x - 1, y - 1, L.w + 2, L.h + 2);
-    g.fillStyle(0x101420, 1).fillRect(x, y, L.w, L.h);
-    g.lineStyle(1, edge, 0.9).strokeRect(x + 0.5, y + 0.5, L.w - 1, L.h - 1);
-    g.fillStyle(0x0e0c16, 0.8).fillRect(x + L.well.x, y + L.well.y, L.well.w, L.well.h);
+    card(g, x, y, L.w, L.h, edge, 1);
+    well(g, x + L.well.x, y + L.well.y, L.well.w, L.well.h);
     if (sprite) this.objs.push(this.add.image(x + L.icon.x, y + L.icon.y, sprite).setOrigin(0.5, 0.5).setScale(2));
     const put = (t: { text: string; x: number; y: number }, tint: number): void => {
       this.objs.push(this.add.bitmapText(x + t.x, y + t.y, FONT, t.text, L.size).setTint(tint));

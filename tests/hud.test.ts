@@ -45,7 +45,7 @@ test('ninguna parte del HUD pisa a otra, y todo cabe en la pantalla', () => {
         assert.ok(!overlaps(live[i]![1], live[j]![1]), `${live[i]![0]} pisa ${live[j]![0]} con ${what}`);
       }
     }
-    for (const h of l.hearts) assert.ok(inside({ ...h, w: 9, h: 8 }, l.status), `un corazón fuera de su placa con ${what}`);
+    for (const h of l.hearts) assert.ok(inside({ ...h, w: 11, h: 10 }, l.status), `un corazón fuera de su placa con ${what}`);
     assert.ok(inside({ ...l.ticketText, w: textWidth(String(s.tickets)), h: 7 }, l.status));
     assert.ok(l.ticket.x >= l.couponText.x + textWidth(String(s.coupons)) + 4, 'el ticket no pisa los cupones');
     for (const p of l.pips) assert.ok(inside({ ...p, w: 3, h: 6 }, l.weapon), `munición fuera de su placa con ${what}`);

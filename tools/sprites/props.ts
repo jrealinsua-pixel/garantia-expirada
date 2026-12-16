@@ -1,6 +1,6 @@
 // Props, bullets, effects and HUD pieces. Props and bullets are ports of tools/referencia/build2.py.
 import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
-import { BLUE, BROWN, BURNT, CARD, CREAM, DSTEEL, FRT, GLOVE, GLOW, GLOW2, GREEN, ICE, K, RED, RUSTR, STEEL, TOASTC, WHITE, YEL } from '../../src/art/lib.ts';
+import { BLUE, BROWN, BURNT, CARD, CREAM, DSTEEL, FRT, GLOVE, GLOW2, GREEN, ICE, K, RED, RUSTR, STEEL, TOASTC, WHITE, YEL } from '../../src/art/lib.ts';
 import { stencil, stencilWidth } from '../../src/art/warehouse.ts';
 import { GLYPHS, textWidth } from '../../src/art/font.ts';
 import { box, cube, ellipse, hand, OFFICE, outline, ramp, type Ramp } from '../../src/art/lib.ts';
@@ -495,41 +495,6 @@ export function makeCrosshair(): Canvas {
   return outline(cv);
 }
 
-/** Hearts: full, half, empty. 3 frames of 9x8 (heart pattern from the reference HUD plus outline). */
-export function makeHearts(): Canvas {
-  const sheet = new Canvas(27, 8);
-  const pat = ['.11.11.', '1221111', '1111111', '.11111.', '..111..', '...1...'];
-  for (let k = 0; k < 3; k++) {
-    const cv = new Canvas(9, 8);
-    pat.forEach((row, j) =>
-      [...row].forEach((ch, i) => {
-        if (ch === '.') return;
-        const empty = k === 2 || (k === 1 && i >= 4);
-        const c1 = empty ? hx('#3a3f5c') : RED[1]!;
-        const c2 = empty ? hx('#4c5374') : WHITE;
-        cv.set(i + 1, j + 1, ch === '1' ? c1 : c2);
-      }),
-    );
-    sheet.blit(outline(cv), k * 9, 0);
-  }
-  return sheet;
-}
-
-/** Ammo pip for the HUD: full and spent, 2 frames of 4x6. */
-export function makeAmmoPip(): Canvas {
-  const sheet = new Canvas(8, 6);
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(4, 6);
-    if (k === 0) {
-      cv.rect(1, 1, 2, 4, GLOW);
-      cv.set(1, 1, YEL[0]!);
-      cv.rect(1, 4, 2, 1, GLOW2);
-    } else cv.rect(1, 1, 2, 4, hx('#3a3f5c'));
-    sheet.blit(outline(cv), k * 4, 0);
-  }
-  return sheet;
-}
-
 /** Shop mannequin used as training dummy. Original design, same rules as the approved cast. */
 export function makeManiqui(): Canvas {
   const cv = new Canvas(32, 40);
@@ -777,33 +742,6 @@ export function makeVignette(w = 480, h = 270, strength = 0.5): Canvas {
   return cv;
 }
 
-/**
- * Discount coupon (the currency): a yellow ticket with a perforated stub and a red «%».
- * 2 frames of 12x9: plain and with a glint, so the ones on the floor catch the eye.
- */
-export function makeCoupon(): Canvas {
-  const sheet = new Canvas(24, 9);
-  const pct = ['X.X', '..X', '.X.', 'X..', 'X.X'];
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(12, 9);
-    cv.rect(1, 1, 10, 7, YEL[1]!);
-    cv.rect(1, 1, 10, 1, YEL[0]!);
-    cv.rect(1, 7, 10, 1, YEL[2]!);
-    cv.rect(1, 2, 1, 5, YEL[2]!);
-    // Perforation between the stub and the body.
-    for (const y of [2, 4, 6]) cv.set(3, y, YEL[3]!);
-    pct.forEach((row, j) => [...row].forEach((ch, i) => ch === 'X' && cv.set(6 + i, 2 + j, RED[2]!)));
-    // Notches cut in both edges.
-    cv.put(1, 4, [0, 0, 0, 0]);
-    cv.put(10, 4, [0, 0, 0, 0]);
-    if (k === 1) {
-      for (const [x, y] of [[4, 2], [5, 2], [4, 3], [9, 5], [9, 6], [8, 6]] as const) cv.set(x, y, WHITE);
-    }
-    sheet.blit(outline(cv), k * 12, 0);
-  }
-  return sheet;
-}
-
 /** Scrap an enemy leaves when it comes apart: screw, nut, spring and a bent plate. 4 frames of 6x6. */
 export function makeScrap(): Canvas {
   const sheet = new Canvas(24, 6);
@@ -824,18 +762,6 @@ export function makeScrap(): Canvas {
     sheet.blit(outline(cv), k * 6, 0);
   });
   return sheet;
-}
-
-/** HUD slot for the active item: a dark recessed square with a bevel. 20x20. */
-export function makeSlot(): Canvas {
-  const cv = new Canvas(20, 20);
-  cv.rect(1, 1, 18, 18, hx('#3a3f5c'));
-  cv.rect(2, 2, 16, 16, hx('#1c1f36'));
-  cv.rect(1, 1, 18, 1, hx('#5a627c'));
-  cv.rect(1, 1, 1, 18, hx('#5a627c'));
-  // Corner screws.
-  for (const [x, y] of [[2, 2], [17, 2], [2, 17], [17, 17]] as const) cv.set(x, y, STEEL[2]!);
-  return outline(cv);
 }
 
 /**
@@ -1199,171 +1125,6 @@ export function makeServiceLift(): Canvas {
   return out;
 }
 
-/**
- * A spare heart lying on the floor (a boss's reward): a red heart with a highlight and a little
- * «original part» tag, 13 × 12. Two frames: the second catches the light.
- */
-export function makeSpareHeart(): Canvas {
-  const out = new Canvas(26, 12);
-  const pat = ['.111.111.', '122111111', '121111111', '111111113', '.1111113.', '..11113..', '...113...', '....3....'];
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(13, 12);
-    pat.forEach((row, j) =>
-      [...row].forEach((ch, i) => {
-        if (ch === '.') return;
-        cv.set(i + 1, j + 1, ch === '1' ? RED[1]! : ch === '2' ? (k === 1 ? WHITE : RED[0]!) : RED[2]!);
-      }),
-    );
-    // The tag on a string: a tiny cream label hanging off the right lobe.
-    cv.set(9, 2, CREAM[2]!);
-    cv.rect(10, 3, 2, 3, CREAM[1]!);
-    cv.set(10, 3, CREAM[0]!);
-    cv.set(11, 5, CREAM[2]!);
-    out.blit(outline(cv), k * 13, 0);
-  }
-  return out;
-}
-
-/**
- * The Garantía Provisional (M9b 12a), the toaster's temporary shield: a heart cut out of a
- * warranty slip, cream paper with a blue rubber stamp and a folded corner. In the HUD, after the
- * hearts: 2 frames of 9x8, whole and half (only the left half: what is left of it after a hit).
- */
-export function makeShieldHearts(): Canvas {
-  const sheet = new Canvas(18, 8);
-  const pat = ['.11.13.', '1111133', '1122111', '.12211.', '..111..', '...1...'];
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(9, 8);
-    pat.forEach((row, j) =>
-      [...row].forEach((ch, i) => {
-        if (ch === '.' || (k === 1 && i >= 4)) return;
-        // 1 paper, 2 the stamp, 3 the folded corner (its back, darker).
-        cv.set(i + 1, j + 1, ch === '1' ? CREAM[0]! : ch === '2' ? BLUE[1]! : CREAM[2]!);
-      }),
-    );
-    // The paper's shadow edge, so it does not read as a white blob.
-    if (k === 0) cv.set(5, 5, CREAM[1]!);
-    cv.set(2, 4, CREAM[1]!);
-    sheet.blit(outline(cv), k * 9, 0);
-  }
-  return sheet;
-}
-
-/**
- * The Garantía Provisional lying on the floor: the paper heart, a blue stamp across it, the corner
- * folded and a red «30 días» strip at the bottom, 13 × 12. Two frames: the second catches the light.
- */
-export function makeShieldPickup(): Canvas {
-  const out = new Canvas(26, 12);
-  const pat = ['.111.1133', '111111133', '111111111', '111111114', '.1111114.', '..11114..', '...114...', '....4....'];
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(13, 12);
-    pat.forEach((row, j) =>
-      [...row].forEach((ch, i) => {
-        if (ch === '.') return;
-        cv.set(i + 1, j + 1, ch === '1' ? CREAM[0]! : ch === '3' ? CREAM[2]! : CREAM[1]!);
-      }),
-    );
-    // The rubber stamp: a blue ring slightly askew, with a dot in the middle.
-    for (const [x, y] of [[3, 3], [4, 2], [5, 2], [6, 3], [6, 4], [5, 5], [4, 5], [3, 4]] as const) cv.set(x, y, BLUE[1]!);
-    cv.set(4, 3, BLUE[2]!);
-    cv.set(5, 4, BLUE[0]!);
-    // Lines of small print and the red validity strip.
-    cv.rect(3, 7, 3, 1, CREAM[2]!);
-    cv.rect(5, 6, 2, 1, RED[1]!);
-    cv.set(7, 6, RED[2]!);
-    if (k === 1) {
-      cv.set(2, 2, WHITE);
-      cv.set(3, 2, WHITE);
-    }
-    out.blit(outline(cv), k * 13, 0);
-  }
-  return out;
-}
-
-/** A heart pattern drawn into `cv` at (ox, oy): 1 body, 2 highlight, 3 shade (as makeSpareHeart). */
-function heartInto(cv: Canvas, ox: number, oy: number, pat: readonly string[], col: (ch: string) => RGBA | null): void {
-  pat.forEach((row, j) =>
-    [...row].forEach((ch, i) => {
-      if (ch === '.') return;
-      const c = col(ch);
-      if (c) cv.set(ox + i, oy + j, c);
-    }),
-  );
-}
-
-const BIG_HEART = ['.111.111.', '122111111', '121111111', '111111113', '.1111113.', '..11113..', '...113...', '....3....'];
-const SMALL_HEART = ['.11.11.', '1211111', '1111113', '.11113.', '..113..', '...3...'];
-
-/**
- * The Corazón Modo Turbo (M9b 12b) on the floor: a red heart with a yellow racing stripe across it
- * and a flame coming out behind, like the turbo button on a hairdryer, 13 × 12. Two frames: the
- * flame flickers and the heart catches the light.
- */
-export function makeTurboHeart(): Canvas {
-  const out = new Canvas(26, 12);
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(13, 12);
-    heartInto(cv, 3, 1, BIG_HEART, (ch) => (ch === '1' ? RED[1]! : ch === '2' ? (k === 1 ? WHITE : RED[0]!) : RED[2]!));
-    // The racing stripe: light on top, darker under it, across the middle.
-    for (let x = 3; x <= 11; x++) if (cv.get(x, 4)[3]) cv.set(x, 4, YEL[0]!);
-    for (let x = 4; x <= 10; x++) if (cv.get(x, 5)[3]) cv.set(x, 5, YEL[1]!);
-    // The exhaust flame on the left, longer in the second frame.
-    const flame: [number, number, RGBA][] = k === 0
-      ? [[2, 4, YEL[0]!], [2, 5, GLOW], [1, 5, RED[0]!]]
-      : [[2, 4, YEL[0]!], [1, 4, GLOW], [2, 5, GLOW], [1, 5, YEL[1]!], [0, 5, RED[0]!]];
-    for (const [x, y, c] of flame) cv.set(x, y, c);
-    out.blit(outline(cv), k * 13, 0);
-  }
-  return out;
-}
-
-/**
- * The Corazón de Sobretensión (M9b 12b) on the floor: a yellow heart with a dark lightning bolt
- * through it, like a high-voltage sign, 13 × 12. Two frames: in the second, cyan sparks jump off it.
- */
-export function makeSurgeHeart(): Canvas {
-  const out = new Canvas(26, 12);
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(13, 12);
-    heartInto(cv, 2, 1, BIG_HEART, (ch) => (ch === '1' ? YEL[1]! : ch === '2' ? YEL[0]! : YEL[2]!));
-    // The bolt: a zigzag from the top right lobe down to the tip.
-    for (const [x, y] of [[7, 2], [8, 2], [6, 3], [7, 3], [5, 4], [6, 4], [7, 4], [8, 4], [7, 5], [6, 6]] as const) cv.set(x, y, OFFICE[1]!);
-    if (k === 1) {
-      for (const [x, y] of [[1, 2], [11, 1], [12, 5], [0, 6]] as const) cv.set(x, y, ICE[1]!);
-      cv.set(3, 2, WHITE);
-    }
-    out.blit(outline(cv), k * 13, 0);
-  }
-  return out;
-}
-
-/** The Corazón Modo Turbo in the HUD: 2 frames of 9 × 8, the stripe flickering (it is not lost by halves). */
-export function makeTurboHud(): Canvas {
-  const sheet = new Canvas(18, 8);
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(9, 8);
-    heartInto(cv, 1, 1, SMALL_HEART, (ch) => (ch === '1' ? RED[1]! : ch === '2' ? RED[0]! : RED[2]!));
-    for (let x = 1; x <= 7; x++) if (cv.get(x, 3)[3]) cv.set(x, 3, k === 0 ? YEL[0]! : GLOW);
-    sheet.blit(outline(cv), k * 9, 0);
-  }
-  return sheet;
-}
-
-/** The Corazón de Sobretensión in the HUD: 2 frames of 9 × 8, whole and half (the left half). */
-export function makeSurgeHud(): Canvas {
-  const sheet = new Canvas(18, 8);
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(9, 8);
-    // The half one keeps the left half only (what is left after a hit).
-    const pat = k === 0 ? SMALL_HEART : SMALL_HEART.map((r) => r.slice(0, 4));
-    heartInto(cv, 1, 1, pat, (ch) => (ch === '1' ? YEL[1]! : ch === '2' ? YEL[0]! : YEL[2]!));
-    for (const [x, y] of [[5, 2], [4, 3], [5, 3], [4, 4]] as const) if (k === 0 || x < 5) cv.set(x, y, OFFICE[1]!);
-    sheet.blit(outline(cv), k * 9, 0);
-  }
-  return sheet;
-}
-
 // ---------- Weapons found on the floor (M5) ----------
 
 // ---------- Chests and tickets (M5) ----------
@@ -1420,26 +1181,6 @@ export function makeChest(premium = false): Canvas {
     cv.set(21, 16, DSTEEL[2]!);
     if (!premium) cv.set(2, 14, RUSTR[1]!);
     sheet.blit(outline(cv), k * 26, 0);
-  }
-  return sheet;
-}
-
-/** A purchase ticket lying on the floor, 2 frames of 9x11 (the second glints). Also the HUD icon. */
-export function makeTicket(): Canvas {
-  const sheet = new Canvas(18, 11);
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(9, 11);
-    cv.rect(1, 1, 7, 9, WHITE);
-    cv.rect(1, 1, 1, 9, CREAM[1]!);
-    cv.rect(2, 2, 5, 1, K);
-    cv.rect(2, 4, 4, 1, DSTEEL[0]!);
-    cv.rect(2, 6, 5, 1, DSTEEL[0]!);
-    cv.rect(2, 8, 5, 1, RED[1]!);
-    // Torn zigzag foot.
-    cv.put(2, 9, [0, 0, 0, 0]);
-    cv.put(5, 9, [0, 0, 0, 0]);
-    if (k === 1) for (const [x, y] of [[6, 1], [7, 2], [7, 3]] as const) cv.set(x, y, YEL[0]!);
-    sheet.blit(outline(cv), k * 9, 0);
   }
   return sheet;
 }

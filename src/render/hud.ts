@@ -85,6 +85,9 @@ export interface HudLayout {
 }
 
 const PAD = 3;
+/** Where the first heart goes (11 × 10 px, outline included; neighbours share an outline column). */
+export const HEART_X = 7;
+export const HEART_Y = 7;
 const HEART_STEP = 10;
 const ITEM_STEP = 17;
 const ITEM_ROW = 18;
@@ -95,15 +98,15 @@ const MARGIN = 4;
 /** Places everything on the HUD for `s`. */
 export function hudLayout(s: HudState): HudLayout {
   // Top left.
-  const hearts = Array.from({ length: s.hearts }, (_, i) => ({ x: 8 + i * HEART_STEP, y: 8 }));
+  const hearts = Array.from({ length: s.hearts }, (_, i) => ({ x: HEART_X + i * HEART_STEP, y: HEART_Y }));
   const nShields = s.shields ?? 0;
   // A little gap between the real hearts and the ones on loan.
-  const shields = Array.from({ length: nShields }, (_, i) => ({ x: 8 + s.hearts * HEART_STEP + 2 + i * HEART_STEP, y: 8 }));
+  const shields = Array.from({ length: nShields }, (_, i) => ({ x: HEART_X + s.hearts * HEART_STEP + 2 + i * HEART_STEP, y: HEART_Y }));
   const coupon = { x: 7, y: 19 };
-  const couponText = { x: 21, y: 20 };
+  const couponText = { x: 21, y: 18 };
   const ticket = { x: Math.max(44, couponText.x + textWidth(String(s.coupons)) + 8), y: 18 };
-  const ticketText = { x: ticket.x + 12, y: 20 };
-  const right = Math.max(8 + s.hearts * HEART_STEP - 2 + (nShields ? nShields * HEART_STEP + 2 : 0), ticketText.x + textWidth(String(s.tickets)), s.hasActive ? 33 : 0);
+  const ticketText = { x: ticket.x + 12, y: 18 };
+  const right = Math.max(HEART_X + s.hearts * HEART_STEP + 1 + (nShields ? nShields * HEART_STEP + 2 : 0), ticketText.x + textWidth(String(s.tickets)), s.hasActive ? 34 : 0);
   const status = { x: PAD, y: PAD, w: right + 3 - PAD, h: (s.hasActive ? 55 : 30) - PAD };
   const active = s.hasActive ? { x: 7, y: 31 } : null;
 

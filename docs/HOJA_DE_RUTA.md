@@ -1047,9 +1047,13 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
 - [ ] (a11) Interfaz: corazones, marcador, minimapa, menús, ventanas, con la fuente «Letra
   Pequeña» revisada.
   Partida el 2026-12-16 en tres:
-  - [ ] (a11a) El marcador: corazones (normales, garantías, Turbo, Sobretensión), cupones, tickets,
+  - [x] (a11a) El marcador: corazones (normales, garantías, Turbo, Sobretensión), cupones, tickets,
     ranura del objeto activo, munición, minimapa, barra del jefe y ventana de descripción.
-  - [ ] (a11b) Menús y ventanas: pausa, opciones, inventario, glosario, formulario de fin de partida.
+    Hecho el 2026-12-16: los iconos en `tools/sprites/interfaz-nuevo.ts` (corazones de 11 × 10, y
+    los mismos en el suelo) y las placas en `src/render/ventana.ts`; `tests/estilo-a11.test.ts`.
+  - [x] (a11b) Menús y ventanas: pausa, opciones, inventario, glosario, formulario de fin de partida.
+    Hecho el 2026-12-16 con las mismas piezas de `src/render/ventana.ts`; `tools/ver-interfaz.ts`
+    saca todas las pantallas para mirarlas.
   - [ ] (a11c) La fuente «Letra Pequeña» revisada y la portada.
 - [ ] (a12) Luz y ambiente: sombra bajo cada personaje, luces de color por planta, viñeta, y
   una pasada de capturas comparando antes y después en el panel.

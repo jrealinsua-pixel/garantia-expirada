@@ -1135,8 +1135,8 @@
   },
   "corazones": {
     "file": "corazones.png",
-    "frameW": 9,
-    "frameH": 8,
+    "frameW": 11,
+    "frameH": 10,
     "frames": 3
   },
   "municion": {
@@ -1309,8 +1309,8 @@
   },
   "garantias-hud": {
     "file": "garantias-hud.png",
-    "frameW": 9,
-    "frameH": 8,
+    "frameW": 11,
+    "frameH": 10,
     "frames": 2
   },
   "corazon-turbo": {
@@ -1327,14 +1327,14 @@
   },
   "turbo-hud": {
     "file": "turbo-hud.png",
-    "frameW": 9,
-    "frameH": 8,
+    "frameW": 11,
+    "frameH": 10,
     "frames": 2
   },
   "sobretension-hud": {
     "file": "sobretension-hud.png",
-    "frameW": 9,
-    "frameH": 8,
+    "frameW": 11,
+    "frameH": 10,
     "frames": 2
   },
   "cofre": {

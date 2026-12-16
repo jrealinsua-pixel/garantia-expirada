@@ -10,6 +10,7 @@ import { GUNS } from './armas-nuevo.ts';
 import * as BL from './balas-nuevo.ts';
 import * as FX from './efectos-nuevo.ts';
 import { ITEM_GRIDS, makeItem } from './items.ts';
+import * as UI from './interfaz-nuevo.ts';
 import * as P from './props.ts';
 import * as LV from './lavadora.ts';
 import * as NB from './nube.ts';
@@ -332,12 +333,12 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     chispas: { canvas: P.makeSparks(), frameW: 2, frameH: 2 },
     polvo: { canvas: FX.makeDust(), frameW: FX.DUST_SIZE, frameH: FX.DUST_SIZE },
     mira: one(P.makeCrosshair()),
-    corazones: { canvas: P.makeHearts(), frameW: 9, frameH: 8 },
-    municion: { canvas: P.makeAmmoPip(), frameW: 4, frameH: 6 },
+    corazones: { canvas: UI.makeHearts(), frameW: UI.HEART_W, frameH: UI.HEART_H },
+    municion: { canvas: UI.makeAmmoPip(), frameW: 4, frameH: 6 },
     vineta: one(P.makeVignette()),
-    cupon: { canvas: P.makeCoupon(), frameW: 12, frameH: 9 },
+    cupon: { canvas: UI.makeCoupon(), frameW: 12, frameH: 9 },
     chatarra: { canvas: P.makeScrap(), frameW: 6, frameH: 6 },
-    ranura: one(P.makeSlot()),
+    ranura: one(UI.makeSlot()),
     despiece: { canvas: P.makeToasterBits(), frameW: 8, frameH: 8 },
     // Door shutters: in the back wall (north), the front wall (south) and the side walls.
     'persiana-n': { canvas: P.makeShutterFrames(48, 33), frameW: 48, frameH: 33 },
@@ -360,16 +361,16 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'persiana-v-6': { canvas: P.makeShutterFrames(24, 48, 6), frameW: 24, frameH: 48 },
     montacargas: { canvas: P.makeGoodsLift(), frameW: 44, frameH: 34 },
     'montacargas-servicio': { canvas: P.makeServiceLift(), frameW: 44, frameH: 44 },
-    'corazon-suelo': { canvas: P.makeSpareHeart(), frameW: 13, frameH: 12 },
-    'garantia-provisional': { canvas: P.makeShieldPickup(), frameW: 13, frameH: 12 },
-    'garantias-hud': { canvas: P.makeShieldHearts(), frameW: 9, frameH: 8 },
-    'corazon-turbo': { canvas: P.makeTurboHeart(), frameW: 13, frameH: 12 },
-    'corazon-sobretension': { canvas: P.makeSurgeHeart(), frameW: 13, frameH: 12 },
-    'turbo-hud': { canvas: P.makeTurboHud(), frameW: 9, frameH: 8 },
-    'sobretension-hud': { canvas: P.makeSurgeHud(), frameW: 9, frameH: 8 },
+    'corazon-suelo': { canvas: UI.makeSpareHeart(), frameW: 13, frameH: 12 },
+    'garantia-provisional': { canvas: UI.makeShieldPickup(), frameW: 13, frameH: 12 },
+    'garantias-hud': { canvas: UI.makeShieldHearts(), frameW: UI.HEART_W, frameH: UI.HEART_H },
+    'corazon-turbo': { canvas: UI.makeTurboHeart(), frameW: 13, frameH: 12 },
+    'corazon-sobretension': { canvas: UI.makeSurgeHeart(), frameW: 13, frameH: 12 },
+    'turbo-hud': { canvas: UI.makeTurboHud(), frameW: UI.HEART_W, frameH: UI.HEART_H },
+    'sobretension-hud': { canvas: UI.makeSurgeHud(), frameW: UI.HEART_W, frameH: UI.HEART_H },
     cofre: { canvas: P.makeChest(), frameW: 26, frameH: 24 },
     'cofre-premium': { canvas: P.makeChest(true), frameW: 26, frameH: 24 },
-    ticket: { canvas: P.makeTicket(), frameW: 9, frameH: 11 },
+    ticket: { canvas: UI.makeTicket(), frameW: 9, frameH: 11 },
     rasca: { canvas: P.makeScratchCard(), frameW: 11, frameH: 13 },
     documento: one(P.makeStoryDoc()),
     autocobro: { canvas: P.makeSelfCheckout(), frameW: 30, frameH: 36 },
