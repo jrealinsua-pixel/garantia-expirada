@@ -21,7 +21,7 @@ const BODY: Record<string, string> = {
   N: '#..#/##.#/#.##/#..#/#..#',
   O: '.#./#.#/#.#/#.#/.#.',
   P: '##./#.#/##./#../#..',
-  Q: '.#./#.#/#.#/#.#/.##',
+  Q: '.#./#.#/#.#/#.#/.#.',
   R: '##./#.#/##./#.#/#.#',
   S: '.##/#../.#./..#/##.',
   T: '###/.#./.#./.#./.#.',
@@ -70,7 +70,7 @@ const ACCENT: Record<string, [string, string]> = {
   Í: ['I', '..#/.#.'],
   Ó: ['O', '..#/.#.'],
   Ú: ['U', '..#/.#.'],
-  Ü: ['U', '.../#.#'],
+  Ü: ['U', '#.#/...'],
   Ñ: ['N', '.#.#/#.#.'],
 };
 
@@ -97,6 +97,8 @@ function glyph(ch: string): Glyph | null {
     body = ch === ',' ? '././././#' : './#/././#';
     bottom = '#';
   }
+  // Its tail hangs below the line: inside the letter it was an O.
+  if (ch === 'Q') bottom = '.##';
   if (!body) return null;
   const b = body.split('/');
   const w = Math.max(...b.map((r) => r.length), ...top.map((r) => r.length));
@@ -176,4 +178,79 @@ export function wrapLines(s: string, maxW: number, scale = 1): string[] {
     out.push(line);
   }
   return out;
+}
+
+/** A drawing in black and white: `true` where there is ink. */
+export type Mask = boolean[][];
+
+/**
+ * Twice the size without the stairs (the EPX rule): a corner pixel takes its two neighbours'
+ * colour when they agree, so diagonals come out slanted and letters round, all on the grid.
+ */
+export function epx(m: Mask): Mask {
+  const h = m.length;
+  const w = m[0]?.length ?? 0;
+  const at = (x: number, y: number): boolean => m[y]?.[x] ?? false;
+  const out: Mask = Array.from({ length: h * 2 }, () => new Array<boolean>(w * 2).fill(false));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = at(x, y);
+      const [a, b, c, d] = [at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)];
+      out[y * 2]![x * 2] = c === a && c !== d && a !== b ? a : p;
+      out[y * 2]![x * 2 + 1] = a === b && a !== c && b !== d ? b : p;
+      out[y * 2 + 1]![x * 2] = d === c && d !== b && c !== a ? c : p;
+      out[y * 2 + 1]![x * 2 + 1] = b === d && b !== a && d !== c ? d : p;
+    }
+  }
+  return out;
+}
+
+/**
+ * Twice the size, joining the diagonals but keeping every square corner: without those, a D was
+ * an O and a U was a V.
+ */
+export const smooth = (m: Mask): Mask => {
+  const full = twice(m);
+  return epx(m).map((r, y) => r.map((p, x) => p || full[y]![x]!));
+};
+
+/** Twice the size, square by square. */
+const twice = (m: Mask): Mask => m.flatMap((r) => [0, 1].map(() => r.flatMap((p) => [p, p])));
+
+/** The ink of one glyph, with `pad` empty px round it. */
+export function glyphMask(g: Glyph, pad = 0): Mask {
+  const blank = (n: number): boolean[] => new Array<boolean>(n).fill(false);
+  const rows = g.rows.map((r) => [...blank(pad), ...[...r].map((p) => p === '#'), ...blank(pad)]);
+  return [...Array.from({ length: pad }, () => blank(g.w + pad * 2)), ...rows, ...Array.from({ length: pad }, () => blank(g.w + pad * 2))];
+}
+
+/**
+ * The big face («Texto grande», the titles): the same letters at exactly twice the size, so every
+ * layout measured with `textWidth(...) * 2` still holds, but smoothed (`smooth`), with the lower
+ * half a tone darker and a fine outline that is thicker underneath. White, to be tinted.
+ */
+export function buildBigFontAtlas(line: RGBA = K): { canvas: Canvas; cells: Map<string, { x: number; w: number }> } {
+  const cells = new Map<string, { x: number; w: number }>();
+  let total = 0;
+  for (const [ch, g] of GLYPHS) {
+    cells.set(ch, { x: total, w: (g.w + 2) * 2 });
+    total += (g.w + 2) * 2;
+  }
+  const H = (FONT_H + 2) * 2;
+  const cv = new Canvas(total, H);
+  const low: RGBA = [228, 222, 234, 255];
+  for (const [ch, g] of GLYPHS) {
+    // A plus sign, smoothed, is a diamond: that one just grows.
+    const m = ch === '+' ? twice(glyphMask(g, 1)) : smooth(glyphMask(g, 1));
+    const { x: cx, w } = cells.get(ch)!;
+    const at = (x: number, y: number): boolean => m[y]?.[x] ?? false;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < w; x++) {
+        // The caps go from row 6 to row 15: the light stops a bit over the middle.
+        if (at(x, y)) cv.put(cx + x, y, y >= 11 ? low : WHITE);
+        else if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1) || at(x, y - 2) || at(x - 1, y - 1) || at(x + 1, y - 1)) cv.put(cx + x, y, line);
+      }
+    }
+  }
+  return { canvas: cv, cells };
 }

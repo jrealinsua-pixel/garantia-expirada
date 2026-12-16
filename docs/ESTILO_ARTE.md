@@ -478,6 +478,14 @@ estas piezas, que solo necesitan `fillStyle` y `fillRect` y se prueban sin naveg
   amarilla inclinada. Sobretensión: rayo de 1 px marrón (ancho y oscuro parecía un corazón roto).
   En el suelo son los mismos con su extra: etiqueta de recambio, llama, chispas.
 
+- **La letra grande** (`FONT_BIG`, «Texto grande», títulos y sellos): las mismas letras a 16 px con las
+  diagonales unidas (`smooth`), un tono más oscuras de la mitad para abajo y contorno fino. Las esquinas
+  rectas se respetan: redondeándolas, la D era una O y la U una V. Mide justo el doble que la pequeña, así
+  que las maquetaciones valen. La cara se elige con `face(tamaño)` o `sized(texto, tamaño)`, nunca
+  escalando la pequeña.
+- **El logotipo** (`src/art/logo.ts`): rótulo de tienda esmaltado, oro con canto rojo y contorno de tinta;
+  a la última A se le ha soltado un tornillo.
+
 ## Lo que el humano pidió expresamente
 
 - Pixel art al estilo de Enter the Gungeon y The Binding of Isaac: cabeza grande, cuerpo

@@ -2,6 +2,24 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 00:50 (hora peninsular) — Hito M14c — (a11c) La letra grande y la portada
+- Contexto: segunda tarea de la misma sesión, después de la (a11a) y la (a11b).
+- Hecho: M14c (a11c). La letra de 16 px («Texto grande», títulos, nombres de jefe, sellos) tiene dibujo
+  propio (`buildBigFontAtlas` en `src/art/font.ts`) en vez de ser la pequeña a cuadros; el logotipo de
+  la portada, un rótulo esmaltado con la última letra descolgada (`src/art/logo.ts`); la Q lleva el rabo
+  por debajo (era una O) y la Ü tiene puntos; el cartel de las sinergias, con el marco nuevo.
+  `tests/estilo-a11c.test.ts` (4 tests). Con esto, **la (a11) queda terminada** (M14c, 9 de 13).
+- Decisiones: (1) La letra grande mide exactamente el doble, así que no cambia ninguna maquetación.
+  (2) El suavizado solo añade píxeles en las diagonales; el normal (EPX) quitaba esquinas y confundía D
+  con O y U con V. (3) El «+» no se suaviza: salía un rombo. (4) La letra pequeña, de 5 px de alto, se
+  queda como está salvo la Q y la Ü: a ese tamaño no hay sitio para más.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1247 tests en verde; `npm run e2e`
+  entero en verde (miradas la portada, los carteles de jefe, los sellos, y los partes, la tienda y el
+  tablón con texto grande).
+- Problemas conocidos: los bocadillos de la caja y las pantallas del final siguen con su recuadro de
+  siempre; el 2 y la Z se parecen en la letra grande (en contexto se leen).
+- Siguiente paso: la (a8e), las Oficinas, o la (a10c), las demás balas; después, la (a12), luz y ambiente.
+
 ## 2026-12-17 00:15 (hora peninsular) — Hito M14c — (a11a) y (a11b) El marcador y los menús con el estilo nuevo
 - Contexto: al llegar (23:24), la (a8d) y la (a10a/b) estaban cogidas por otras dos sesiones; cogí la
   (a11), que no toca salas ni efectos, y la partí en tres. Salud al llegar: todo en verde.

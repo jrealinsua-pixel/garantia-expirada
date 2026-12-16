@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T00:15:00+01:00",
+  "actualizado": "2026-12-17T00:50:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -126,7 +126,7 @@
       "id": "M14c",
       "nombre": "Arte nuevo (nota del humano del 13 de noviembre)",
       "estado": "pendiente",
-      "hechas": 8,
+      "hechas": 9,
       "total": 13
     },
     {
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1243,
-    "tests_ok": 1243,
+    "tests": 1247,
+    "tests_ok": 1247,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 40481
+    "lineas_codigo": 40656
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T00:50:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a11c): la portada estrena logotipo, un rótulo de tienda esmaltado al que se le ha soltado un tornillo de la última letra, y la letra grande (títulos, sellos y «Texto grande») tiene dibujo propio, sin escalones en las diagonales. Con la Q y la Ü corregidas. La (a11), interfaz, queda terminada. 1247 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T00:15:00+01:00",
       "hito": "M14c",
@@ -1625,6 +1630,10 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/portada-nueva.png",
+      "pie": "M14c (a11c): la portada, antes (arriba) y ahora (abajo)"
+    },
+    {
       "archivo": "capturas/interfaz-marcador.png",
       "pie": "M14c (a11a): el marcador y la barra del jefe, antes (arriba) y ahora (abajo)"
     },
@@ -1643,13 +1652,9 @@
     {
       "archivo": "capturas/jugueteria-sala.png",
       "pie": "M14c (a8d): la Juguetería antes (arriba) y ahora (abajo): losetas con volumen, paredes acolchadas y las baldas con juguetes sueltos"
-    },
-    {
-      "archivo": "capturas/jugueteria-en-juego.png",
-      "pie": "M14c (a8d): el Circuito de Coches de Ocasión en partida"
     }
   ],
-  "proximo": "M14c (a8e), las Oficinas, y después (a8f)–(a8h); en paralelo, (a10c), las demás balas, y (a11c), la fuente y la portada.",
+  "proximo": "M14c (a8e), las Oficinas, y después (a8f)–(a8h); en paralelo, (a10c), las demás balas de enemigos y jefes; luego (a12), luz y ambiente.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1678,11 +1683,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-16 23:24 (hora peninsular)",
-      "tarea": "M14c (a11c): la letra grande suavizada, el logotipo de la portada y los recuadros que quedaban (sinergias, bocadillos) (src/art/font.ts, src/art/logo.ts, textures.ts, PauseScene.ts). No toca salas, plantas, balas ni sprites",
-      "desde": "2026-12-17T00:15:00+01:00"
-    },
     {
       "sesion": "2026-12-17 00:24 (hora peninsular)",
       "tarea": "M14c (a8e): las Oficinas (planta 4) con el estilo nuevo (src/art/oficinas-nuevo.ts, src/art/room.ts, src/art/paleta.ts). Después, (a8f) si queda contexto",

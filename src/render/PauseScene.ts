@@ -65,7 +65,8 @@ import { keyWords, saveSettings, settings } from './settings.ts';
 import { ACTIONS, copyKeymap, DEFAULT_KEYMAP, keyLabel, rebind, RESERVED_KEYS, type Action } from './keymap.ts';
 import { cardLayout, INVENTORY, inventoryCardAt } from './hud.ts';
 import { card, groove, panel, scrollBar, selected, UI, well } from './ventana.ts';
-import { addCanvasTexture, FONT } from './textures.ts';
+import { addCanvasTexture, face, FONT, sized } from './textures.ts';
+import { makeLogo } from '../art/logo.ts';
 import type { GameScene } from './GameScene.ts';
 
 declare const __VERSION__: string;
@@ -489,7 +490,7 @@ export class PauseScene extends Phaser.Scene {
     panel(g, x0, y0, w, h);
     let y = y0 + 12;
     if (!titleMain) {
-      text(tc, y, titles[this.screen], GOLD).setFontSize(8 * titleScale);
+      sized(text(tc, y, titles[this.screen], GOLD), 8 * titleScale);
       y += 4 + FONT_LINE * titleScale;
       if (sub) {
         text(tc, y, sub, GREY);
@@ -699,7 +700,7 @@ export class PauseScene extends Phaser.Scene {
     well(g, x + L.well.x, y + L.well.y, L.well.w, L.well.h);
     if (sprite) this.objs.push(this.add.image(x + L.icon.x, y + L.icon.y, sprite).setOrigin(0.5, 0.5).setScale(2));
     const put = (t: { text: string; x: number; y: number }, tint: number): void => {
-      this.objs.push(this.add.bitmapText(x + t.x, y + t.y, FONT, t.text, L.size).setTint(tint));
+      this.objs.push(this.add.bitmapText(x + t.x, y + t.y, face(L.size), t.text, L.size).setTint(tint));
     };
     put(L.name, GOLD);
     if (L.kind.text) put(L.kind, GREY);
@@ -707,12 +708,12 @@ export class PauseScene extends Phaser.Scene {
     for (const e of L.effects) put(e, effects[e.index]!.good ? 0x7ef0a0 : 0xe0453b);
   }
 
-  /** «Garantía Expirada» three times the size of the font, with a red stamp-like shadow, and the tagline. */
+  /** «Garantía Expirada» as the shop's enamelled sign (src/art/logo.ts), and the tagline. */
   private drawLogo(cx: number, y: number): void {
-    const shadow = this.add.bitmapText(cx + 3, y + 3, FONT, fontText(TITLE), 8).setOrigin(0.5, 0).setScale(4).setTint(0xa42f37);
-    const logo = this.add.bitmapText(cx, y, FONT, fontText(TITLE), 8).setOrigin(0.5, 0).setScale(4).setTint(GOLD);
+    if (!this.textures.exists('logotipo')) addCanvasTexture(this, 'logotipo', makeLogo(TITLE));
+    const logo = this.add.image(cx, y - 8, 'logotipo').setOrigin(0.5, 0);
     const tag = this.add.bitmapText(cx, y + 46, FONT, fontText(TITLE_TAGLINE), 8).setOrigin(0.5, 0).setTint(CREAM);
-    this.objs.push(shadow, logo, tag);
+    this.objs.push(logo, tag);
   }
 
   /** The record of past runs, as lines (or a single one when there is none yet). */

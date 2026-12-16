@@ -172,7 +172,7 @@ const TABLE_FRAME: Record<TipSide, number> = { N: 1, S: 2, E: 3, W: 4 };
 const TIP_ANIM = 0.18;
 const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 34, chatarrero: 34, tablon: 52, archivador: 34, cita: 52 };
 import { BOARD_CARDS, CITA_BOXES, CITA_STAMP, CITA_W, TAPE_Y, WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../art/hub.ts';
-import { addCanvasTexture, FONT, shadowTexture } from './textures.ts';
+import { addCanvasTexture, face, FONT, shadowTexture, sized } from './textures.ts';
 import { frameAxis, scrollRange } from './camera.ts';
 import { formLayout, STAMP_SCALE, type FormRole } from './form.ts';
 import { slipLayout, type SlipRole } from './ficha.ts';
@@ -434,7 +434,7 @@ export class GameScene extends Phaser.Scene {
   /** A synergy that has just switched on: «Sinergia corporativa:», its name and its line, under the item's. */
   private synergyText!: Phaser.GameObjects.BitmapText;
   /** The dark plate behind it, so it reads over the floor. */
-  private synergyPlate!: Phaser.GameObjects.Rectangle;
+  private synergyPlate!: Phaser.GameObjects.Graphics;
   /** Synergies switched on while the big description window was up: their plate comes after it. */
   private pendingSynergies: string[] = [];
   /** The active item in its slot (top left), its battery marks, and a shake when Q finds it flat. */
@@ -864,7 +864,7 @@ export class GameScene extends Phaser.Scene {
       top: 0,
       bottom: 0,
     };
-    this.synergyPlate = this.hud(this.add.rectangle(VIEW_W / 2, 80, 10, 10, 0x101420, 0.82).setOrigin(0.5, 0).setStrokeStyle(1, 0x69dbd8, 0.9)).setAlpha(0);
+    this.synergyPlate = this.hud(this.add.graphics()).setAlpha(0);
     this.synergyText = this.hud(this.add.bitmapText(VIEW_W / 2, 84, FONT, '', 8).setOrigin(0.5, 0).setCenterAlign()).setTint(0x69dbd8).setAlpha(0);
     this.itemIcons = [];
     this.ammoText = this.hud(this.add.bitmapText(VIEW_W - 8, VIEW_H - 26, FONT, '', 8).setOrigin(1, 0));
@@ -890,8 +890,8 @@ export class GameScene extends Phaser.Scene {
     parts.push(plate);
     tLines.forEach((t, i) => {
       const y = 3 + i * lineH;
-      if (t.main) parts.push(this.add.bitmapText(4, y, FONT, t.main, 8 * scale).setTint(0xf6c431));
-      if (t.sub) parts.push(this.add.bitmapText(4 + (t.main ? (textWidth(t.main) + 5) * scale : 0), y, FONT, t.sub, 8 * scale).setTint(0xb9b3a3));
+      if (t.main) parts.push(this.add.bitmapText(4, y, face(8 * scale), t.main, 8 * scale).setTint(0xf6c431));
+      if (t.sub) parts.push(this.add.bitmapText(4 + (t.main ? (textWidth(t.main) + 5) * scale : 0), y, face(8 * scale), t.sub, 8 * scale).setTint(0xb9b3a3));
     });
     const title = this.hud(this.add.container(titleX(tw, span), TITLE_TOP, parts));
     // A boss's entrance has its own name card, with the room's name in its top bar.
@@ -1302,7 +1302,7 @@ export class GameScene extends Phaser.Scene {
     let hint: Phaser.GameObjects.BitmapText | null = null;
     for (const t of L.texts) {
       const text = fontText(t.text);
-      const o = add(this.add.bitmapText(t.x, t.y, FONT, t.read < 0 ? text : '', L.size)).setTint(tints[t.role]);
+      const o = add(this.add.bitmapText(t.x, t.y, face(L.size), t.read < 0 ? text : '', L.size)).setTint(tints[t.role]);
       if (t.read >= 0) lines.push({ o, text, read: t.read });
       if (t.role === 'hint') hint = o.setAlpha(0);
     }
@@ -1476,7 +1476,7 @@ export class GameScene extends Phaser.Scene {
     };
     let hint: Phaser.GameObjects.BitmapText | null = null;
     for (const t of F.texts) {
-      const o = add(this.add.bitmapText(t.x, t.y, FONT, fontText(t.text), F.size)).setTint(tints[t.role]);
+      const o = add(this.add.bitmapText(t.x, t.y, face(F.size), fontText(t.text), F.size)).setTint(tints[t.role]);
       if (t.role === 'hint') hint = o;
     }
     const g = add(this.add.graphics());
@@ -1822,7 +1822,7 @@ export class GameScene extends Phaser.Scene {
       this.panelAdd(this.add.image(f.x, f.y, 'fichas-tablon', f.frame).setOrigin(0, 0).setScale(f.zoom));
     }
     const tints: Record<BoardRole, number> = { title: 0xf4f1e8, name: 0xf4f1e8, locked: 0x858ea8, text: 0xd6cdb2, progress: 0xf6c431, soon: 0x69dbd8, shown: 0x58b45a, foot: 0x5d647e, hint: 0xf6c431 };
-    for (const t of L.texts) this.panelAdd(this.add.bitmapText(t.x, t.y, FONT, fontText(t.text), L.size).setOrigin(t.right ? 1 : 0, 0)).setTint(tints[t.role]);
+    for (const t of L.texts) this.panelAdd(this.add.bitmapText(t.x, t.y, face(L.size), fontText(t.text), L.size).setOrigin(t.right ? 1 : 0, 0)).setTint(tints[t.role]);
   }
 
   /** The Servicio Técnico's «Cita previa» (M12): the requirements, how far along, and the stamp. */
@@ -1837,7 +1837,7 @@ export class GameScene extends Phaser.Scene {
       if (b.ticked) this.panelAdd(this.add.image(b.x, b.y - b.side / 8, 'cita-marcas').setOrigin(0, 0).setScale(b.side > 8 ? 2 : 1));
     }
     const tints: Record<CitaRole, number> = { title: 0xf4f1e8, text: 0xd6cdb2, met: 0x858ea8, progress: 0xf6c431, done: 0x58b45a, foot: 0x5d647e, granted: 0x58b45a };
-    for (const t of L.texts) this.panelAdd(this.add.bitmapText(t.x, t.y, FONT, fontText(t.text), L.size).setOrigin(t.right ? 1 : 0, 0)).setTint(tints[t.role]);
+    for (const t of L.texts) this.panelAdd(this.add.bitmapText(t.x, t.y, face(L.size), fontText(t.text), L.size).setOrigin(t.right ? 1 : 0, 0)).setTint(tints[t.role]);
   }
 
   /**
@@ -1870,7 +1870,7 @@ export class GameScene extends Phaser.Scene {
     const tints: Record<ArchiveRole, number> = {
       title: 0xf4f1e8, count: 0xe2c797, doc: 0x858ea8, open: 0xf6c431, missing: 0x434963, new: 0x69dbd8, page: 0xf4efdc, folio: 0x858ea8, hint: 0xf6c431,
     };
-    for (const t of L.texts) this.panelAdd(this.add.bitmapText(t.x, t.y, FONT, fontText(t.text), L.size).setOrigin(t.right ? 1 : 0, 0)).setTint(tints[t.role]);
+    for (const t of L.texts) this.panelAdd(this.add.bitmapText(t.x, t.y, face(L.size), fontText(t.text), L.size).setOrigin(t.right ? 1 : 0, 0)).setTint(tints[t.role]);
   }
 
   /** The use key at the archivador: the next sheet (redrawn in place, with a paper sound). */
@@ -2104,7 +2104,7 @@ export class GameScene extends Phaser.Scene {
     }
     // The room's name goes in the top bar (instead of over the boss's head once the fight starts).
     const scale = readScale(settings());
-    const where = this.hud(this.add.bitmapText(VIEW_W / 2, Math.round((BAR - 8 * scale) / 2) + 1, FONT, fontText(this.world.room.name), 8 * scale).setOrigin(0.5, 0)).setDepth(96001);
+    const where = this.hud(this.add.bitmapText(VIEW_W / 2, Math.round((BAR - 8 * scale) / 2) + 1, face(8 * scale), fontText(this.world.room.name), 8 * scale).setOrigin(0.5, 0)).setDepth(96001);
     where.setTint(0x858ea8).setAlpha(0);
     this.introParts.push(where);
     this.tweens.add({ targets: where, alpha: 1, delay: 300, duration: 200 });
@@ -2115,14 +2115,14 @@ export class GameScene extends Phaser.Scene {
     const mottoText = wrapLines(fontText(`«${card.motto}»`), VIEW_W - 2 * x, scale).join('\n');
     const mottoH = mottoText.split('\n').length * small;
     const y = VIEW_H - BAR - 1 - mottoH - 29 - small;
-    const sub = this.hud(this.add.bitmapText(x, y, FONT, fontText(card.subtitle ?? BOSS_CARD_SUBTITLE), small)).setDepth(96001);
+    const sub = this.hud(this.add.bitmapText(x, y, face(small), fontText(card.subtitle ?? BOSS_CARD_SUBTITLE), small)).setDepth(96001);
     sub.setTint(0x858ea8).setAlpha(0);
     const ny = y + small + 3;
-    const name = this.hud(this.add.bitmapText(x, ny, FONT, fontText(card.title), 16)).setDepth(96001);
+    const name = this.hud(this.add.bitmapText(x, ny, face(16), fontText(card.title), 16)).setDepth(96001);
     name.setTint(0xf6c431).setAlpha(0);
     const line = this.hud(this.add.rectangle(x, ny + 21, 1, 2, 0xe0453b, 1).setOrigin(0, 0)).setDepth(96001);
     line.setAlpha(0);
-    const motto = this.hud(this.add.bitmapText(x, ny + 26, FONT, mottoText, small)).setDepth(96001);
+    const motto = this.hud(this.add.bitmapText(x, ny + 26, face(small), mottoText, small)).setDepth(96001);
     motto.setTint(0xd6cdb2).setAlpha(0);
     const skip = this.hud(this.add.bitmapText(VIEW_W - 8, VIEW_H - 18, FONT, fontText(BOSS_CARD_SKIP), 8).setOrigin(1, 0)).setDepth(96001);
     skip.setTint(0x5a627c).setAlpha(0);
@@ -2313,7 +2313,7 @@ export class GameScene extends Phaser.Scene {
     const edge = this.hud(this.add.rectangle(0, y + 32, VIEW_W, 1, color, 1).setOrigin(0, 0)).setDepth(95000);
     const sub = this.hud(this.add.bitmapText(VIEW_W / 2, y + 3, FONT, fontText(bossPhaseLabel(stage)), 8).setOrigin(0.5, 0)).setDepth(95001);
     sub.setTint(0x858ea8);
-    const name = this.hud(this.add.bitmapText(VIEW_W / 2, y + 13, FONT, fontText(title), 16).setOrigin(0.5, 0)).setDepth(95001);
+    const name = this.hud(this.add.bitmapText(VIEW_W / 2, y + 13, face(16), fontText(title), 16).setOrigin(0.5, 0)).setDepth(95001);
     name.setTint(color).setScale(1.5);
     this.tweens.add({ targets: name, scale: 1, duration: 160, ease: 'Quad.easeIn' });
     const parts = [band, edge, sub, name];
@@ -2443,7 +2443,7 @@ export class GameScene extends Phaser.Scene {
       const cam = this.cameras.main;
       const sx = Math.round(e.x - cam.scrollX);
       const sy = Math.max(40, Math.min(VIEW_H - 70, Math.round(e.y - 40 - cam.scrollY)));
-      const stamp = this.add.bitmapText(sx, sy, FONT, fontText(BOSS_DOWN_STAMP), 16).setOrigin(0.5, 0.5).setScrollFactor(0).setDepth(95500);
+      const stamp = this.add.bitmapText(sx, sy, face(16), fontText(BOSS_DOWN_STAMP), 16).setOrigin(0.5, 0.5).setScrollFactor(0).setDepth(95500);
       stamp.setTint(0xe0453b).setAngle(-8).setScale(2.4).setAlpha(0);
       const box = this.add.rectangle(sx, sy, stamp.width / 2.4 + 12, 24, 0x000000, 0).setStrokeStyle(2, 0xe0453b, 1).setScrollFactor(0).setDepth(95500).setAngle(-8).setScale(2.4).setAlpha(0);
       this.tweens.add({ targets: [stamp, box], scale: 1, alpha: 1, duration: 130, ease: 'Quad.easeIn' });
@@ -3952,7 +3952,7 @@ export class GameScene extends Phaser.Scene {
     const scale = readScale(settings());
     const lines = [`${SYNERGY_LINE} ${def.name}`, def.text].flatMap((t) => wrapLines(fontText(t), scale > 1 ? 440 : 300, scale));
     this.tweens.killTweensOf([this.synergyText, this.synergyPlate]);
-    this.synergyText.setFontSize(8 * scale).setText(lines.join('\n')).setAlpha(1);
+    sized(this.synergyText, 8 * scale).setText(lines.join('\n')).setAlpha(1);
     const b = this.synergyText.getTextBounds(true).global;
     // Next to the description window if it is up (it usually is: the synergy came with an item):
     // under it when it is up top, over it when it is down below.
@@ -3960,9 +3960,10 @@ export class GameScene extends Phaser.Scene {
     const ph = Math.ceil(b.height) + 8;
     const want = c.bottom === 0 ? 80 : c.top <= 40 ? c.bottom + 4 : c.top - 4 - ph;
     const sy = Math.max(2, Math.min(VIEW_H - 2 - ph, want));
-    this.synergyPlate.setY(sy);
     this.synergyText.setY(sy + 4);
-    this.synergyPlate.setSize(Math.ceil(b.width) + 12, Math.ceil(b.height) + 8).setOrigin(0.5, 0).setAlpha(1);
+    const pw = Math.ceil(b.width) + 16;
+    this.synergyPlate.clear().setAlpha(1);
+    card(this.synergyPlate, Math.round((VIEW_W - pw) / 2), sy, pw, ph, UI.teal, 0.92);
     this.tweens.add({ targets: [this.synergyText, this.synergyPlate], alpha: 0, delay: 4600, duration: 700 });
   }
 
@@ -4698,7 +4699,7 @@ export class GameScene extends Phaser.Scene {
   /** Puts `text` on the banner under the room's name: double size and in lines with big text. */
   private setBanner(text: string): Phaser.GameObjects.BitmapText {
     const scale = readScale(settings());
-    return this.banner.setFontSize(8 * scale).setText(wrapLines(fontText(text), VIEW_W - 40, scale).join('\n'));
+    return sized(this.banner, 8 * scale).setText(wrapLines(fontText(text), VIEW_W - 40, scale).join('\n'));
   }
 
   /**
@@ -4724,12 +4725,12 @@ export class GameScene extends Phaser.Scene {
     const high = p.y - this.cameras.main.scrollY < VIEW_H / 2 + 10;
     const l = this.layout ?? this.computeLayout();
     const y0 = high ? l.cardBottom - h : l.cardTop;
-    c.name.setFontSize(L.size).setText(L.name.text).setPosition(x0 + L.name.x, y0 + L.name.y);
-    c.kind.setFontSize(L.size).setText(L.kind.text).setPosition(x0 + L.kind.x, y0 + L.kind.y);
-    c.desc.setFontSize(L.size).setText(L.desc.text).setPosition(x0 + L.desc.x, y0 + L.desc.y);
+    sized(c.name, L.size).setText(L.name.text).setPosition(x0 + L.name.x, y0 + L.name.y);
+    sized(c.kind, L.size).setText(L.kind.text).setPosition(x0 + L.kind.x, y0 + L.kind.y);
+    sized(c.desc, L.size).setText(L.desc.text).setPosition(x0 + L.desc.x, y0 + L.desc.y);
     c.lines.forEach((t, i) => {
       const at = L.effects[i];
-      t.setFontSize(L.size).setText(at?.text ?? '');
+      sized(t, L.size).setText(at?.text ?? '');
       if (at) t.setPosition(x0 + at.x, y0 + at.y).setTint(effects[at.index]!.good ? 0x7ef0a0 : 0xe0453b);
     });
     c.icon.setTexture(sprite).setPosition(x0 + L.icon.x, y0 + L.icon.y);
@@ -4758,7 +4759,7 @@ export class GameScene extends Phaser.Scene {
     this.bubble?.t.destroy();
     const room = this.world.room;
     const scale = readScale(settings());
-    const t = this.add.bitmapText(0, 0, FONT, wrapLines(fontText(text), 150 * scale, scale).join('\n'), 8 * scale).setOrigin(0.5, 1).setCenterAlign().setTint(0xf4f1e8).setDepth(86001);
+    const t = this.add.bitmapText(0, 0, face(8 * scale), wrapLines(fontText(text), 150 * scale, scale).join('\n'), 8 * scale).setOrigin(0.5, 1).setCenterAlign().setTint(0xf4f1e8).setDepth(86001);
     const w = Math.ceil(t.width) + 10;
     const h = Math.ceil(t.height) + 7;
     const till = this.talkAt ?? this.till;
@@ -4836,7 +4837,7 @@ export class GameScene extends Phaser.Scene {
       return { x: b.x, y: b.y, w: b.width, h: b.height };
     });
     const top = stackFloat(placed, box);
-    const t = this.add.bitmapText(Math.round(x), top + h, FONT, text, h).setOrigin(0.5, 1).setDepth(85000).setTint(tint);
+    const t = this.add.bitmapText(Math.round(x), top + h, face(h), text, h).setOrigin(0.5, 1).setDepth(85000).setTint(tint);
     const f: FloatText = { t, vy, life, key, age: 0 };
     this.floats.push(f);
     return f;
@@ -4866,10 +4867,10 @@ export class GameScene extends Phaser.Scene {
     if (!this.prompt) {
       // A dark plate behind, so it reads on any floor.
       this.promptBack = this.add.rectangle(0, 0, 1, 1, 0x0e0c16, 0.75).setOrigin(0.5, 0).setDepth(84999);
-      this.prompt = this.add.bitmapText(0, 0, FONT, text, h).setOrigin(0.5, 0).setDepth(85000).setTint(0xf4f1e8);
+      this.prompt = this.add.bitmapText(0, 0, face(h), text, h).setOrigin(0.5, 0).setDepth(85000).setTint(0xf4f1e8);
     }
     if (this.prompt.text !== text) this.prompt.setText(text);
-    this.prompt.setFontSize(h);
+    sized(this.prompt, h);
     const x = Math.round(w.player.x);
     const y = Math.round(w.player.y + 6);
     this.prompt.setPosition(x, y).setVisible(true);

@@ -14,7 +14,7 @@ import { CHARACTERS, CLASSIC_FRAME, classicOrigin } from '../data/characters.ts'
 import type { CharacterLook } from '../data/types.ts';
 import type { GameScene } from './GameScene.ts';
 import { readScale, settings } from './settings.ts';
-import { addCanvasTexture, FONT } from './textures.ts';
+import { addCanvasTexture, face, FONT } from './textures.ts';
 
 const W = 480;
 const H = 270;
@@ -140,7 +140,7 @@ export class FinalScene extends Phaser.Scene {
   }
 
   private text(x: number, y: number, s: string, size: number, tint: number, origin = 0.5): Phaser.GameObjects.BitmapText {
-    return this.add_(this.add.bitmapText(x, y, FONT, fontText(s), size).setOrigin(origin, 0).setTint(tint));
+    return this.add_(this.add.bitmapText(x, y, face(size), fontText(s), size).setOrigin(origin, 0).setTint(tint));
   }
 
   /** The caption band: the step of the work order (grey) and what happens (white). */
@@ -488,7 +488,7 @@ export class FinalScene extends Phaser.Scene {
       }
       const size = l.kind === 'title' ? 16 : 8;
       const tint = l.kind === 'title' ? 0xf6c431 : l.kind === 'heading' ? 0x858ea8 : l.kind === 'note' ? 0x58b45a : 0xf4f1e8;
-      const o = this.add.bitmapText(W / 2 + 60, y, FONT, fontText(l.text), size).setOrigin(0.5, 0).setTint(tint);
+      const o = this.add.bitmapText(W / 2 + 60, y, face(size), fontText(l.text), size).setOrigin(0.5, 0).setTint(tint);
       o.setData('y', y);
       this.credits.push(o);
       y += size + 4;

@@ -1044,7 +1044,7 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
   - [x] (a10b) Las balas del jugador (las diez armas) y las comunes de los enemigos (roja, cian, cubito).
   - [ ] (a10c) Las demás balas de enemigos y jefes (tarjetas, facturas, tuercas, calcetines…), los charcos
     y la escarcha.
-- [ ] (a11) Interfaz: corazones, marcador, minimapa, menús, ventanas, con la fuente «Letra
+- [x] (a11) Interfaz: corazones, marcador, minimapa, menús, ventanas, con la fuente «Letra
   Pequeña» revisada.
   Partida el 2026-12-16 en tres:
   - [x] (a11a) El marcador: corazones (normales, garantías, Turbo, Sobretensión), cupones, tickets,
@@ -1054,7 +1054,9 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
   - [x] (a11b) Menús y ventanas: pausa, opciones, inventario, glosario, formulario de fin de partida.
     Hecho el 2026-12-16 con las mismas piezas de `src/render/ventana.ts`; `tools/ver-interfaz.ts`
     saca todas las pantallas para mirarlas.
-  - [ ] (a11c) La fuente «Letra Pequeña» revisada y la portada.
+  - [x] (a11c) La fuente «Letra Pequeña» revisada y la portada.
+    Hecho el 2026-12-17: la letra grande (16 px) con su propio dibujo suavizado, la Q y la Ü
+    corregidas, el logotipo (`src/art/logo.ts`) y el cartel de las sinergias; `tests/estilo-a11c.test.ts`.
 - [ ] (a12) Luz y ambiente: sombra bajo cada personaje, luces de color por planta, viñeta, y
   una pasada de capturas comparando antes y después en el panel.
 - [x] (a13) Las armas con el estilo nuevo, empezando por el Secador (ya dibujado en

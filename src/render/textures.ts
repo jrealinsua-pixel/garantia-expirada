@@ -1,8 +1,18 @@
 // Turns the shared pixel Canvas into Phaser textures, and registers the bitmap font.
 import { Canvas } from '../art/canvas.ts';
-import { buildFontAtlas, FONT_H, FONT_LINE } from '../art/font.ts';
+import { buildBigFontAtlas, buildFontAtlas, FONT_H, FONT_LINE } from '../art/font.ts';
 
 export const FONT = 'letra-pequena';
+/** The same letters drawn for twice the size, smoothed (same advances, so layouts do not change). */
+export const FONT_BIG = 'letra-grande';
+
+/** The face to draw a text of `size` px with: 16 and up have their own. */
+export const face = (size: number): string => (size >= FONT_H * 2 ? FONT_BIG : FONT);
+
+/** Changes the size of a text, and its face with it. */
+export function sized(t: Phaser.GameObjects.BitmapText, size: number): Phaser.GameObjects.BitmapText {
+  return t.setFont(face(size), size);
+}
 
 export function canvasToHtml(cv: Canvas): HTMLCanvasElement {
   const el = document.createElement('canvas');
@@ -44,16 +54,22 @@ export function shadowTexture(scene: Phaser.Scene, rx: number, ry: number): stri
 }
 
 export function registerFont(scene: Phaser.Scene): void {
-  const { canvas, cells } = buildFontAtlas();
-  addCanvasTexture(scene, FONT, canvas);
-  let xml = `<font><info face="${FONT}" size="${FONT_H}"/><common lineHeight="${FONT_LINE}"/><chars>`;
-  xml += `<char id="32" x="0" y="0" width="0" height="0" xoffset="0" yoffset="0" xadvance="3"/>`;
+  registerFace(scene, FONT, buildFontAtlas(), 1);
+  registerFace(scene, FONT_BIG, buildBigFontAtlas(), 2);
+}
+
+/** Registers an atlas as a bitmap font; `k` is how many times the base size it is drawn at. */
+function registerFace(scene: Phaser.Scene, key: string, atlas: ReturnType<typeof buildFontAtlas>, k: number): void {
+  const { canvas, cells } = atlas;
+  addCanvasTexture(scene, key, canvas);
+  let xml = `<font><info face="${key}" size="${FONT_H * k}"/><common lineHeight="${FONT_LINE * k}"/><chars>`;
+  xml += `<char id="32" x="0" y="0" width="0" height="0" xoffset="0" yoffset="0" xadvance="${3 * k}"/>`;
   for (const [ch, c] of cells) {
-    xml += `<char id="${ch.codePointAt(0)}" x="${c.x}" y="0" width="${c.w}" height="${FONT_H + 2}" xoffset="0" yoffset="0" xadvance="${c.w - 1}"/>`;
+    xml += `<char id="${ch.codePointAt(0)}" x="${c.x}" y="0" width="${c.w}" height="${(FONT_H + 2) * k}" xoffset="0" yoffset="0" xadvance="${c.w - k}"/>`;
   }
   xml += '</chars></font>';
   const doc = new DOMParser().parseFromString(xml, 'text/xml');
-  const frame = scene.textures.getFrame(FONT);
+  const frame = scene.textures.getFrame(key);
   const data = Phaser.GameObjects.BitmapText.ParseXMLBitmapFont(doc, frame, 0, 0);
-  scene.cache.bitmapFont.add(FONT, { data, texture: FONT, frame: null });
+  scene.cache.bitmapFont.add(key, { data, texture: key, frame: null });
 }

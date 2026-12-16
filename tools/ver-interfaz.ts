@@ -65,6 +65,15 @@ try {
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.noDamage = true; const e = w.enemies.find((x) => x.def.boss); e.damageTaken = e.def.hp * 0.3; })()`);
   await page.waitForTimeout(250);
   await shot('9-jefe');
+  // The big face.
+  await page.evaluate(`localStorage.setItem('garantia-expirada/opciones', JSON.stringify({ bigText: true }))`);
+  await page.goto(`${url}?semilla=e2e-planta`);
+  await ready();
+  await page.waitForTimeout(500);
+  await page.evaluate(`window.__GE__.scene.showCard('objeto-resistencia', 'Resistencia de recambio', 'Objeto pasivo',
+    '¿Quemó el piñón? Pieza no original. Calienta más de lo que pone en la caja.', [{ text: 'Daño +30 %', good: true }], 0xffd95a)`);
+  await page.waitForTimeout(300);
+  await shot('a-texto-grande');
 } finally {
   await b.close();
   server.close();
