@@ -1031,7 +1031,11 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     cinco variantes, paredes acolchadas, borde de goma con bolas en las esquinas, tallímetro, papel
     de nubes despegándose, dos baldas con juguetes en caja y diez juguetes sueltos propios,
     banderines delante de todo, lámparas y las estanterías de dentro; `tests/estilo-a8d.test.ts`.
-  - [ ] (a8e) Planta 4, las Oficinas.
+  - [x] (a8e) Planta 4, las Oficinas. Hecho el 2026-12-17 en `src/art/oficinas-nuevo.ts` (materiales
+    nuevos `moqueta`, `pladur` y `fieltro`): moqueta de cordoncillo a contrapelo y sus cinco variantes,
+    falso techo sobre los muros, rodapié con cajas de suelo, radiadores y pósters, la pared del fondo
+    por tramos (archivo, ventanas con gente que sigue trabajando, muebles de oficina, valores en
+    vinilo), plafones fluorescentes y los armarios de cubículo; `tests/estilo-a8e.test.ts`.
   - [ ] (a8f) Planta 5, Atención al Cliente.
   - [ ] (a8g) Planta 6, el Taller de Reacondicionado.
   - [ ] (a8h) Las puertas (huecos, marcos y persianas) de todas las plantas.

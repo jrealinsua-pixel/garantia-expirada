@@ -142,6 +142,18 @@ export const MATERIALS = {
    * shelves: dusty mauve lights, shadows to violet.
    */
   ciruela: r('#a98ba6', '#80657f', '#5c4660', '#423049', '#31243b', '#281d35', '#1e172f'),
+  /**
+   * M14c (a8e): the Oficinas' cord carpet: the neutral grey of nobody's favourite colour (the only
+   * grey floor), its shadows to violet like everyone's.
+   */
+  moqueta: r('#8a878c', '#69676d', '#515057', '#403f45', '#343339', '#28262f', '#1c1926'),
+  /**
+   * M14c (a8e): plasterboard, ceiling tiles and grey laminate of the Oficinas: warm grey lights,
+   * shadows to violet, darker than the carpet from the fourth tone down.
+   */
+  pladur: r('#9b969e', '#74707a', '#54515c', '#3b3943', '#2c2a34', '#222029', '#1c1a28'),
+  /** M14c (a8e): the blue-grey felt of cubicles and office chairs: shadows to indigo. */
+  fieltro: r('#a3aec6', '#7986a3', '#5b6784', '#454f6a', '#353c55', '#272c42', '#1b1c30'),
 } as const;
 
 export type Material = keyof typeof MATERIALS;

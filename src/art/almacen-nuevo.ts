@@ -9,7 +9,7 @@
 // bullets read on it; the detail goes to the edges of things, not across their faces.
 import { Rng } from '../sim/rng.ts';
 import { Canvas, type RGBA } from './canvas.ts';
-import { INK, MATERIALS, bayer, mix } from './paleta.ts';
+import { INK, MATERIALS, bayer, mix, type Ramp6 } from './paleta.ts';
 
 const T = 24;
 const F = MATERIALS.suelo;
@@ -285,22 +285,22 @@ export function conduit(S: Canvas, x: number, y0: number, y1: number, skip: (y: 
 }
 
 /** A vent in the front wall (18 × 8): bevelled steel frame, slats lit on top, dark behind. */
-export function vent(S: Canvas, x: number, y: number): void {
+export function vent(S: Canvas, x: number, y: number, R: Ramp6 = AC): void {
   for (let j = 0; j < 8; j++) for (let i = 0; i < 18; i++) S.put(x + i, y + j, mix(m(6), INK, 0.4));
   for (let j = 1; j < 7; j += 2) {
     for (let i = 1; i < 17; i++) {
-      S.put(x + i, y + j, AC[4]!);
-      S.put(x + i, y + j + 1, AC[6]!);
+      S.put(x + i, y + j, R[4]!);
+      S.put(x + i, y + j + 1, R[6]!);
     }
-    S.put(x + 1, y + j, AC[3]!);
+    S.put(x + 1, y + j, R[3]!);
   }
   for (let i = 0; i < 18; i++) {
-    S.put(x + i, y, AC[3]!);
-    S.put(x + i, y + 7, AC[5]!);
+    S.put(x + i, y, R[3]!);
+    S.put(x + i, y + 7, R[5]!);
   }
   for (let j = 0; j < 8; j++) {
-    S.put(x, y + j, AC[3]!);
-    S.put(x + 17, y + j, AC[5]!);
+    S.put(x, y + j, R[3]!);
+    S.put(x + 17, y + j, R[5]!);
   }
 }
 

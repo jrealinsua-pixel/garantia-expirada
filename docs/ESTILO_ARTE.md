@@ -403,6 +403,25 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   veces) y **sueltos** (`TOYS`: oso, pato, pelota, robot, camión, cohete, cubos, payaso de muelle,
   casita y dinosaurio; todos inventados aquí, ninguno de nadie), y los **banderines** colgando por
   delante. Las estanterías de dentro llevan algún juguete olvidado encima.
+- **Planta 4, las Oficinas** (M14c (a8e), `src/art/oficinas-nuevo.ts`): materiales nuevos
+  **`moqueta`** (el único suelo gris), **`pladur`** (tabiques, placas de techo y laminado) y
+  **`fieltro`** (la tela azul grisácea de mamparas y sillas). **Moqueta** de cara lisa con un
+  **cordoncillo** cada 4 px, a lo ancho en una loseta y a lo largo en la siguiente; la junta, apenas.
+  Variantes: **café** restregado (cerco oscuro, centro pálido), **gastada** donde vivía una silla
+  (con las cinco marcas de las ruedas, flojas: más oscuras parecía un sumidero), **otra partida**
+  (solo un poco más azul: con la mitad de `fieltro` parecía una casilla que pisar), **chicle** y
+  **esquina levantada** con su cola. **Paredes**: el falso techo sigue por encima, placas de fibra en
+  su rejilla, alguna con difusor de aire. Rodapié de PVC con cajas de suelo, **radiadores** de hierro
+  (uno de cada tres con un calcetín secándose, verde: en rojo parecía un corazón) y **pósters** de la
+  cima, los remeros y el iceberg. **Pared del fondo** por tramos, cada uno distinto del anterior y
+  ninguno delante de la puerta: **archivo** (tres baldas de archivadores AZ por años), **ventana** con
+  la persiana medio echada (la oficina de al lado, donde alguien sigue con la pantalla encendida, o la
+  calle de noche con otras oficinas igual) y **muebles** (`THINGS`: fuente de agua, ficus, perchero
+  con la chaqueta que nadie recogió, fotocopiadora, máquina de café, trituradora, silla y la caja del
+  despedido; y archivadores metálicos con el cajón que no cierra), con un corcho o un **valor de la
+  empresa** en vinilo al que le falta una letra y otra se descuelga. **Armarios de cubículo** dentro de
+  la sala: tapa con lo que alguien dejó encima y frente de tela con algo clavado, nunca lo mismo que
+  el vecino.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas
   cortas con zapatos propios, cabeza grande con actitud (párpados caídos, cejas hacia dentro),
   2 o 3 detalles con chiste por personaje (la pegatina del −70 %, la tostada quemada que humea),
