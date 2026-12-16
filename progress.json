@@ -1660,7 +1660,7 @@
     },
     {
       "sesion": "2026-12-16 22:35 (hora peninsular)",
-      "tarea": "M14c (a13a): las cinco primeras armas con el estilo nuevo (tools/sprites/armas-nuevo.ts y las líneas de arma-* de build.ts). No toca salas ni plantas",
+      "tarea": "M14c (a13) entera, (a13a) y (a13b): las diez armas con el estilo nuevo (tools/sprites/armas-nuevo.ts y las líneas de arma-* de build.ts). No toca salas ni plantas",
       "desde": "2026-12-16T22:35:00+01:00"
     }
   ]
