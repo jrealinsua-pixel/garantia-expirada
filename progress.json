@@ -1652,5 +1652,11 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": []
+  "en_curso": [
+    {
+      "sesion": "2026-12-16 22:04 (hora peninsular)",
+      "tarea": "M14c (a8c): suelo, paredes y pared del fondo de la planta 2 (Informática) con el estilo nuevo, en src/art/informatica-nuevo.ts, las ramas de la planta 2 de src/art/room.ts y dos materiales en paleta.ts. No toca armas ni otras plantas",
+      "desde": "2026-12-16T22:04:00+01:00"
+    }
+  ]
 }
