@@ -1672,6 +1672,11 @@
       "sesion": "2026-12-16 22:35 (hora peninsular)",
       "tarea": "M14c (a10a) y (a10b): destellos, impactos, polvo, explosiones, muerte y balas (tools/sprites/efectos-nuevo.ts, balas-nuevo.ts y los efectos de GameScene.ts). No toca salas ni plantas",
       "desde": "2026-12-16T23:00:00+01:00"
+    },
+    {
+      "sesion": "2026-12-16 23:24 (hora peninsular)",
+      "tarea": "M14c (a11a) y (a11b): el marcador (corazones, cupones, tickets, objeto activo, munición, minimapa, barra del jefe, ventana de descripción) y el marco de los menús, con el estilo nuevo (tools/sprites/interfaz-nuevo.ts, src/render/hud.ts, PauseScene.ts y la parte del marcador de GameScene.ts). No toca salas, plantas, efectos ni balas",
+      "desde": "2026-12-16T23:33:00+01:00"
     }
   ]
 }

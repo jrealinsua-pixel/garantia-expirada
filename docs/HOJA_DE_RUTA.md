@@ -1042,6 +1042,11 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     y la escarcha.
 - [ ] (a11) Interfaz: corazones, marcador, minimapa, menús, ventanas, con la fuente «Letra
   Pequeña» revisada.
+  Partida el 2026-12-16 en tres:
+  - [ ] (a11a) El marcador: corazones (normales, garantías, Turbo, Sobretensión), cupones, tickets,
+    ranura del objeto activo, munición, minimapa, barra del jefe y ventana de descripción.
+  - [ ] (a11b) Menús y ventanas: pausa, opciones, inventario, glosario, formulario de fin de partida.
+  - [ ] (a11c) La fuente «Letra Pequeña» revisada y la portada.
 - [ ] (a12) Luz y ambiente: sombra bajo cada personaje, luces de color por planta, viñeta, y
   una pasada de capturas comparando antes y después en el panel.
 - [x] (a13) Las armas con el estilo nuevo, empezando por el Secador (ya dibujado en
