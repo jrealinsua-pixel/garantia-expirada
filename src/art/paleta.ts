@@ -127,6 +127,16 @@ export const MATERIALS = {
    * floor plates (the room has to read as a pit with walls round it), lilac lights, plum shadows.
    */
   muro: r('#767891', '#5d5f7b', '#4a4b67', '#3b3c56', '#2f2f47', '#25243a', '#1b192d'),
+  /**
+   * M14c (a8c): the laminate of Informática's raised floor: the same screen green as before, as
+   * dark as the warehouse's plates, the shadows to teal.
+   */
+  tecnico: r('#5b7f70', '#47675b', '#3c584d', '#31473f', '#263933', '#1b2b29', '#142122'),
+  /**
+   * M14c (a8c): painted sheet metal of server cabinets and partitions (Informática's walls): greyer
+   * and darker than its floor, pale grey-green lights, shadows to blue.
+   */
+  armario: r('#7d9690', '#58706c', '#405453', '#2e3d40', '#222e34', '#19222a', '#121924'),
 } as const;
 
 export type Material = keyof typeof MATERIALS;

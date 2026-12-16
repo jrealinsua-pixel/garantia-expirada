@@ -307,10 +307,10 @@ export function vent(S: Canvas, x: number, y: number): void {
 /**
  * The walls' shadow on the floor (long under the back wall, short beside the side walls, a strip
  * along the front wall), in three bands with a dither on the seams, towards the floor's deepest
- * violet instead of black. `isFloor` keeps it off walls and shelving.
+ * tone (`deepest`, the warehouse's violet unless told) instead of black. `isFloor` keeps it off walls and shelving.
  */
-export function wallShadow(S: Canvas, x0: number, y0: number, x1: number, y1: number, isFloor: (x: number, y: number) => boolean): void {
-  const deep = mix(F[6]!, INK, 0.35);
+export function wallShadow(S: Canvas, x0: number, y0: number, x1: number, y1: number, isFloor: (x: number, y: number) => boolean, deepest: RGBA = F[6]!): void {
+  const deep = mix(deepest, INK, 0.35);
   const shadeAt = (x: number, y: number, a: number): void => {
     if (a <= 0 || !isFloor(x, y)) return;
     // Quantise to three steps; the ordered dither decides the pixels between two of them.

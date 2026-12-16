@@ -2,6 +2,30 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-16 22:40 (hora peninsular) — Hito M14c — (a8c) Informática con el estilo nuevo
+- Contexto: segunda tarea de la misma sesión, después de la (a8b).
+- Hecho: M14c (a8c), en `src/art/informatica-nuevo.ts` (lo usa `src/art/room.ts` en la planta 2; el
+  archivo viejo conserva la decoración del suelo, los colores de las letras y el panel del 99 %).
+  Materiales nuevos `tecnico` y `armario`. Suelo técnico con sus cinco variantes, tabiques, rodapié
+  con enchufes, canaleta, switch, bandeja con bucles de cable, paneles LED, la pared de pantallas
+  con armarios de servidores y los servidores de dentro de la sala. Detalle en
+  `docs/ESTILO_ARTE.md`. `tests/estilo-a8c.test.ts` (6 tests).
+- Motor del pintor: `fresh` dice qué plantas están ya en el estilo nuevo (sin ruido de píxeles, con
+  la sombra de paredes y los pozos de luz por escalones de la (a8a)); `N.wallShadow` acepta el tono
+  más hondo de cada planta. Para pasar otra planta, basta con añadirla a `fresh` y a sus ramas.
+- Decisiones: (1) Placas levantadas, **pocas y nunca dos juntas**: sueltas eran muchas y con cables
+  vivos, y parecían trampas. (2) Los cables de los pasacables, mezclados con la placa: en blanco o
+  verde puro parecían objetos que recoger. (3) Ventiladores solo en la primera casilla de cada fila
+  y alguna más: uno por casilla era una hilera de círculos que distraía de las balas. (4) La rampa
+  `tecnico` tiene las sombras hacia el verde azulado y no hacia el azul: con azul, la tienda (con
+  su alfombra azul) dejaba de ser «la planta verde» y la prueba lo pilló. (5) Cada pantalla recorta
+  su dibujo a su marco: en los monitores de 4 px de alto, el «%» se salía.
+- Medidas: la simulación no cambia: el bot, 0 fallos, idéntico. 1219 tests en verde; `npm run e2e`
+  entero en verde (miradas las capturas de la planta 2 en partida).
+- Problemas conocidos: la alfombra azul de la tienda, los trastos, los carteles y el extintor siguen
+  con el dibujo viejo ((a9)).
+- Siguiente paso: M14c (a8d), la Juguetería.
+
 ## 2026-12-16 22:05 (hora peninsular) — Hito M14c — (a8b) La pared del fondo y las estanterías del almacén con el estilo nuevo
 - Contexto: primera sesión desde el 14 de noviembre. Las dos reservas de `en_curso`, la (a8b) y la
   (a13a), eran de hacía un mes y no habían dejado código: las quité y retomé la (a8b). La (a13a) queda

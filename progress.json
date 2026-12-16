@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16T22:03:00+01:00",
+  "actualizado": "2026-12-16T22:41:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1213,
-    "tests_ok": 1213,
+    "tests": 1219,
+    "tests_ok": 1219,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 39637
+    "lineas_codigo": 40219
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-16T22:41:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a8c): Informática (planta 2) con el estilo nuevo. Suelo técnico de laminado con su junta, las tapas de los pilares y cinco variantes (levantada con los cables a la vista, perforada, pasacables, desgastada, pegatina); tabiques de chapa, rodapié con enchufes y tomas de red, canaleta, bandeja de cables y paneles LED; la pared del fondo, llena de pantallas encendidas (pantallazo azul, carta de ajuste, la actualización al 99 %, la carita triste, el aviso de cookies, la oferta) y armarios de servidores de suelo a techo; y los servidores de dentro de la sala, con ventiladores en la tapa. Simulación sin cambios; 1219 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-16T22:03:00+01:00",
       "hito": "M14c",
@@ -1600,6 +1605,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/informatica-sala.png",
+      "pie": "M14c (a8c): Informática antes (arriba) y ahora (abajo): el suelo técnico, los servidores con ventiladores y la pared de pantallas encendidas"
+    },
+    {
+      "archivo": "capturas/informatica-en-juego.png",
+      "pie": "M14c (a8c): la planta 2 en partida, con la Impresora atascada"
+    },
+    {
       "archivo": "capturas/almacen-estanterias.png",
       "pie": "M14c (a8b): la pared del fondo del almacén, antes (arriba) y ahora (abajo): la estantería de palés llena de devoluciones, con electrodomésticos sin caja y los fluorescentes nuevos"
     },
@@ -1614,17 +1627,9 @@
     {
       "archivo": "capturas/almacen-en-juego.png",
       "pie": "M14c (a8a): el Pasillo de Devoluciones en partida con el suelo nuevo: las balas rojas se leen sobre las chapas lisas"
-    },
-    {
-      "archivo": "capturas/trituradora-redibujada.png",
-      "pie": "M14c (a7i): la Trituradora, antes (fila de arriba y las dos de abajo del todo) y ahora: reposo, avanzando sobre las orugas y el escáner; el cambio de fase con los pilotos en blanco; el despiece en rojo con la baliza encendida, el destornillador, el muelle y medio teclado; el control de calidad con los pilotos marcados y pegatinas «APTO» por todo el cuerpo, y la etiquetadora; debajo, su despiece, a 2×"
-    },
-    {
-      "archivo": "capturas/trituradora-en-juego.png",
-      "pie": "M14c (a7i): la Trituradora nueva en el despiece, con la cinta del suelo llevando a la tostadora hacia ella entre tornillos"
     }
   ],
-  "proximo": "M14c (a8c), Informática: suelo técnico, paredes, pared de pantallas y armarios de servidores; después (a8d)–(a8h).",
+  "proximo": "M14c (a8d), la Juguetería: src/art/jugueteria-nuevo.ts; después (a8e)–(a8h).",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1654,9 +1659,9 @@
   },
   "en_curso": [
     {
-      "sesion": "2026-12-16 22:04 (hora peninsular)",
-      "tarea": "M14c (a8c): suelo, paredes y pared del fondo de la planta 2 (Informática) con el estilo nuevo, en src/art/informatica-nuevo.ts, las ramas de la planta 2 de src/art/room.ts y dos materiales en paleta.ts. No toca armas ni otras plantas",
-      "desde": "2026-12-16T22:04:00+01:00"
+      "sesion": "2026-12-16 22:42 (hora peninsular)",
+      "tarea": "M14c (a8d): suelo, paredes y pared del fondo de la planta 3 (Juguetería) con el estilo nuevo, en src/art/jugueteria-nuevo.ts, las ramas de la planta 3 de src/art/room.ts y un material (ciruela) al final de paleta.ts. No toca armas ni otras plantas",
+      "desde": "2026-12-16T22:42:00+01:00"
     },
     {
       "sesion": "2026-12-16 22:35 (hora peninsular)",

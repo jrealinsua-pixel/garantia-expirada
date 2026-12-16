@@ -372,6 +372,22 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   suelo, con bisel y tinta en los lados abiertos, **cajas encima** vistas desde arriba en las
   casillas de dentro, y delante dos baldas con género pequeño. Lo que hay en las baldas sale de su
   propio generador (`room-goods:`): cambiarlo no mueve los carteles.
+- **Planta 2, Informática** (M14c (a8c), `src/art/informatica-nuevo.ts`): materiales nuevos
+  **`tecnico`** (el laminado verde pantalla del suelo) y **`armario`** (chapa pintada de tabiques y
+  servidores, más gris y más oscura). **Placas** de cara lisa, una sí y otra no más oscura, junta
+  honda, bisel, las esquinas cortadas con la tapa del pilar y unas vetas cortas del laminado
+  (rayitas, nunca píxeles sueltos). Variantes: **levantada** (mal puesta, se ven el hueco y dos
+  cables; pocas y nunca dos juntas), **perforada**, **pasacables** con un cable enchufado a nada,
+  **desgastada** con las rodadas de la silla y **pegatina** de inventario. Los colores de los cables
+  del suelo van mezclados con la placa: con su color entero parecían objetos que recoger.
+  **Paredes**: tabiques de chapa con tornillos y ranuras; rodapié con un enchufe y una toma de red
+  cada dos casillas; canaleta y cajas en las laterales (el blanco `abs` mezclado con la pared: solo,
+  se veía lila). **Pared del fondo**: dos baldas con tira de LED verde debajo, llenas de **pantallas
+  encendidas** (pantallazo azul, carta de ajuste, texto verde, sin señal, la actualización al 99 %,
+  la carita triste, el aviso de cookies con el «aceptar» en verde y el «rechazar» en gris, la oferta
+  y la apagada), y un **armario de servidores** de suelo a techo cada 170 px más o menos, nunca
+  delante de la puerta norte. **Servidores de dentro de la sala**: tapa clara con ventiladores y
+  ranuras, y delante las unidades con sus LED y algún cable.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas
   cortas con zapatos propios, cabeza grande con actitud (párpados caídos, cejas hacia dentro),
   2 o 3 detalles con chiste por personaje (la pegatina del −70 %, la tostada quemada que humea),

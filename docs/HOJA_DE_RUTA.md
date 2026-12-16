@@ -1020,7 +1020,12 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     alguna caja con alguien dentro; el género se apaga lejos de las lámparas; tubo, rociadores y
     fluorescentes nuevos; estantería exenta con su tapa, cajas encima y dos baldas;
     `tests/estilo-a8b.test.ts`.
-  - [ ] (a8c) Planta 2, Informática.
+  - [x] (a8c) Planta 2, Informática. Hecho el 2026-12-16 en `src/art/informatica-nuevo.ts`
+    (materiales nuevos `tecnico` y `armario`): placas de laminado con su junta y las tapas de los
+    pilares, sus cinco variantes, tabiques de chapa, rodapié-canaleta con enchufes y tomas de red,
+    bandeja de cables, paneles LED, la pared de pantallas (monitores, tubos, portátiles, torres,
+    impresoras; nueve cosas distintas en pantalla) con armarios de servidores, y los servidores de
+    dentro de la sala con ventiladores en la tapa; `tests/estilo-a8c.test.ts`.
   - [ ] (a8d) Planta 3, la Juguetería.
   - [ ] (a8e) Planta 4, las Oficinas.
   - [ ] (a8f) Planta 5, Atención al Cliente.
