@@ -1039,9 +1039,9 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
 - [ ] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,
   partículas con color).
   Partida el 2026-12-16 en tres:
-  - [ ] (a10a) Destellos de disparo, impactos, polvo, explosiones, la muerte de un enemigo y la
+  - [x] (a10a) Destellos de disparo, impactos, polvo, explosiones, la muerte de un enemigo y la
     quemadura del suelo.
-  - [ ] (a10b) Las balas del jugador (las diez armas) y las comunes de los enemigos (roja, cian, cubito).
+  - [x] (a10b) Las balas del jugador (las diez armas) y las comunes de los enemigos (roja, cian, cubito).
   - [ ] (a10c) Las demás balas de enemigos y jefes (tarjetas, facturas, tuercas, calcetines…), los charcos
     y la escarcha.
 - [ ] (a11) Interfaz: corazones, marcador, minimapa, menús, ventanas, con la fuente «Letra

@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16T23:31:00+01:00",
+  "actualizado": "2026-12-16T23:50:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1232,
-    "tests_ok": 1232,
+    "tests": 1238,
+    "tests_ok": 1238,
     "partidas_bot": 100,
     "fallos_bot": 0,
     "lineas_codigo": 40248
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-16T23:50:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a10a) y (a10b): los efectos y las balas con el estilo nuevo. Los bidones estallan en una bola de fuego que se enfría y se rompe en humo, la regleta en una azul, los enemigos se desmontan entre una nube, y cada impacto tiene su estrella. Las balas de las diez armas y las comunes de los enemigos, redibujadas con dos fotogramas, del mismo tamaño de golpe. Las explosiones van por debajo de las balas, para que no las tapen. 1231 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-16T23:31:00+01:00",
       "hito": "M14c",
@@ -1615,6 +1620,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/explosiones.png",
+      "pie": "M14c (a10a): de izquierda a derecha, un enemigo que se desmonta, un bidón que estalla y una regleta en cortocircuito"
+    },
+    {
+      "archivo": "capturas/balas-nuevas.png",
+      "pie": "M14c (a10b): las balas nuevas de las armas, en el juego"
+    },
+    {
       "archivo": "capturas/jugueteria-sala.png",
       "pie": "M14c (a8d): la Juguetería antes (arriba) y ahora (abajo): losetas con volumen, paredes acolchadas y las baldas con juguetes sueltos"
     },
@@ -1629,17 +1642,9 @@
     {
       "archivo": "capturas/armas-en-la-mano.png",
       "pie": "M14c (a13): las diez en la mano de la Tostadora, en el juego, apuntando en cuatro direcciones, y su sitio en el marcador"
-    },
-    {
-      "archivo": "capturas/informatica-sala.png",
-      "pie": "M14c (a8c): Informática antes (arriba) y ahora (abajo): el suelo técnico, los servidores con ventiladores y la pared de pantallas encendidas"
-    },
-    {
-      "archivo": "capturas/informatica-en-juego.png",
-      "pie": "M14c (a8c): la planta 2 en partida, con la Impresora atascada"
     }
   ],
-  "proximo": "M14c (a8e), las Oficinas: un src/art/oficinas-nuevo.ts y añadir la planta a `fresh` en src/art/room.ts, como las tres anteriores; después (a8f)–(a8h). En paralelo, otra sesión hace la (a10), efectos y balas.",
+  "proximo": "M14c (a8e), las Oficinas, y después (a8f)–(a8h); en paralelo, (a10c), las demás balas de enemigos y jefes.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1668,11 +1673,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-16 22:35 (hora peninsular)",
-      "tarea": "M14c (a10a) y (a10b): destellos, impactos, polvo, explosiones, muerte y balas (tools/sprites/efectos-nuevo.ts, balas-nuevo.ts y los efectos de GameScene.ts). No toca salas ni plantas",
-      "desde": "2026-12-16T23:00:00+01:00"
-    },
     {
       "sesion": "2026-12-16 23:24 (hora peninsular)",
       "tarea": "M14c (a11a) y (a11b): el marcador (corazones, cupones, tickets, objeto activo, munición, minimapa, barra del jefe, ventana de descripción) y el marco de los menús, con el estilo nuevo (tools/sprites/interfaz-nuevo.ts, src/render/hud.ts, PauseScene.ts y la parte del marcador de GameScene.ts). No toca salas, plantas, efectos ni balas",

@@ -236,7 +236,12 @@ interface Particle {
   hh?: number;
   /** Seconds it fades out over at the end (default 0.4). */
   fadeTime?: number;
+  /** Where it is drawn (default, over everything in the room). */
+  depth?: number;
 }
+
+/** Seconds the muzzle flash is up. */
+const MUZZLE_TIME = 0.07;
 
 /** A piece of an enemy's sprite (frame `name` of the texture `key`), `dx, dy` px from its feet. */
 interface SpritePiece {
@@ -365,6 +370,8 @@ export class GameScene extends Phaser.Scene {
   private lowBattery!: Phaser.GameObjects.Image;
   private muzzle!: Phaser.GameObjects.Image;
   private muzzleT = 0;
+  /** Which flash: 0 hot air, 1 steam (FLASH_KINDS in tools/sprites/efectos-nuevo.ts). */
+  private muzzleKind = 0;
   private crosshair!: Phaser.GameObjects.Image;
   private dummySprites = new Map<number, Phaser.GameObjects.Image>();
   private enemySprites = new Map<number, EnemyView>();
@@ -815,7 +822,7 @@ export class GameScene extends Phaser.Scene {
     this.lowBattery = this.add.image(0, 0, 'bateria-baja').setVisible(false);
     this.gun = this.add.image(0, 0, 'arma-secador').setOrigin(GUN_GRIP.x / GUN_W, GUN_GRIP.y / GUN_H);
     this.hand = this.add.image(0, 0, 'mano');
-    this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(0.15, 0.5).setVisible(false);
+    this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(2.5 / 18, 0.5).setVisible(false);
 
     // HUD, fixed to the screen.
     this.add.image(0, 0, 'vineta').setOrigin(0, 0).setScrollFactor(0).setDepth(90000);
@@ -1251,7 +1258,12 @@ export class GameScene extends Phaser.Scene {
         });
       }
     }
-    for (let i = 0; i < (big ? 6 : 3); i++) this.puff(cx + this.fx.range(-8, 8), cy - this.fx.range(4, 20), this.fx.range(0.4, 0.7));
+    // M14c (a10a): the pop that turns into dust, under the bullets (they are drawn at y + 20).
+    if (big) this.burst('baja', cx, cy - 13, 0.42, e.y + 2);
+    // What is left of it, once the pop has cooled.
+    this.time.delayedCall(big ? 240 : 0, () => {
+      for (let i = 0; i < 3; i++) this.puff(cx + this.fx.range(-12, 12), cy - this.fx.range(2, 22), this.fx.range(0.5, 0.8));
+    });
     for (let i = 0; i < (big ? 14 : 6); i++) this.spark(cx, cy - 12, this.fx.range(0, Math.PI * 2), this.fx.range(60, 160), this.fx.int(0, 3));
     // (No text over it: the human asked for none, 2026-10-30. The pieces say it.)
   }
@@ -2568,9 +2580,9 @@ export class GameScene extends Phaser.Scene {
           this.shots++;
           this.lastShotAt = this.time.now;
           this.gunKick = 3;
-          this.muzzleT = 0.05;
-          this.muzzle.setFrame(this.fx.int(0, 1));
           const look = WEAPONS[e.weapon]?.look;
+          this.muzzleT = MUZZLE_TIME;
+          this.muzzleKind = look?.flash === 'vapor' ? 1 : 0;
           this.shake(50, look?.shake ?? 0.0025, true);
           this.sound2.play(look?.sound ?? 'disparo', { detune: this.fx.range(-150, 150) });
           if (e.weapon === 'secador') this.sound2.play('disparoTono', { detune: this.fx.range(-100, 100) });
@@ -2604,6 +2616,7 @@ export class GameScene extends Phaser.Scene {
           this.sound2.play('golpe', { detune: this.fx.range(-200, 200) });
           this.sound2.play('golpeRuido', { volume: 0.7 });
           for (let i = 0; i < 6; i++) this.spark(e.x, e.y, e.angle + Math.PI + this.fx.range(-1.1, 1.1), this.fx.range(50, 130), this.fx.int(0, 2));
+          this.burst(e.crit ? 'impacto-critico' : 'impacto', e.x, e.y, e.crit ? 0.24 : 0.16, 85001, this.fx.int(0, 1) * (Math.PI / 4));
           // (No damage numbers: nota del humano del 2026-10-30. The flash, the sparks and the wobble say it.)
           if (e.crit) {
             // A critical hit: a longer stop, a wider spray and its line over the target.
@@ -2615,7 +2628,8 @@ export class GameScene extends Phaser.Scene {
           break;
         }
         case 'bulletWall': {
-          this.puff(e.x, e.y, 0.25);
+          this.puff(e.x, e.y, 0.3);
+          this.burst('impacto-pared', e.x, e.y, 0.14, 85001, this.fx.int(0, 1) * (Math.PI / 4));
           for (let i = 0; i < 3; i++) this.spark(e.x, e.y, e.angle + Math.PI + this.fx.range(-1.2, 1.2), this.fx.range(30, 80), this.fx.int(1, 3));
           this.sound2.play('pared', { volume: 0.6, detune: this.fx.range(-300, 300) });
           break;
@@ -4180,10 +4194,9 @@ export class GameScene extends Phaser.Scene {
     this.sound2.play('estallido', { volume: 0.8 });
     this.sound2.play('zapear', { detune: -1200 });
     this.sound2.play('apagar', { volume: 0.7 });
-    this.add.ellipse(e.x, e.floorY - 3, 22, 9, 0x15121c, 0.55).setDepth(-49000);
-    const core = this.add.circle(e.x, e.y, 6, 0xffffff, 1).setDepth(e.floorY + 31);
+    this.add.image(e.x, e.floorY - 3, 'quemadura').setDepth(-49000);
+    this.burst('cortocircuito', e.x, e.y, 0.5, e.floorY + 2);
     const ring = this.add.circle(e.x, e.y, 6).setDepth(e.floorY + 32).setStrokeStyle(2, 0xb6f1f0, 1);
-    this.tweens.add({ targets: core, radius: e.radius * 0.4, alpha: 0, duration: 150, ease: 'Quad.easeOut', onComplete: () => core.destroy() });
     this.tweens.add({ targets: ring, radius: e.radius, alpha: 0, duration: 240, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
     const g = this.add.graphics().setDepth(e.floorY + 33);
     for (let i = 0; i < 6; i++) {
@@ -4191,7 +4204,9 @@ export class GameScene extends Phaser.Scene {
       this.bolt(g, e.x, e.y, e.x + Math.cos(a) * e.radius, e.y + Math.sin(a) * e.radius * 0.8);
     }
     this.tweens.add({ targets: g, alpha: 0, duration: 260, ease: 'Quad.easeIn', onComplete: () => g.destroy() });
-    for (let i = 0; i < 6; i++) this.puff(e.x + this.fx.range(-8, 8), e.y + this.fx.range(-6, 4), this.fx.range(0.5, 0.9));
+    this.time.delayedCall(300, () => {
+      for (let i = 0; i < 6; i++) this.puff(e.x + this.fx.range(-14, 14), e.y + this.fx.range(-10, 4), this.fx.range(0.5, 0.9));
+    });
   }
 
   /**
@@ -4445,17 +4460,16 @@ export class GameScene extends Phaser.Scene {
     this.sound2.play('estallido');
     this.sound2.play('derrumbe', { volume: 0.5 });
     // The scorch mark stays on the floor.
-    this.add.ellipse(e.x, e.floorY - 3, 26, 12, 0x15121c, 0.55).setDepth(-49000);
-    this.add.ellipse(e.x, e.floorY - 3, 14, 6, 0x0e0c16, 0.6).setDepth(-48999);
-    // The fireball: a ring that grows and fades, flames and smoke.
-    const core = this.add.circle(e.x, e.y, 8, 0xfff1a8, 1).setDepth(e.floorY + 31);
-    const fire = this.add.circle(e.x, e.y, 10, 0xff8a3a, 0.95).setDepth(e.floorY + 30);
+    this.add.image(e.x, e.floorY - 3, 'quemadura').setDepth(-49000);
+    // M14c (a10a): the fireball that turns into smoke, and the ring that says how far it reached.
+    this.burst('explosion', e.x, e.y - 4, 0.6, e.floorY + 2);
     const ring = this.add.circle(e.x, e.y, 8).setDepth(e.floorY + 32).setStrokeStyle(2, 0xfff1a8, 1);
-    this.tweens.add({ targets: core, radius: e.radius * 0.45, alpha: 0, duration: 160, ease: 'Quad.easeOut', onComplete: () => core.destroy() });
-    this.tweens.add({ targets: fire, radius: e.radius * 0.8, alpha: 0, duration: 320, ease: 'Cubic.easeOut', onComplete: () => fire.destroy() });
     this.tweens.add({ targets: ring, radius: e.radius, alpha: 0, duration: 260, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
     for (let i = 0; i < 18; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(60, 170), this.fx.int(1, 2));
-    for (let i = 0; i < 10; i++) this.puff(e.x + this.fx.range(-14, 14), e.y + this.fx.range(-10, 8), this.fx.range(0.6, 1.1));
+    // The smoke that hangs about when the fireball is gone.
+    this.time.delayedCall(330, () => {
+      for (let i = 0; i < 8; i++) this.puff(e.x + this.fx.range(-34, 34), e.y + this.fx.range(-26, 18), this.fx.range(0.7, 1.2), 0x8d83a6);
+    });
     for (let i = 0; i < 6; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(40, 90), 3);
   }
 
@@ -4655,6 +4669,16 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: this.banner, alpha: 0, delay: 1800, duration: 600 });
   }
 
+  /**
+   * M14c (a10a): plays every frame of an effect sheet once, where it is, over `life` seconds.
+   * Unlike the rest of the particles it keeps the depth it is given: the big ones go under the bullets.
+   */
+  private burst(key: string, x: number, y: number, life: number, depth: number, rotation = 0): void {
+    const s = this.add.image(Math.round(x), Math.round(y), key, 0).setRotation(rotation).setDepth(depth);
+    const frames = this.textures.get(key).frameTotal - 1;
+    this.particles.push({ s, vx: 0, vy: 0, z: 0, vz: 0, life, maxLife: life, gravity: false, spin: 0, fade: false, depth, anim: { key, frames, fps: frames / life } });
+  }
+
   private puff(x: number, y: number, life: number, tint?: number): void {
     const s = this.add.image(x, y, 'polvo', 0);
     if (tint !== undefined) s.setTint(tint).setDepth(y + 19);
@@ -4669,7 +4693,7 @@ export class GameScene extends Phaser.Scene {
       gravity: false,
       spin: 0,
       fade: false,
-      anim: { key: 'polvo', frames: 4, fps: 4 / life },
+      anim: { key: 'polvo', frames: 6, fps: 6 / life },
     });
   }
 
@@ -5020,6 +5044,8 @@ export class GameScene extends Phaser.Scene {
     this.muzzleT -= dt;
     const mzx = gx + Math.cos(p.aim) * 14;
     const mzy = gy + Math.sin(p.aim) * 14;
+    // The bang, and what is left of it (two frames of each kind of flash; mirrored now and then).
+    this.muzzle.setFrame(this.muzzleKind * 2 + (this.muzzleT < MUZZLE_TIME * 0.4 ? 1 : 0)).setScale(1, this.shots % 2 ? 1 : -1);
     this.muzzle.setVisible(this.muzzleT > 0 && !rolling).setPosition(Math.round(mzx), Math.round(mzy)).setRotation(p.aim).setDepth(p.y + 1);
 
     this.drawLabels(w);
@@ -5227,6 +5253,10 @@ export class GameScene extends Phaser.Scene {
         const k = b.age / (b.age + b.life);
         size *= swell.from + (swell.to - swell.from) * k;
         s.setAlpha((b.echo ? 0.55 : 1) * (1 - swell.fade * k));
+      }
+      // M14c (a10b): the weapons' bullets and the plain enemy ones flicker between their two frames.
+      if (!b.stuck && !b.toast && (b.owner === 'player' ? !!wdef : b.color === 'red' || b.color === 'cyan' || b.color === 'ice')) {
+        s.setFrame(Math.floor(this.time.now / 80 + b.id) % 2);
       }
       // Loyalty cards spin as they fly.
       if (b.color === 'card' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 70 + b.id) % 4);
@@ -6414,7 +6444,7 @@ export class GameScene extends Phaser.Scene {
       } else {
         q.vx *= 0.9;
         q.vy *= 0.9;
-        q.s.setDepth(85000);
+        q.s.setDepth(q.depth ?? 85000);
       }
       if (q.anim) q.s.setFrame(Math.min(q.anim.frames - 1, Math.floor((1 - q.life / q.maxLife) * q.anim.frames)));
       const ft = q.fadeTime ?? 0.4;

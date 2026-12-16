@@ -2,7 +2,7 @@
 // Pulverizador de Almidón), its starch drops and the puffs of steam her soleplate leaves behind.
 // M14c (a4c2): she herself redrawn in the new style, with her own frames (makeIronSheet).
 import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
-import { WHITE, YEL, ramp } from '../../src/art/lib.ts';
+import { WHITE, ramp } from '../../src/art/lib.ts';
 import { INK } from '../../src/art/paleta.ts';
 import { Paint } from '../../src/art/pintor.ts';
 
@@ -366,15 +366,6 @@ export function makeIronHand(): Canvas {
   const p = new Paint(7, 7);
   p.ellipsoid(3.5, 3.5, 2.4, 2.4, 'crema', { dither: 0, bias: -0.15 });
   return p.outline();
-}
-
-/** A drop of starch (player bullet of the Pulverizador, radius 3): lemon yellow with an orange rim, as player bullets go. */
-export function makeStarchDrop(): Canvas {
-  const cv = new Canvas(8, 8);
-  const pat = ['..33....', '.3113...', '311223..', '3122224.', '3222224.', '.322244.', '..4444..', '........'];
-  const cols: Record<string, RGBA> = { '1': WHITE, '2': YEL[0]!, '3': YEL[1]!, '4': hx('#ff9a2f') };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
 }
 
 /** Size of a puff of steam on the floor (Suela caliente). */

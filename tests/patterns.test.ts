@@ -163,10 +163,10 @@ test('telegrafía: el patrón de prueba de la sala avisa desde el maniquí', () 
 
 test('las balas enemigas son grandes (nota del humano del 2026-10-30): radio 3,5 y sprite de 9 px', async () => {
   const { ENEMY_BULLET_RADIUS } = await import('../src/sim/world.ts');
-  const { enemyBulletRed, enemyBulletCyan } = await import('../tools/sprites/props.ts');
+  const { makeRedBall, makeCyanBall, BULLET_FRAMES } = await import('../tools/sprites/balas-nuevo.ts');
   assert.ok(ENEMY_BULLET_RADIUS >= 3.5);
-  for (const cv of [enemyBulletRed(), enemyBulletCyan()]) {
-    assert.equal(cv.w, 9);
+  for (const cv of [makeRedBall(), makeCyanBall()]) {
+    assert.equal(cv.w / BULLET_FRAMES, 9);
     assert.equal(cv.h, 9);
   }
   const w = createWorld({ seed: 'balas-grandes' });

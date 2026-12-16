@@ -41,9 +41,9 @@ export interface WeaponDef {
 }
 
 export interface WeaponLook {
-  /** Texture of the weapon in the hand (about 18 x 11, barrel to the right); also lies on the floor. */
+  /** Texture of the weapon in the hand (22 x 14, barrel to the right); also lies on the floor. */
   sprite: string;
-  /** Texture of its bullets, drawn for its base bulletRadius. */
+  /** Texture of its bullets (two frames by turns), drawn for its base bulletRadius. */
   bullet: string;
   /** The bullet sprite turns to face where it flies (staples). */
   turn?: boolean;
@@ -51,6 +51,8 @@ export interface WeaponLook {
   sound: string;
   /** Screen shake per shot (fraction of the view). */
   shake: number;
+  /** Kind of muzzle flash (M14c (a10a)): hot air (default) or a cloud of steam. */
+  flash?: 'vapor';
   /**
    * The bullet grows from `from` to `to` times its size over its life and fades out to `1 - fade`
    * of its alpha (the iron's steam, the megaphone's sound waves).

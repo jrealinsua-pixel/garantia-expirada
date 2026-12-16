@@ -1,18 +1,6 @@
 // Floor 5's weapons (M11 6c1): the Etiquetadora de Precios, its labels in flight and stuck on.
 import { Canvas, type RGBA } from '../../src/art/canvas.ts';
-import { GLOW, K, RED, WHITE, YEL } from '../../src/art/lib.ts';
-
-/**
- * A price label in flight (player bullet of the labeller, flies to the right; the game turns it):
- * white with the warm rim of every player bullet and the price in red. Drawn for radius 2.
- */
-export function makeLabelShot(): Canvas {
-  const cv = new Canvas(7, 5);
-  const pat = ['.1111.', '133331', '13r2r1', '133331', '.1111.'];
-  const cols: Record<string, RGBA> = { '1': GLOW, '2': YEL[0]!, '3': WHITE, r: RED[1]! };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
-}
+import { K, RED, WHITE, YEL } from '../../src/art/lib.ts';
 
 /** Frames of the stuck labels (`etiqueta-pegada`): three, each a little crooked another way. */
 export const STUCK_LABEL_FRAMES = 3;

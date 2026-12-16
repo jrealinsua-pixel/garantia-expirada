@@ -15,7 +15,7 @@
 // The legs and the cable are painted apart from the body so the body can bob over them; the two are
 // stamped together and outlined once (Paint.stamp).
 import { Canvas, type RGBA } from '../../src/art/canvas.ts';
-import { GLOW, GLOW2, RED, WHITE, YEL, outline, ramp } from '../../src/art/lib.ts';
+import { RED, WHITE, outline, ramp } from '../../src/art/lib.ts';
 import { INK, MATERIALS, SHINE } from '../../src/art/paleta.ts';
 import { Paint } from '../../src/art/pintor.ts';
 
@@ -460,18 +460,6 @@ export function makePhoneHand(): Canvas {
   const p = new Paint(7, 7);
   p.ellipsoid(3.5, 3.5, 2.4, 2.4, 'ororosa', { dither: 0, bias: -0.15 });
   return p.outline();
-}
-
-/**
- * A notification (player bullet of the Notificaciones Push, radius 3): a little orange speech
- * bubble with a white «!» and its tail, as the rules for player bullets ask (orange and yellow).
- */
-export function makeNotification(): Canvas {
-  const cv = new Canvas(7, 8);
-  const pat = ['.3333..', '311113.', '312113.', '312114.', '311114.', '312114.', '.4444..', '.44....'];
-  const cols: Record<string, RGBA> = { '1': GLOW, '2': WHITE, '3': YEL[0]!, '4': GLOW2 };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
 }
 
 /** The empty battery that blinks over the Móvil the last second before it switches off (11 x 7). */

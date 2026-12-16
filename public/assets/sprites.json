@@ -29,12 +29,6 @@
     "frameH": 34,
     "frames": 4
   },
-  "bala-cubito-zumo": {
-    "file": "bala-cubito-zumo.png",
-    "frameW": 6,
-    "frameH": 6,
-    "frames": 1
-  },
   "becario": {
     "file": "becario.png",
     "frameW": 40,
@@ -65,12 +59,6 @@
     "frameH": 12,
     "frames": 4
   },
-  "bala-almidon": {
-    "file": "bala-almidon.png",
-    "frameW": 8,
-    "frameH": 8,
-    "frames": 1
-  },
   "movil": {
     "file": "movil.png",
     "frameW": 40,
@@ -87,12 +75,6 @@
     "file": "mano-movil.png",
     "frameW": 7,
     "frameH": 7,
-    "frames": 1
-  },
-  "bala-notificacion": {
-    "file": "bala-notificacion.png",
-    "frameW": 7,
-    "frameH": 8,
     "frames": 1
   },
   "bateria-baja": {
@@ -707,34 +689,10 @@
     "frameH": 14,
     "frames": 1
   },
-  "bala-grapa": {
-    "file": "bala-grapa.png",
-    "frameW": 6,
-    "frameH": 7,
-    "frames": 1
-  },
-  "bala-vapor": {
-    "file": "bala-vapor.png",
-    "frameW": 9,
-    "frameH": 9,
-    "frames": 1
-  },
   "sello-merito": {
     "file": "sello-merito.png",
     "frameW": 26,
     "frameH": 30,
-    "frames": 1
-  },
-  "bala-onda": {
-    "file": "bala-onda.png",
-    "frameW": 7,
-    "frameH": 13,
-    "frames": 1
-  },
-  "bala-etiqueta": {
-    "file": "bala-etiqueta.png",
-    "frameW": 7,
-    "frameH": 5,
     "frames": 1
   },
   "etiqueta-pegada": {
@@ -743,23 +701,11 @@
     "frameH": 6,
     "frames": 3
   },
-  "bala-estano": {
-    "file": "bala-estano.png",
-    "frameW": 5,
-    "frameH": 5,
-    "frames": 1
-  },
   "charco-estano": {
     "file": "charco-estano.png",
     "frameW": 12,
     "frameH": 10,
     "frames": 2
-  },
-  "bala-infrarrojo": {
-    "file": "bala-infrarrojo.png",
-    "frameW": 7,
-    "frameH": 5,
-    "frames": 1
   },
   "mano": {
     "file": "mano.png",
@@ -953,35 +899,11 @@
     "frameH": 28,
     "frames": 5
   },
-  "bala-jugador": {
-    "file": "bala-jugador.png",
-    "frameW": 8,
-    "frameH": 8,
-    "frames": 1
-  },
   "pegote-plastilina": {
     "file": "pegote-plastilina.png",
     "frameW": 12,
     "frameH": 10,
     "frames": 4
-  },
-  "bala-roja": {
-    "file": "bala-roja.png",
-    "frameW": 9,
-    "frameH": 9,
-    "frames": 1
-  },
-  "bala-cian": {
-    "file": "bala-cian.png",
-    "frameW": 9,
-    "frameH": 9,
-    "frames": 1
-  },
-  "bala-cubito": {
-    "file": "bala-cubito.png",
-    "frameW": 6,
-    "frameH": 6,
-    "frames": 1
   },
   "bola-escarcha": {
     "file": "bola-escarcha.png",
@@ -1061,11 +983,131 @@
     "frameH": 28,
     "frames": 2
   },
+  "bala-jugador": {
+    "file": "bala-jugador.png",
+    "frameW": 15,
+    "frameH": 9,
+    "frames": 2
+  },
+  "bala-grapa": {
+    "file": "bala-grapa.png",
+    "frameW": 10,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-vapor": {
+    "file": "bala-vapor.png",
+    "frameW": 11,
+    "frameH": 11,
+    "frames": 2
+  },
+  "bala-onda": {
+    "file": "bala-onda.png",
+    "frameW": 9,
+    "frameH": 15,
+    "frames": 2
+  },
+  "bala-etiqueta": {
+    "file": "bala-etiqueta.png",
+    "frameW": 9,
+    "frameH": 6,
+    "frames": 2
+  },
+  "bala-cubito-zumo": {
+    "file": "bala-cubito-zumo.png",
+    "frameW": 8,
+    "frameH": 8,
+    "frames": 2
+  },
+  "bala-almidon": {
+    "file": "bala-almidon.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "bala-notificacion": {
+    "file": "bala-notificacion.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "bala-estano": {
+    "file": "bala-estano.png",
+    "frameW": 7,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-infrarrojo": {
+    "file": "bala-infrarrojo.png",
+    "frameW": 13,
+    "frameH": 5,
+    "frames": 2
+  },
+  "bala-roja": {
+    "file": "bala-roja.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "bala-cian": {
+    "file": "bala-cian.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "bala-cubito": {
+    "file": "bala-cubito.png",
+    "frameW": 8,
+    "frameH": 8,
+    "frames": 2
+  },
   "fogonazo": {
     "file": "fogonazo.png",
-    "frameW": 12,
-    "frameH": 10,
-    "frames": 2
+    "frameW": 18,
+    "frameH": 15,
+    "frames": 4
+  },
+  "impacto": {
+    "file": "impacto.png",
+    "frameW": 17,
+    "frameH": 17,
+    "frames": 4
+  },
+  "impacto-critico": {
+    "file": "impacto-critico.png",
+    "frameW": 27,
+    "frameH": 27,
+    "frames": 4
+  },
+  "impacto-pared": {
+    "file": "impacto-pared.png",
+    "frameW": 11,
+    "frameH": 11,
+    "frames": 4
+  },
+  "explosion": {
+    "file": "explosion.png",
+    "frameW": 112,
+    "frameH": 112,
+    "frames": 9
+  },
+  "cortocircuito": {
+    "file": "cortocircuito.png",
+    "frameW": 80,
+    "frameH": 80,
+    "frames": 9
+  },
+  "baja": {
+    "file": "baja.png",
+    "frameW": 52,
+    "frameH": 52,
+    "frames": 7
+  },
+  "quemadura": {
+    "file": "quemadura.png",
+    "frameW": 44,
+    "frameH": 22,
+    "frames": 1
   },
   "pelusa": {
     "file": "pelusa.png",
@@ -1081,9 +1123,9 @@
   },
   "polvo": {
     "file": "polvo.png",
-    "frameW": 8,
-    "frameH": 8,
-    "frames": 4
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 6
   },
   "mira": {
     "file": "mira.png",

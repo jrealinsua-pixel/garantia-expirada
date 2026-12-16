@@ -7,6 +7,8 @@ import { buildRoom } from '../../src/sim/room.ts';
 import { HUB, ROOMS } from '../../src/data/rooms.ts';
 import { paintRoom } from '../../src/art/room.ts';
 import { GUNS } from './armas-nuevo.ts';
+import * as BL from './balas-nuevo.ts';
+import * as FX from './efectos-nuevo.ts';
 import { ITEM_GRIDS, makeItem } from './items.ts';
 import * as P from './props.ts';
 import * as LV from './lavadora.ts';
@@ -20,10 +22,9 @@ import * as CL from './clientela.ts';
 import * as TR from './trituradora.ts';
 import * as TRN from './trituradora-nuevo.ts';
 import * as FN from './final.ts';
-import { makeSoundWave } from './megafono.ts';
 import { makeMeritSeal } from './meritos.ts';
-import { makeLabelShot, makeStuckLabels } from './etiquetadora.ts';
-import { makeInfraredPulse, makeTinDrop, makeTinPuddle } from './premios.ts';
+import { makeStuckLabels } from './etiquetadora.ts';
+import { makeTinPuddle } from './premios.ts';
 import * as H from './mostrador.ts';
 import * as BV from './batidora-vaso.ts';
 import * as MV from './movil.ts';
@@ -67,6 +68,7 @@ function strip(frames: Canvas[]): Canvas {
 
 export function allSheets(): Record<string, { canvas: Canvas; frameW: number; frameH: number }> {
   const one = (c: Canvas) => ({ canvas: c, frameW: c.w, frameH: c.h });
+  const two = (c: Canvas) => ({ canvas: c, frameW: c.w / BL.BULLET_FRAMES, frameH: c.h });
   const sheets: Record<string, { canvas: Canvas; frameW: number; frameH: number }> = {
     // M14c (a4a): the toaster in the new style (tools/sprites/tostadora.ts) and its glove.
     tostadora: { canvas: strip(makeToasterSheet()), frameW: TOASTER_W, frameH: TOASTER_H },
@@ -75,7 +77,6 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'batidora-vaso': { canvas: strip(BV.makeBlenderSheet()), frameW: BV.BLENDER_W, frameH: BV.BLENDER_H },
     'mano-batidora': one(BV.makeBlenderHand()),
     'giro-cuchillas': { canvas: strip(BV.makeWhirlFrames()), frameW: BV.WHIRL_SIZE, frameH: BV.WHIRL_SIZE },
-    'bala-cubito-zumo': one(BV.makeJuiceCube()),
     // The playable characters (M13): the same eight frames as the toaster (CharacterLook).
     becario: { canvas: strip(makeBecarioSheet()), frameW: BECARIO_W, frameH: BECARIO_H },
     'mano-becario': one(makeBecarioHand()),
@@ -83,11 +84,9 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'plancha-vapor': { canvas: strip(PV.makeIronSheet()), frameW: PV.IRON_W, frameH: PV.IRON_H },
     'mano-plancha': one(PV.makeIronHand()),
     'vapor-suela': { canvas: strip(PV.makeSteamFrames()), frameW: PV.STEAM_W, frameH: PV.STEAM_H },
-    'bala-almidon': one(PV.makeStarchDrop()),
     movil: { canvas: strip(MV.makePhoneSheet()), frameW: MV.PHONE_W, frameH: MV.PHONE_H },
     'movil-apagado': one(MV.makePhoneOff()),
     'mano-movil': one(MV.makePhoneHand()),
-    'bala-notificacion': one(MV.makeNotification()),
     'bateria-baja': one(MV.makeLowBattery()),
     // M13 (7c): what flies off each character when it goes down (the toaster's is `despiece`).
     'despiece-batidora': { canvas: DS.makeBlenderBits(), frameW: 8, frameH: 8 },
@@ -241,18 +240,11 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     maniqui: one(P.makeManiqui()),
     // M14c (a13): the ten weapons in the new style (armas-nuevo.ts).
     ...Object.fromEntries(Object.entries(GUNS).map(([k, make]) => [k, one(make())])),
-    'bala-grapa': one(P.makeStaple()),
-    'bala-vapor': one(P.makeSteam()),
-    // Floor 5's weapons (M11 6c).
     // M14 (l2): the achievements' seal.
     'sello-merito': one(makeMeritSeal()),
-    'bala-onda': one(makeSoundWave()),
-    'bala-etiqueta': one(makeLabelShot()),
     'etiqueta-pegada': { canvas: makeStuckLabels(), frameW: 7, frameH: 6 },
     // M14 (l4b): the prize weapons.
-    'bala-estano': one(makeTinDrop()),
     'charco-estano': { canvas: makeTinPuddle(), frameW: 12, frameH: 10 },
-    'bala-infrarrojo': one(makeInfraredPulse()),
     mano: one(P.makeHand()),
     caja: one(P.makeCaja()),
     barril: one(P.makeBarril()),
@@ -295,12 +287,8 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'mesa-4': { canvas: strip(P.makeTableFrames(4)), frameW: 28, frameH: 28 },
     'mesa-5': { canvas: strip(P.makeTableFrames(5)), frameW: 28, frameH: 28 },
     'mesa-6': { canvas: strip(P.makeTableFrames(6)), frameW: 28, frameH: 28 },
-    'bala-jugador': one(P.makeShot()),
     // Plastilina Mezclada: a stuck bullet (0-1 wobbling, 2-3 with glitter for Manualidades).
     'pegote-plastilina': { canvas: strip(P.makePegoteFrames()), frameW: 12, frameH: 10 },
-    'bala-roja': one(P.enemyBulletRed()),
-    'bala-cian': one(P.enemyBulletCyan()),
-    'bala-cubito': one(P.makeIceCube()),
     'bola-escarcha': one(P.makeFrostBall()),
     'bala-tarjeta': { canvas: P.makeLoyaltyCard(), frameW: 10, frameH: 8 },
     'bala-factura': { canvas: P.makeInvoice(), frameW: 10, frameH: 10 },
@@ -317,10 +305,32 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'bala-pegatina': { canvas: P.makeSticker(), frameW: 9, frameH: 9 },
     'producto-caducado': { canvas: P.makeExpiredProducts(), frameW: 12, frameH: 14 },
     escarcha: { canvas: P.makeFrostPatch(), frameW: 46, frameH: 28 },
-    fogonazo: { canvas: P.makeMuzzle(), frameW: 12, frameH: 10 },
+    // M14c (a10b): the weapons' bullets and the plain enemy ones, two frames each (balas-nuevo.ts).
+    'bala-jugador': two(BL.makeHotAir()),
+    'bala-grapa': two(BL.makeHotStaple()),
+    'bala-vapor': two(BL.makeHotSteam()),
+    'bala-onda': two(BL.makeWave()),
+    'bala-etiqueta': two(BL.makePriceLabel()),
+    'bala-cubito-zumo': two(BL.makeJuice()),
+    'bala-almidon': two(BL.makeStarch()),
+    'bala-notificacion': two(BL.makeNotice()),
+    'bala-estano': two(BL.makeTin()),
+    'bala-infrarrojo': two(BL.makeInfrared()),
+    'bala-roja': two(BL.makeRedBall()),
+    'bala-cian': two(BL.makeCyanBall()),
+    'bala-cubito': two(BL.makeIce()),
+    // M14c (a10a): the effects in the new style (efectos-nuevo.ts).
+    fogonazo: { canvas: FX.makeFlashes(), frameW: FX.FLASH_W, frameH: FX.FLASH_H },
+    impacto: { canvas: FX.makeHitStar(), frameW: FX.HIT_SIZE, frameH: FX.HIT_SIZE },
+    'impacto-critico': { canvas: FX.makeCritStar(), frameW: FX.CRIT_SIZE, frameH: FX.CRIT_SIZE },
+    'impacto-pared': { canvas: FX.makeWallStar(), frameW: FX.WALL_SIZE, frameH: FX.WALL_SIZE },
+    explosion: { canvas: FX.makeBoom(), frameW: FX.BOOM_SIZE, frameH: FX.BOOM_SIZE },
+    cortocircuito: { canvas: FX.makeShortBoom(), frameW: FX.SHORT_SIZE, frameH: FX.SHORT_SIZE },
+    baja: { canvas: FX.makeBreak(), frameW: FX.BREAK_SIZE, frameH: FX.BREAK_SIZE },
+    quemadura: one(FX.makeScorch()),
     pelusa: { canvas: P.makePelusa(), frameW: 4, frameH: 4 },
     chispas: { canvas: P.makeSparks(), frameW: 2, frameH: 2 },
-    polvo: { canvas: P.makePuff(), frameW: 8, frameH: 8 },
+    polvo: { canvas: FX.makeDust(), frameW: FX.DUST_SIZE, frameH: FX.DUST_SIZE },
     mira: one(P.makeCrosshair()),
     corazones: { canvas: P.makeHearts(), frameW: 9, frameH: 8 },
     municion: { canvas: P.makeAmmoPip(), frameW: 4, frameH: 6 },

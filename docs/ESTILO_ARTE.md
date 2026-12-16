@@ -435,6 +435,28 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   20°, y los cuerpos nuevos, más grandes, la tapaban entera). Para mirarlas todas en la mano:
   `npm run build && node tools/ver-armas.ts`.
 
+- **Los efectos** (M14c (a10a), `tools/sprites/efectos-nuevo.ts`): bandas duras de la paleta, nunca un
+  degradado, y **nada se desvanece: se enfría y se rompe en pedazos** (agujeros de ruido, inclinados
+  para que no sigan la rejilla). Todo se genera con su semilla, así que sale igual siempre.
+  - *Nubes* (`makeCloud`): bolas lanzadas desde el centro; cada píxel es de la más cercana y toma el
+    tono de la luz y de lo frío que esté. De ahí salen la **explosión** del bidón (112 px: de blanco a
+    amarillo, rojo y humo ciruela), el **cortocircuito** de la regleta (80 px, azul), la **baja** de un
+    enemigo (52 px: un fogonazo crema que se vuelve polvo lila) y el **polvo** (12 px, gris lila
+    claro, porque el juego lo tiñe). La bola de fuego no pasa del radio que hace daño.
+  - *Estrellas* (`makeStar`): el impacto (17 px), el crítico (27, seis puntas y acaba en rojo) y la pared
+    (11, de acero): estrella blanca, aro y puntas sueltas.
+  - *Destellos* de disparo: lengua de fuego, o nube de vapor en las planchas (`look.flash: 'vapor'`),
+    en dos tiempos.
+  - *Quemadura*: hollín con rayos desiguales en el suelo.
+  - En el juego, `burst()` toca una hoja entera una vez. Las grandes van **por debajo de las balas**.
+- **Las balas** (M14c (a10b), `tools/sprites/balas-nuevo.ts`): la regla no cambia: **las tuyas, naranjas y
+  amarillas; las que duelen, rojas o cian con el centro blanco y el borde oscuro**. Dos fotogramas que
+  alternan, y el dibujo centrado en el punto que golpea (una cola lleva el mismo hueco por
+  delante). Aire caliente con cola deshilachada, grapa al rojo, etiqueta que aletea, cubito de zumo que
+  da vueltas, vapor y almidón hechos de círculos, gota de estaño, onda con su eco, globo con su
+  punto rojo y pulso infrarrojo. El borde de las enemigas es granate o verde azulado, no tinta: con
+  tinta parecían más pequeñas de lo que son. Las demás balas de enemigos y jefes, en la (a10c).
+
 ## Lo que el humano pidió expresamente
 
 - Pixel art al estilo de Enter the Gungeon y The Binding of Isaac: cabeza grande, cuerpo

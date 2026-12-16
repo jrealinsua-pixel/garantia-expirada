@@ -458,47 +458,11 @@ export function makePalletJack(): Canvas {
   return outline(cv);
 }
 
-/** Player shot: 8x8 orange ball with a yellow core (build2.shot8). */
-export function makeShot(): Canvas {
-  const cv = new Canvas(8, 8);
-  const pat = ['..1111..', '.122221.', '12233221', '12333321', '12333321', '12233221', '.122221.', '..1111..'];
-  const cols: Record<string, RGBA> = { '1': GLOW2, '2': GLOW, '3': YEL[0]! };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
-}
-
-/**
- * Enemy bullet: 9x9, a dark rim, a saturated ring, a lighter band and a white core. It was 5x5
- * (build2.bullet5); bigger since the human's note of 2026-10-30, so they are harder to slip
- * through. The hit box covers the coloured 7x7 (ENEMY_BULLET_RADIUS); the dark rim only lifts it
- * off the floor.
- */
-export function makeEnemyBullet(rim: RGBA, out: RGBA, mid: RGBA): Canvas {
-  const cv = new Canvas(9, 9);
-  const pat = ['..00000..', '.0011100.', '001222100', '012333210', '012333210', '012333210', '001222100', '.0011100.', '..00000..'];
-  const cols: Record<string, RGBA> = { '0': rim, '1': out, '2': mid, '3': WHITE };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
-}
-
-export const enemyBulletRed = (): Canvas => makeEnemyBullet(RED[3]!, RED[1]!, RED[0]!);
-export const enemyBulletCyan = (): Canvas => makeEnemyBullet(ICE[3]!, ICE[2]!, ICE[1]!);
-
 /** The floating front hand (3x3 plus outline). */
 export function makeHand(): Canvas {
   const cv = new Canvas(5, 5);
   hand(cv, 1, 1);
   return outline(cv);
-}
-
-/** Muzzle flash: 2 frames of 12x10, hot air blast pointing right. */
-export function makeMuzzle(): Canvas {
-  const sheet = new Canvas(24, 10);
-  const f0 = ['....11......', '..112211....', '.12233221...', '1233333221..', '1233333221..', '.12233221...', '..112211....', '....11......'];
-  const f1 = ['......1.....', '...1122.1...', '..12332211..', '.123333321.1', '.123333321..', '..12332211..', '...1122.1...', '......1.....'];
-  const cols: Record<string, RGBA> = { '1': GLOW2, '2': GLOW, '3': YEL[0]! };
-  [f0, f1].forEach((f, k) => f.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && sheet.set(k * 12 + i, j + 1, cols[ch]!))));
-  return sheet;
 }
 
 /** Lint casing ejected by the hair dryer: 3 frames of 4x4. */
@@ -519,23 +483,6 @@ export function makePelusa(): Canvas {
 export function makeSparks(): Canvas {
   const sheet = new Canvas(8, 2);
   [WHITE, YEL[1]!, GLOW2, STEEL[2]!].forEach((c, k) => sheet.rect(k * 2, 0, 2, 2, c));
-  return sheet;
-}
-
-/** Dust puff for the roll and bullet impacts: 4 frames of 8x8. */
-export function makePuff(): Canvas {
-  const sheet = new Canvas(32, 8);
-  const C: RGBA[] = [[200, 200, 214, 220], [160, 160, 178, 190], [120, 120, 140, 150], [95, 95, 110, 110]];
-  for (let k = 0; k < 4; k++) {
-    const r = 1.6 + k * 0.8;
-    ellipse(sheet, k * 8 + 3.5, 3.5, r, r * 0.85, C[k]!);
-    if (k > 0) ellipse(sheet, k * 8 + 3.5, 3.5, r - 1.2, (r - 1.2) * 0.85, [0, 0, 0, 0]);
-  }
-  // Hollow rings: clear the inside pixels so later frames read as dissipating.
-  for (let k = 1; k < 4; k++) {
-    const r = 1.6 + k * 0.8 - 1.2;
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (((x - 3.5) / r) ** 2 + ((y - 3.5) / (r * 0.85)) ** 2 <= 1) sheet.put(k * 8 + x, y, [0, 0, 0, 0]);
-  }
   return sheet;
 }
 
@@ -928,20 +875,6 @@ export function makeToasterBits(): Canvas {
   kn.rect(1, 4, 1, 1, STEEL[2]!);
   sheet.blit(outline(kn), 24, 0);
   return sheet;
-}
-
-/**
- * La Nevera Suprema's ice cube: 6x6, a cube in three-quarter view (white top, cyan front, dark
- * left side) with the saturated cyan rim of the enemy bullets, so it reads as one.
- */
-export function makeIceCube(): Canvas {
-  const cv = new Canvas(6, 6);
-  // Square corners (a cube, not a ball): white top face, pale front, cyan side on the left.
-  const pat = ['111111', '133331', '142221', '142221', '142221', '111111'];
-  const cols: Record<string, RGBA> = { '1': ICE[2]!, '2': ICE[1]!, '3': WHITE, '4': ICE[2]! };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => cv.set(i, j, cols[ch]!)));
-  cv.set(3, 2, WHITE);
-  return cv;
 }
 
 /** A ball of frost flying through the air: 8x8 snowball with an icy rim and a black outline. */
@@ -1432,24 +1365,6 @@ export function makeSurgeHud(): Canvas {
 }
 
 // ---------- Weapons found on the floor (M5) ----------
-
-/** A red-hot staple (player bullet, flies to the right; the game turns it to face its way). */
-export function makeStaple(): Canvas {
-  const cv = new Canvas(6, 7);
-  const pat = ['11111.', '122331', '...231', '...231', '...231', '122331', '11111.'];
-  const cols: Record<string, RGBA> = { '1': GLOW2, '2': GLOW, '3': YEL[0]! };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
-}
-
-/** A puff of scalding steam (player bullet of the iron): pale yellow with an orange rim. */
-export function makeSteam(): Canvas {
-  const cv = new Canvas(9, 9);
-  const pat = ['..11.11..', '.1221221.', '122333221', '123333321', '123333321', '122333221', '.1223221.', '..12221..', '...111...'];
-  const cols: Record<string, RGBA> = { '1': GLOW, '2': YEL[0]!, '3': WHITE };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
-}
 
 // ---------- Chests and tickets (M5) ----------
 

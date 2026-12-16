@@ -2,6 +2,31 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-16 23:36 (hora peninsular) — Hito M14c — (a10a) y (a10b) Los efectos y las balas con el estilo nuevo
+- Contexto: segunda tarea de la misma sesión, después de la (a13); la (a8d) la tiene otra sesión. La
+  (a10) era demasiado grande: partida en tres en la hoja de ruta.
+- Hecho: (a10a), en `tools/sprites/efectos-nuevo.ts`: explosión del bidón, cortocircuito de la regleta,
+  nube de un enemigo que se desmonta, estrellas de impacto (normal, crítico y pared), polvo, destellos
+  de disparo en dos tiempos (fuego o vapor) y quemadura del suelo. Antes las explosiones eran círculos
+  lisos que se hacían transparentes. (a10b), en `tools/sprites/balas-nuevo.ts`: las diez balas de las
+  armas y las tres comunes de los enemigos, con dos fotogramas cada una. Detalle en «Los efectos» y
+  «Las balas» de `docs/ESTILO_ARTE.md`. Borrados los dibujos viejos y `tools/sprites/megafono.ts`, que
+  se quedó vacío. `tests/estilo-a10.test.ts` (6 tests).
+- Motor (solo dibujo): `burst()` en `GameScene` toca una hoja de efecto una vez, con la profundidad que se
+  le diga (`Particle.depth`); `WeaponLook.flash`; la bala del Secador gira con el vuelo (tiene cola).
+- Decisiones: (1) Las explosiones y las bajas van **por debajo de las balas**, para que no escondan lo que
+  mata. (2) La bola de fuego no pasa del radio de daño, y un test lo vigila. (3) El humo suelto sale
+  cuando la bola ya se apaga: a la vez, eran motas grises encima del fuego. (4) El borde de las balas
+  enemigas, granate o verde azulado y no tinta: con tinta parecían más pequeñas (el humano las pidió
+  grandes). El tamaño y la caja de golpes no cambian.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1231 tests en verde;
+  `npm run e2e` entero en verde. Efectos mirados fotograma a fotograma, parando el reloj del juego.
+- Problemas conocidos: las chispas siguen siendo cuadraditos de 2 × 2; las demás balas de enemigos y
+  jefes, los charcos y la escarcha son aún los viejos ((a10c)).
+- Aviso: en una pasada de `npm test`, node dio por fallido el archivo `estilo-a10` entero con sus 6 tests
+  en verde (y contó 11 tests de menos); la pasada siguiente, sin tocar nada, 1231 de 1231. No se ha repetido.
+- Siguiente paso: M14c (a10c), o la (a8) que esté libre.
+
 ## 2026-12-16 23:35 (hora peninsular) — Hito M14c — (a8d) La Juguetería con el estilo nuevo
 - Contexto: tercera tarea de la misma sesión. Otra sesión tiene cogida la (a13) entera (las armas)
   desde las 22:35; no comparte archivos con esta.

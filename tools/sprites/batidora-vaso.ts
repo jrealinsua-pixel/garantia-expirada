@@ -1,8 +1,8 @@
 // M13 (3): la Batidora de Vaso, second playable character, with her starting weapon (the
 // Picahielos Turbo), its frozen orange juice cubes and the whirl of her blades while she rolls.
 // M14c (a4c): she herself redrawn in the new style, with her own frames (makeBlenderSheet).
-import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
-import { GLOW, GLOW2, STEEL, WHITE, YEL, ramp } from '../../src/art/lib.ts';
+import { Canvas, hx } from '../../src/art/canvas.ts';
+import { STEEL, WHITE, ramp } from '../../src/art/lib.ts';
 import { INK } from '../../src/art/paleta.ts';
 import { Paint } from '../../src/art/pintor.ts';
 
@@ -436,15 +436,6 @@ export function makeBlenderHand(): Canvas {
   const p = new Paint(7, 7);
   p.ellipsoid(3.5, 3.5, 2.4, 2.4, 'verde', { dither: 0, bias: -0.1 });
   return p.outline();
-}
-
-/** A cube of frozen orange juice (player bullet of the Picahielos, radius 2): orange and yellow, as the rules for player bullets ask. */
-export function makeJuiceCube(): Canvas {
-  const cv = new Canvas(6, 6);
-  const pat = ['.3333.', '311113', '322223', '322224', '322244', '.4444.'];
-  const cols: Record<string, RGBA> = { '1': YEL[0]!, '2': GLOW, '3': WHITE, '4': GLOW2 };
-  pat.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && cv.set(i, j, cols[ch]!)));
-  return cv;
 }
 
 /** Size of the whirl of blades drawn round the rolling blender (centred on her body). */

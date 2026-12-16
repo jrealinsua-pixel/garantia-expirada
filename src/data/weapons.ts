@@ -24,7 +24,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     recoil: 30,
     knockback: 60,
     pellets: 1,
-    look: { sprite: 'arma-secador', bullet: 'bala-jugador', sound: 'disparo', shake: 0.003 },
+    look: { sprite: 'arma-secador', bullet: 'bala-jugador', turn: true, sound: 'disparo', shake: 0.003 },
   },
   grapadora: {
     id: 'grapadora',
@@ -59,7 +59,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     recoil: 95,
     knockback: 120,
     pellets: 5,
-    look: { sprite: 'arma-plancha', bullet: 'bala-vapor', sound: 'vapor', shake: 0.006, swell: { from: 0.75, to: 1.35, fade: 0.45 } },
+    look: { sprite: 'arma-plancha', bullet: 'bala-vapor', flash: 'vapor', sound: 'vapor', shake: 0.006, swell: { from: 0.75, to: 1.35, fade: 0.45 } },
   },
   /**
    * M11 (6c2), Atención al Cliente: an arc of sound waves from close up that goes through every
@@ -158,7 +158,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     knockback: 15,
     pellets: 2,
     bullets: { slow: { mul: 0.75, time: 1, look: 'starch' } },
-    look: { sprite: 'arma-almidon', bullet: 'bala-almidon', sound: 'almidon', shake: 0.001, swell: { from: 0.8, to: 1.25, fade: 0.35 } },
+    look: { sprite: 'arma-almidon', bullet: 'bala-almidon', flash: 'vapor', sound: 'almidon', shake: 0.001, swell: { from: 0.8, to: 1.25, fade: 0.35 } },
   },
   /**
    * M13 (6): the Móvil Reacondicionado's starting weapon. Notifications nobody asked for: slow

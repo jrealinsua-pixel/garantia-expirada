@@ -1,0 +1,154 @@
+// M14c (a10b): the bullets in the new style: what the ten weapons fire, and the three plain enemy
+// bullets. The rule is the one it always was (docs/ESTILO_ARTE.md): what is yours is orange and
+// yellow; what hurts is red or cyan with a white core and a dark rim. Each sheet has two frames that
+// the game alternates, and the drawing is centred on the point that hits: a tail has as much
+// empty room in front of it.
+import { Canvas, type RGBA } from '../../src/art/canvas.ts';
+import { GLOW, GLOW2 } from '../../src/art/lib.ts';
+import { MATERIALS as M, SHINE, mix } from '../../src/art/paleta.ts';
+
+export const BULLET_FRAMES = 2;
+
+/** 1–2: the orange rim of every player bullet; 3–5: yellow to white hot. */
+const HOT: Record<string, RGBA> = { '1': GLOW2, '2': GLOW, '3': M.amarillo[1]!, '4': M.amarillo[0]!, '5': SHINE };
+
+/** Frames side by side from rows of text; every row of every frame has to be as long. */
+export function sheet(frames: readonly (readonly string[])[], cols: Record<string, RGBA>): Canvas {
+  const w = frames[0]![0]!.length;
+  const h = frames[0]!.length;
+  const cv = new Canvas(w * frames.length, h);
+  frames.forEach((rows, f) => {
+    if (rows.length !== h) throw new Error(`El fotograma ${f} tiene ${rows.length} filas, no ${h}`);
+    rows.forEach((row, y) => {
+      if (row.length !== w) throw new Error(`Fotograma ${f}, fila ${y}: ${row.length} columnas, no ${w}`);
+      [...row].forEach((ch, x) => ch !== '.' && cv.put(f * w + x, y, cols[ch]!));
+    });
+  });
+  return cv;
+}
+
+/** The Secador's: a ball of hot air with a ragged tail. */
+export const makeHotAir = (): Canvas =>
+  sheet([
+    ['......1111.....', '...1.122221....', '..1.12333321...', '111122345321...', '2.2233455321...', '111122345321...', '..1.12333321...', '...1.122221....', '......1111.....'],
+    ['......1111.....', '.....122221....', '.1..12333321...', '..1122345321...', '112233455321...', '..1122345321...', '.1..12333321...', '.....122221....', '......1111.....'],
+  ], HOT);
+
+/** The Grapadora's: a red-hot staple flying back first, with the air it cuts. */
+export const makeHotStaple = (): Canvas =>
+  sheet([
+    ['...22222..', '1.2355541.', '.....3541.', '...1.3541.', '.....3541.', '1.2355541.', '...22222..'],
+    ['...22222..', '.12355541.', '1....3541.', '.....3541.', '1....3541.', '.12355541.', '...22222..'],
+  ], HOT);
+
+/** The Etiquetadora's: a price label that flaps. */
+export const makePriceLabel = (): Canvas =>
+  sheet([
+    ['.2222222.', '255555552', '25r5rr542', '25r55r4o2', '244444442', '.1111111.'],
+    ['..222222.', '.25555552', '25r5rr542', '25r55r4o2', '24444442.', '.111111..'],
+  ], { ...HOT, r: M.rojo[3]!, o: GLOW2 });
+
+/** The Picahielos': a cube of frozen juice, tumbling. */
+export const makeJuice = (): Canvas =>
+  sheet([
+    ['.222222.', '24444431', '25444331', '23333321', '23533321', '23333321', '22222211', '.111111.'],
+    ['...22...', '..2441..', '.244431.', '24454331', '23443321', '.233321.', '..2321..', '...11...'],
+  ], HOT);
+
+/** The Soldador's: a drop of tin, silver inside the hot rim, the glint running round it. */
+export const makeTin = (): Canvas =>
+  sheet([
+    ['..111..', '.12221.', '125ss21', '12ssS21', '12sSS21', '.12221.', '..111..'],
+    ['..111..', '.12221.', '12s5s21', '12ssS21', '12SSs21', '.12221.', '..111..'],
+  ], { ...HOT, s: M.acero[1]!, S: M.acero[3]! });
+
+/** The Mando's: an infrared pulse, a short streak. */
+export const makeInfrared = (): Canvas =>
+  sheet([
+    ['....11111....', '.111r44r11...', '1rrr45554r1..', '.111r44r11...', '....11111....'],
+    ['....11111....', '...1r44r11...', '.1rr45554r1..', '...1r44r11...', '....11111....'],
+  ], { ...HOT, r: M.rojo[2]! });
+
+/** The Notificaciones': the bubble with its «!», and the red dot that blinks. */
+export const makeNotice = (): Canvas =>
+  sheet([
+    ['.3333333.', '322255221', '322255221', '322255221', '322222221', '322255221', '122222221', '.1221111.', '..11.....'],
+    ['.33333rr.', '32225rrrr', '32225rrrr', '322255rr1', '322222221', '322255221', '122222221', '.1221111.', '..11.....'],
+  ], { ...HOT, r: M.rojo[2]! });
+
+/**
+ * A puff made of circles [x, y, r]: orange rim, lit from the top left. For what is soft: the
+ * steam of the iron and the starch.
+ */
+function puff(size: number, frames: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>): Canvas {
+  const cv = new Canvas(size * frames.length, size);
+  frames.forEach((circles, f) => {
+    const depth = (x: number, y: number): number => Math.max(...circles.map(([cx, cy, r]) => r - Math.hypot(x + 0.5 - cx, y + 0.5 - cy)));
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const d = depth(x, y);
+        if (d <= 0) continue;
+        const low = (x + y * 1.3) / (size * 2.3);
+        cv.put(f * size + x, y, d < 1 ? HOT[low > 0.55 ? '1' : '2']! : low < 0.42 ? SHINE : low < 0.6 ? M.amarillo[0]! : M.amarillo[1]!);
+      }
+    }
+  });
+  return cv;
+}
+
+export const STEAM_SIZE = 11;
+export const makeHotSteam = (): Canvas =>
+  puff(STEAM_SIZE, [
+    [[4, 4.5, 3.4], [7.2, 4, 2.9], [6, 7.2, 3.3]],
+    [[5.2, 3.6, 3.2], [7.4, 6.2, 3], [3.8, 6.6, 3.2]],
+  ]);
+export const STARCH_SIZE = 9;
+export const makeStarch = (): Canvas =>
+  puff(STARCH_SIZE, [
+    [[5, 5, 3.3], [1.6, 2.2, 1.3]],
+    [[4.6, 4.6, 3.3], [7.8, 7.6, 1.2]],
+  ]);
+
+export const WAVE_W = 9;
+export const WAVE_H = 15;
+/** The Megáfono's: a wave front, thick in the middle, and its echo, nearer or further behind. */
+export function makeWave(): Canvas {
+  const cv = new Canvas(WAVE_W * BULLET_FRAMES, WAVE_H);
+  const cy = (WAVE_H - 1) / 2;
+  for (let f = 0; f < BULLET_FRAMES; f++) {
+    for (let y = 0; y < WAVE_H; y++) {
+      for (let x = 0; x < WAVE_W; x++) {
+        const v = Math.abs(y - cy) / (cy + 0.5);
+        const d = Math.hypot(x + 3, y - cy);
+        const thick = 1.9 * (1 - v * v) + 0.5;
+        const off = 9.6 - d;
+        let c: RGBA | null = null;
+        if (off >= 0 && off < thick) c = off < 1 ? (v > 0.6 ? GLOW2 : GLOW) : v < 0.45 ? SHINE : M.amarillo[0]!;
+        else if (Math.abs(d - (f ? 5.2 : 6.1)) < 0.6 && v < 0.5) c = M.amarillo[2]!;
+        if (c) cv.put(f * WAVE_W + x, y, c);
+      }
+    }
+  }
+  return cv;
+}
+
+/**
+ * The plain enemy bullet (9 x 9): a lit ball with a white core in a glow that swells and shrinks,
+ * on a dark rim (but not so dark that the bullet looks smaller than it is). The hit circle covers the coloured 7 x 7.
+ */
+function ball(m: 'rojo' | 'cian'): Canvas {
+  const R = M[m];
+  return sheet([
+    ['..00000..', '.0122210.', '012333210', '023444320', '023444310', '023444210', '012332110', '.0122110.', '..00000..'],
+    ['..00000..', '.0133310.', '013333310', '033444330', '033444330', '033444320', '013333210', '.0133110.', '..00000..'],
+  ], { '0': m === 'rojo' ? R[4]! : mix(R[3]!, R[4]!, 0.5), '1': R[3]!, '2': R[2]!, '3': R[1]!, '4': SHINE });
+}
+export const makeRedBall = (): Canvas => ball('rojo');
+export const makeCyanBall = (): Canvas => ball('cian');
+
+/** The ice cube of the Nevera: square, white on top, and the glint that goes across it. */
+export const makeIce = (): Canvas =>
+  sheet([
+    ['.000000.', '04444430', '04444330', '03322220', '03422210', '03222210', '02221110', '.000000.'],
+    ['.000000.', '04444430', '04443330', '03222240', '03222420', '03224210', '02211110', '.000000.'],
+  ], { '0': M.cian[4]!, '1': M.cian[3]!, '2': M.cian[2]!, '3': M.cian[1]!, '4': SHINE });
