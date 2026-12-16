@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16T22:55:00+01:00",
+  "actualizado": "2026-12-16T23:31:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1225,
-    "tests_ok": 1225,
+    "tests": 1232,
+    "tests_ok": 1232,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 40219
+    "lineas_codigo": 40248
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-16T23:31:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a8d): la Juguetería (planta 3) con el estilo nuevo. Losetas de goma con canto de luz y de sombra, pestañas de puzle redondas con su ranura y cinco variantes (letra, mordisco, desteñida, estrella, falta la loseta); paredes acolchadas de parque de bolas (material nuevo «ciruela»), borde de goma con bolas en las esquinas, tallímetro y dibujos de niños; la pared del fondo, con papel de nubes que se despega, juguetes en caja con el precio tachado dos veces, diez juguetes sueltos inventados y los banderines por delante; y las estanterías de dentro con juguetes olvidados encima. Simulación sin cambios; 1232 tests (con los de las armas), bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-16T22:55:00+01:00",
       "hito": "M14c",
@@ -1610,6 +1615,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/jugueteria-sala.png",
+      "pie": "M14c (a8d): la Juguetería antes (arriba) y ahora (abajo): losetas con volumen, paredes acolchadas y las baldas con juguetes sueltos"
+    },
+    {
+      "archivo": "capturas/jugueteria-en-juego.png",
+      "pie": "M14c (a8d): el Circuito de Coches de Ocasión en partida"
+    },
+    {
       "archivo": "capturas/armas-nuevas.png",
       "pie": "M14c (a13): las diez armas, antes (arriba) y ahora (abajo), a 4×"
     },
@@ -1624,17 +1637,9 @@
     {
       "archivo": "capturas/informatica-en-juego.png",
       "pie": "M14c (a8c): la planta 2 en partida, con la Impresora atascada"
-    },
-    {
-      "archivo": "capturas/almacen-estanterias.png",
-      "pie": "M14c (a8b): la pared del fondo del almacén, antes (arriba) y ahora (abajo): la estantería de palés llena de devoluciones, con electrodomésticos sin caja y los fluorescentes nuevos"
-    },
-    {
-      "archivo": "capturas/almacen-entrada.png",
-      "pie": "M14c (a8b): el Muelle de Entrada en partida; arriba a la izquierda, una caja que mira"
     }
   ],
-  "proximo": "M14c (a8d)–(a8h), suelos y puertas, y en paralelo (a10), efectos y balas.",
+  "proximo": "M14c (a8e), las Oficinas: un src/art/oficinas-nuevo.ts y añadir la planta a `fresh` en src/art/room.ts, como las tres anteriores; después (a8f)–(a8h). En paralelo, otra sesión hace la (a10), efectos y balas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1663,11 +1668,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-16 22:42 (hora peninsular)",
-      "tarea": "M14c (a8d): suelo, paredes y pared del fondo de la planta 3 (Juguetería) con el estilo nuevo, en src/art/jugueteria-nuevo.ts, las ramas de la planta 3 de src/art/room.ts y un material (ciruela) al final de paleta.ts. No toca armas ni otras plantas",
-      "desde": "2026-12-16T22:42:00+01:00"
-    },
     {
       "sesion": "2026-12-16 22:35 (hora peninsular)",
       "tarea": "M14c (a10a) y (a10b): destellos, impactos, polvo, explosiones, muerte y balas (tools/sprites/efectos-nuevo.ts, balas-nuevo.ts y los efectos de GameScene.ts). No toca salas ni plantas",
