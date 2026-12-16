@@ -14,6 +14,7 @@ import * as R from './taller.ts';
 import { hubHung } from './hub.ts';
 import * as D from './decor.ts';
 import * as N from './almacen-nuevo.ts';
+import * as E from './almacen-estanterias.ts';
 
 export interface PaintableRoom {
   cols: number;
@@ -49,45 +50,6 @@ export interface RoomArt {
 }
 
 const shade = (c: RGBA, d: number): RGBA => W.shade([c[0], c[1], c[2], 255], d);
-
-const BOX_COLORS = ['#c23d38', '#d9a52a', '#3f74bd', '#4b9a4e', '#d3849a', '#d9782a', '#5cc2c0', '#a8916c', '#aab1c4'];
-
-/** One tile of a free-standing shelving unit (interior wall), with outline on the open sides. */
-function shelfUnit(S: Canvas, rng: Rng, x: number, y: number, o: { front: boolean; up: boolean; left: boolean; right: boolean }): void {
-  const TOP = hx('#4c5374');
-  const TOP_HI = hx('#5d658a');
-  const FRAME = hx('#2b3048');
-  // Top surface of the unit (dusty sheet metal).
-  const topH = o.front ? 7 : T;
-  S.rect(x, y, T, topH, TOP);
-  for (let i = 0; i < 6; i++) S.set(x + rng.int(1, T - 2), y + rng.int(1, topH - 2), shade(TOP, rng.chance(0.5) ? 9 : -9));
-  if (o.up) S.rect(x, y, T, 1, TOP_HI);
-  if (o.front) {
-    // Front: dark frame, two planks with boxes on them.
-    const fy = y + topH;
-    S.rect(x, fy, T, T - topH, FRAME);
-    S.rect(x, fy, T, 1, K);
-    for (const [plank, hmax] of [[fy + 8, 7], [fy + 16, 6]] as const) {
-      let bx = x + 1;
-      while (bx < x + T - 3) {
-        const w = rng.int(4, 7);
-        const h = rng.int(3, hmax);
-        if (bx + w > x + T - 1) break;
-        const col = hx(rng.pick(BOX_COLORS));
-        S.rect(bx, plank - h, w, h, col);
-        S.rect(bx + w - 1, plank - h, 1, h, shade(col, -40));
-        S.rect(bx, plank - h, w, 1, shade(col, 30));
-        bx += w + rng.int(1, 2);
-      }
-      S.rect(x, plank, T, 1, hx('#5d658a'));
-    }
-    S.rect(x, y + T - 1, T, 1, K);
-  }
-  if (o.left) S.rect(x, y, 1, T, K);
-  if (o.right) S.rect(x + T - 1, y, 1, T, K);
-  if (o.up) S.rect(x, y, T, 1, K);
-  if (o.up) S.rect(x + (o.left ? 1 : 0), y + 1, T - (o.left ? 1 : 0) - (o.right ? 1 : 0), 1, TOP_HI);
-}
 
 /** Words painted on the floor, by room kind. */
 const STENCILS: Record<W.RoomStyle, readonly string[]> = {
@@ -848,11 +810,13 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   }
   // Interior walls are free-standing shelving units seen in three-quarter view: the top of the
   // unit on every tile, and the front (shelves full of returns) on the tiles with floor below.
+  // The warehouse's goods have their own generator, so restocking a shelf does not move the signs.
+  const goods = new Rng('room-goods:' + seed);
   const interior = (c: number, r: number): boolean => c > 0 && r > 1 && c < room.cols - 1 && r < room.rows - 1 && wall(c, r) && !out(c, r);
   for (let r = 0; r < room.rows; r++) {
     for (let c = 0; c < room.cols; c++) {
       if (!interior(c, r)) continue;
-      (six ? R.cageUnit : five ? A.counterUnit : four ? O.partitionUnit : three ? J.toyShelfUnit : two ? I.rackUnit : shelfUnit)(S, rng, c * T, r * T, {
+      (six ? R.cageUnit : five ? A.counterUnit : four ? O.partitionUnit : three ? J.toyShelfUnit : two ? I.rackUnit : E.shelfUnit)(S, up ? rng : goods, c * T, r * T, {
         front: !wall(c, r + 1),
         up: !wall(c, r - 1),
         left: !wall(c - 1, r),
@@ -866,7 +830,6 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   else if (five) A.backWall(S, rng, W_, 47);
   else if (four) O.backWall(S, rng, W_, 47);
   else if (three) J.cloudWallpaper(S, rng, W_, 47);
-  else for (let x = 0; x < W_; x += 48) S.rect(x, 0, 1, 48, SEAM);
 
   // Side and front walls: a conduit with brackets, electrical boxes, an extinguisher, vents.
   const nearDoor = (x: number, y: number, w: number, h: number): boolean => doorsIn.some((d) => hit({ x, y, w, h }, { x: d.x - 6, y: d.y - 6, w: d.w + 12, h: d.h + 12 }));
@@ -917,12 +880,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   else if (four) O.dropCeiling(S, rng, W_);
   else if (three) J.bunting(S, rng, W_);
   else if (two) I.cableTray(S, rng, W_);
-  else {
-    S.rect(0, 2, W_, 5, hx('#3e4560'));
-    S.rect(0, 2, W_, 1, hx('#5d658a'));
-    S.rect(0, 6, W_, 1, hx('#262b40'));
-    for (let x = 30; x < W_; x += 90) S.rect(x, 1, 3, 7, hx('#2a2f48'));
-  }
+  else E.ceilingPipe(S, W_);
   const lamps: RoomArt['lamps'] = [];
   const nLamps = style === 'secret' ? 1 : Math.max(2, Math.round(W_ / 240));
   for (let i = 0; i < nLamps; i++) {
@@ -938,10 +896,6 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
       S.rect(lx + 2, 15, 40, 1, WHITE);
       S.rect(lx, 12, 44, 1, hx('#b49a8e'));
     } else if (two) I.ledPanel(S, lx, 8);
-    else {
-      S.rect(lx, 8, 44, 3, hx('#cfc9a8'));
-      S.rect(lx + 2, 11, 40, 1, WHITE);
-    }
     lamps.push({ x: lx + 22, y: floorY0 + (floorY1 - floorY0) * 0.42 });
   }
 
@@ -960,21 +914,12 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     I.monitorShelf(S, rng, W_, 26, 14, 9);
     I.monitorShelf(S, rng, W_, 40, 12, 8);
   }
-  for (const [plankY, hmax, hmin] of up ? [] : ([[26, 14, 8], [40, 11, 7]] as const)) {
-    let x = 26;
-    while (x < W_ - 28) {
-      const w = rng.int(8, 15);
-      const h = rng.int(hmin, hmax);
-      const col = hx(rng.pick(BOX_COLORS));
-      const dark: RGBA = [Math.trunc(col[0] * 0.7), Math.trunc(col[1] * 0.7), Math.trunc(col[2] * 0.7), 255];
-      S.rect(x, plankY - h, w, h, col);
-      S.rect(x + w - 2, plankY - h, 2, h, dark);
-      S.rect(x, plankY - h, w, 1, [255, 255, 255, 60]);
-      if (rng.chance(0.5)) S.rect(x + 2, plankY - Math.floor(h / 2), Math.max(1, w - 6), 1, WHITE);
-      x += w + rng.int(1, 4);
-    }
-    S.rect(0, plankY, W_, 2, hx('#4c5374'));
-    S.rect(0, plankY, W_, 1, hx('#5d658a'));
+  if (!up) {
+    // M14c (a8b): the pallet rack between the two side walls, then the lamps hanging in front of it.
+    const nd = doorsIn.find((d) => d.dir === 'N');
+    E.backRack(S, goods, T, W_ - T, lamps.map((l) => l.x), nd ? [nd.x, nd.x + nd.w] : null);
+    E.sprinklers(S, W_);
+    for (const l of lamps) E.tubeLamp(S, l.x - 22, 8);
   }
   S.rect(0, 47, W_, 1, K);
 

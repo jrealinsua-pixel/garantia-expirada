@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-11-14T23:40:00+01:00",
+  "actualizado": "2026-12-16T22:03:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1208,
-    "tests_ok": 1208,
+    "tests": 1213,
+    "tests_ok": 1213,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 38651
+    "lineas_codigo": 39637
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-16T22:03:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a8b): la pared del fondo y las estanterías exentas del almacén (planta 1) con el estilo nuevo. Estantería de palés con montantes perforados, vigas con etiquetas de precio y el muro a oscuras detrás; llena de devoluciones: cajas de cartón con precinto y sello, cajas de producto con su dibujo, siete electrodomésticos sin caja (tostadora, hervidor, plancha, ventilador, radio, batidora, monitor) y alguna caja abierta con alguien dentro que mira. Tubo del techo, rociadores de latón y fluorescentes nuevos; el género se apaga lejos de las lámparas. Las estanterías de dentro llevan tapa de chapa con cajas encima y dos baldas. Simulación sin cambios; 1213 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-11-14T23:40:00+01:00",
       "hito": "M14c",
@@ -1595,6 +1600,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/almacen-estanterias.png",
+      "pie": "M14c (a8b): la pared del fondo del almacén, antes (arriba) y ahora (abajo): la estantería de palés llena de devoluciones, con electrodomésticos sin caja y los fluorescentes nuevos"
+    },
+    {
+      "archivo": "capturas/almacen-entrada.png",
+      "pie": "M14c (a8b): el Muelle de Entrada en partida; arriba a la izquierda, una caja que mira"
+    },
+    {
       "archivo": "capturas/almacen-suelo.png",
       "pie": "M14c (a8a): el almacén antes (izquierda) y ahora (derecha): chapas lisas con bisel y remaches en vez de ruido, muros de bloques, la cinta desconchada con su cantonera, la sombra de las paredes por escalones y una grieta con óxido"
     },
@@ -1609,17 +1622,9 @@
     {
       "archivo": "capturas/trituradora-en-juego.png",
       "pie": "M14c (a7i): la Trituradora nueva en el despiece, con la cinta del suelo llevando a la tostadora hacia ella entre tornillos"
-    },
-    {
-      "archivo": "capturas/centralita-redibujada.png",
-      "pie": "M14c (a7h): la Centralita, antes (la primera) y ahora: en reposo, arrastrándose con los cables, hablando, lanzando una clavija, la música de espera y «le paso con el departamento» con el timbre; sin clavijas, arrastrándose, muda, arrancándose las clavijas, los cables en barrido y la música de espera rota; debajo, su despiece, a 3×"
-    },
-    {
-      "archivo": "capturas/centralita-en-juego.png",
-      "pie": "M14c (a7h): la Centralita nueva arrancándose las clavijas al empezar «Se ha cortado la llamada», con la placa «1962» leyéndose aunque mire a la izquierda"
     }
   ],
-  "proximo": "M14c (a8b), la pared del fondo y la estantería exenta de la planta 1; después (a8c)–(a8h), los suelos y paredes de las otras plantas y las puertas.",
+  "proximo": "M14c (a8c), Informática: suelo técnico, paredes, pared de pantallas y armarios de servidores; después (a8d)–(a8h).",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1647,11 +1652,5 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": [
-    {
-      "sesion": "2026-12-16 21:34 (hora peninsular)",
-      "tarea": "M14c (a8b): la pared del fondo de la planta 1 (estantería con cajas, techo, tubos y lámparas) y la estantería exenta, con el estilo nuevo (src/art/almacen-nuevo.ts, src/art/room.ts solo las ramas de la planta 1, tests/estilo-a8b.test.ts nuevo). No toca armas, jefes ni otras plantas",
-      "desde": "2026-12-16T21:34:00+01:00"
-    }
-  ]
+  "en_curso": []
 }

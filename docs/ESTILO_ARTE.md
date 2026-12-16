@@ -357,6 +357,21 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   hacia el violeta más hondo del suelo (no negro), con tramado solo en la costura entre dos
   escalones; **pozos de luz** de las lámparas en tres anillos de borde limpio (tramados, dibujaban
   círculos de puntos por toda la sala).
+- **Estanterías, planta 1** (M14c (a8b), `src/art/almacen-estanterias.ts`): la pared del fondo es
+  una **estantería de palés** que va de muro a muro: bloques de hormigón casi a oscuras detrás,
+  montantes perforados cada 72 px, dos vigas de acero con **etiquetas de precio** y los pies
+  atornillados. Todo lo que hay en ella es una devolución: **cartón** (precinto, etiqueta con
+  código de barras, la flecha de «este lado arriba» apuntando abajo, el sello rojo de devuelto),
+  **cajas de producto** de ocho colores con su dibujo y a veces la pegatina del −70 %,
+  **electrodomésticos sin caja** (`LOOSE`: tostadora, hervidor, plancha, ventilador, radio,
+  batidora y monitor, dibujados con texto y con varios colores cada uno), huecos, y como mucho una
+  **caja abierta con alguien dentro que mira**. Regla de los fondos: el género usa los tonos medios
+  y bajos de su rampa y se apaga un escalón cuanto más lejos está de una lámpara, para que las
+  balas y los objetos brillen siempre más. El techo: tubo de acero con manguitos, **rociadores** de
+  latón y **fluorescentes** con su carcasa. La **estantería exenta**: tapa de chapa más clara que el
+  suelo, con bisel y tinta en los lados abiertos, **cajas encima** vistas desde arriba en las
+  casillas de dentro, y delante dos baldas con género pequeño. Lo que hay en las baldas sale de su
+  propio generador (`room-goods:`): cambiarlo no mueve los carteles.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas
   cortas con zapatos propios, cabeza grande con actitud (párpados caídos, cejas hacia dentro),
   2 o 3 detalles con chiste por personaje (la pegatina del −70 %, la tostada quemada que humea),

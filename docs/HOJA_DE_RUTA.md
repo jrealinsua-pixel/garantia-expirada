@@ -1012,8 +1012,14 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     cantoneras; tubo y rejillas de acero; sombra de las paredes y pozos de luz por escalones;
     `tools/ver-salas.ts` y `tools/media-suelo.ts` para mirar y medir sin navegador;
     `tests/estilo-a8a.test.ts`.
-  - [ ] (a8b) Planta 1: la pared del fondo (la estantería con las cajas devueltas, el techo y sus
-    tubos) y la estantería exenta de dentro.
+  - [x] (a8b) Planta 1: la pared del fondo (la estantería con las cajas devueltas, el techo y sus
+    tubos) y la estantería exenta de dentro. Hecho el 2026-12-16 en
+    `src/art/almacen-estanterias.ts`: estantería de palés con montantes perforados, vigas con
+    etiquetas de precio y muro oscuro detrás; cajas de cartón (precinto, etiqueta, «este lado
+    arriba» del revés, sello), cajas de producto con su dibujo, siete electrodomésticos sin caja y
+    alguna caja con alguien dentro; el género se apaga lejos de las lámparas; tubo, rociadores y
+    fluorescentes nuevos; estantería exenta con su tapa, cajas encima y dos baldas;
+    `tests/estilo-a8b.test.ts`.
   - [ ] (a8c) Planta 2, Informática.
   - [ ] (a8d) Planta 3, la Juguetería.
   - [ ] (a8e) Planta 4, las Oficinas.

@@ -2,6 +2,29 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-16 22:05 (hora peninsular) — Hito M14c — (a8b) La pared del fondo y las estanterías del almacén con el estilo nuevo
+- Contexto: primera sesión desde el 14 de noviembre. Las dos reservas de `en_curso`, la (a8b) y la
+  (a13a), eran de hacía un mes y no habían dejado código: las quité y retomé la (a8b). La (a13a) queda
+  libre. Salud al llegar: `check`, `test` (1208), `build` y `bot`, en verde.
+- Hecho: M14c (a8b), en `src/art/almacen-estanterias.ts` (lo usa `src/art/room.ts` en la planta 1).
+  Estantería de palés entre los dos muros, con cartón, cajas de producto, siete electrodomésticos
+  sin caja (`LOOSE`) y a veces una caja con alguien dentro; tubo del techo con manguitos,
+  rociadores y fluorescentes; estantería exenta con tapa, cajas encima y dos baldas. Detalle en
+  `docs/ESTILO_ARTE.md`. `tests/estilo-a8b.test.ts` (5 tests).
+- Decisiones: (1) **Más cartón y menos color**: antes casi cada caja era de un color vivo y la pared
+  competía con las balas; ahora más de la mitad es cartón y el resto usa los tonos bajos de su
+  rampa, más apagados lejos de las lámparas. (2) La estantería empieza y acaba en los muros
+  laterales (antes las baldas seguían por encima de las esquinas). (3) El género tiene su propio
+  generador (`room-goods:`), así que cambiarlo no mueve carteles ni relojes. (4) Sin montante
+  donde va la puerta norte: su punta asomaba por encima del marco. (5) La etiqueta de envío de dos
+  puntos parecía una calavera y la flecha, una cruz: redibujadas.
+- Medidas: la simulación no cambia (el bot, idéntico: 0 fallos). 1213 tests en verde; `npm run
+  e2e` entero en verde (miradas la entrada, el Pasillo 7B, la Nevera y el Mostrador).
+- Problemas conocidos: el cartel, el turno y el reloj que cuelgan de la estantería, los marcos de las
+  puertas y los trastos del suelo siguen con el dibujo viejo ((a8h) y (a9)). La estantería que se
+  vuelca (`11t-estanteria`) es un sprite aparte y también es de la (a9).
+- Siguiente paso: M14c (a8c), Informática.
+
 ## 2026-11-14 23:25 (hora peninsular) — Hito M14c — (a8a) Suelos y paredes del almacén con el estilo nuevo
 - Contexto: al llegar (22:24), la (a7i) estaba cogida desde las 21:25; elegí la (a8), que no toca
   jefes. La rama `main` local volvía a estar vieja (clon superficial): la puse en `origin/main`
