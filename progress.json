@@ -1682,6 +1682,11 @@
       "sesion": "2026-12-16 23:24 (hora peninsular)",
       "tarea": "M14c (a11c): la letra grande suavizada, el logotipo de la portada y los recuadros que quedaban (sinergias, bocadillos) (src/art/font.ts, src/art/logo.ts, textures.ts, PauseScene.ts). No toca salas, plantas, balas ni sprites",
       "desde": "2026-12-17T00:15:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 00:24 (hora peninsular)",
+      "tarea": "M14c (a8e): las Oficinas (planta 4) con el estilo nuevo (src/art/oficinas-nuevo.ts, src/art/room.ts, src/art/paleta.ts). Después, (a8f) si queda contexto",
+      "desde": "2026-12-17T00:36:00+01:00"
     }
   ]
 }
