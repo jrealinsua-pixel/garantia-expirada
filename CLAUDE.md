@@ -70,7 +70,10 @@ cliente. Todo el diseño está en `docs/DISENO.md`.
   licencia CC0.
 - **Publicación:** GitHub Pages con el flujo `.github/workflows/publicar.yml`, que antes de
   publicar pasa `check`, `test` y `bot`. El juego queda en la raíz del sitio y el panel en `/panel/`.
-- **Escritorio (lo último de todo, hito M15):** Tauri, o Electron si Tauri da problemas.
+- **Escritorio (M15):** Electron, en `escritorio/`, con su propio `package.json` (el juego sigue sin dependencias). Se
+  descartó Tauri: en Linux su navegador (WebKitGTK) no hace vibrar el mando. Lo que cambia respecto a la web está solo en
+  `src/render/platform.ts` (guardar, pantalla completa, salir): nada de `localStorage` ni `startFullscreen` fuera de ahí.
+  `.github/workflows/escritorio.yml` construye y prueba los instaladores en los tres sistemas. Ver `escritorio/LEEME.md`.
 
 Comandos que el proyecto debe ofrecer desde el hito M0:
 
@@ -83,6 +86,7 @@ npm run bot        # N partidas de bot sin interfaz; falla si hay bloqueos o exc
 npm run e2e        # Playwright: arranca el juego, juega 30 s y guarda capturas en capturas/
 npm run sprites    # regenera los sprites
 npm run stats      # recalcula las métricas de progress.json
+npm run escritorio # la versión de escritorio (antes, `npm ci` dentro de escritorio/); `npm run e2e:escritorio` la prueba
 ```
 
 ## Cómo trabajas

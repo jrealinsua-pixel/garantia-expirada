@@ -33,6 +33,7 @@ const RULES: Rule[] = [
   { id: 'sim-sin-dom', scope: ['src/sim/', 'src/data/', 'src/art/', 'src/audio/'], test: /\b(window|document|navigator|localStorage|performance)\./, message: 'Código puro: nada de DOM aquí.' },
   { id: 'sim-determinista', scope: ['src/sim/', 'src/data/', 'src/art/', 'src/audio/'], test: /Math\.random|Date\.now|new Date\(/, message: 'Usa el Rng con semilla; nada de Math.random ni relojes.' },
   { id: 'sin-console-log', scope: ['src/'], test: /console\.log\(/, message: 'Nada de console.log en el juego (usa console.info o quítalo).' },
+  { id: 'solo-en-platform', scope: ['src/'], test: /\blocalStorage\b|\b(start|stop)Fullscreen\(/, message: 'Guardar y pantalla completa, por src/render/platform.ts.' },
   { id: 'sin-any', scope: ['src/', 'tools/', 'tests/', 'escritorio/'], test: /:\s*any\b|as any\b|<any>/, message: 'Evita any.' },
   { id: 'sin-only', scope: ['tests/'], test: /\b(test|it|describe)\.only\(/, message: 'No dejes .only en los tests.' },
   { id: 'sin-red-externa', scope: ['src/', 'escritorio/'], test: /https?:\/\/(?!localhost)/, message: 'El juego no se conecta a servidores de terceros.' },
@@ -49,7 +50,7 @@ export function lint(): Problem[] {
       const code = text.replace(/\/\/.*$/, '');
       for (const r of RULES) {
         if (!r.scope.some((s) => rel.startsWith(s))) continue;
-        if (rel === 'tools/lint.ts') continue;
+        if (rel === 'tools/lint.ts' || (r.id === 'solo-en-platform' && rel === 'src/render/platform.ts')) continue;
         if (r.test.test(code)) problems.push({ file: rel, line: i + 1, rule: r.id, message: r.message });
       }
       if (text.length > 200) problems.push({ file: rel, line: i + 1, rule: 'linea-larga', message: `Línea de ${text.length} caracteres (máx. 200).` });

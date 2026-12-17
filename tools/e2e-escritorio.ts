@@ -152,6 +152,11 @@ async function main(): Promise<void> {
     must((await reach('juego://garantia/%2e%2e/main.cjs')) !== 'llega 200', 'la ventana lee fuera del juego');
     must((await page.evaluate<string>('typeof process + typeof require')) === 'undefinedundefined', 'la página ve Node');
 
+    // Another window on top: the game waits.
+    await page.evaluate("window.dispatchEvent(new Event('blur'))");
+    await seen(page, "window.__GE_PHASER__.scene.isActive('pause')", 4000);
+    await shot(page, 'pausa');
+
     // Closed halfway, opened again: it is all there.
     await app.close();
     ({ app, page } = await launch());

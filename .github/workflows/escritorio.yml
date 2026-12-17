@@ -68,6 +68,26 @@ jobs:
         if: matrix.sistema != 'linux'
         run: npm run e2e:escritorio -- empaquetado
 
+      - name: Por qué no arranca (macOS)
+        if: failure() && matrix.sistema == 'macos'
+        run: |
+          app=$(ls -d escritorio/salida/mac-arm64/*.app)
+          codesign -dvvv --entitlements - "$app" 2>&1 | head -40
+          codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -5 || true
+          ls "$app/Contents/Frameworks"
+          ELECTRON_ENABLE_LOGGING=1 "$app/Contents/MacOS/"* --user-data-dir="$RUNNER_TEMP/a" & pid=$!
+          sleep 12; kill $pid 2>/dev/null && echo "Solo, sin la prueba, sigue abierto" || echo "Solo, también se cierra"
+          python3 - <<'PY'
+          import glob, json, os
+          for f in sorted(glob.glob(os.path.expanduser('~/Library/Logs/DiagnosticReports/*.ips')), key=os.path.getmtime)[-2:]:
+              head, body = open(f).read().split('\n', 1)
+              d = json.loads(body)
+              print(f, d.get('exception'), d.get('termination'), d.get('asi'))
+              t = d['threads'][d.get('faultingThread', 0)]
+              for x in t['frames'][:30]:
+                  print('  ', d['usedImages'][x['imageIndex']].get('name'), x.get('symbol'), x.get('imageOffset'))
+          PY
+
       - name: Guardar las capturas
         if: always()
         uses: actions/upload-artifact@v4

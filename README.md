@@ -73,6 +73,8 @@ lo vuelve a intentar. Para pararlo: `Ctrl+C`, o crea un archivo llamado `STOP` e
 - **Ver el progreso:** abre el panel. Muestra los hitos, el contenido del juego, el estado de
   los tests, capturas y el diario de sesiones.
 - **Jugar:** el botón «Jugar la última versión» del panel.
+- **Instalarlo en el ordenador:** hay instaladores para Windows, macOS y Linux; cómo conseguirlos, en
+  `escritorio/LEEME.md`.
 - **Pedir cambios:** escribe en `docs/NOTAS_DEL_HUMANO.md` (se puede editar desde la web de
   GitHub con el lápiz). Claude atiende esas notas antes que nada.
 - **Si algo necesita tu decisión,** aparece en rojo en el panel, en «Necesita tu decisión».
@@ -102,4 +104,5 @@ lo vuelve a intentar. Para pararlo: `Ctrl+C`, o crea un archivo llamado `STOP` e
 | `panel/` | El panel de progreso |
 | `art/referencia/` | Sprites aprobados |
 | `tools/referencia/` | Scripts que generaron esos sprites |
+| `escritorio/` | La versión de escritorio (Electron) |
 | `scripts/autopilot.sh` | Bucle local (opción B) |
