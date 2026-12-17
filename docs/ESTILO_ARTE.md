@@ -1160,7 +1160,7 @@ silueta propia (lo mide `estilo-a13`).
   **`arma-chicles`**: el globo de cristal lleno de bolas sobre su base roja. **`arma-cafetera`**: cromada,
   con el manómetro encima (la aguja, en rojo) y el grupo negro goteando café.
 - **Balas**, naranjas y amarillas como todas las tuyas: `bala-maiz` (grano que da vueltas), `bala-palomita` (lo que
-  suelta: `look.piece`), `bala-disco` (el brillo da la vuelta), `bala-chispazo`, `bala-chicle` y `bala-cafe` (la
+  suelta, sea del arma que sea), `bala-disco` (el brillo da la vuelta), `bala-chispazo`, `bala-chicle` y `bala-cafe` (la
   única con marrón dentro: el café va detrás y la espuma delante).
 - **El salto de la corriente** es un rayo naranja con el centro blanco: el cian es de lo que te hace daño.
 - **La presión** se ve encima de la cabeza: una barra de 20×5 que pasa de amarilla a roja; llena, parpadea, el

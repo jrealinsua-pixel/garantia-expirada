@@ -2146,5 +2146,35 @@
     "frameW": 16,
     "frameH": 16,
     "frames": 1
+  },
+  "objeto-palomitas-microondas": {
+    "file": "objeto-palomitas-microondas.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-enganche-farola": {
+    "file": "objeto-enganche-farola.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-canica-perdida": {
+    "file": "objeto-canica-perdida.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-modo-reposo": {
+    "file": "objeto-modo-reposo.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-devolucion-gratuita": {
+    "file": "objeto-devolucion-gratuita.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
   }
 }

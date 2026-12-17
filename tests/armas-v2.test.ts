@@ -207,3 +207,13 @@ test('Datáfono: cada golpe abre cuatro plazos, se cobran juntos y pueden con é
   assert.equal(poor.kills, 1);
   assert.ok(!poor.enemies.some((e) => e.def.id === 'aspirador'));
 });
+
+test('Táper con los objetos de la (v5a): revienta en palomitas y la corriente salta desde el primero que salpica', () => {
+  const w = range('taper-objetos', 'taper');
+  addModifier(w, { id: 'prueba', bullets: { pop: { count: 3, mul: 0.3, life: 0.28, speed: 170 }, arc: { jumps: 1, range: 65, mul: 0.5 } } });
+  still(w, 150);
+  still(w, 150, 55);
+  run(w, DT, true, 150);
+  const ev = run(w, 1);
+  for (const type of ['splat', 'pop', 'arc']) assert.equal(ev.filter((e) => e.type === type).length, 1, type);
+});

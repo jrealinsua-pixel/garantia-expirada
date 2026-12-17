@@ -2,6 +2,28 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 11:24 (hora peninsular) — Hito M14 — (v2) Cinco armas más: ya son 20
+- Contexto: al llegar (10:24), los objetos (v5a) y las visitas (p4) eran de otras sesiones; cogí la (v2). Salud al
+  llegar: todo en verde.
+- Hecho: M14 (v2), una por planta: Molinillo a Pilas (1, coge velocidad sin soltar), Imanes de Nevera (2, el golpeado
+  atrae a los demás), Extintor Caducado (3, apaga balas), Táper Olvidado (4, vuela por encima de todo y deja una nube) y
+  Datáfono sin Contacto (5, cobra en cuatro plazos). Dibujos, balas, ocho sonidos, fichas y glosario.
+  La Sala de Pruebas tiene una fila más, con un pedestal por arma. `tests/armas-v2.test.ts` (9 tests).
+- Motor, reutilizable desde los datos: `spin` y `lob` en `WeaponDef`; `pull`, `quench` y `owe` en
+  `BulletBehaviour` (estos tres valen ya para objetos). Las nubes usan `World.steam`, cada una con su daño.
+- Decisiones: (1) El Táper cae donde apuntas, no a distancia fija, y nunca dentro de una pared. (2) Los
+  imanes no mueven a los jefes: los sacarían de su sitio. (3) El polvo apaga dos balas por nube: sin límite era un muro.
+  (4) A quien no se puede herir no se le cobra el plazo: queda a deber.
+- Medidas: `npm run armas` (120 salas y 20 Neveras; el Secador, 16,1 s y 80 %): molinillo 13,2 s y 95 %, imanes 15 s y 100 %,
+  extintor 17 s y 90 %, táper 11,4 s y 100 %, datáfono 17 s y 100 %. El Táper empezó en 8,8 s (la mitad que las demás): menos
+  daño, menos radio y más lento en el aire. `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 65 % (20 plantas).
+  1385 tests y `npm run e2e` entero en verde.
+- Nuevo: `node tools/e2e-armas.ts` corre solo este tramo en un minuto y medio (`19r`–`19w`).
+- Problemas conocidos: el Táper sigue siendo la que antes limpia salas con el bot, que no falla un tiro por alto: verlo
+  jugando. El bot no usa el Extintor como escudo. Con la Devolución Gratuita el Táper solo pierde (no vuelve).
+- Al integrar llegó la (v5a): comprobado que sus objetos funcionan con el Táper (palomitas y corriente al caer).
+- Siguiente paso: (v3), cinco armas más, o (v5b)/(v6), objetos que usen `pull`, `quench` y `owe`.
+
 ## 2026-12-17 10:55 (hora peninsular) — Hito M14 — (p4) La Mochila de Reparto
 - Contexto: segunda tarea de la misma sesión, después de la (p3).
 - Hecho: M14 (p4). Una cuarta visita, de las plantas 3 a 5: una bolsa térmica sin repartidor que pide llevar un
@@ -16,6 +38,22 @@ La entrada más reciente va arriba. Cada sesión añade una.
 - Medidas: 1361 tests en verde; `bot`, 200 partidas, 0 fallos (el bot juega sin visitas); `npm run e2e` entero en verde.
 - Problemas conocidos: no hay medida de cuántas veces llega entero un pedido, porque el bot no los lleva.
 - Siguiente paso: M14 (p5), el Cajero Automático; o (v5), objetos que combinen con las armas nuevas.
+
+## 2026-12-17 10:51 (hora peninsular) — Hito M14 — (v5a) Cinco objetos que combinan con las armas nuevas
+- Contexto: segunda tarea de la misma sesión, después de la (v1).
+- Hecho: M14 (v5a), de 63 a 68 objetos y activos: Palomitas de Microondas (planta 1), Enganche a la Farola (2), Canica
+  Perdida (3), Modo Reposo (4) y Devolución Gratuita (5, de los buenos). `tests/objetos-v5a.test.ts` (6 tests),
+  e2e `20d`–`20f`. La Canica con el Manual en Chino es pareja nueva en `src/data/complements.ts`.
+- Motor: `pop`, `arc` y `rise` de varias fuentes se suman (antes ganaba la mayor); `Perks.standby`, nuevo.
+- Decisiones: (1) Son las reglas de las armas (v1) en pequeño, para cualquier arma: las sinergias salen solas, sin
+  cartel. (2) Todos quitan algo. (3) Con Devolución Gratuita las balas vuelven gastadas: si devolvieran la
+  munición, la Grapadora no recargaría nunca. (4) Recargar cuenta como reposo: premia a las armas lentas.
+- Medidas (bot, 20 Neveras y 40 salas por objeto con secador, grapadora y plancha): ninguno se sale; con el Secador,
+  la jefa cae entre el 80 % y el 95 % de las veces (90 % sin nada) y las salas van de 13,4 a 16 s (15,9 sin
+  nada). `bot`, 200 partidas, 0 fallos. 1366 tests en verde; `npm run e2e` entero en verde antes de integrar la (p3).
+- Problemas conocidos: los del bot con las armas nuevas (v7). Con 20 plantas completas, la planta 1 salió al 50 % antes
+  de integrar la (p4) y al 60 % después, como siempre: era ruido de la baraja.
+- Siguiente paso: la (v2) y la (p4) las tienen otras sesiones. Libre: (v5b), cinco objetos más, con uno o dos activos.
 
 ## 2026-12-17 10:10 (hora peninsular) — Hito M14 — (p3) Las visitas de la Sala de Espera sirven para algo
 - Contexto: al llegar (09:24), las cinco armas nuevas eran de otra sesión. Salud al llegar: todo en verde.

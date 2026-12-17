@@ -107,6 +107,8 @@ export interface Player {
    */
   toasts?: number;
   toastPrimed?: boolean;
+  /** Modo Reposo (Perks.standby): seconds since its last shot. */
+  restT?: number;
   /**
    * El Becario Eterno's «Experiencia demostrable» (CharacterDef.ability): points earned, whether
    * this room has hurt it, and the share of a coupon owed to it («Sin remunerar», carried over).
@@ -336,6 +338,8 @@ export interface Bullet {
   owe?: NonNullable<BulletBehaviour['owe']>;
   /** Player bullets in an arc over everything (WeaponDef.lob): the seconds it flies, its size and its cloud. */
   lob?: NonNullable<WeaponDef['lob']> & { time: number };
+  /** Player bullets: the first after a rest with Modo Reposo (its damage is already multiplied). */
+  rested?: boolean;
   /** Player bullets fired with pressure (WeaponDef.pressure): how full it was (0–1). */
   power?: number;
   /** Id of the enemy (or 'maniqui') that fired it, for the cause in the sick-leave report. */
@@ -1017,6 +1021,8 @@ export type SimEvent =
   | { type: 'pull'; x: number; y: number; from: { x: number; y: number }[] }
   | { type: 'splat'; x: number; y: number; radius: number; hit: number }
   | { type: 'instalment'; x: number; y: number; target: number; damage: number; left: number; last: boolean }
+  /** Modo Reposo: it has rested enough, the next shot is the strong one. */
+  | { type: 'rested'; x: number; y: number }
   /** A weapon that builds up pressure: it starts (`full` in `time` s), and it is full. */
   | { type: 'press'; full: boolean; time: number }
   /** Mascota Virtual: fed one level (`level` up to `max`), or starved back to 0 by a hit (`was` the level it had). */
@@ -3069,6 +3075,12 @@ function updateWeapon(w: World, input: Input): void {
     const turning = input.fire && !isRolling(p) && ws.reload <= 0;
     ws.spin = Math.max(0, Math.min(1, (ws.spin ?? 0) + (turning ? DT / def.spin.up : -DT / def.spin.down)));
   }
+  const standby = playerPerks(p).standby;
+  if (standby.mul > 1 && w.room.kind !== 'hub') {
+    const was = p.restT ?? 0;
+    p.restT = was + DT;
+    if (was < standby.time && p.restT >= standby.time) w.events.push({ type: 'rested', x: p.x, y: p.y - HAND_HEIGHT });
+  }
   if (ws.reload > 0) {
     ws.reload -= DT;
     if (ws.reload <= 0) {
@@ -3138,6 +3150,9 @@ function updateWeapon(w: World, input: Input): void {
   // Pósit de Urgente: the first shot after a roll (every pellet of it).
   const urgent = p.urgent ? playerPerks(p).urgent : 1;
   delete p.urgent;
+  // Modo Reposo: the first shot after long enough without one (a reload counts as a rest).
+  const rested = standby.mul > 1 && (p.restT ?? 0) >= standby.time;
+  delete p.restT;
   // Hoja de Reclamaciones: this pull chases whoever hurt the toaster, while it is still there.
   const chase = complaintTarget(w);
   // Lobbed, it goes to the spot aimed at.
@@ -3175,7 +3190,13 @@ function updateWeapon(w: World, input: Input): void {
       if (power >= 1 && def.pressure.pierce) b.pierce = (b.pierce ?? 0) + def.pressure.pierce;
     }
     // One round, one disc back (not one for each extra bullet of the pull).
-    if (i === 0 && def.bullets?.recall) w.bullets[w.bullets.length - 1]!.refund = true;
+    // (Only the Videoclub's own: with Devolución Gratuita the bullets come back, but spent.)
+    if (i === 0 && ws.base.bullets?.recall) w.bullets[w.bullets.length - 1]!.refund = true;
+    if (rested) {
+      const b = w.bullets[w.bullets.length - 1]!;
+      b.damage *= standby.mul;
+      b.rested = true;
+    }
     if (urgent > 1) {
       const b = w.bullets[w.bullets.length - 1]!;
       b.damage *= urgent;
@@ -3273,7 +3294,7 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       if (b.life > 0) keep.push(b);
-      else splat(w, b);
+      else splat(w, b, born);
       continue;
     }
     if (b.life <= 0 && b.recall && !b.returning) turnBack(b);
@@ -3696,11 +3717,12 @@ function lobBullet(w: World, b: Bullet, far: number): void {
 }
 
 /** The lunch box lands: it hurts everyone near, once, and leaves its cloud on the floor. */
-function splat(w: World, b: Bullet): void {
+function splat(w: World, b: Bullet, born: Bullet[]): void {
   const lob = b.lob!;
   const x = b.x;
   const y = b.y + b.h;
   let hit = 0;
+  let first: Enemy | Dummy | null = null;
   for (const t of [...w.enemies, ...w.dummies]) {
     const en = 'state' in t ? t : null;
     if (en && (isDead(en) || ['gone', 'dying', 'lurk'].includes(en.state))) continue;
@@ -3715,6 +3737,7 @@ function splat(w: World, b: Bullet): void {
     w.events.push({ type: 'hit', x: hb.x + hb.w / 2, y: hb.y + hb.h / 2, angle, damage, target: t.id, ...(b.crit && damage > 0 ? { crit: true } : {}) });
     if (damage <= 0) continue;
     hit++;
+    first ??= t;
     if (en) {
       en.lastHit = angle;
       en.vx += Math.cos(angle) * b.knockback * en.def.knockbackScale;
@@ -3727,6 +3750,10 @@ function splat(w: World, b: Bullet): void {
   for (const pr of w.room.props.slice()) {
     if (pr.def.hp && Math.hypot(pr.x - x, pr.y + pr.def.box.y + pr.def.box.h / 2 - y) <= lob.radius + pr.def.box.w / 2) damageProp(w, pr, b.damage);
   }
+  // What items add: the current jumps and the magnets pull from the first one splashed; it pops all round.
+  if (first && b.arc) arcFrom(w, b, first);
+  if (first && b.pull) pullTo(w, b.pull, first);
+  if (b.pop) popBullet(w, b, born);
   const c = lob.cloud;
   w.steam.push({ id: w.nextId++, x, y, r: c.r, t: 0, life: c.life, damage: c.damage, tick: c.tick, stink: true });
   if (w.steam.length > STEAM_MAX) w.steam.splice(0, w.steam.length - STEAM_MAX);

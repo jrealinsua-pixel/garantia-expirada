@@ -770,6 +770,18 @@ poco más que el Secador): se eligen por cómo se juega con ellas, no por el nú
 | Máquina de Chicles | 3 | Rebota tres veces y cada rebote suma un 35 % del daño (hasta ×2,05) | Esquinas, coberturas, tiros a la banda | Tiro directo: es el Secador |
 | Cafetera de 19 Bares | 4 | Se mantiene pulsado (0,75 s) y se suelta. Con prisas sale un cuarto del daño; a tope atraviesa a dos. Si no sueltas, a los 0,6 s cede la válvula y dispara sola | Daño de una sola bala (5,8) | Cadencia y cargador (5); obliga a pensar mientras te disparan |
 
+Cinco objetos llevan esas mismas reglas, en pequeño, a cualquier arma (M14 (v5a), uno por planta). Con el
+arma de la que salen se suman sin cartel de sinergia (Palomitas con la Palomitera, nueve palomitas;
+Enganche con el Ladrón, tres saltos):
+
+| Objeto | Planta | Da | Quita |
+| --- | --- | --- | --- |
+| Palomitas de Microondas | 1 | Cada bala acaba en tres palomitas (30 % de su daño) | Daño −8 %, alcance −10 % |
+| Enganche a la Farola | 2 | La corriente salta a uno más (65 px, la mitad del daño) | Cadencia −8 % |
+| Canica Perdida | 3 | Un rebote, y cada rebote pega un 30 % más (hasta dos). Pareja con el Manual en Chino | Balas un 8 % más lentas |
+| Modo Reposo | 4 | Tras 1,4 s sin disparar (recargar cuenta), el siguiente disparo hace ×1,8, y avisa | Cadencia −7 % |
+| Devolución Gratuita | 5 (buena) | Todas las balas atraviesan y vuelven. La munición gastada no vuelve: eso es solo del Videoclub | Daño −35 %, alcance −20 % |
+
 Reglas con los objetos: lo que da más balas por disparo no regala discos (vuelve una por cada una
 gastada); los discos no se quedan pegados con la Plastilina; los trozos de Responder a Todos no
 revientan, ni saltan, ni vuelven; más cadencia llena antes la presión; el corro del Mando con Vibración
@@ -788,8 +800,8 @@ más o menos lo mismo que las demás.
 | Táper Olvidado | 4 | Vuela por encima de todo hasta donde apuntas, salpica (20 px) y deja una nube que hiere 2,4 s | Detrás de muebles y en los pasos estrechos | Tarda en caer; cuatro tiros |
 | Datáfono sin Contacto | 5 | Cada golpe se cobra en el acto y en cuatro plazos del 30 %, uno cada medio segundo; los planes se suman | Pegar y esconderse | Daño inmediato |
 
-Detalles: el Táper no atraviesa ni rebota (va por el aire), pero frena, pega etiquetas y cobra si un objeto lo
-dice, y balas más grandes son una nube más grande; su nube es la misma pieza que el vapor de la Plancha (`World.steam`).
+Detalles: el Táper no atraviesa ni rebota (va por el aire), pero frena, pega etiquetas, cobra, revienta
+en palomitas y deja saltar la corriente si un objeto lo dice (con la Devolución Gratuita no vuelve: lo que cae, cae), y balas más grandes son una nube más grande; su nube es la misma pieza que el vapor de la Plancha (`World.steam`).
 A quien no se puede herir (un jefe rugiendo) no se le cobra: queda a deber.
 
 Atención al Cliente se ve a la primera (M11 (1)): linóleo azul institucional con una línea

@@ -584,7 +584,9 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     Pruebas, una fila más larga; `tests/armas-v2.test.ts`, `tools/e2e-armas.ts` (`19r`–`19w`).
   - [ ] (v3) Cinco armas más (de 20 a 25), una o dos como premio de un mérito nuevo.
   - [ ] (v4) Cinco armas más (de 25 a 30).
-  - [ ] (v5a) Cinco objetos que combinan con las armas nuevas (palomitas, saltos, rebotes, vuelta, reposo).
+  - [x] (v5a) Cinco objetos que combinan con las armas nuevas, uno por planta: Palomitas de Microondas, Enganche
+    a la Farola, Canica Perdida, Modo Reposo y Devolución Gratuita. Hecho el 2026-12-17: `tests/objetos-v5a.test.ts`,
+    e2e `20d`–`20f`.
   - [ ] (v5b) Cinco objetos más, uno o dos de ellos activos (solo hay tres).
   - [ ] (v6) Diez objetos más (de 70 a 80).
   - [ ] (v7) Los enemigos que falten hasta 30, y que el bot use las armas nuevas (hoy, en la planta, solo

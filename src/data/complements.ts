@@ -109,4 +109,10 @@ export const COMPLEMENTS: readonly ComplementDef[] = [
     stat: 'reloadTime',
     why: 'Todos los campos son obligatorios; la cinta los deja pegados para la próxima vez.',
   },
+  // M14 (v5a): the marble hits harder with every bounce, and the manual gives it two more to count.
+  {
+    items: ['canica-perdida', 'manual'],
+    kind: 'multiplica',
+    why: 'La canica pega más en cada rebote y el manual le añade dos. Nadie los había leído juntos.',
+  },
 ];

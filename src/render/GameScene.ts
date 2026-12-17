@@ -2958,6 +2958,11 @@ export class GameScene extends Phaser.Scene {
           for (let i = 0; i < 4; i++) this.spark(e.x, e.y, -Math.PI / 2 + this.fx.range(-1.2, 1.2), this.fx.range(30, 70), i % 2, i % 2 ? 0xfffbea : 0xffd95a);
           if (e.last) this.floatText(e.x, e.y - 20, fontText(this.fx.pick(REPOSSESSED_LINES)), 0xffd95a, `plazo:${e.target}`, -14, 1);
           break;
+        case 'rested':
+          // Modo Reposo: the little red light goes out, ready.
+          this.sound2.play('clinc', { detune: -500, volume: 0.45 });
+          for (let i = 0; i < 4; i++) this.spark(e.x, e.y, (i * Math.PI) / 2, 35, 0, 0xfff6c2);
+          break;
         case 'caught':
           // The disc slots back in: a click, a glint and a nudge of the gun.
           this.sound2.play('discoVuelta', { detune: this.fx.range(-100, 100) });
@@ -5743,7 +5748,7 @@ export class GameScene extends Phaser.Scene {
       let s = this.bulletSprites.get(b.id);
       if (!s) {
         const look = b.owner === 'player' ? WEAPONS[b.weapon ?? '']?.look : undefined;
-        const tex = b.toast ? 'despiece' : b.owner === 'player' ? (b.piece ? look?.piece : look?.bullet) ?? 'bala-jugador' : BULLET_TEXTURES[b.color];
+        const tex = b.toast ? 'despiece' : b.owner === 'player' ? (b.piece ? 'bala-palomita' : look?.bullet) ?? 'bala-jugador' : BULLET_TEXTURES[b.color];
         s = this.bulletPool.pop()?.setTexture(tex).setVisible(true).setAlpha(1).setRotation(0) ?? this.add.image(b.x, b.y, tex);
         // The Tostadora's slices of toast: golden or burnt (frames of the bits she breaks into).
         if (b.toast) s.setFrame(b.toast === 'burnt' ? 1 : 0);
@@ -5840,6 +5845,11 @@ export class GameScene extends Phaser.Scene {
       if (b.urgent && b.owner === 'player' && !b.limited && !b.stuck) {
         size *= b.reply ? 1.15 : 1.3;
         s.setTint(Math.floor(this.time.now / 90 + b.id) % 2 ? 0xf6c431 : 0xe0453b);
+      }
+      // Modo Reposo: the rested shot is bigger and nearly white.
+      if (b.rested && !b.stuck) {
+        size *= 1.3;
+        s.setTint(Math.floor(this.time.now / 80 + b.id) % 2 ? 0xfff6c2 : 0xffd95a);
       }
       // The limited edition's last bullet: bigger and gold, glinting.
       if (b.limited) {

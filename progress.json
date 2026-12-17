@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T10:55:00+01:00",
+  "actualizado": "2026-12-17T11:24:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -141,20 +141,30 @@
     "personajes": 5,
     "enemigos": 29,
     "jefes": 11,
-    "armas": 15,
-    "objetos": 64,
+    "armas": 20,
+    "objetos": 69,
     "plantillas_sala": 109,
-    "tests": 1361,
-    "tests_ok": 1361,
+    "tests": 1385,
+    "tests_ok": 1385,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 44168
+    "lineas_codigo": 45374
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T11:24:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v2): cinco armas más, ya son 20, una por planta. El Molinillo coge velocidad, los Imanes juntan a los enemigos, el Extintor apaga balas, el Táper Olvidado vuela por encima de todo y apesta, y el Datáfono cobra a plazos. 1385 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T10:55:00+01:00",
       "hito": "M14",
       "resumen": "M14 (p4): la Mochila de Reparto, una visita nueva de las plantas 3 a 5. Te pone un pedido en la cabeza para la sala del jefe, y al tercer golpe se estropea. Paga con el Casco de Talla Única y se queda en la Sala de Espera. 1361 tests, bot y e2e en verde."
+    },
+    {
+      "fecha": "2026-12-17T10:51:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v5a): cinco objetos nuevos que llevan las reglas de las armas nuevas a cualquier arma: balas que acaban en palomitas, corriente que salta, rebotes que pegan más, un disparo fuerte tras descansar y balas que vuelven. 1366 tests, bot y e2e en verde."
     },
     {
       "fecha": "2026-12-17T10:10:00+01:00",
@@ -407,19 +417,14 @@
       "resumen": "M14c (a5c): la Batidora de Mano y el Mando a Distancia con el estilo nuevo. La batidora, verde menta de los setenta con el TURBO atascado y dos varillas de globo que giran; el mando, de pie en zapatillas, con la ventana de infrarrojos de la que dispara, sin el «1» y con las pilas sujetas con cinta."
     },
     {
-      "fecha": "2026-11-14T05:25:00+01:00",
-      "hito": "M14c",
-      "resumen": "M14c (a4b): la tostadora tiene ya sus propios fotogramas (24 en la hoja): anda en seis pasos levantando el pie, rueda hecha una bola con los ojos cerrados y el cable dando latigazos, se echa atrás al disparar, encaja el golpe con los ojos como platos y echa chispas antes de romperse. Los otros personajes siguen con sus ocho hasta que se redibujen."
-    },
-    {
       "fecha": "2026-11-14T05:30:00+01:00",
       "hito": "M14c",
       "resumen": "M14c (a5b): la Bombilla de Bajo Consumo y la Polilla Fiel con el estilo nuevo. La bombilla es ahora un mando intermedio con traje, maletín y una cabeza de cristal con la espiral fluorescente dentro (y su sonrisita); la polilla, una polilla de verdad vista desde arriba."
     },
     {
-      "fecha": "2026-11-14T03:30:00+01:00",
+      "fecha": "2026-11-14T05:25:00+01:00",
       "hito": "M14c",
-      "resumen": "M14c (a4a): la tostadora del juego, con el estilo nuevo: ocho fotogramas en 40 × 46 (herida, las tostadas saltan; rota, sin ellas), su guante nuevo y una sombra más ancha; la portada y el final la colocan con los pies donde iban. La caja de choque no cambia. Nueva tarea (a13): las armas con el estilo nuevo."
+      "resumen": "M14c (a4b): la tostadora tiene ya sus propios fotogramas (24 en la hoja): anda en seis pasos levantando el pie, rueda hecha una bola con los ojos cerrados y el cable dando latigazos, se echa atrás al disparar, encaja el golpe con los ojos como platos y echa chispas antes de romperse. Los otros personajes siguen con sus ocho hasta que se redibujen."
     },
     {
       "fecha": "2026-11-14T04:55:00+01:00",
@@ -428,18 +433,23 @@
     },
     {
       "fecha": "2026-11-14T03:30:00+01:00",
-      "hito": "M14b",
-      "resumen": "M14b (h11c): doce salas nuevas con forma, dos por planta (en ele, en cruz, con las esquinas cortadas, de pilares, de columnas y de islas de mesas). Lo que queda fuera de la forma se pinta como más pared, con la pared del fondo que dobla la esquina. Con esto M14b está terminado y la nota del humano del 13 de noviembre, atendida."
+      "hito": "M14c",
+      "resumen": "M14c (a4a): la tostadora del juego, con el estilo nuevo: ocho fotogramas en 40 × 46 (herida, las tostadas saltan; rota, sin ellas), su guante nuevo y una sombra más ancha; la portada y el final la colocan con los pies donde iban. La caja de choque no cambia. Nueva tarea (a13): las armas con el estilo nuevo."
     },
     {
-      "fecha": "2026-11-14T02:05:00+01:00",
+      "fecha": "2026-11-14T03:30:00+01:00",
       "hito": "M14b",
-      "resumen": "M14b (h10b3): la Centralita se arrastra con los cables (enchufa el de delante en la pared, pasado un sitio alrededor de la tostadora, y se arrastra por él de un tirón, con el carril marcado en el suelo) y la Trituradora va sobre orugas (gira sobre sí misma, marca su recorrido y avanza recto a través de la tostadora, triturando lo que pilla). Con esto, todos los jefes se mueven a su manera (h10)."
+      "resumen": "M14b (h11c): doce salas nuevas con forma, dos por planta (en ele, en cruz, con las esquinas cortadas, de pilares, de columnas y de islas de mesas). Lo que queda fuera de la forma se pinta como más pared, con la pared del fondo que dobla la esquina. Con esto M14b está terminado y la nota del humano del 13 de noviembre, atendida."
     },
     {
       "fecha": "2026-11-14T02:20:00+01:00",
       "hito": "M14b",
       "resumen": "M14b (h10b2): el Director de Recursos Inhumanos guarda la «distancia de seguridad»: sentado, rueda en su silla de cara a la tostadora, impulsándose hacia atrás, lejos de ella, y de vuelta cuando se ha alejado demasiado; si su mesa le tapa, la rodea. De pie anda como antes."
+    },
+    {
+      "fecha": "2026-11-14T02:05:00+01:00",
+      "hito": "M14b",
+      "resumen": "M14b (h10b3): la Centralita se arrastra con los cables (enchufa el de delante en la pared, pasado un sitio alrededor de la tostadora, y se arrastra por él de un tirón, con el carril marcado en el suelo) y la Trituradora va sobre orugas (gira sobre sí misma, marca su recorrido y avanza recto a través de la tostadora, triturando lo que pilla). Con esto, todos los jefes se mueven a su manera (h10)."
     },
     {
       "fecha": "2026-11-14T01:50:00+01:00",
@@ -452,14 +462,14 @@
       "resumen": "M14c (a2): herramientas de dibujo nuevas en src/art/pintor.ts: sombreado por normales y por mapa de alturas (un corazón acolchado, una abolladura, remaches), antialias de pixel art, brillo especular y un comprobador de legibilidad (silueta y contraste contra el suelo) que corre en los tests. Encontró que el aspirador nuevo se fundía con el suelo y se aclaró."
     },
     {
-      "fecha": "2026-11-14T00:55:00+01:00",
-      "hito": "M14c",
-      "resumen": "M14c (a1): la guía de estilo nueva. Paleta por materiales con rampas de 5–7 tonos y sombras de color (violeta, nunca negras), contorno selectivo, cromo pintado como un espejo, tramado solo en las costuras y personajes más grandes (carcasa de 28 px). Tres sprites de prueba al lado de los viejos: la tostadora, el aspirador (ahora un bote redondo con visor rojo) y una loseta del almacén. Aún no están en el juego."
-    },
-    {
       "fecha": "2026-11-14T01:10:00+01:00",
       "hito": "M14b",
       "resumen": "M14b (h10b1): los jefes de la planta 3 con movimiento propio. El Muñeco de Moda desfila: tramos rectos, solo de lado o solo arriba y abajo, alrededor de la tostadora, y posa con un flash al final de cada uno. La Consola Edición Coleccionista va con lag: su fantasma cian anda delante y ella salta a donde ha llegado; a veces vuelve atrás (rubber-banding)."
+    },
+    {
+      "fecha": "2026-11-14T00:55:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a1): la guía de estilo nueva. Paleta por materiales con rampas de 5–7 tonos y sombras de color (violeta, nunca negras), contorno selectivo, cromo pintado como un espejo, tramado solo en las costuras y personajes más grandes (carcasa de 28 px). Tres sprites de prueba al lado de los viejos: la tostadora, el aspirador (ahora un bote redondo con visor rojo) y una loseta del almacén. Aún no están en el juego."
     },
     {
       "fecha": "2026-11-14T00:05:00+01:00",
@@ -492,14 +502,14 @@
       "resumen": "M14b (h9e1): el Dispensador de Turnos de Atención al Cliente va pegado a las paredes (y a los mostradores), como los de verdad: a su distancia de la tostadora, a la vista, y te sigue por ellas si cruzas la sala. El Teléfono de Recepción ya se movía a su manera."
     },
     {
-      "fecha": "2026-11-13T19:15:00+01:00",
-      "hito": "M14b",
-      "resumen": "M14b (h9d): en las Oficinas, la Fotocopiadora se esconde detrás del enemigo más cercano (al otro lado de la tostadora, para que él se coma los disparos) y el Climatizador va atado a su manguera, enchufada a la pared: dentro de su alcance viene deprisa y fuera no puede seguirte. La manguera se ve, floja o tirante."
-    },
-    {
       "fecha": "2026-11-13T19:40:00+01:00",
       "hito": "M14b",
       "resumen": "M14b (h11a1): la Regleta Sobrecargada, un prop que sale a veces en las salas de combate y, mientras hay pelea, avisa con chispas y su alcance en el suelo y da una descarga a todo lo que tenga cerca, enemigos incluidos; rodando no llega, y a tiros hace cortocircuito. Arreglado el e2e, que estaba roto en la Bombilla."
+    },
+    {
+      "fecha": "2026-11-13T19:15:00+01:00",
+      "hito": "M14b",
+      "resumen": "M14b (h9d): en las Oficinas, la Fotocopiadora se esconde detrás del enemigo más cercano (al otro lado de la tostadora, para que él se coma los disparos) y el Climatizador va atado a su manguera, enchufada a la pared: dentro de su alcance viene deprisa y fuera no puede seguirte. La manguera se ve, floja o tirante."
     },
     {
       "fecha": "2026-11-13T17:55:00+01:00",
@@ -1720,31 +1730,31 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/imanes.png",
+      "pie": "M14 (v2): los Imanes de Nevera arrastran a los demás"
+    },
+    {
+      "archivo": "capturas/extintor.png",
+      "pie": "M14 (v2): el Extintor Caducado apaga balas"
+    },
+    {
+      "archivo": "capturas/taper.png",
+      "pie": "M14 (v2): el Táper Olvidado, por el aire, y su nube"
+    },
+    {
+      "archivo": "capturas/datafono.png",
+      "pie": "M14 (v2): el Datáfono deja un recibo con los plazos"
+    },
+    {
+      "archivo": "capturas/objetos-v5a.png",
+      "pie": "M14 (v5a): Palomitas, Enganche, Canica, Reposo y Devolución (y el Lazo, al lado)"
+    },
+    {
       "archivo": "capturas/mochila-pedido.png",
       "pie": "M14 (p4): el pedido de la Mochila de Reparto, ya abollado, camino del jefe"
-    },
-    {
-      "archivo": "capturas/sala-de-espera.png",
-      "pie": "M14 (p4): la Sala de Espera, con las cuatro visitas"
-    },
-    {
-      "archivo": "capturas/espera-envoltorio.png",
-      "pie": "M14 (p3): el Regalo, en la Sala de Espera, cambia el primer ticket por un objeto a elegir"
-    },
-    {
-      "archivo": "capturas/espera-marcas.png",
-      "pie": "M14 (p3): las mejores marcas de cada planta, en el Reloj de Fichar"
-    },
-    {
-      "archivo": "capturas/armas-nuevas.png",
-      "pie": "M14 (v1): Palomitera, Videoclub, Ladrón, Máquina de Chicles y Cafetera"
-    },
-    {
-      "archivo": "capturas/arma-ladron.png",
-      "pie": "M14 (v1): la corriente del Ladrón salta a dos más"
     }
   ],
-  "proximo": "En curso (otra sesión): ver «en_curso». Libre: M14 (p5), el Cajero Automático con un arma de premio.",
+  "proximo": "Libre: M14 (v3), cinco armas más; (v5b), objetos que combinen con las armas nuevas; o (p5), el Cajero Automático con un arma de premio.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1772,16 +1782,5 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": [
-    {
-      "sesion": "2026-12-17T08:24",
-      "tarea": "M14 variedad (v5a): cinco objetos que combinan con las armas nuevas (src/data/items.ts, mods, iconos)",
-      "desde": "2026-12-17T10:05:00+01:00"
-    },
-    {
-      "sesion": "2026-12-17T10:24",
-      "tarea": "M14 variedad (v2): cinco armas más, de 15 a 20 (src/data/weapons.ts, balas, Sala de Pruebas más grande)",
-      "desde": "2026-12-17T10:26:00+01:00"
-    }
-  ]
+  "en_curso": []
 }

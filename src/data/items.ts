@@ -567,6 +567,56 @@ export const ITEMS: Record<string, PassiveItemDef> = {
     // Some blows land on the helmet; it slips down over the eyes.
     mod: { id: 'casco-talla-unica', stats: [{ stat: 'spreadDeg', add: 4 }], perks: { shrug: 0.16 } },
   },
+  // ---- M14 (v5a): the rules of the new weapons (v1), in small, for any weapon. With the weapon they
+  // come from they add up (more popcorn, one more jump, more bounces): no synergy screen needed. ----
+  'palomitas-microondas': {
+    id: 'palomitas-microondas',
+    name: 'Palomitas de Microondas',
+    description: 'Tres minutos a máxima potencia. La mitad, sin abrir; la otra mitad, en el techo.',
+    sprite: 'objeto-palomitas-microondas',
+    // Every bullet ends in three little ones; it flies a bit less and hits a bit less.
+    mod: {
+      id: 'palomitas-microondas', stats: [{ stat: 'damage', mul: 0.92 }, { stat: 'bulletLife', mul: 0.9 }],
+      bullets: { pop: { count: 3, mul: 0.3, life: 0.28, speed: 170 } },
+    },
+  },
+  'enganche-farola': {
+    id: 'enganche-farola',
+    name: 'Enganche a la Farola',
+    description: 'La luz la paga el ayuntamiento. El ayuntamiento todavía no lo sabe.',
+    sprite: 'objeto-enganche-farola',
+    level: 2,
+    // What it hits passes half the damage on to whoever is next to it; the fuses suffer.
+    mod: { id: 'enganche-farola', stats: [{ stat: 'fireRate', mul: 0.92 }], bullets: { arc: { jumps: 1, range: 65, mul: 0.5 } } },
+  },
+  'canica-perdida': {
+    id: 'canica-perdida',
+    name: 'Canica Perdida',
+    description: 'Llevaba debajo del sofá desde 1997. Ha vuelto con ganas.',
+    sprite: 'objeto-canica-perdida',
+    level: 3,
+    // One bounce more, and each bounce hits harder: the manual's best friend.
+    mod: { id: 'canica-perdida', stats: [{ stat: 'bulletSpeed', mul: 0.92 }], bullets: { bounce: 1, rise: { step: 0.3, max: 2 } } },
+  },
+  'modo-reposo': {
+    id: 'modo-reposo',
+    name: 'Modo Reposo',
+    description: 'La lucecita roja gasta más que el aparato. Pero qué descansado se queda.',
+    sprite: 'objeto-modo-reposo',
+    level: 4,
+    // Patience (or a reload) pays: the next pull of the trigger nearly doubles.
+    mod: { id: 'modo-reposo', stats: [{ stat: 'fireRate', mul: 0.93 }], perks: { standby: { time: 1.4, mul: 1.8 } } },
+  },
+  'devolucion-gratuita': {
+    id: 'devolucion-gratuita',
+    quality: 'buena',
+    name: 'Devolución Gratuita',
+    description: 'Gratuita para la empresa. Usted ponga la caja, el celo, la impresora y la mañana.',
+    sprite: 'objeto-devolucion-gratuita',
+    level: 5,
+    // Every bullet goes through everyone and comes back; each hit is worth much less.
+    mod: { id: 'devolucion-gratuita', stats: [{ stat: 'damage', mul: 0.65 }, { stat: 'bulletLife', mul: 0.8 }], bullets: { recall: { speed: 1.1 } } },
+  },
 };
 
 /** Passive items a floor can hand out (seeded shuffle, see planFloor in src/sim/world.ts). */

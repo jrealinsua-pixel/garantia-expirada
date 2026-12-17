@@ -63,8 +63,6 @@ export interface WeaponLook {
   sprite: string;
   /** Texture of its bullets (two frames by turns), drawn for its base bulletRadius. */
   bullet: string;
-  /** Texture of the pieces they pop into (BulletBehaviour.pop), drawn for POP_RADIUS. */
-  piece?: string;
   /** The bullet sprite turns to face where it flies (staples). */
   turn?: boolean;
   /** Sound of a shot (src/audio/synth.ts). */
@@ -124,7 +122,8 @@ export interface BulletBehaviour {
   /**
    * Palomitera de Fiesta (M14 (v1)): where the bullet ends (an enemy, a wall or the end of its reach)
    * it pops into a ring of `count` pieces with `mul` of its damage, that fly `life` s at `speed`.
-   * They spare the enemy it hit, and do nothing else. The most pieces win.
+   * They spare the enemy it hit, and do nothing else. From several, the pieces add up and the rest
+   * is the best of each.
    */
   pop?: { count: number; mul: number; life: number; speed: number };
   /**
@@ -135,7 +134,8 @@ export interface BulletBehaviour {
   recall?: { speed: number };
   /**
    * Ladrón de Cinco Tomas: when it hurts an enemy the current jumps to the nearest one within
-   * `range` px, and on from there, `jumps` times; each jump does `mul` of the one before.
+   * `range` px, and on from there, `jumps` times; each jump does `mul` of the one before. From
+   * several, the jumps add up.
    */
   arc?: { jumps: number; range: number; mul: number };
   /** Máquina de Chicles: each bounce adds `step` of the starting damage, `max` times at most. */
@@ -195,6 +195,8 @@ export interface Perks {
   trial?: boolean;
   /** Acreditación de Visitante: the shop charges this much less (0–1; the biggest wins). */
   discount?: number;
+  /** Modo Reposo (M14 (v5a)): after `time` s without firing, the next shot does `mul` times its damage (the strongest wins). */
+  standby?: { time: number; mul: number };
   /** Pósit de Urgente: after each roll, the next shot does this many times its damage (the strongest wins). */
   urgent?: number;
   /**
