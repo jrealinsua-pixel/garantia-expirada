@@ -27,6 +27,8 @@ export interface DialogueWhen {
   maxFound?: number;
   /** Whether the Servicio Técnico's appointment has been granted (M12). */
   service?: boolean;
+  /** Visitors (src/data/visitors.ts) whose errand has been done at least once. */
+  visitors?: readonly string[];
 }
 
 /** One thing to say: one or more pages, shown one after another in the bubble. */
@@ -245,6 +247,12 @@ export const CHATARRERO = {
       when: { minBosses: 2 },
       priority: 1,
       pages: ['Dicen que en cada planta hay una sala que no sale en el plano.', 'Yo no la he visto. Pero yo no veo casi nada: soy un carrito.'],
+    },
+    {
+      id: 'chat-visitas',
+      when: { minRuns: 2 },
+      priority: 1,
+      pages: ['En la entrada de algunas plantas hay quien espera. Y pide cosas.', 'Hazles el favor y acaban aquí abajo, en la Sala de Espera. No es un chollo, es un sitio.'],
     },
     {
       id: 'chat-cita',

@@ -119,7 +119,7 @@ export function achievementBoard(p: Profile): AchievementRow[] {
 }
 
 /** What a floor did for the achievements, as the profile's records take it (FloorResult, RunResult). */
-export function deedsOf(w: Pick<World, 'synergiesSeen' | 'flawless' | 'player'>): { synergies: string[]; flawless: string[] } {
+export function deedsOf(w: Pick<World, 'synergiesSeen' | 'flawless' | 'helped' | 'player'>): { synergies: string[]; flawless: string[]; visitors: string[] } {
   const synergies = [...w.synergiesSeen, ...w.player.synergies.filter((id) => !w.synergiesSeen.includes(id))];
-  return { synergies, flawless: [...w.flawless] };
+  return { synergies, flawless: [...w.flawless], visitors: [...w.helped] };
 }

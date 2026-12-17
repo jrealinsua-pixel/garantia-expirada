@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T08:20:00+01:00",
+  "actualizado": "2026-12-17T09:00:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -118,14 +118,14 @@
     {
       "id": "M14b",
       "nombre": "Lo que pidió el humano el 13 de noviembre",
-      "estado": "pendiente",
+      "estado": "hecho",
       "hechas": 11,
       "total": 11
     },
     {
       "id": "M14c",
       "nombre": "Arte nuevo (nota del humano del 13 de noviembre)",
-      "estado": "pendiente",
+      "estado": "hecho",
       "hechas": 14,
       "total": 14
     },
@@ -142,15 +142,20 @@
     "enemigos": 29,
     "jefes": 11,
     "armas": 10,
-    "objetos": 60,
+    "objetos": 63,
     "plantillas_sala": 109,
-    "tests": 1323,
-    "tests_ok": 1323,
+    "tests": 1334,
+    "tests_ok": 1334,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 43135
+    "lineas_codigo": 43731
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T09:00:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (p1) y (p2): las visitas. A veces alguien espera en la entrada de una planta y pide algo: el Buzón de Sugerencias, el Regalo sin Ticket y el Reloj de Fichar. Cada uno paga con un objeto nuevo y, desde entonces, vive en la Sala de Espera, la mitad nueva del Mostrador, y cuenta su historia. 1334 tests y bot en verde."
+    },
     {
       "fecha": "2026-12-17T08:20:00+01:00",
       "hito": "M14",
@@ -1700,6 +1705,18 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/visitas.png",
+      "pie": "M14 (p1): el Buzón pide tres salas sin un rasguño; el Reloj, contrarreloj"
+    },
+    {
+      "archivo": "capturas/sala-de-espera.png",
+      "pie": "M14 (p2): el Mostrador, y abajo la Sala de Espera con los que has ayudado"
+    },
+    {
+      "archivo": "capturas/visitas-sprites.png",
+      "pie": "M14 (p1): el Buzón, el Regalo, el Reloj y sus tres objetos"
+    },
+    {
       "archivo": "capturas/politica-combate.png",
       "pie": "M14 (j6): la Política de Devoluciones en combate"
     },
@@ -1710,21 +1727,9 @@
     {
       "archivo": "capturas/fuente-combate.png",
       "pie": "M14 (j5): la Fuente de Agua de Oficina en combate"
-    },
-    {
-      "archivo": "capturas/fuente-fotogramas.png",
-      "pie": "M14 (j5): sus fotogramas: con garrafa, sin ella y con la nueva"
-    },
-    {
-      "archivo": "capturas/final-antes-ahora.png",
-      "pie": "M14c (a14): el final verdadero, antes (izquierda) y ahora (derecha)"
-    },
-    {
-      "archivo": "capturas/luz-antes-ahora.png",
-      "pie": "M14c (a12): la luz y el ambiente, antes (izquierda) y ahora (derecha)"
     }
   ],
-  "proximo": "En curso (otra sesión): los PNJs de las plantas. Libre: más armas y objetos (M14, variedad), en tandas.",
+  "proximo": "En curso (otra sesión): cinco armas nuevas. Libre: M14 (p3), que las visitas de la Sala de Espera sirvan para algo entre partidas; (p4), dos visitas más; o más objetos, en tandas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1753,11 +1758,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17T07:24",
-      "tarea": "M14 PNJs en las plantas (p1…): diseño, primer PNJ en una sala rara con encargo y su sitio en el Mostrador",
-      "desde": "2026-12-17T07:36:00+01:00"
-    },
     {
       "sesion": "2026-12-17T08:24",
       "tarea": "M14 variedad (v1): cinco armas nuevas (de 10 a 15): src/data/weapons.ts, balas, sprites, sonidos",

@@ -1,0 +1,212 @@
+// M14 (p1): the visitors at the floors' entrances: who comes, what they ask, how they pay and what the profile keeps.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { textWidth } from '../src/art/font.ts';
+import { DIALOGUE_PAGE_MAX } from '../src/data/dialogues.ts';
+import { ACHIEVEMENTS } from '../src/data/logros.ts';
+import { ITEMS } from '../src/data/items.ts';
+import { PROPS } from '../src/data/props.ts';
+import { VISITOR_CHANCE, VISITORS, visitorLocked, type VisitorId } from '../src/data/visitors.ts';
+import { deedsOf } from '../src/sim/achievements.ts';
+import { stationPages } from '../src/sim/dialogue.ts';
+import { emptyProfile, parseProfile, recordFloor, recordRun, type Profile } from '../src/sim/profile.ts';
+import { pickVisit, visitorPool, visitPages, type VisitorPool } from '../src/sim/visitors.ts';
+import { createWorld, DT, enterRoom, hurtPlayer, interactable, nextFloor, NO_INPUT, step, type World } from '../src/sim/world.ts';
+
+const ALL: VisitorPool = { fresh: VISITORS.map((v) => v.id), back: [] };
+const entrance = (visit: VisitorId, over: Partial<Parameters<typeof createWorld>[0]> = {}): World =>
+  createWorld({ seed: 'visita', floor: true, level: 2, visit, visitors: ALL, locked: visitorLocked([]), ...over });
+const talk = (w: World): string[] => {
+  const st = w.room.stations[0]!;
+  w.player.x = st.x;
+  w.player.y = st.y + 12;
+  w.events = [];
+  step(w, { ...NO_INPUT, interact: true });
+  const said = w.events.flatMap((e) => (e.type === 'visit' ? [e.step] : []));
+  step(w, NO_INPUT);
+  return said;
+};
+/** Walks into the n-th combat room not cleared yet and takes everything apart after `secs`; `hurt`: with a hit in between. */
+function clearOne(w: World, secs = 1, hurt = false): void {
+  const combat = w.floor!.layout.rooms.filter((r) => r.kind === 'combat').map((r) => r.id);
+  const id = combat.find((i) => !w.floor!.rooms[i]!.cleared) ?? combat[0]!;
+  // (Out of rooms: the first one again, full.)
+  w.floor!.rooms[id]!.cleared = false;
+  enterRoom(w, id, 'S');
+  w.noDamage = false;
+  if (hurt) {
+    w.player.invulnerable = 0;
+    w.player.hp = w.player.def.maxHp;
+    assert.ok(hurtPlayer(w, 1, -1, 1, 0));
+  }
+  w.shutTick = w.tick - Math.round(secs / DT);
+  for (let i = 0; i < 400 && w.doorsShut; i++) {
+    w.bullets = [];
+    w.emitters = [];
+    w.player.invulnerable = 1;
+    for (const en of w.enemies) en.damageTaken = en.def.hp;
+    const t = w.shutTick;
+    step(w, NO_INPUT);
+    w.shutTick = t + 1;
+  }
+  assert.ok(!w.doorsShut, 'la sala se limpia');
+}
+
+test('visitas: los datos se sostienen (objeto propio, textos que caben, plantas, prop)', () => {
+  const rewards = new Set<string>();
+  for (const v of VISITORS) {
+    assert.ok(ITEMS[v.reward], `${v.id}: existe ${v.reward}`);
+    assert.ok(!ACHIEVEMENTS.some((a) => a.reward?.id === v.reward), `${v.reward} no es también de un mérito`);
+    rewards.add(v.reward);
+    assert.ok(PROPS[v.prop]);
+    assert.ok(v.levels[0] >= 1 && v.levels[1] <= 5);
+    const pages = [...v.ask, ...v.askAgain, ...v.waiting, ...v.thanks, ...v.hub.again, ...v.hub.lines.flatMap((l) => l.pages)];
+    for (const p of pages) {
+      assert.ok(p.length <= DIALOGUE_PAGE_MAX, `«${p}» no cabe`);
+      assert.ok(!p.includes('!'), `«${p}»: sin exclamaciones`);
+    }
+    assert.equal(new Set(pages).size, pages.length, `${v.id} no se repite`);
+    assert.ok(!v.returns || v.askAgain.length > 0);
+    assert.ok(textWidth(v.short.toUpperCase()) <= 90, `${v.short}: cabe bajo el plano`);
+  }
+  assert.equal(rewards.size, VISITORS.length);
+});
+
+test('visitas: quién viene depende del perfil', () => {
+  const p = emptyProfile();
+  assert.deepEqual(visitorPool(p), { fresh: [], back: [] }, 'en la primera partida, nadie');
+  assert.deepEqual(visitorPool({ ...p, runs: 2 }).fresh, ['buzon']);
+  assert.deepEqual(visitorPool({ ...p, runs: 2, bosses: { 'lavadora-eco': 1 } }).fresh, ['buzon', 'regalo'], 'vale cualquier jefe');
+  const helped: Profile = { ...p, runs: 5, visitors: ['buzon'] };
+  assert.deepEqual(visitorPool(helped), { fresh: ['fichador'], back: ['buzon'] }, 'el Reloj viene después del Buzón, que vuelve');
+  assert.deepEqual(visitorPool({ ...helped, visitors: ['regalo'] }).back, [], 'el Regalo, devuelto, no vuelve');
+});
+
+test('visitas: a veces hay alguien en la entrada, y nada más de la planta cambia', () => {
+  let n = 0;
+  for (let i = 0; i < 300; i++) {
+    const v = pickVisit(`s${i}`, 3, ALL);
+    if (v) n++;
+    assert.deepEqual(v, pickVisit(`s${i}`, 3, ALL));
+    const first = pickVisit(`s${i}`, 1, ALL);
+    if (first) assert.equal(first.id, 'buzon', 'en la planta 1 solo sale el Buzón');
+  }
+  assert.ok(Math.abs(n / 300 - VISITOR_CHANCE) < 0.08, `${n} de 300`);
+  assert.equal(pickVisit('x', 3, undefined), null);
+  const a = createWorld({ seed: 'igual', floor: true, level: 3 });
+  const b = createWorld({ seed: 'igual', floor: true, level: 3, visit: 'regalo' });
+  assert.equal(a.floor!.visit, null);
+  assert.deepEqual(a.floor!.layout, b.floor!.layout);
+  assert.deepEqual(a.floor!.rooms.map((r) => r.template), b.floor!.rooms.map((r) => r.template));
+});
+
+test('visitas: en la entrada de cada planta tiene sitio y se llega a hablar con ella', () => {
+  for (let level = 1; level <= 5; level++) {
+    for (const v of VISITORS) {
+      for (let i = 0; i < 8; i++) {
+        const w = entrance(v.id, { level, seed: `sitio${i}` });
+        assert.equal(w.room.stations.length, 1, `${v.id} en la planta ${level}`);
+        const st = w.room.stations[0]!;
+        for (const d of w.room.doors) assert.ok(d.dir !== 'N' || Math.abs(d.x + d.w / 2 - st.x) > 40, 'no tapa la puerta del fondo');
+        // From the start, walking: first up to the back wall, then across to it.
+        for (let k = 0; k < 400 && interactable(w)?.kind !== 'station'; k++) {
+          const dx = st.x - w.player.x;
+          const far = w.player.y > st.y + 16;
+          step(w, { ...NO_INPUT, moveX: far ? 0 : Math.sign(dx), moveY: far ? -1 : 0 });
+        }
+        assert.equal(interactable(w)?.kind, 'station', `se llega a ${v.id} en la planta ${level} (${i})`);
+      }
+    }
+  }
+});
+
+test('buzón: tres salas seguidas sin un rasguño; un golpe y vuelta a empezar; el premio llega donde estés', () => {
+  const w = entrance('buzon');
+  clearOne(w);
+  assert.equal(w.floor!.visit!.rooms, 0, 'sin hablar con él, no cuenta');
+  enterRoom(w, w.floor!.layout.start, 'S');
+  assert.deepEqual(talk(w), ['ask']);
+  assert.deepEqual(talk(w), ['wait']);
+  clearOne(w);
+  clearOne(w);
+  assert.equal(w.floor!.visit!.rooms, 2);
+  clearOne(w, 1, true);
+  assert.equal(w.floor!.visit!.rooms, 0, 'el golpe se lleva las dos, y la sala del golpe no cuenta');
+  clearOne(w);
+  clearOne(w);
+  w.events = [];
+  clearOne(w);
+  assert.equal(w.floor!.visit!.state, 'hecho');
+  assert.ok(w.pickups.some((k) => k.item === 'carta-certificada'), 'el premio, en la misma sala');
+  assert.deepEqual(w.helped, ['buzon']);
+  enterRoom(w, w.floor!.layout.start, 'S');
+  assert.deepEqual(talk(w), ['done']);
+});
+
+test('reloj de fichar: solo cuentan las salas rápidas, seguidas o no', () => {
+  const w = entrance('fichador');
+  talk(w);
+  clearOne(w, 5);
+  clearOne(w, 16);
+  assert.equal(w.floor!.visit!.rooms, 1, 'la lenta no cuenta, pero no quita nada');
+  clearOne(w, 5, true);
+  clearOne(w, 14);
+  assert.equal(w.floor!.visit!.state, 'hecho', 'los golpes le dan igual');
+  assert.ok(w.pickups.some((k) => k.item === 'horas-extra'));
+});
+
+test('regalo: acepta un ticket, uno solo, y deja el lazo delante', () => {
+  const w = entrance('regalo');
+  w.player.tickets = 2;
+  assert.deepEqual(talk(w), ['ask'], 'primero lo pide: no se lo queda sin avisar');
+  assert.equal(w.player.tickets, 2);
+  assert.deepEqual(talk(w), ['done']);
+  assert.equal(w.player.tickets, 1);
+  assert.ok(w.pickups.some((k) => k.item === 'lazo-reutilizado'));
+  const poor = entrance('regalo');
+  poor.player.tickets = 0;
+  talk(poor);
+  assert.deepEqual(talk(poor), ['wait']);
+  assert.equal(poor.floor!.visit!.state, 'encargo');
+});
+
+test('visitas: las que vuelven pagan con un ticket', () => {
+  const w = entrance('buzon', { visitors: { fresh: [], back: ['buzon'] } });
+  assert.ok(visitPages(w.floor!.visit!, 'ask', 0)[0]!.startsWith('La opinión de la otra vez'));
+  talk(w);
+  for (let i = 0; i < 3; i++) clearOne(w);
+  assert.equal(w.floor!.visit!.state, 'hecho');
+  assert.ok(w.pickups.some((k) => k.kind === 'ticket'));
+  assert.ok(!w.pickups.some((k) => k.item === 'carta-certificada'));
+  assert.deepEqual(w.helped, []);
+});
+
+test('visitas: su objeto no sale en ningún sitio hasta cumplir el encargo, y la siguiente planta no las repite', () => {
+  const w = entrance('buzon', { level: 1 });
+  const locked = visitorLocked([]);
+  assert.ok(w.floor!.items.every((id) => !locked.includes(id)));
+  assert.deepEqual(visitorLocked(['buzon']), locked.filter((id) => id !== 'carta-certificada'));
+  talk(w);
+  for (let i = 0; i < 3; i++) clearOne(w);
+  w.won = true;
+  const up = nextFloor(w)!;
+  assert.deepEqual(up.visitors?.fresh, ['regalo', 'fichador']);
+});
+
+test('visitas: el perfil se queda con quien ayudas, y habla en el Mostrador', () => {
+  const w = entrance('regalo');
+  talk(w);
+  talk(w);
+  const floor = { character: 'tostadora', seconds: 100, items: [], weapons: [], ...deedsOf(w) };
+  const p = recordFloor(emptyProfile(), floor);
+  assert.deepEqual(p.visitors, ['regalo']);
+  const q = recordRun(p, { ...floor, outcome: 'down', kills: 0, coupons: 0, bosses: [], visitors: ['regalo', 'buzon', 'nadie'] });
+  assert.deepEqual(q.visitors, ['regalo', 'buzon'], 'sin repetir, y solo los que existen');
+  assert.deepEqual(parseProfile(JSON.stringify(q)).visitors, q.visitors);
+  assert.deepEqual(parseProfile('{"runs":3}').visitors, [], 'una partida guardada de antes');
+  for (const v of VISITORS) {
+    const here = stationPages(v.id, q);
+    assert.equal(here.length > 0, q.visitors.includes(v.id), `${v.id} solo habla si vive allí`);
+    if (here.length) assert.equal(new Set([0, 1, 2, 3].map((h) => stationPages(v.id, q, h)[0])).size, 4);
+  }
+});

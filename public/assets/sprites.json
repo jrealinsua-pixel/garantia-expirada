@@ -1559,6 +1559,30 @@
     "frameH": 48,
     "frames": 2
   },
+  "visita-buzon": {
+    "file": "visita-buzon.png",
+    "frameW": 30,
+    "frameH": 46,
+    "frames": 2
+  },
+  "visita-regalo": {
+    "file": "visita-regalo.png",
+    "frameW": 40,
+    "frameH": 40,
+    "frames": 2
+  },
+  "visita-fichador": {
+    "file": "visita-fichador.png",
+    "frameW": 28,
+    "frameH": 52,
+    "frames": 2
+  },
+  "banco-espera": {
+    "file": "banco-espera.png",
+    "frameW": 24,
+    "frameH": 28,
+    "frames": 3
+  },
   "tablon": {
     "file": "tablon.png",
     "frameW": 76,
@@ -2011,6 +2035,24 @@
   },
   "objeto-plastico-protector": {
     "file": "objeto-plastico-protector.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-carta-certificada": {
+    "file": "objeto-carta-certificada.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-lazo-reutilizado": {
+    "file": "objeto-lazo-reutilizado.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-horas-extra": {
+    "file": "objeto-horas-extra.png",
     "frameW": 16,
     "frameH": 16,
     "frames": 1

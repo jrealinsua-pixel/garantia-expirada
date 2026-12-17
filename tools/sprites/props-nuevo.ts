@@ -258,7 +258,7 @@ function makeFiling(v: number): Paint {
 }
 
 /** Planta 5: two moulded chairs on their beam, bolted to the floor in case somebody got comfortable. */
-function makeChairs(v: number): Paint {
+export function makeChairs(v: number): Paint {
   const p = new Paint(BOX_W, BOX_H);
   // Feet and beam.
   for (const x of [4, 18]) {

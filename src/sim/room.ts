@@ -1,4 +1,5 @@
 // Room geometry built from a text template (src/data/rooms.ts).
+import type { VisitorId } from '../data/visitors.ts';
 import { DUMMIES, PROPS, REGLETA_MAX, SHELF_MAX, SPILL_MAX } from '../data/props.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import type { DummyDef, EnemyDef, PropDef, RoomKind, RoomTemplate, SlotEnemy } from '../data/types.ts';
@@ -134,7 +135,7 @@ export const ROOM_BELT_SPEED = 40;
 export const ROOM_BELT_BITE = 16;
 
 /** What can be talked to or looked at in the Mostrador de Devoluciones (the hub). */
-export type StationKind = 'caja' | 'telefono' | 'turnos' | 'chatarrero' | 'tablon' | 'archivador' | 'cita';
+export type StationKind = 'caja' | 'telefono' | 'turnos' | 'chatarrero' | 'tablon' | 'archivador' | 'cita' | VisitorId;
 
 /**
  * A station of the hub. `x, y` is where the toaster's feet go to use it: the bottom-centre of a
@@ -156,6 +157,10 @@ const STATION_CHARS: Record<string, { kind: StationKind; prop?: string }> = {
   t: { kind: 'telefono' },
   // The Servicio Técnico's «Cita previa» notice (M12), on the back wall.
   y: { kind: 'cita' },
+  // The Sala de Espera (M14 (p2)): the visitors whose errand has been done.
+  u: { kind: 'buzon', prop: 'visita-buzon' },
+  q: { kind: 'regalo', prop: 'visita-regalo' },
+  f: { kind: 'fichador', prop: 'visita-fichador' },
 };
 
 export interface RoomDoor {
@@ -180,6 +185,8 @@ const PROP_CHARS: Record<string, string> = {
   l: 'estanteria',
   // M14b (h11a3): the Garrafa de agua (fillTemplate puts it in an empty obstacle slot now and then).
   g: 'garrafa',
+  // M14 (p2): a row of seats of the Mostrador's waiting room.
+  i: 'banco-espera',
 };
 const ENEMY_CHARS: Record<string, string> = {
   A: 'aspirador',

@@ -575,6 +575,19 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     const half = style === 'shop' ? 22 : 30;
     used.push({ x: Math.round(W_ / 2) - half, y: floorY0 + 2 * T, w: half * 2, h: floorY1 - floorY0 - 2 * T });
   }
+  // The Mostrador's way down to the waiting room (M14 (p2)): its name and arrows, in front of the gap.
+  if (room.kind === 'hub') {
+    const word = 'SALA DE ESPERA';
+    const w = W.stencilWidth(word);
+    const x = Math.round((W_ - w) / 2);
+    const y = 10 * T + 2;
+    // Repainted not long ago: it has to be read.
+    const fresh: RGBA = [look.paint[0], look.paint[1], look.paint[2], Math.min(255, Math.round(look.paint[3] * 1.8))];
+    F.floorWord(S, x, y, word, fresh);
+    F.chevrons(S, Math.round(W_ / 2), y + 32, 'S', fresh);
+    used.push({ x: x - 4, y: y - 4, w: w + 8, h: 3 * T }, { x: floorX0, y: 12 * T, w: floorX1 - floorX0, h: 3 * T });
+    count('sala-espera');
+  }
   // A painted loading bay.
   if ((style === 'combat' || style === 'test') && rng.chance(0.45)) {
     const w = rng.int(3, 4) * T;
