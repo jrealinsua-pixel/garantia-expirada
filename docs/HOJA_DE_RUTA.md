@@ -1176,7 +1176,7 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     Hechas las dos el 2026-12-16 en `tools/sprites/armas-nuevo.ts`: las diez a 22 × 14, con la mano
     y la boca donde estaban. Sus balas van en la (a10).
 
-## M14d · Lo que le falta a una partida larga
+## M14d · Lo que le falta a una partida larga (hecho)
 
 Hito nuevo (2026-12-17). M14 llena el juego de cosas; este repasa lo que se echa en falta al jugarlo entero, antes de
 pasar a la versión de escritorio. La partida dura ya cinco plantas, y hasta ahora cerrar la pestaña la borraba.
@@ -1188,7 +1188,8 @@ pasar a la versión de escritorio. La partida dura ya cinco plantas, y hasta aho
 - [x] (c2) Mando completo: los textos que nombran teclas nombran los botones del mando cuando se juega con él, vibración
   (con su opción) y una ayuda de puntería discreta para el stick. Hecho el 2026-12-17: `src/render/device.ts`,
   `src/render/aim.ts`, `tests/mando-juego.test.ts`, e2e `75a`–`75e` (solos: `node tools/e2e-mando.ts`).
-- [ ] (c3) Repaso de M14 entero: medir las cinco plantas con las 31 armas y los 80 objetos, y corregir lo que sobresalga.
+- [x] (c3) Repaso de M14 entero: medir las cinco plantas con las 31 armas y los 80 objetos, y corregir lo que sobresalga.
+  Hecho el 2026-12-17: solo sobresalía la Regleta Sin Tierra (ahora quita algo más de cadencia). Cifras en la bitácora.
 
 **Criterios de aceptación:** se puede dejar una partida a medias y seguirla otro día; se puede jugar entera con un mando,
 del menú al parte, sin que nada nombre una tecla; y ninguna arma ni objeto gana o pierde partidas por sí solo.
@@ -1196,5 +1197,5 @@ del menú al parte, sin que nada nombre una tecla; y ninguna arma ni objeto gana
 ## M15 · Versión de escritorio (lo último)
 
 - [ ] Empaquetado con Tauri (o Electron) para Windows, macOS y Linux.
-- [ ] Guardado en disco, pantalla completa, soporte de mando completo.
+- [ ] Guardado en disco y pantalla completa. (El mando y la partida guardada ya están: M14d.)
 - [ ] Flujo de GitHub Actions que genera los instaladores.
