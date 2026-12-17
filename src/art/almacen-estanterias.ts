@@ -260,7 +260,7 @@ function peeker(S: Canvas, x: number, y: number, dim: number): void {
   }
 }
 
-function loose(S: Canvas, it: Loose, R: Ramp6, x: number, y: number, dim: number): void {
+export function loose(S: Canvas, it: Loose, R: Ramp6, x: number, y: number, dim: number): void {
   it.art.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {
       const ch = row[i]!;

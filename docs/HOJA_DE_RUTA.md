@@ -653,7 +653,8 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
 - [ ] PNJs que aparecen a veces en las plantas, piden cosas o proponen desafíos y, encontrados
   (según lo que se haya hecho antes), se quedan en el Mostrador: cuentan historia y desbloquean
   cosas. El Mostrador, más grande y con más cosas.
-- [ ] Repaso del pixel art: enemigos más distinguibles entre sí, sin cambiar el estilo aprobado.
+- [x] Repaso del pixel art: enemigos más distinguibles entre sí. Hecho con M14c (todo el arte nuevo;
+  `tests/estilo-a5.test.ts` y `estilo-a6.test.ts` miden que las siluetas de cada planta no se parezcan).
 
 ## M14b · Lo que pidió el humano el 13 de noviembre
 
@@ -1098,7 +1099,8 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
   una pasada de capturas comparando antes y después en el panel.
   Hecho el 2026-12-17 en `src/art/luz.ts` (la luz de cada planta y sus texturas) y `src/render/ambiente.ts`
   (penumbra, tubos, luz de balas, disparos y explosiones, motas y viñeta); `tests/estilo-a12.test.ts`.
-- [ ] (a14) El dibujo del final verdadero (`tools/sprites/final.ts`), lo último con el estilo viejo.
+- [x] (a14) El dibujo del final verdadero, lo último con el estilo viejo. Hecho el 2026-12-17 en
+  `tools/sprites/final-nuevo.ts`; `tests/estilo-a14.test.ts`. **M14c terminado.**
 - [x] (a13) Las armas con el estilo nuevo, empezando por el Secador (ya dibujado en
   `art/prueba/tostadora.png`): el dibujo en la mano (sin cambiar el agarre `GUN_GRIP` ni la boca
   del cañón, o cambiándolos para todas a la vez) y el del suelo y la tienda. Partida el 2026-11-14

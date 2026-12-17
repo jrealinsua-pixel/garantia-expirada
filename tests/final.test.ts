@@ -14,7 +14,7 @@ import { ENEMIES } from '../src/data/enemies.ts';
 import { emptyProfile, parseProfile, recordEnding } from '../src/sim/profile.ts';
 import { fontText, textWidth, wrapLines } from '../src/art/font.ts';
 import { allSheets } from '../tools/sprites/build.ts';
-import { BOX_FRAMES, BOX_H, BOX_SLOT, BOX_W, SHELF_H, SHELF_SLOT, SHELF_W } from '../tools/sprites/final.ts';
+import { BOX_FRAMES, BOX_H, BOX_SLOT, BOX_W, SHELF_H, SHELF_SLOT, SHELF_W } from '../tools/sprites/final-nuevo.ts';
 
 test('vencer a la Trituradora acaba la partida en el taller: sin montacargas, la tostadora se queda', () => {
   const w = createWorld({ seed: 'final-verdadero', floor: true, level: SERVICE_LEVEL, service: true });

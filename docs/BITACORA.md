@@ -2,6 +2,25 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 06:50 (hora peninsular) — Hito M14c — (a14) El final verdadero; M14c terminado
+- Contexto: segunda tarea de la misma sesión, después de la (a12).
+- Hecho: M14c (a14), en `tools/sprites/final-nuevo.ts` (sustituye a `final.ts`): la caja, la pegatina, el
+  guante, la ducha y la estantería. Era lo último con el estilo viejo: **M14c terminado** y la nota del humano
+  del 13 de noviembre sobre el arte, atendida. `tests/estilo-a14.test.ts` (2 tests).
+- Motor (solo dibujo): un foco sobre la mesa del taller, la viñeta de cada planta, y el primer plano de la
+  estantería con el almacén detrás, ampliado a la par que ella (antes, un azul liso).
+- Arreglado: con la caja cerrada, la tostada y el marco del Móvil asomaban por encima del precinto (los
+  personajes crecieron en M14c y solo se recortaban en la estantería).
+- Decisiones: (1) Las medidas no cambian: los personajes encajan en ellas. (2) Las cajas vecinas tenían
+  ventanas grises vacías; ahora hay un producto en cada una, que es de lo que va el final. (3) Marcada
+  también en M14 «Repaso del pixel art»: M14c lo cubre y los tests miden las siluetas.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1305 tests en verde; `npm run e2e` entero
+  en verde (mirado el final entero con la Tostadora y con el Móvil).
+- Problemas conocidos: el guante trae siempre una resistencia, aunque el texto hable de una batería o de un
+  cuello de camisa: cada personaje podría tener su pieza.
+- Siguiente paso: la (j5), la Fuente de Agua, la tiene otra sesión desde las 06:40. Libres: los PNJs de las
+  plantas que acaban en el Mostrador, o la variedad de armas y objetos (van 10 de 30 y 60 de 80).
+
 ## 2026-12-17 06:15 (hora peninsular) — Hito M14c — (a12) Luz y ambiente
 - Contexto: al llegar (05:24), la (a9d) era de otra sesión; cogí la (a12). Salud al llegar: todo en verde
   (1293 tests, bot sin fallos).

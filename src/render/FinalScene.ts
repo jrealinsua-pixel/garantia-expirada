@@ -14,6 +14,7 @@ import { CHARACTERS, CLASSIC_FRAME, classicOrigin } from '../data/characters.ts'
 import type { CharacterLook } from '../data/types.ts';
 import type { GameScene } from './GameScene.ts';
 import { readScale, settings } from './settings.ts';
+import { floorLight, glowCanvas, hex, vignetteCanvas } from '../art/luz.ts';
 import { addCanvasTexture, face, FONT } from './textures.ts';
 
 const W = 480;
@@ -25,11 +26,14 @@ const ARM = 0.6;
 /** Credits scroll speed (px/s). */
 const ROLL = 24;
 
-/** Box sheet geometry (tools/sprites/final.ts BOX_W/BOX_H, BOX_SLOT; SHELF_SLOT, SHELF_W/H). */
+/** Box sheet geometry (tools/sprites/final-nuevo.ts BOX_W/BOX_H, BOX_SLOT; SHELF_SLOT, SHELF_W/H). */
 const BOX = 60;
 const SLOT = { x: 14, y: 12 };
 /** The closed box's top edge (row of its frames 2 and 3). */
 const CLOSED_TOP = 10;
+/** How far up the set behind the shots is, and where the box stands in the wide shot of the shelf. */
+const SET_UP = 8;
+const WIDE = { x: W / 2, y: 120 } as const;
 const SHELF = { w: 236, h: 132, slotX: 118, slotY: 108 };
 /** The product's frames (every character's sheet has them in the same place) and the classic frame's height the layout was made for. */
 const HERO = { h: 41, idle: 0, hurt: 6 };
@@ -156,8 +160,22 @@ export class FinalScene extends Phaser.Scene {
   }
 
   private set(key: string, dim: number): void {
-    this.add_(this.add.image(W / 2, H / 2 - 8, key).setDepth(-10));
+    this.add_(this.add.image(W / 2, H / 2 - SET_UP, key).setDepth(-10));
     this.add_(this.add.rectangle(0, 0, W, H, 0x0e0c16, dim).setOrigin(0, 0).setDepth(-9));
+    this.vignette(key === 'final-taller' ? 6 : 1);
+  }
+
+  /** M14c (a14): the floor's own dark rim, under the captions (src/art/luz.ts). */
+  private vignette(level: number): void {
+    const key = `final-vineta-${level}`;
+    if (!this.textures.exists(key)) addCanvasTexture(this, key, vignetteCanvas(W, H, floorLight(level).shade, 0.7));
+    this.add_(this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-8));
+  }
+
+  /** The work lamp on whoever is on the table: a pool of the workshop's light on the floor. */
+  private workLamp(x: number, y: number): void {
+    if (!this.textures.exists('final-foco')) addCanvasTexture(this, 'final-foco', glowCanvas(110, 46, 4));
+    this.add_(this.add.image(x, y, 'final-foco').setTint(hex(floorLight(6).lamp)).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.2).setDepth(-7));
   }
 
   private hero(x: number, y: number, scale: number, frame: number): Phaser.GameObjects.Image {
@@ -188,16 +206,19 @@ export class FinalScene extends Phaser.Scene {
       this.snd.play('cinta');
     } else if (s.id === 'limpieza') {
       this.set('final-taller', 0.6);
+      this.workLamp(W / 2, 198);
       this.parts.hero = this.hero(W / 2, 200, 3, HERO.hurt).setTint(0x9a8c78);
       this.parts.bar = this.add_(this.add.image(W / 2, 40, 'final-ducha').setScale(2).setDepth(5));
       this.snd.play('soplar');
     } else if (s.id === 'resistencia') {
       this.set('final-taller', 0.6);
+      this.workLamp(W / 2, 198);
       this.parts.hero = this.hero(W / 2, 200, 3, HERO.idle).setDepth(2);
       // Behind the toaster: the element goes down into its slot, out of sight.
       this.parts.glove = this.add_(this.add.image(W + 80, -60, 'final-guante', 0).setOrigin(6 / 34, 1).setScale(3).setDepth(1));
     } else if (s.id === 'caja') {
       this.set('final-taller', 0.6);
+      this.workLamp(W / 2, 212);
       const bx = W / 2;
       const by = 216;
       this.parts.back = this.add_(this.add.image(bx, by, 'final-caja', 0).setOrigin(0.5, 1).setScale(3).setDepth(1));
@@ -217,13 +238,20 @@ export class FinalScene extends Phaser.Scene {
   /** The shelf of floor 1, at game size: the box in the gap, the price tag, the header card. */
   private wideShelf(): void {
     this.set('final-planta1', 0.25);
-    const sx = W / 2 - SHELF.w / 2;
-    const sy = 12;
+    const sx = WIDE.x - SHELF.slotX;
+    const sy = WIDE.y - SHELF.slotY;
     this.add_(this.add.image(sx, sy, 'final-estanteria').setOrigin(0, 0).setDepth(1));
     if (textWidth(this.end.shelfCard) <= 84) this.text(sx + 118, sy + 2, this.end.shelfCard, 8, 0xf4f1e8).setDepth(2);
     this.boxOnShelf(sx + SHELF.slotX, sy + SHELF.slotY, 1, 3);
     this.priceTag(sx + SHELF.slotX + 36, sy + SHELF.slotY + 7, 1);
     this.parts.wide = this.add_(this.add.rectangle(0, 0, 1, 1, 0, 0));
+  }
+
+  /** The box is closed: whatever of a bigger product (M14c) would stick out over its top stays inside. */
+  private tuckIn(pic: Phaser.GameObjects.Image): void {
+    const look = this.look();
+    const hidden = Math.max(0, Math.round(look.feetY - CLASSIC_FRAME.feetY + CLOSED_TOP - SLOT.y));
+    if (hidden > 0) pic.setCrop(0, hidden, look.w, look.h - hidden);
   }
 
   /** The closed box with the product in it and the sticker, standing at (x, y) (its bottom centre). */
@@ -232,10 +260,7 @@ export class FinalScene extends Phaser.Scene {
     const left = x - (BOX * scale) / 2;
     this.add_(this.add.image(x, y, 'final-caja', 3).setOrigin(0.5, 1).setScale(scale).setDepth(depth));
     const pic = this.add_(this.picture(left + SLOT.x * scale, top + SLOT.y * scale, HERO.idle, 0, 0).setScale(scale).setDepth(depth + 0.1));
-    // The box is closed: whatever of a bigger product (M14c) would stick out over its top stays inside.
-    const look = this.look();
-    const hidden = Math.max(0, Math.round(look.feetY - CLASSIC_FRAME.feetY + CLOSED_TOP - SLOT.y));
-    if (hidden > 0) pic.setCrop(0, hidden, look.w, look.h - hidden);
+    this.tuckIn(pic);
     this.add_(this.add.image(x, y, 'final-caja', 2).setOrigin(0.5, 1).setScale(scale).setDepth(depth + 0.2));
     this.add_(this.add.image(left + 46 * scale, top + 48 * scale, 'final-pegatina').setScale(scale).setRotation(-0.12).setDepth(depth + 0.3));
     // Up close, each one's label can be read (at game size it would be a smudge).
@@ -282,10 +307,13 @@ export class FinalScene extends Phaser.Scene {
     this.objs = [];
     const s = ENDING_SHOTS[this.shot]!;
     this.caption(s.step, shotCaption(s, this.idOf()));
-    this.add_(this.add.rectangle(0, 0, W, H, 0x2a2e44, 1).setOrigin(0, 0).setDepth(-10));
     const k = 3;
     const slotX = W / 2;
     const slotY = 214;
+    // The warehouse behind it, as much closer as the shelf (it was drawn with its slot at WIDE).
+    this.add_(this.add.image(slotX + (W / 2 - WIDE.x) * k, slotY + (H / 2 - SET_UP - WIDE.y) * k, 'final-planta1').setScale(k).setDepth(-10));
+    this.add_(this.add.rectangle(0, 0, W, H, 0x0e0c22, 0.6).setOrigin(0, 0).setDepth(-9));
+    this.vignette(1);
     this.add_(this.add.image(slotX - SHELF.slotX * k, slotY - SHELF.slotY * k, 'final-estanteria').setOrigin(0, 0).setScale(k).setDepth(1));
     this.boxOnShelf(slotX, slotY, k, 3);
     // The tag hangs from the beam above on a string, beside the box.
@@ -344,7 +372,7 @@ export class FinalScene extends Phaser.Scene {
       if (t < 3.4) {
         for (let n = 0; n < 5; n++) {
           if (Math.random() < 0.55) {
-            // Under the nozzles of the bar (tools/sprites/final.ts: at 12 + 16n, drawn at twice the size).
+            // Under the nozzles of the bar (tools/sprites/final-nuevo.ts: at 12 + 16n, drawn at twice the size).
             const x = W / 2 - 96 + 24 + n * 32 + 1 + Math.round((Math.random() - 0.5) * 4);
             const o = this.add_(this.add.rectangle(x, 50, 2, 5, Math.random() < 0.3 ? 0xf4f1e8 : 0x69dbd8, 0.9).setDepth(4));
             this.drops.push({ o, vy: 220 + Math.random() * 60, floor: 196 + Math.random() * 10 });
@@ -422,6 +450,7 @@ export class FinalScene extends Phaser.Scene {
       if (this.cue('cierra', 1.9)) {
         (P.front as Phaser.GameObjects.Image).setFrame(2);
         (P.back as Phaser.GameObjects.Image).setFrame(3);
+        this.tuckIn(hero);
         this.snd.play('carton');
         this.time.delayedCall(180, () => this.snd.play('cinta', { detune: 600, volume: 0.6 }));
         for (let i = 0; i < 8; i++) this.puff(W / 2 + (Math.random() - 0.5) * 150, top + 20);
@@ -497,7 +526,8 @@ export class FinalScene extends Phaser.Scene {
     this.rollEnd = H / 2 - 20 - y;
     // The box, closed, on its own at the side while the names go up.
     this.boxOnShelf(84, 214, 2, 3);
-    this.add_(this.add.rectangle(84 - 72, 214, 144, 4, 0xe07a2a, 1).setOrigin(0, 0).setDepth(2));
+    this.add_(this.add.rectangle(84 - 72, 214, 144, 4, 0xc99c38, 1).setOrigin(0, 0).setDepth(2));
+    this.add_(this.add.rectangle(84 - 72, 218, 144, 2, 0x6f4b2b, 1).setOrigin(0, 0).setDepth(2));
     this.placeCredits();
   }
 
