@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T17:05:00+01:00",
+  "actualizado": "2026-12-17T18:15:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14d",
   "hitos": [
@@ -132,8 +132,8 @@
     {
       "id": "M14d",
       "nombre": "Lo que le falta a una partida larga",
-      "estado": "en_curso",
-      "hechas": 0,
+      "estado": "hecho",
+      "hechas": 3,
       "total": 3
     },
     {
@@ -151,13 +151,18 @@
     "armas": 31,
     "objetos": 80,
     "plantillas_sala": 109,
-    "tests": 1477,
-    "tests_ok": 1477,
-    "partidas_bot": 100,
+    "tests": 1492,
+    "tests_ok": 1492,
+    "partidas_bot": 200,
     "fallos_bot": 0,
     "lineas_codigo": 48118
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T18:15:00+01:00",
+      "hito": "M14d",
+      "resumen": "M14d entero: la partida ya no se pierde al cerrar la pestaña (se guarda al entrar en cada planta y la portada ofrece retomarla) y se puede jugar entera con mando, con sus botones en los textos, vibración y ayuda de puntería. Medidas las 31 armas y los objetos: solo sobresalía la Regleta, un poco más floja. 1492 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T17:05:00+01:00",
       "hito": "M14",
@@ -1772,6 +1777,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/retomar.png",
+      "pie": "M14d: la partida a medias espera en la portada"
+    },
+    {
+      "archivo": "capturas/mando.png",
+      "pie": "M14d: con mando, los textos nombran sus botones"
+    },
+    {
       "archivo": "capturas/altavoz.png",
       "pie": "M14 (v7b): el Altavoz Inteligente, lleno de oír disparos, a punto de contestar"
     },
@@ -1786,17 +1799,9 @@
     {
       "archivo": "capturas/raqueta.png",
       "pie": "M14 (v4): la Raqueta Matamoscas golpea en arco y devuelve las balas"
-    },
-    {
-      "archivo": "capturas/despertador.png",
-      "pie": "M14 (v4): los despertadores se quedan pegados y, al recargar, estallan todos"
-    },
-    {
-      "archivo": "capturas/puntero.png",
-      "pie": "M14 (v4): el Puntero Láser llega en el acto y rebota en la pared"
     }
   ],
-  "proximo": "M14 está completo (31 armas, 80 objetos, 30 enemigos y 11 jefes). Sigue M14d: (c1), guardar la partida, la tiene otra sesión; libres, (c2) el mando completo y (c3) el repaso de M14.",
+  "proximo": "M14e, la banda sonora, la tiene otra sesión. Después, M15: la versión de escritorio (el mando y la partida guardada ya están).",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1825,11 +1830,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17 16:24 (hora peninsular)",
-      "tarea": "M14d (c1) y (c2), las dos ya programadas y pasando los tests, y (c3), el repaso de M14 (medido a medias). M14d entero está cogido: para otra sesión, M15 o un hito nuevo",
-      "desde": "2026-12-17T17:20:00+01:00"
-    },
     {
       "sesion": "2026-12-17 17:24 (hora peninsular)",
       "tarea": "M14e, hito nuevo: la banda sonora (una canción por planta, por jefe de planta, Mostrador, tienda, piso secreto y finales; toca src/audio/music.ts, src/render/audio.ts y pocas líneas de GameScene, PauseScene y FinalScene)",

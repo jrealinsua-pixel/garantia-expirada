@@ -2,7 +2,7 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
-## 2026-12-17 18:00 (hora peninsular) — Hito M14d — (c1), (c2) y (c3) La partida se guarda, mando completo y repaso de M14
+## 2026-12-17 18:15 (hora peninsular) — Hito M14d — (c1), (c2) y (c3) La partida se guarda, mando completo y repaso de M14
 - Contexto: al llegar (16:24), lo último de M14, la (v7b), era de otra sesión. En vez de saltar al escritorio (lo último, según el
   humano), hito nuevo M14d: lo que se echa en falta al jugar una partida larga. Salud al llegar: todo en verde.
 - Hecho (c1): cerrar la pestaña borraba la partida. Ahora se guarda a la entrada de cada planta y la portada ofrece «Retomar expediente ·
@@ -21,7 +21,8 @@ La entrada más reciente va arriba. Cada sesión añade una.
 - Medidas. Armas (60 salas, 20 Neveras): del 75 al 100 % ante la Nevera y de 11,6 a 19,2 s por sala, salvo el Almidón. Objetos (40 y 40, con el
   Secador): ninguno gana solo; los que quitan un corazón bajan al 57–77 %, que es su precio. La Regleta era la mejor de las corrientes (jefa en
   41,2 s; sin nada, 55,8): cadencia ×0,55 en vez de ×0,6, y 42,8 s. Personajes (60 partidas, planta 1): del 75 % (Móvil) al 88 % (Becario).
-  `medir-plantas` (12 partidas): 92, 42, 42, 33 y 42 %. `bot`, 200 partidas, 0 fallos. @TESTS@
+  `medir-plantas` (12 partidas): 92, 42, 42, 33 y 42 %. `bot`, 200 partidas, 0 fallos. 1492 tests en verde.
+  El e2e, en verde en dos mitades (la primera pasada se paró en el menú de la portada, que tiene una línea más; repetido de ahí al final).
 - Problemas conocidos: la vibración y los nombres de PlayStation solo se han probado con un mando fingido: hace falta uno de verdad. La ayuda de
   puntería no cuenta con los muebles. La Regleta va a saltos: con la Grapadora, ×0,55 y ×0,6 caen en el mismo tic y no cambia nada.
 - Siguiente paso: M14e (la banda sonora) la tiene otra sesión. Después, M15, la versión de escritorio: el guardado y el mando ya están.
