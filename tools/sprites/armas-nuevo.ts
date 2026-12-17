@@ -818,6 +818,29 @@ export function makeTelefono(): Canvas {
   });
 }
 
+/**
+ * Hucha de Cerdito (M14 (p5)): the china pig off the bank's counter, a coin half way into its back, the
+ * snout for a mouth and a crack somebody has glued.
+ */
+export function makeHucha(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '.......yYYo.........',
+      '....00.yYYo..00.....',
+      '...0*1kkkkkk1112....',
+      '.q0**1111111112d2...',
+      'q.011111112212k22001',
+      'q.0111x1122222222kR2',
+      '.q111x11222222223RRk',
+      '..1122x22222233332R3',
+      '..222x2222233334433.',
+      '...22333333344444...',
+      '...233.bccd.344.....',
+      '...344.bccd.455.....',
+    ], { ...COMMON, ...tones('rosa'), y: ['amarillo', 0], Y: ['amarillo', 1], o: ['amarillo', 3], k: ['goma', 5], q: ['rosa', 3], x: ['rosa', 4], R: ['rosa', 1] });
+  });
+}
+
 /** Every weapon's drawing, by the key of its sheet. */
 export const GUNS: Record<string, () => Canvas> = {
   'arma-secador': makeSecador,
@@ -850,4 +873,5 @@ export const GUNS: Record<string, () => Canvas> = {
   'arma-yoyo': makeYoyo,
   'arma-puntero': makePuntero,
   'arma-telefono': makeTelefono,
+  'arma-hucha': makeHucha,
 };

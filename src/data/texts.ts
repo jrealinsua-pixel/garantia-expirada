@@ -765,6 +765,7 @@ export const INTERACT_VERBS = {
   regalo: 'Hablar',
   fichador: 'Hablar',
   mochila: 'Hablar',
+  cajero: 'Hablar',
 } as const;
 export const interactPrompt = (k: KeyWords, verb: string): string => `${k.interact.own}: ${verb}`;
 export const archiveHint = (k: KeyWords): string => `${k.interact.own}: pasar hoja`;
@@ -776,6 +777,9 @@ export const ERRAND_LOST = 'Encargo: vuelta a empezar';
 export const ERRAND_MISSED = 'Esta sala no cuenta';
 // The Mochila's parcel: it took a blow, or the last one (there is another waiting at the entrance).
 export const PARCEL_DENTED = 'Pedido abollado';
+// The Cajero's deposit: what it has taken, and what it keeps of it when the boss falls too late.
+export const depositLine = (n: number): string => `Ingresados ${n} cupones`;
+export const depositLate = (kept: number): string => `Fuera de plazo. Comisión: ${kept} ${kept === 1 ? 'cupón' : 'cupones'}`;
 export const PARCEL_LOST = 'Pedido devuelto. Hay otro en la entrada';
 
 // The Sala de Espera's panels (M14 (p3), src/render/espera.ts).

@@ -166,7 +166,10 @@ export function weaponProfile(w: WeaponDef): WeaponProfile {
   const rate = w.burst ? w.burst.shots / (w.burst.shots / w.fireRate + w.burst.pause) : w.pressure ? 1 / (1 / w.fireRate + w.pressure.time) : w.fireRate;
   // Gathering speed (the Molinillo): the climb costs the shots it would have fired in it.
   const climb = w.spin ? w.spin.up * (1 - (1 + w.spin.from) / 2) : 0;
-  const magazineSeconds = w.magazine / rate + climb;
+  // Earning interest (the Hucha), the rounds that come in while the rest go out: it lasts until what is left earns nothing.
+  const even = w.interest ? rate / w.interest.rate : 0;
+  const magazineSeconds = even > w.magazine ? Math.log(even / (even - w.magazine)) / w.interest!.rate : w.magazine / rate + climb;
+  const rounds = even > w.magazine ? rate * magazineSeconds : w.magazine;
   // Labels (the Etiquetadora): against one enemy, every `need`-th one also goes off.
   const tag = w.bullets?.tag;
   // Discs (the Videoclub) hit once on the way out and once more on the way back.
@@ -185,8 +188,8 @@ export function weaponProfile(w: WeaponDef): WeaponProfile {
   // M14 (v4): of the Despertador, the bang too; of the Teléfono, the life nobody has to take off.
   const scale = (w.snooze ? 1 + w.snooze.mul : 1) / (1 - (w.bullets?.cutoff?.below ?? 0));
   return {
-    dps: (scale * perShot * w.magazine) / (magazineSeconds + w.reloadTime),
-    burst: (scale * perShot * w.magazine) / magazineSeconds,
+    dps: (scale * perShot * rounds) / (magazineSeconds + w.reloadTime),
+    burst: (scale * perShot * rounds) / magazineSeconds,
     alpha,
     range: w.bulletSpeed * w.bulletLife,
     magazineSeconds,
@@ -237,6 +240,7 @@ export function weaponLines(w: WeaponDef): EffectLine[] {
     ...(w.leash ? [{ text: 'Sin soltar el gatillo, va adonde apuntes', good: true }] : []),
     ...(w.ray ? [{ text: 'Un rayo: llega en el acto y rebota una vez', good: true }] : []),
     ...(w.bullets?.cutoff ? [{ text: `Remata a quien deje con menos del ${Math.round(w.bullets.cutoff.below * 100)} % de vida`, good: true }] : []),
+    ...(w.interest ? [{ text: 'Se llena sola: más deprisa cuanto más le quede', good: true }] : []),
     ...(w.pressure ? [{ text: `Mantén pulsado ${round1(w.pressure.time)} s y suelta: daño máximo`, good: true }] : []),
     // The labeller: bursts, and the label that goes off.
     ...(w.burst ? [{ text: `En ráfagas de ${w.burst.shots}${w.bullets?.tag ? ` · la ${ORDINALS[w.bullets.tag.need] ?? String(w.bullets.tag.need)} estalla` : ''}`, good: true }] : []),

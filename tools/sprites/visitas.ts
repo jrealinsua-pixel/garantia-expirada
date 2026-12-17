@@ -320,3 +320,75 @@ export function makePedido(): Canvas[] {
     return p.outline();
   });
 }
+
+export const CAJERO_W = 36;
+export const CAJERO_H = 52;
+
+/**
+ * El Cajero Automático: a cash machine pulled out of the front of a branch, the bricks it was set in still
+ * round its feet. The green screen is the face, under a hood like a raised eyebrow; the keypad, worn out at
+ * the one, and the cash slot, a mouth with a note it will not let go of.
+ */
+export function makeCajero(): Canvas[] {
+  return [0, 1].map((talk) => {
+    const p = new Paint(CAJERO_W, CAJERO_H);
+    // What came away with it: a few bricks and the pavement's bolts.
+    for (const [x, y, w] of [[3, 46, 9], [13, 47, 8], [22, 46, 10], [6, 43, 5]] as const) {
+      p.rect(x, y, w, 4, 'oxido', 1);
+      p.rect(x, y, w, 1, 'oxido', 0);
+      p.rect(x, y + 3, w, 1, 'oxido', 3);
+    }
+    const { fx } = box34(p, 2, 9, 25, 36, 5, 'azul', { top: [1, 2], side: [5, 4], front: [2, 3, 4] });
+    const w = 25;
+    // The bank's sign on top, lit, its name scraped off.
+    p.rect(fx, 4, w, 7, 'azul', 4);
+    p.rect(fx, 4, w, 1, 'azul', 2);
+    p.rect(fx + 2, 6, 15, 3, 'crema', 0);
+    for (const i of [3, 5, 8, 11, 14]) p.rect(fx + i, 7, i % 2 ? 1 : 2, 1, 'azul', 3);
+    p.rect(fx + 19, 6, 4, 3, 'amarillo', 1);
+    p.rect(fx + 20, 7, 2, 1, 'amarillo', 3);
+    // The screen, in its frame, and the hood over it.
+    p.rect(fx + 2, 12, 21, 14, 'azul', 5);
+    p.rect(fx + 3, 13, 19, 12, 'pantalla', 5);
+    p.rect(fx + 3, 24, 19, 1, 'pantalla', 4);
+    for (const ex of [fx + 5, fx + 14]) {
+      if (talk) {
+        p.rect(ex, 18, 6, 2, 'verde', 1);
+        p.px(ex, 17, 'verde', 2);
+        p.px(ex + 5, 17, 'verde', 2);
+      } else {
+        p.rect(ex, 15, 6, 6, 'verde', 1);
+        p.rect(ex, 15, 6, 1, 'verde', 0);
+        // Half shut, looking sideways at whoever is behind in the queue.
+        p.rect(ex, 15, 6, 2, 'verde', 3);
+        p.rect(ex, 16, 6, 1, 'verde', 4);
+        p.rect(ex + 1, 17, 3, 3, 'pantalla', 5);
+        p.raw(ex + 1, 17, SHINE);
+      }
+    }
+    p.rect(fx + 5, 22, 8 + talk * 4, 1, 'verde', 3);
+    p.rect(fx + 1, 10, 23, 2, 'azul', 1);
+    p.rect(fx + 1, 12, 23, 1, 'azul', 5);
+    // The card slot, blinking, with somebody's card swallowed up to the corner.
+    p.rect(fx + 16, 28, 7, 3, 'acero', 2);
+    p.rect(fx + 17, 29, 5, 1, 'goma', 5);
+    p.rect(fx + 18, 30, 3, 2, 'rojo', 2);
+    p.px(fx + 23, 27, talk ? 'verde' : 'rojo', 1);
+    // The keypad: the one, rubbed out.
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
+      p.rect(fx + 2 + i * 3, 28 + j * 3, 2, 2, i === 3 ? (['rojo', 'amarillo', 'verde'] as const)[j]! : 'crema', i === 3 ? 2 : i + j === 0 ? 3 : 1);
+    }
+    // The cash slot and the note it is holding on to.
+    const m = talk ? 4 : 2;
+    p.rect(fx + 3, 38, 19, m + 2, 'acero', 2);
+    p.rect(fx + 3, 38, 19, 1, 'acero', 0);
+    for (let y = 39; y < 39 + m; y++) for (let x = fx + 4; x < fx + 21; x++) p.raw(x, y, INK);
+    p.rect(fx + 8, 39 + (talk ? 2 : 1), 10, 3, 'menta', 1);
+    p.rect(fx + 8, 41 + (talk ? 2 : 1), 10, 1, 'menta', 3);
+    p.rect(fx + 12, 39 + (talk ? 2 : 1), 2, 2, 'menta', 4);
+    // A sticker from some locksmith, as on all of them.
+    p.rect(fx + 17, 33, 6, 3, 'amarillo', 1);
+    p.rect(fx + 18, 34, 4, 1, 'rojo', 3);
+    return p.outline();
+  });
+}

@@ -8,7 +8,7 @@ import { VISITOR_TICKETS, visitorDef, VISITORS, type VisitorId } from '../data/v
 import { suggestionDef } from '../data/suggestions.ts';
 import { reviewSuggestion, type RunPrep, type Suggested } from './favors.ts';
 import { faultScale, leaveGas, plantScale, sellPrice, standStill, updateGadgets } from './gadgets.ts';
-import { deliver, hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
+import { deliver, deposit, hurtOnErrand, mature, newVisit, pickVisit, roomForErrand, termLeft, type Visit, type VisitStep, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
 import type { ActiveEffect, BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, ReelPrize, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
 import { activeSynergies, moddedCharacter, moddedWeapon, perksOf } from './mods.ts';
@@ -17,7 +17,7 @@ import { bossWarnSpot, isRunDown, shredBullet, shredSide, updateEnemies } from '
 import { PATTERNS } from '../data/patterns.ts';
 import { conveyorPush, layRoomBelts, updateConveyors, type Conveyor } from './conveyors.ts';
 import { updateClauses, type Clause } from './clauses.ts';
-import { cutOff, dropClock, fireRay, flyYoyo, RAY_STEP, showRay, startSwing, stickClock, throwYoyo, updateClocks, updateSwings, type Clock, type Swing } from './gunplay-v4.ts';
+import { cutOff, dropClock, earnInterest, fireRay, flyYoyo, RAY_STEP, showRay, startSwing, stickClock, throwYoyo, updateClocks, updateSwings, type Clock, type Swing } from './gunplay-v4.ts';
 import { dropDart, fanAngle, fanPeg, growFar, payOut, scanScale, spinReels, sweepCords, tiePegs, updateDarts } from './gunplay.ts';
 import { updateCrates, type CrateDrop, type CrateState } from './crates.ts';
 import { Rng } from './rng.ts';
@@ -101,6 +101,8 @@ export interface WeaponState {
   press?: number;
   /** Weapons that gather speed (WeaponDef.spin): how fast it is turning (0–1). */
   spin?: number;
+  /** Fraction of a round its savings have earned so far (WeaponDef.interest). */
+  earned?: number;
 }
 
 /** A round of the Dardos de Ventosa lying on the floor (WeaponDef.fetch), `t` s old, gone at `life`. */
@@ -1089,6 +1091,8 @@ export type SimEvent =
   | { type: 'clockRing'; x: number; y: number }
   | { type: 'clockBoom'; x: number; y: number; radius: number }
   | { type: 'ray'; points: { x: number; y: number }[]; stopped: boolean; echo?: boolean }
+  /** Hucha de Cerdito (M14 (p5)): its savings have earned the weapon in hand one more round. */
+  | { type: 'interest'; x: number; y: number; ammo: number }
   | { type: 'hungUp'; x: number; y: number; target: number }
   /** Modo Reposo: it has rested enough, the next shot is the strong one. */
   | { type: 'rested'; x: number; y: number }
@@ -1106,11 +1110,11 @@ export type SimEvent =
    * The floor's visitor (M14 (p1)), at its feet (x, y), was spoken to: `ask` (the errand is on now),
    * `wait` (not done yet) or `done` (it is; a ticket handed over counts as done there and then).
    */
-  | { type: 'visit'; x: number; y: number; id: VisitorId; step: 'ask' | 'wait' | 'done' }
+  | { type: 'visit'; x: number; y: number; id: VisitorId; step: VisitStep }
   /** Its errand moved on: a room counted, did not (`no`), a hit took the count away (`lost`), or it is done and its prize is out at (x, y). */
   /** The Buzón's suggestion (M14 (p3)) is settled; done, its prize turns up at (x, y). */
   | { type: 'suggestion'; id: string; done: boolean; x: number; y: number }
-  | { type: 'errand'; id: VisitorId; step: 'cuenta' | 'no' | 'lost' | 'dent' | 'hecho'; rooms: number; x: number; y: number }
+  | { type: 'errand'; id: VisitorId; step: 'cuenta' | 'no' | 'lost' | 'dent' | 'hecho' | 'ingreso' | 'tarde'; rooms: number; coupons?: number; x: number; y: number }
   /** The active item was used (`effect` is its effect's type). */
   | { type: 'active'; item: string; effect: string; x: number; y: number }
   /** Q with an active item that cannot be used now (not charged, or nothing to heal). */
@@ -3352,6 +3356,7 @@ function updateWeapon(w: World, input: Input): void {
   if (p.rushT) p.rushT = Math.max(0, p.rushT - DT);
   updateQueue(w);
   updateEcho(w);
+  earnInterest(w);
   if (def.leash) p.line = { on: input.fire, x: input.aimX, y: input.aimY };
   else delete p.line;
   if (def.spin) {
@@ -5571,6 +5576,7 @@ function reapEnemies(w: World): void {
         // Its temporary props (the Nube's folders) go too.
         for (const pr of w.room.props.slice()) if (pr.life !== undefined) crumbleProp(w, pr, false);
         w.events.push({ type: 'bossDying', boss: en.id, x: en.x, y: en.y, duration: BOSS_DEATH, enemy: en.def.id });
+        matureDeposit(w, en.x, en.y);
         if (!w.hurtSinceIntro && !w.flawless.includes(en.def.id)) w.flawless.push(en.def.id);
       }
       keep.push(en);
@@ -6127,14 +6133,15 @@ function placeVisitor(room: Room, id: VisitorId): void {
 function visitorsLeft(w: World): { visitors?: VisitorPool } {
   const v = w.visitors;
   if (!v) return {};
-  const met = w.floor?.visit?.state === 'hecho' ? w.floor.visit.id : null;
+  // (One that kept a commission has paid nothing yet: it can turn up again.)
+  const met = w.floor?.visit?.state === 'hecho' && !w.floor.visit.late ? w.floor.visit.id : null;
   return { visitors: { fresh: v.fresh.filter((id) => id !== met), back: v.back.filter((id) => id !== met) } };
 }
 
 /** The interact button at the floor's visitor: it asks, it waits (or takes the ticket it asked for), or it says thanks. */
 function talkToVisitor(w: World, st: Station): void {
   const v = w.floor!.visit!;
-  let step: 'ask' | 'wait' | 'done' = 'wait';
+  let step: VisitStep = 'wait';
   if (v.state === 'hecho') step = 'done';
   else if (v.state === 'nuevo') {
     v.state = 'encargo';
@@ -6144,8 +6151,30 @@ function talkToVisitor(w: World, st: Station): void {
     v.state = 'hecho';
     step = 'done';
     payErrand(w, v, st.x, st.y + 6);
+  } else if (visitorDef(v.id)!.errand.kind === 'plazo' && v.saved === undefined) {
+    // The Cajero takes every coupon there is, or none.
+    const coupons = w.player.coupons;
+    step = deposit(v, coupons) ? 'taken' : 'poor';
+    if (step === 'taken') {
+      w.player.coupons = 0;
+      w.events.push({ type: 'errand', id: v.id, step: 'ingreso', rooms: 0, coupons, x: st.x, y: st.y });
+    }
   }
   w.events.push({ type: 'visit', x: st.x, y: st.y, id: v.id, step });
+}
+
+/** The floor's boss has fallen at (x, y): the Cajero gives back what it was left, with interest and its prize, or less its commission. */
+function matureDeposit(w: World, x: number, y: number): void {
+  const v = w.floor?.visit;
+  const got = v ? mature(v) : null;
+  if (!v || !got) return;
+  for (let i = 0; i < got.back; i++) {
+    const a = w.rng.range(0, Math.PI * 2);
+    const sp = w.rng.range(30, 130);
+    w.pickups.push({ id: w.nextId++, kind: 'cupon', value: 1, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0 });
+  }
+  if (got.inTime) payErrand(w, v, w.player.x, w.player.y);
+  else w.events.push({ type: 'errand', id: v.id, step: 'tarde', rooms: 0, coupons: v.saved! - got.back, x: w.player.x, y: w.player.y });
 }
 
 /** A combat room was cleared: it counts for the visitor's errand or it does not. */
@@ -6164,7 +6193,9 @@ function payErrand(w: World, v: Visit, x: number, y: number): void {
     for (let i = 0; i < VISITOR_TICKETS; i++) dropTicket(w, at.x, at.y);
   } else {
     w.helped.push(v.id);
-    w.pickups.push({ id: w.nextId++, kind: 'objeto', item: visitorDef(v.id)!.reward, value: 1, x: at.x, y: at.y, vx: 0, vy: 0, age: 0 });
+    const def = visitorDef(v.id)!;
+    const prize = def.pays === 'arma' ? { kind: 'arma' as const, weapon: def.reward } : { kind: 'objeto' as const, item: def.reward };
+    w.pickups.push({ id: w.nextId++, ...prize, value: 1, x: at.x, y: at.y, vx: 0, vy: 0, age: 0 });
   }
   w.events.push({ type: 'errand', id: v.id, step: 'hecho', rooms: v.rooms, x: at.x, y: at.y });
 }
@@ -6416,6 +6447,7 @@ export function step(w: World, input: Input): void {
   if (w.suggestion) checkSuggestion(w, false);
   // The Mochila's parcel: in the boss's room, as soon as it has finished introducing itself.
   if (w.floor?.visit && w.room.kind === 'boss' && !w.intro && !w.over && deliver(w.floor.visit)) payErrand(w, w.floor.visit, w.player.x, w.player.y);
+  if (!w.intro && !w.over && !w.won && termLeft(w.floor?.visit)) w.floor!.visit!.savedT! += DT;
   updateLift(w);
   updateBelt(w);
   updateExits(w);

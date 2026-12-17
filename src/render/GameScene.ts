@@ -163,9 +163,9 @@ import { keyWords, readScale, screenFlashAlpha, settings, SOFT_FLASH_TINT } from
 import { profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun } from './save.ts';
 import { dailyGift, startDaily } from '../sim/daily.ts';
 import { chatarreroHere, stationPages } from '../sim/dialogue.ts';
-import { carrying, errandBoxes, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
+import { carrying, errandBoxes, termLeft, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
 import { visitorDef, visitorLocked, VISITORS } from '../data/visitors.ts';
-import { ERRAND_LOST, ERRAND_MISSED, errandCount, hasPanel, PARCEL_DENTED, PARCEL_LOST, type WaitingId } from '../data/texts.ts';
+import { ERRAND_LOST, ERRAND_MISSED, depositLate, depositLine, errandCount, hasPanel, PARCEL_DENTED, PARCEL_LOST, type WaitingId } from '../data/texts.ts';
 import type { FallSide, PropInstance, Puddle, StationKind, TipSide } from '../sim/room.ts';
 import { departmentOf, departmentRect, isSpinning, MENU_ZONE_H, MENU_ZONE_W } from '../sim/enemies.ts';
 import { exhibited, nextExhibited, playableNow, rosterBoard, serviceBoard } from '../sim/unlocks.ts';
@@ -203,7 +203,10 @@ const LEAKS: ReadonlySet<string> = new Set(['barril', 'garrafa']);
 const TIP_ANIM = 0.18;
 /** How far (px) the parcel sits into the top of whoever carries it. */
 const PARCEL_SINK = 6;
-const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52, buzon: 50, regalo: 40, fichador: 54, mochila: 50 };
+const STATION_TOP: Record<StationKind, number> = {
+  caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52, buzon: 50, regalo: 40, fichador: 54,
+  mochila: 50, cajero: 54,
+};
 import { BOARD_CARDS, FACE_BACK, FACE_H, FACE_W, CITA_BOXES, CITA_STAMP, CITA_W, TAPE_Y, WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../art/hub.ts';
 import { Ambience } from './ambiente.ts';
 import { shadowSize } from '../art/luz.ts';
@@ -2132,7 +2135,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const [first, ...rest] = visitPages(v, e.step, this.visitHeard);
-    if (e.step === 'wait') this.visitHeard++;
+    if (e.step === 'wait' || e.step === 'poor') this.visitHeard++;
     if (!first) return;
     this.talkAt = { x: e.x, y: e.y, top: STATION_TOP[e.id] };
     this.sound2.play('recargar', { detune: -100 });
@@ -2176,16 +2179,19 @@ export class GameScene extends Phaser.Scene {
     // The clock, in tenths, while the shutters are down.
     const limit = def.errand.kind === 'fichar' && w.doorsShut && !w.intro ? def.errand.seconds : null;
     const secs = limit === null ? 0 : (w.tick - w.shutTick) * DT;
-    const late = limit !== null && secs >= limit;
+    // The Cajero's term, running down from the moment it took the coupons.
+    const term = termLeft(v);
+    const late = (limit !== null && secs >= limit) || term === 0;
     const spoilt = late || (v.hurt && w.doorsShut);
-    const clock = limit === null ? '' : late ? ' · TARDE' : ` · ${(Math.floor(secs * 10) / 10).toFixed(1).replace('.', ',')}`;
+    const left = term === null ? '' : term > 0 ? ` · ${clock(term)}` : ' · VENCIDO';
+    const count = limit === null ? left : late ? ' · TARDE' : ` · ${(Math.floor(secs * 10) / 10).toFixed(1).replace('.', ',')}`;
     const blink = E.flash > 0 && Math.floor(E.flash * 10) % 2 === 0;
-    const key = `${v.rooms}${clock}${spoilt}${blink}`;
+    const key = `${v.rooms}${count}${spoilt}${blink}`;
     if (E.key === key) return;
     E.key = key;
     const scale = readScale(settings());
     const { total, on: filled } = errandBoxes(v);
-    sized(E.t, 8 * scale).setText(fontText(def.short + clock));
+    sized(E.t, 8 * scale).setText(fontText(def.short + count));
     const pw = Math.max(E.t.width, total * 9) + 8;
     const ph = 8 * scale + (total ? 14 : 8);
     E.h = ph;
@@ -2256,6 +2262,19 @@ export class GameScene extends Phaser.Scene {
       this.errandHud.key = '';
     }
     const p = this.world.player;
+    if (e.step === 'ingreso') {
+      // The notes go in one by one, and the till rings.
+      this.sound2.play('cajaError', { detune: 500, volume: 0.5 });
+      this.time.delayedCall(160, () => this.sound2.play('timbre', { detune: 300, volume: 0.6 }));
+      for (let i = 0; i < Math.min(14, e.coupons ?? 0); i++) this.spark(p.x, p.y - 14, Math.atan2(e.y - 30 - p.y, e.x - p.x) + this.fx.range(-0.25, 0.25), this.fx.range(60, 130), 1, 0xf6c431);
+      this.floatText(p.x, p.y - 44, fontText(depositLine(e.coupons ?? 0)), 0xffd95a, 'encargo', -12, 1.6);
+      return;
+    }
+    if (e.step === 'tarde') {
+      this.sound2.play('cajaError');
+      this.floatText(p.x, p.y - 44, fontText(depositLate(e.coupons ?? 0)), 0xff7d5c, 'encargo', -10, 2.4);
+      return;
+    }
     const parcel = def.errand.kind === 'reparto';
     if (e.step === 'hecho') {
       this.sound2.play('timbre');
@@ -2868,6 +2887,11 @@ export class GameScene extends Phaser.Scene {
         if (this.slipFire) {
           if (input.fire) input.fire = false;
           else this.slipFire = false;
+        }
+        // While the Cajero is still explaining itself, the button turns the page: it takes nobody's coupons unread.
+        if (input.interact && this.bubble && this.talkAt && this.canDeposit()) {
+          input.interact = false;
+          this.bubbleT = Math.min(this.bubbleT, 0.01);
         }
         step(this.world, input);
         this.handleEvents(this.world.events);
@@ -5632,12 +5656,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** What the button does at a station: a visitor still waiting for a ticket, and one in the pocket, takes it. */
+  private canDeposit(): boolean {
+    const v = this.world.floor?.visit;
+    return v?.state === 'encargo' && v.saved === undefined && visitorDef(v.id)!.errand.kind === 'plazo';
+  }
+
   private stationVerb(kind: StationKind): string {
     // In the waiting room, once it has said its piece: what its panel has (M14 (p3)).
     if (this.hubViews && this.hubHeard[kind] && hasPanel(kind)) return WAITING_VERBS[kind];
     const v = this.world.floor?.visit;
     const def = v && v.state === 'encargo' ? visitorDef(v.id) : undefined;
-    return def?.errand.kind === 'ticket' && this.world.player.tickets > 0 ? def.verb : INTERACT_VERBS[kind];
+    const takes = (def?.errand.kind === 'ticket' && this.world.player.tickets > 0) || (def?.errand.kind === 'plazo' && this.canDeposit() && this.world.player.coupons >= def.errand.min);
+    return def && takes ? def.verb : INTERACT_VERBS[kind];
   }
 
   private syncView(dt: number): void {

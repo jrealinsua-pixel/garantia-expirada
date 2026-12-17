@@ -715,9 +715,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     Reparto, un pedido que va en la cabeza hasta la sala del jefe y aguanta dos golpes. Hecho el
     2026-12-17: encargo `reparto` en `src/data/visitors.ts`, `tools/sprites/visitas.ts`, e2e
     `68f`–`68h` y `69g`.
-  - [ ] (p5) La quinta visita, para las plantas 3 a 5: un Cajero Automático que se queda tus cupones
-    «a plazo fijo» (la tienda, sin ellos) y los devuelve con intereses si vences al jefe a tiempo.
-    Su premio, un arma nueva que solo existe por él (`reward` hoy solo admite objetos).
+  - [x] (p5) La quinta visita: el Cajero Automático (plantas 3 a 5). Se queda todos los cupones a plazo fijo y, si el
+    jefe cae en cinco minutos, los devuelve con la mitad más; tarde, cobra comisión. Paga con la Hucha de Cerdito, el
+    arma 31, que se llena sola. Hecho el 2026-12-17: encargo `plazo`, `VisitorDef.pays`, `interest` en `WeaponDef`;
+    `tests/visitas.test.ts`, `tools/medir-plazo.ts`, e2e `68i`–`68l`.
 - [x] Repaso del pixel art: enemigos más distinguibles entre sí. Hecho con M14c (todo el arte nuevo;
   `tests/estilo-a5.test.ts` y `estilo-a6.test.ts` miden que las siluetas de cada planta no se parezcan).
 

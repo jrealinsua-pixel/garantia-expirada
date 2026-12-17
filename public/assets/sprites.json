@@ -725,6 +725,12 @@
     "frameH": 14,
     "frames": 1
   },
+  "arma-hucha": {
+    "file": "arma-hucha.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
   "sello-merito": {
     "file": "sello-merito.png",
     "frameW": 26,
@@ -1391,6 +1397,12 @@
     "frameH": 9,
     "frames": 2
   },
+  "bala-centimo": {
+    "file": "bala-centimo.png",
+    "frameW": 7,
+    "frameH": 7,
+    "frames": 2
+  },
   "reloj-espera": {
     "file": "reloj-espera.png",
     "frameW": 15,
@@ -1809,6 +1821,12 @@
     "file": "visita-buzon.png",
     "frameW": 30,
     "frameH": 46,
+    "frames": 2
+  },
+  "visita-cajero": {
+    "file": "visita-cajero.png",
+    "frameW": 36,
+    "frameH": 52,
     "frames": 2
   },
   "visita-mochila": {

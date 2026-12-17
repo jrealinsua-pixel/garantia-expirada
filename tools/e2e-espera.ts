@@ -91,6 +91,38 @@ export async function waitingRoom(
   await page.waitForTimeout(500);
   await shot('68h-visita-pedido-entregado.png');
   console.log('La Mochila: el pedido en la cabeza, abollado y entregado.');
+  // M14 (p5): the Cajero explains itself, takes every coupon, its clock runs; and the boss falls in time.
+  await page.goto(`${url}?semilla=visita&planta=3&visita=cajero`);
+  await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; w.noDamage = true; w.player.coupons = 14; const c = w.room.stations[0]; w.player.x = c.x - 34; w.player.y = c.y + 26; })()");
+  await page.waitForTimeout(1200);
+  await tapKeys('KeyF');
+  await page.waitForTimeout(900);
+  await shot('68i-visita-cajero.png');
+  if ((await page.evaluate<number>('window.__GE__.scene.world.player.coupons')) !== 14) throw new Error('El Cajero se queda los cupones sin explicarse');
+  for (let i = 0; i < 12 && (await page.evaluate<number>('window.__GE__.scene.world.player.coupons')) > 0; i++) {
+    await tapKeys('KeyF');
+    await page.waitForTimeout(250);
+  }
+  await page.waitForTimeout(500);
+  await shot('68j-visita-cajero-ingreso.png');
+  if ((await page.evaluate<number>('window.__GE__.scene.world.floor.visit.saved')) !== 14) throw new Error('El Cajero no acepta el ingreso');
+  // (Any boss will do for it, wherever it falls.)
+  await page.evaluate(`(() => { const g = window.__GE__, w = g.scene.world; g.spawnIdle('lavadora-eco', w.player.x - 60, w.player.y + 10);
+    const b = w.enemies[w.enemies.length - 1]; b.damageTaken = b.def.hp; })()`);
+  await page.waitForFunction("window.__GE__.scene.world.pickups.some((k) => k.weapon === 'hucha')", undefined, { timeout: 5000 })
+    .catch(() => { throw new Error('Cumplido el plazo, no aparece la Hucha'); });
+  await page.waitForTimeout(600);
+  await shot('68k-visita-cajero-intereses.png');
+  // The pig in hand, fattening up.
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; const k = w.pickups.find((o) => o.weapon === 'hucha'); w.player.x = k.x; w.player.y = k.y; })()");
+  await page.waitForTimeout(200);
+  await tapKeys('KeyF');
+  await page.waitForFunction("window.__GE__.scene.world.player.weapon.base.id === 'hucha'", undefined, { timeout: 4000 });
+  await page.evaluate('window.__GE__.scene.world.player.weapon.ammo = 12');
+  await page.waitForFunction('window.__GE__.scene.world.player.weapon.ammo >= 15', undefined, { timeout: 6000 }).catch(() => { throw new Error('La Hucha no da intereses'); });
+  await shot('68l-hucha.png');
+  console.log('El Cajero: se explica, se queda los cupones, corre el plazo y devuelve la mitad más con su Hucha.');
   await hub(before);
 }
 

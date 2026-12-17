@@ -9,7 +9,7 @@ import { encodePng } from './sprites/png.ts';
 const sheets = allSheets();
 const cv = new Canvas(440, 64, MATERIALS.suelo[2]);
 let x = 4;
-for (const k of ['visita-buzon', 'visita-regalo', 'visita-fichador', 'visita-mochila', 'pedido']) {
+for (const k of ['visita-buzon', 'visita-regalo', 'visita-fichador', 'visita-mochila', 'visita-cajero', 'pedido']) {
   const s = sheets[k]!;
   cv.blit(s.canvas, x, 58 - s.frameH);
   x += s.canvas.w + 4;
