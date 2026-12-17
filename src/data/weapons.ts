@@ -235,10 +235,128 @@ export const WEAPONS: Record<string, WeaponDef> = {
     bullets: { pierce: 1, crit: { chance: 0.2, mul: 3 } },
     look: { sprite: 'arma-mando', bullet: 'bala-infrarrojo', turn: true, sound: 'mando', shake: 0.001 },
   },
+  /**
+   * M14 (v1), floor 1: kernels that pop where they end into a ring of popcorn. The popcorn spares
+   * whoever the kernel hit: it wins against a crowd (and behind cover), and loses one on one (the
+   * kernel alone is little more than the dryer's).
+   */
+  palomitera: {
+    id: 'palomitera',
+    name: 'Palomitera de Fiesta',
+    description: 'Entra un grano y sale una sesión doble. El cubo grande cuesta más que la película.',
+    fireRate: 2,
+    magazine: 8,
+    reloadTime: 1.6,
+    spreadDeg: 8,
+    bulletSpeed: 240,
+    bulletLife: 0.62,
+    damage: 2.4,
+    bulletRadius: 2.5,
+    recoil: 35,
+    knockback: 35,
+    pellets: 1,
+    bullets: { pop: { count: 6, mul: 0.35, life: 0.32, speed: 190 } },
+    look: { sprite: 'arma-palomitera', bullet: 'bala-maiz', piece: 'bala-palomita', sound: 'palomitera', shake: 0.002 },
+  },
+  /**
+   * M14 (v1), floor 2: discs that go through everyone and come back, hurting twice. Three of them:
+   * stand where they come back and there is no reloading. Wins at going there and back; loses on
+   * magazine (the shortest of all in discs) and on damage per hit.
+   */
+  videoclub: {
+    id: 'videoclub',
+    level: 2,
+    name: 'Videoclub a Domicilio',
+    description: 'Los discos vuelven solos, dentro de plazo. El recargo por demora lo paga el que está en medio.',
+    fireRate: 2.5,
+    magazine: 3,
+    reloadTime: 1,
+    spreadDeg: 3,
+    bulletSpeed: 300,
+    bulletLife: 0.46,
+    damage: 1.2,
+    bulletRadius: 4,
+    recoil: 18,
+    knockback: 30,
+    pellets: 1,
+    bullets: { recall: { speed: 1.2 } },
+    look: { sprite: 'arma-videoclub', bullet: 'bala-disco', sound: 'disco', shake: 0.0015 },
+  },
+  /**
+   * M14 (v1), floor 2: a multi-plug with bare wires. Its sparks jump from whoever they hit to two
+   * more. Wins on enemies that stand together, wherever they are; loses on push (none to speak of)
+   * and against a single one.
+   */
+  ladron: {
+    id: 'ladron',
+    level: 2,
+    name: 'Ladrón de Cinco Tomas',
+    description: 'Donde enchufa uno, se quedan sin luz todos. Se llama ladrón por algo.',
+    fireRate: 4,
+    magazine: 12,
+    reloadTime: 1.5,
+    spreadDeg: 6,
+    bulletSpeed: 420,
+    bulletLife: 0.52,
+    damage: 1.25,
+    bulletRadius: 2,
+    recoil: 8,
+    knockback: 5,
+    pellets: 1,
+    bullets: { arc: { jumps: 2, range: 80, mul: 0.6 } },
+    look: { sprite: 'arma-ladron', bullet: 'bala-chispazo', turn: true, sound: 'chispazo', shake: 0.0015 },
+  },
+  /**
+   * M14 (v1), floor 3: gumballs that bounce three times, each time harder. Wins on bounces (round
+   * corners and behind cover) and on how far they get; loses on aim once they start bouncing and on
+   * damage if they do not.
+   */
+  chicles: {
+    id: 'chicles',
+    level: 3,
+    name: 'Máquina de Chicles',
+    description: 'Rebotan en todo menos en el bolsillo. El regalo de la bola dorada lleva agotado desde 1994.',
+    fireRate: 3,
+    magazine: 12,
+    reloadTime: 1.8,
+    spreadDeg: 7,
+    bulletSpeed: 260,
+    bulletLife: 1.6,
+    damage: 1.6,
+    bulletRadius: 3.5,
+    recoil: 20,
+    knockback: 45,
+    pellets: 1,
+    bullets: { bounce: 3, rise: { step: 0.35, max: 3 } },
+    look: { sprite: 'arma-chicles', bullet: 'bala-chicle', sound: 'chicle', shake: 0.0018 },
+  },
+  /**
+   * M14 (v1), floor 4: hold the trigger to build up pressure, let go to fire. Wins on damage of one
+   * bullet (by far); loses on rate and on magazine, and a hurried shot is worth a quarter.
+   */
+  cafetera: {
+    id: 'cafetera',
+    level: 4,
+    name: 'Cafetera de 19 Bares',
+    description: 'Mantenga pulsado y no mire la válvula. El manual recomienda usarla desde otra habitación.',
+    fireRate: 3,
+    pressure: { time: 0.75, min: 0.25, hold: 0.6, pierce: 2 },
+    magazine: 5,
+    reloadTime: 1.6,
+    spreadDeg: 3,
+    bulletSpeed: 400,
+    bulletLife: 0.75,
+    damage: 5.8,
+    bulletRadius: 4,
+    recoil: 110,
+    knockback: 130,
+    pellets: 1,
+    look: { sprite: 'arma-cafetera', bullet: 'bala-cafe', turn: true, flash: 'vapor', sound: 'cafetera', shake: 0.005 },
+  },
 };
 
 /** Weapons the toaster can find, in the order a floor hands them out (seeded shuffle). */
-export const FINDABLE_WEAPONS: readonly string[] = ['grapadora', 'plancha', 'megafono', 'etiquetadora', 'soldador', 'mando'];
+export const FINDABLE_WEAPONS: readonly string[] = ['grapadora', 'plancha', 'megafono', 'etiquetadora', 'soldador', 'mando', 'palomitera', 'videoclub', 'ladron', 'chicles', 'cafetera'];
 
 /**
  * The findable weapons floor `level` can hand out: its own and the lower floors' (like itemsUpTo).

@@ -3,7 +3,7 @@
 import { Rng } from './rng.ts';
 import { ACTIVE_ITEMS } from '../data/items.ts';
 import { brickUnder, checkInvariants, inkUnder, inWind, createWorld, DT, FROST_FLAT, HAND_HEIGHT, interactable, isDead, isRolling, leaveHub, NO_INPUT, nearStation } from './world.ts';
-import { crushRect, wetPuddles, freeChestLeft, freeSpot, PLAYER_HURT_Y, shopPrice, step, TIP_FACING, tipSide, wantsPickup, zapCentre } from './world.ts';
+import { crushRect, wetPuddles, freeChestLeft, freeSpot, PLAYER_HURT_Y, pressTime, shopPrice, step, TIP_FACING, tipSide, wantsPickup, zapCentre } from './world.ts';
 import type { Enemy, Input, World } from './world.ts';
 import { overlaps } from './vec.ts';
 import { conveyorAt } from './conveyors.ts';
@@ -633,7 +633,10 @@ export class Bot {
     }
     if (this.burst <= 0 && this.rng.chance(0.03)) this.burst = this.rng.int(10, 50);
     // On a floor it only shoots when there is someone to shoot at.
-    const fire = this.burst > 0 && (!w.floor || targets.length > 0);
+    // A weapon that builds up pressure is held until it is full, and then let go.
+    const full = pressTime(p.weapon);
+    const press = p.weapon.press ?? 0;
+    const fire = press > 0 ? press < full : this.burst > 0 && (!w.floor || targets.length > 0);
     this.burst--;
     // The right tool for the distance: the iron up close, the stapler at mid range, else the dryer.
     let swap = 0;

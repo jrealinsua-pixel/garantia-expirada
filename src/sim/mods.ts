@@ -85,6 +85,10 @@ export function bulletBehaviour(mods: readonly Modifier[]): BulletBehaviour | nu
     }
     if (b.wave && (!out.wave || b.wave.amp > out.wave.amp)) out.wave = { ...b.wave };
     if (b.tag && (!out.tag || b.tag.mul > out.tag.mul)) out.tag = { ...b.tag };
+    if (b.pop && (!out.pop || b.pop.count > out.pop.count)) out.pop = { ...b.pop };
+    if (b.recall && (!out.recall || b.recall.speed > out.recall.speed)) out.recall = { ...b.recall };
+    if (b.arc && (!out.arc || b.arc.jumps > out.arc.jumps)) out.arc = { ...b.arc };
+    if (b.rise && (!out.rise || b.rise.step > out.rise.step)) out.rise = { ...b.rise };
   }
   return Object.keys(out).length ? out : null;
 }

@@ -23,6 +23,33 @@ La entrada más reciente va arriba. Cada sesión añade una.
   partidas guardadas empieza el registro de marcas en blanco (antes no se guardaban por planta).
 - Siguiente paso: M14 (p4), dos visitas más.
 
+## 2026-12-17 09:57 (hora peninsular) — Hito M14 — (v1) Cinco armas nuevas
+- Contexto: al llegar (08:24), los PNJs eran de otra sesión; cogí la variedad y la partí en siete tandas
+  (v1–v7 en la hoja de ruta). Salud al llegar: todo en verde (1323 tests, bot sin fallos).
+- Hecho: M14 (v1), de 10 a 15 armas: Palomitera de Fiesta (planta 1, el grano revienta en seis palomitas),
+  Videoclub a Domicilio (2, los discos vuelven a la mano y al cargador), Ladrón de Cinco Tomas (2, la
+  corriente salta a dos más), Máquina de Chicles (3, tres rebotes, cada uno más fuerte) y Cafetera de
+  19 Bares (4, mantener pulsado y soltar). Dibujos, seis balas, diez sonidos, fichas y glosario.
+  `tests/armas-v1.test.ts` (10 tests), e2e `19k`–`19q`.
+- Motor, reutilizable desde los datos (vale también para objetos): `pop`, `recall`, `arc` y `rise` en
+  `BulletBehaviour`, y `pressure` en `WeaponDef`.
+- Decisiones: (1) Contra uno solo, todas pegan parecido (3,3 de daño/s, un poco más que el Secador): se
+  eligen por cómo se juegan. (2) Las palomitas perdonan a quien golpeó el grano: si no, a bocajarro eran
+  seis golpes más. (3) El disco vuelve por encima de muebles y paredes: perderlo detrás de una caja no
+  tendría gracia. (4) La Cafetera se dispara sola si no la sueltas: es el chiste, y evita ir siempre cargado.
+  (5) El rayo que salta es naranja: el cian es de lo que te hace daño.
+- Cambia una regla de los tests: «cada arma es la mejor en algo y la peor en otra cosa» no da para treinta.
+  Ahora se comparan de dos en dos: ninguna puede ser una versión mejor de otra.
+- Arreglado: en la ficha, la última línea quedaba pegada al marco.
+- Medidas: `npm run armas` (120 salas y 20 Neveras; el Secador, 16,1 s y 80 %): palomitera 13,6 s y 100 %, videoclub
+  13 s y 100 %, ladrón 13,7 s y 85 %, chicles 15,1 s y 95 %, cafetera 12,5 s y 90 % (bajada de 6,5 a 5,8 de
+  daño: ganaba a la jefa en 31 s). `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 60 %, como antes.
+  1354 tests en verde; `npm run e2e` entero en verde.
+- Problemas conocidos: el bot, en la planta, no elige las armas nuevas (solo secador, grapadora y plancha):
+  está en la (v7). La Sala de Pruebas ya no tiene sitio para más pedestales: hay que ampliarla en la (v2).
+- Aviso: con los tests en marcha a la vez, el e2e falla por tiempo (la letra pequeña de la Política): solo.
+- Siguiente paso: (v2), cinco armas más, o (v5), diez objetos que se lleven bien con estas.
+
 ## 2026-12-17 09:00 (hora peninsular) — Hito M14 — (p1) y (p2) Las visitas y la Sala de Espera
 - Contexto: al llegar (07:24), los jefes (j5) y (j6) eran de otra sesión; cogí los PNJs de las plantas, que
   pidió el humano el 30 de octubre, y los partí en cuatro tareas. Salud al llegar: todo en verde.

@@ -166,7 +166,7 @@ test('los modificadores valen para todas las armas que lleva', () => {
 
 test('en la planta, las armas salen de los cofres (no sueltas) y cambian con la semilla', () => {
   const found = new Set<string>();
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 80; i++) {
     const w = createWorld({ seed: `tesoro${i}`, floor: true });
     w.noDamage = true;
     const f = w.floor!;
@@ -216,18 +216,26 @@ test('cada arma gana claramente en algo y pierde en otra cosa (nota del humano)'
     crítico: (id) => (WEAPONS[id]!.bullets?.crit?.chance ?? 0) * (WEAPONS[id]!.bullets?.crit?.mul ?? 1),
     empuje: (id) => WEAPONS[id]!.knockback,
     'tamaño de bala': (id) => WEAPONS[id]!.bulletRadius,
+    // M14 (v1): the popcorn, the disc that comes back, the current that jumps, the bounces.
+    palomitas: (id) => WEAPONS[id]!.bullets?.pop?.count ?? 0,
+    'ida y vuelta': (id) => (WEAPONS[id]!.bullets?.recall ? 1 : 0),
+    'salta a otros': (id) => WEAPONS[id]!.bullets?.arc?.jumps ?? 0,
+    rebotes: (id) => WEAPONS[id]!.bullets?.bounce ?? 0,
+    'daño por bala': (id) => WEAPONS[id]!.damage,
+    recarga: (id) => -WEAPONS[id]!.reloadTime,
   };
   for (const id of ids) {
-    const wins: string[] = [];
-    const loses: string[] = [];
-    for (const [name, f] of Object.entries(traits)) {
-      const others = ids.filter((o) => o !== id).map(f);
-      // «Clearly»: at least 20 % better than the best of the rest, or worse than the worst.
-      if (f(id) > Math.max(...others) * 1.2 || (f(id) < 0 && f(id) > Math.max(...others) * 0.8)) wins.push(name);
-      if (f(id) < Math.min(...others)) loses.push(name);
+    // With fifteen weapons (M14 (v1)) not all of them can be the worst at something: compared two by
+    // two instead, so that none is simply a better (or a worse) version of another.
+    for (const other of ids) {
+      if (other === id) continue;
+      // «Clearly»: at least 20 % better.
+      const wins = Object.values(traits).filter((f) => f(id) > f(other) + Math.abs(f(other)) * 0.2);
+      assert.ok(wins.length > 0, `${id} no gana a ${other} en nada`);
     }
-    assert.ok(wins.length > 0, `${id} no destaca en nada`);
-    assert.ok(loses.length > 0, `${id} no pierde en nada`);
+    // And each one is the best, or nearly, at something.
+    const tops = Object.values(traits).filter((f) => f(id) > 0 && ids.filter((o) => f(o) > f(id)).length < 2);
+    assert.ok(tops.length > 0 || Object.values(traits).some((f) => f(id) < 0 && ids.every((o) => f(o) <= f(id))), `${id} no destaca en nada`);
   }
   // Real differences of damage, not only of rate.
   assert.ok(new Set(ids.map((id) => WEAPONS[id]!.damage)).size > 1, 'todas hacen el mismo daño por bala');

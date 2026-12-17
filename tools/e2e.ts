@@ -2412,7 +2412,7 @@ try {
   await page.waitForTimeout(450);
   await shot('19c-grapadora.png');
   await page.evaluate('window.__GE__.scene.controls.override = null');
-  await goTo('plancha', -40);
+  await goTo('plancha', -14);
   await grabWhileWalking('d', 'window.__GE__.scene.world.player.arsenal.length === 3', 4000);
   // Up close to an enemy for the steam.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world;
@@ -2425,7 +2425,7 @@ try {
   await shot('19d-plancha.png');
   await page.evaluate('window.__GE__.scene.controls.override = null');
   // M11 (6c2): the Megáfono de Reclamaciones, on the third pedestal: its arc of waves up close.
-  await goTo('megafono', -40);
+  await goTo('megafono', -14);
   await grabWhileWalking('d', 'window.__GE__.scene.world.player.arsenal.length === 4', 4000);
   // Below the item card, with two enemies in a row in front: the waves go through both.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.player.x = 360; w.player.y = 276;
@@ -2440,7 +2440,7 @@ try {
   console.log(`Megáfono: ${waves} ondas en pantalla.`);
   await page.evaluate('window.__GE__.scene.controls.override = null');
   // M11 (6c1): the Etiquetadora de Precios, on the fourth pedestal: labels stuck on an enemy, then «Rebajado».
-  await goTo('etiquetadora', -40);
+  await goTo('etiquetadora', -14);
   await grabWhileWalking('d', 'window.__GE__.scene.world.player.arsenal.length === 5', 4000);
   // One enemy that does not fall (huge life) and stays put, and another just behind it for the blast.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.player.x = 360; w.player.y = 276;
@@ -2459,7 +2459,7 @@ try {
   if (await slotOf0() !== 'etiquetadora') throw new Error('No se ha cogido la Etiquetadora');
   // M14 (l4b): the prize weapons, on the last two pedestals. The Soldador de Estaño against the
   // wall: the drops that miss stay stuck there, glowing; then the Mando Universal's pinpoints.
-  await goTo('soldador', -40);
+  await goTo('soldador', -14);
   await grabWhileWalking('d', 'window.__GE__.scene.world.player.arsenal.length === 6', 4000);
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.player.x = 110; w.player.y = 230; })()`);
   await page.waitForTimeout(700);
@@ -2470,7 +2470,7 @@ try {
   await page.waitForTimeout(80);
   await shot('19i-soldador.png');
   if (await slotOf0() !== 'soldador') throw new Error('No se ha cogido el Soldador');
-  await goTo('mando', -40);
+  await goTo('mando', -14);
   await grabWhileWalking('d', 'window.__GE__.scene.world.player.arsenal.length === 7', 4000);
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.player.x = 360; w.player.y = 276;
     w.enemies.filter((x) => x.state !== 'gone' && x.def.id !== 'bombilla').slice(0, 2).forEach((e, i) => {
@@ -2481,6 +2481,44 @@ try {
   await page.evaluate('window.__GE__.scene.controls.override = null');
   await shot('19j-mando.png');
   if (await slotOf0() !== 'mando') throw new Error('No se ha cogido el Mando Universal');
+  // M14 (v1): the five new ones, on the row below: each one doing what only it does.
+  const V1: ReadonlyArray<readonly [string, string, string]> = [
+    ['palomitera', '19k-palomitera.png', "w.bullets.filter((b) => b.piece).length >= 6"],
+    ['videoclub', '19l-videoclub.png', "w.bullets.some((b) => b.returning) && w.bullets.filter((b) => b.weapon === 'videoclub').length >= 2"],
+    ['ladron', '19m-ladron.png', "w.enemies.filter((e) => e.hitT > 0).length >= 2"],
+    ['chicles', '19n-chicles.png', "w.bullets.some((b) => (b.rises ?? 0) >= 1) && w.bullets.length >= 3"],
+    ['cafetera', '19o-cafetera-presion.png', "(w.player.weapon.press ?? 0) >= 0.8"],
+  ];
+  for (const [k, [id, name, cond]] of V1.entries()) {
+    await goTo(id, -14);
+    await grabWhileWalking('d', `window.__GE__.scene.world.player.arsenal.length === ${8 + k}`, 4000);
+    if (await slotOf0() !== id) throw new Error(`No se ha cogido: ${id}`);
+    if (k === 0) await page.waitForTimeout(250);
+    if (k === 0) await shot('19p-ficha-arma-nueva.png');
+    // The gumballs against the wall; the kernel into thin air, where the popcorn can be seen.
+    const wall = id === 'chicles';
+    const air = id === 'palomitera';
+    // Three enemies that neither fall nor go anywhere: put back in their place every time it looks.
+    const pin = `const w = window.__GE__.scene.world; const es = w.enemies.filter((x) => x.state !== 'gone' && x.def.id !== 'bombilla').slice(0, 3);
+      es.forEach((e, i) => { e.def = { ...e.def, hp: 999 }; e.x = ${air ? 560 : 410} + 34 * i; e.y = 276 - 24 * (i % 2); e.vx = 0; e.vy = 0; e.state = 'idle'; e.until = 999; e.t = 0; });`;
+    await page.evaluate(`(() => { ${pin} w.player.x = ${wall ? 70 : 330}; w.player.y = 276; })()`);
+    await page.waitForTimeout(800);
+    await page.evaluate(`window.__GE__.scene.controls.override = { aimX: ${wall ? 0 : 520}, aimY: ${wall ? 235 : air ? 330 : 264}, fire: true }`);
+    await page.waitForFunction(`(() => { ${pin} return ${cond}; })()`, undefined, { timeout: 8000 })
+      .catch(() => { throw new Error(`${id}: no se ve lo suyo (${cond})`); });
+    if (air) await page.waitForTimeout(90);
+    await shot(name);
+    if (id === 'cafetera') {
+      await page.evaluate('window.__GE__.scene.controls.override = { aimX: 520, aimY: 264, fire: false }');
+      await page.waitForFunction("window.__GE__.scene.world.bullets.some((b) => b.weapon === 'cafetera' && b.power === 1)", undefined, { timeout: 2000 })
+        .catch(() => { throw new Error('La Cafetera no suelta el café'); });
+      await page.waitForTimeout(40);
+      await shot('19q-cafetera-chorro.png');
+    }
+    await page.evaluate('window.__GE__.scene.controls.override = null');
+    await page.waitForTimeout(300);
+  }
+  console.log('Armas nuevas: palomitas, discos que vuelven, corriente que salta, chicles que rebotan y café a presión.');
   const slotOf = (): Promise<string> => page.evaluate<string>('window.__GE__.scene.world.player.weapon.base.id');
   const before = await slotOf();
   await page.keyboard.press('e');

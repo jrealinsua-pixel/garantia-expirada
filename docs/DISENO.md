@@ -758,6 +758,25 @@ Contra muchos pierde: las etiquetas repartidas no se suman. Daño/s con recargas
 4,9. La cadencia del diseño se queda en la grapadora (11/s): la Etiquetadora gana en lo que
 acumula contra uno (en `tests/armas.test.ts`, «estallido de etiquetas»).
 
+Armas de M14 (v1), para que de la planta 1 a la 4 haya más que encontrar. Cada una tiene una regla que
+no tiene ninguna otra, y contra un enemigo solo todas hacen parecido (3,3 de daño/s con recargas, un
+poco más que el Secador): se eligen por cómo se juega con ellas, no por el número.
+
+| Arma | Planta | Su regla | Gana en | Pierde en |
+| --- | --- | --- | --- | --- |
+| Palomitera de Fiesta | 1 | El grano revienta donde acaba (enemigo, pared o final del alcance) en seis palomitas con un 35 % de su daño. Perdonan al que golpeó el grano | Grupos, y lo que se esconde detrás de algo | Uno solo: las palomitas no le tocan |
+| Videoclub a Domicilio | 2 | El disco atraviesa a todos, da la vuelta y vuelve a la mano por encima de muebles y paredes, hiriendo otra vez. Al cogerlo vuelve al cargador y corta la recarga | Filas de enemigos; si juegas cerca, casi no recargas | Cargador (tres discos) y daño por golpe |
+| Ladrón de Cinco Tomas | 2 | La corriente salta del que golpea a los dos más cercanos (80 px), cada salto con un 60 % del anterior | Enemigos juntos | Empuje (ninguno); uno solo |
+| Máquina de Chicles | 3 | Rebota tres veces y cada rebote suma un 35 % del daño (hasta ×2,05) | Esquinas, coberturas, tiros a la banda | Tiro directo: es el Secador |
+| Cafetera de 19 Bares | 4 | Se mantiene pulsado (0,75 s) y se suelta. Con prisas sale un cuarto del daño; a tope atraviesa a dos. Si no sueltas, a los 0,6 s cede la válvula y dispara sola | Daño de una sola bala (5,8) | Cadencia y cargador (5); obliga a pensar mientras te disparan |
+
+Reglas con los objetos: lo que da más balas por disparo no regala discos (vuelve una por cada una
+gastada); los discos no se quedan pegados con la Plastilina; los trozos de Responder a Todos no
+revientan, ni saltan, ni vuelven; más cadencia llena antes la presión; el corro del Mando con Vibración
+sale con café sin presión. Medido con `npm run armas` (bot solo con el arma, 120 salas de la planta 1 y
+20 Neveras; el Secador, 16,1 s por sala y 80 % a la jefa): palomitera 13,6 s y 100 %, videoclub 13 s y 100 %,
+ladrón 13,7 s y 85 %, chicles 15,1 s y 95 %, cafetera 12,5 s y 90 %.
+
 Atención al Cliente se ve a la primera (M11 (1)): linóleo azul institucional con una línea
 amarilla pintada en el suelo («Siga la línea») que no lleva a ninguna parte, colas de postes con
 cinta, filas de sillas de espera atornilladas al suelo como obstáculos, mostradores de ventanilla

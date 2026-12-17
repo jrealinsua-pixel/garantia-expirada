@@ -96,6 +96,18 @@ export const SFX: Record<string, SfxParams> = {
   // electronic chirp of a button, two quick blips).
   soldador: { wave: 'noise', freq: 6200, freqEnd: 2600, attack: 0.002, sustain: 0.025, decay: 0.08, volume: 0.1, lowpass: 0.3, vibrato: 0.25, vibratoSpeed: 60 },
   mando: { wave: 'square', freq: 2900, freqEnd: 3300, attack: 0.001, sustain: 0.018, decay: 0.03, volume: 0.09, duty: 0.25, vibrato: 0.3, vibratoSpeed: 90, crush: 2 },
+  // M14 (v1): the kernel out of the popcorn maker and its pop; the disc thrown and back in the tray; the
+  // multi-plug's crackle and its jump; the gumball down the chute; the espresso jet and its valve.
+  palomitera: { wave: 'square', freq: 420, freqEnd: 190, attack: 0.001, sustain: 0.012, decay: 0.06, volume: 0.15, duty: 0.35, crush: 2 },
+  palomita: { wave: 'noise', freq: 2600, freqEnd: 1100, attack: 0.001, sustain: 0.008, decay: 0.05, volume: 0.22, lowpass: 0.5 },
+  disco: { wave: 'sine', freq: 620, freqEnd: 1150, attack: 0.004, sustain: 0.04, decay: 0.12, volume: 0.15, vibrato: 0.12, vibratoSpeed: 32 },
+  discoVuelta: { wave: 'square', freq: 980, freqEnd: 1560, attack: 0.001, sustain: 0.015, decay: 0.05, volume: 0.1, duty: 0.25 },
+  chispazo: { wave: 'saw', freq: 1700, freqEnd: 420, attack: 0.001, sustain: 0.012, decay: 0.05, volume: 0.12, vibrato: 0.5, vibratoSpeed: 110, crush: 4 },
+  arco: { wave: 'noise', freq: 6400, freqEnd: 2200, attack: 0.001, sustain: 0.03, decay: 0.08, volume: 0.14, vibrato: 0.6, vibratoSpeed: 95, crush: 3 },
+  chicle: { wave: 'sine', freq: 300, freqEnd: 760, attack: 0.002, sustain: 0.02, decay: 0.07, volume: 0.22 },
+  cafetera: { wave: 'noise', freq: 4400, freqEnd: 700, attack: 0.002, sustain: 0.08, decay: 0.2, volume: 0.32, lowpass: 0.5 },
+  presion: { wave: 'saw', freq: 90, freqEnd: 300, attack: 0.08, sustain: 0.5, decay: 0.12, volume: 0.07, lowpass: 0.4, vibrato: 0.12, vibratoSpeed: 24 },
+  presionLista: { wave: 'square', freq: 1500, freqEnd: 1900, attack: 0.002, sustain: 0.05, decay: 0.08, volume: 0.1, duty: 0.25 },
   rebajado: { wave: 'square', freq: 2350, freqEnd: 2300, attack: 0.001, sustain: 0.05, decay: 0.28, volume: 0.13, duty: 0.25, vibrato: 0.03, vibratoSpeed: 30 },
   vaporGolpe: { wave: 'square', freq: 150, freqEnd: 50, attack: 0.001, sustain: 0.03, decay: 0.1, volume: 0.24, duty: 0.5 },
   // Changing weapon (a holster click) and finding one (a little fanfare).

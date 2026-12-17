@@ -132,11 +132,13 @@ export interface WeaponProfile {
 export function weaponProfile(w: WeaponDef): WeaponProfile {
   const alpha = w.damage * w.pellets;
   // Bursts (the Etiquetadora): the pause after each one slows the rate down.
-  const rate = w.burst ? w.burst.shots / (w.burst.shots / w.fireRate + w.burst.pause) : w.fireRate;
+  // Pressure (the Cafetera): every shot let go full, so the time to fill it goes on top.
+  const rate = w.burst ? w.burst.shots / (w.burst.shots / w.fireRate + w.burst.pause) : w.pressure ? 1 / (1 / w.fireRate + w.pressure.time) : w.fireRate;
   const magazineSeconds = w.magazine / rate;
   // Labels (the Etiquetadora): against one enemy, every `need`-th one also goes off.
   const tag = w.bullets?.tag;
-  const perShot = alpha + (tag ? (w.damage * tag.mul) / tag.need : 0);
+  // Discs (the Videoclub) hit once on the way out and once more on the way back.
+  const perShot = alpha * (w.bullets?.recall ? 2 : 1) + (tag ? (w.damage * tag.mul) / tag.need : 0);
   return {
     dps: (perShot * w.magazine) / (magazineSeconds + w.reloadTime),
     burst: perShot * rate,
@@ -154,7 +156,7 @@ export function weaponLines(w: WeaponDef): EffectLine[] {
   const shots = w.pellets > 1 ? ` × ${w.pellets}` : '';
   const range = Math.round((w.bulletSpeed * w.bulletLife) / 10) * 10;
   return [
-    { text: `Daño ${round1(w.damage)}${shots} · ${round1(w.fireRate)} disparos/s`, good: true },
+    { text: `Daño ${round1(w.damage)}${shots} · ${round1(w.pressure ? 1 / (1 / w.fireRate + w.pressure.time) : w.fireRate)} disparos/s`, good: true },
     { text: `Cargador ${w.magazine} · recarga ${round1(w.reloadTime)} s · alcance ${range}`, good: true },
     // What its own bullets do (the megaphone): pierce from 20 up reads as «everyone».
     // M14 (l4b): the remote's pierce and criticals share a line; the soldering iron's drops that stay.
@@ -165,6 +167,12 @@ export function weaponLines(w: WeaponDef): EffectLine[] {
         ].filter(Boolean).join(' · '), good: true }]
       : []),
     ...(w.bullets?.stick ? [{ text: `Las que fallan se quedan pegadas ${String(w.bullets.stick.time).replace('.', ',')} s`, good: true }] : []),
+    // M14 (v1): what each of the five new ones does, in a line.
+    ...(w.bullets?.pop ? [{ text: `Cada grano estalla en ${w.bullets.pop.count} palomitas`, good: true }] : []),
+    ...(w.bullets?.recall ? [{ text: 'Atraviesa, vuelve a la mano y hiere dos veces', good: true }] : []),
+    ...(w.bullets?.arc ? [{ text: `La corriente salta a ${w.bullets.arc.jumps} enemigos más`, good: true }] : []),
+    ...(w.bullets?.bounce ? [{ text: `Rebota ${w.bullets.bounce} veces${w.bullets.rise ? ` · daño +${Math.round(w.bullets.rise.step * 100)} % en cada una` : ''}`, good: true }] : []),
+    ...(w.pressure ? [{ text: `Mantén pulsado ${round1(w.pressure.time)} s y suelta: daño máximo`, good: true }] : []),
     // The labeller: bursts, and the label that goes off.
     ...(w.burst ? [{ text: `En ráfagas de ${w.burst.shots}${w.bullets?.tag ? ` · la ${ORDINALS[w.bullets.tag.need] ?? String(w.bullets.tag.need)} estalla` : ''}`, good: true }] : []),
   ];

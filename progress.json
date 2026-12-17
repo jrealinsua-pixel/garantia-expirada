@@ -141,20 +141,25 @@
     "personajes": 5,
     "enemigos": 29,
     "jefes": 11,
-    "armas": 10,
+    "armas": 15,
     "objetos": 63,
     "plantillas_sala": 109,
-    "tests": 1340,
-    "tests_ok": 1340,
+    "tests": 1360,
+    "tests_ok": 1360,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 43731
+    "lineas_codigo": 44168
   },
   "sesiones": [
     {
       "fecha": "2026-12-17T10:10:00+01:00",
       "hito": "M14",
       "resumen": "M14 (p3): las visitas de la Sala de Espera sirven para algo. El Reloj guarda tus mejores marcas por planta, el Regalo cambia tu primer ticket por un objeto a elegir entre tres y el Buzón propone algo que cumplir en la planta 1, con premio. 1340 tests, bot y e2e en verde."
+    },
+    {
+      "fecha": "2026-12-17T09:57:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v1): cinco armas nuevas, ya son 15. La Palomitera revienta en palomitas, los discos del Videoclub vuelven a la mano, la corriente del Ladrón salta de enemigo en enemigo, los Chicles rebotan cada vez más fuerte y la Cafetera se carga manteniendo pulsado. Salen desde las plantas 1 a 4, y todas se pueden probar en la Sala de Pruebas. 1354 tests, bot y e2e en verde."
     },
     {
       "fecha": "2026-12-17T09:00:00+01:00",
@@ -1718,23 +1723,23 @@
       "pie": "M14 (p3): las mejores marcas de cada planta, en el Reloj de Fichar"
     },
     {
+      "archivo": "capturas/armas-nuevas.png",
+      "pie": "M14 (v1): Palomitera, Videoclub, Ladrón, Máquina de Chicles y Cafetera"
+    },
+    {
+      "archivo": "capturas/arma-ladron.png",
+      "pie": "M14 (v1): la corriente del Ladrón salta a dos más"
+    },
+    {
+      "archivo": "capturas/arma-cafetera.png",
+      "pie": "M14 (v1): la Cafetera a tope de presión"
+    },
+    {
       "archivo": "capturas/visitas.png",
       "pie": "M14 (p1): el Buzón pide tres salas sin un rasguño; el Reloj, contrarreloj"
-    },
-    {
-      "archivo": "capturas/sala-de-espera.png",
-      "pie": "M14 (p2): el Mostrador, y abajo la Sala de Espera con los que has ayudado"
-    },
-    {
-      "archivo": "capturas/visitas-sprites.png",
-      "pie": "M14 (p1): el Buzón, el Regalo, el Reloj y sus tres objetos"
-    },
-    {
-      "archivo": "capturas/politica-combate.png",
-      "pie": "M14 (j6): la Política de Devoluciones en combate"
     }
   ],
-  "proximo": "En curso (otra sesión): cinco armas nuevas. Libre: M14 (p4), dos visitas más; o más objetos, en tandas.",
+  "proximo": "En curso: M14 (p4), dos visitas más. Libre: M14 (v2), cinco armas más, o (v5), diez objetos que combinen con las armas nuevas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1765,8 +1770,13 @@
   "en_curso": [
     {
       "sesion": "2026-12-17T08:24",
-      "tarea": "M14 variedad (v1): cinco armas nuevas (de 10 a 15): src/data/weapons.ts, balas, sprites, sonidos",
-      "desde": "2026-12-17T08:35:00+01:00"
+      "tarea": "M14 variedad (v5a): cinco objetos que combinan con las armas nuevas (src/data/items.ts, mods, iconos)",
+      "desde": "2026-12-17T10:05:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T09:24",
+      "tarea": "M14 (p4): una visita más con un encargo de otra clase, la Mochila de Reparto (src/data/visitors.ts, src/sim/visitors.ts, tools/sprites/visitas.ts)",
+      "desde": "2026-12-17T10:12:00+01:00"
     }
   ]
 }

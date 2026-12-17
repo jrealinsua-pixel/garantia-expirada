@@ -34,6 +34,13 @@ export interface WeaponDef {
    * before the next one; letting go of the trigger half way also waits it.
    */
   burst?: { shots: number; pause: number };
+  /**
+   * Builds up pressure (the Cafetera de 19 Bares, M14 (v1)): holding the trigger fills it in `time`
+   * s and letting go fires. A shot let go early keeps from `min` (0–1) of the damage, the size and
+   * the kick up to all of it; a full one also goes through `pierce` more enemies. `hold` s after
+   * full, the safety valve gives in and it fires by itself.
+   */
+  pressure?: { time: number; min: number; hold: number; pierce: number };
   /** What its bullets do besides flying straight (from items; see src/sim/mods.ts). */
   bullets?: BulletBehaviour;
   /** How it looks and sounds (render only): held sprite, bullet sprite, shot sound. */
@@ -45,6 +52,8 @@ export interface WeaponLook {
   sprite: string;
   /** Texture of its bullets (two frames by turns), drawn for its base bulletRadius. */
   bullet: string;
+  /** Texture of the pieces they pop into (BulletBehaviour.pop), drawn for POP_RADIUS. */
+  piece?: string;
   /** The bullet sprite turns to face where it flies (staples). */
   turn?: boolean;
   /** Sound of a shot (src/audio/synth.ts). */
@@ -101,6 +110,25 @@ export interface BulletBehaviour {
    * s peel off. The biggest multiplier wins.
    */
   tag?: { need: number; mul: number; radius: number; time: number };
+  /**
+   * Palomitera de Fiesta (M14 (v1)): where the bullet ends (an enemy, a wall or the end of its reach)
+   * it pops into a ring of `count` pieces with `mul` of its damage, that fly `life` s at `speed`.
+   * They spare the enemy it hit, and do nothing else. The most pieces win.
+   */
+  pop?: { count: number; mul: number; life: number; speed: number };
+  /**
+   * Videoclub a Domicilio: the bullet goes through everyone, and at a wall or the end of its reach
+   * it turns round and comes back to the hand (over walls and furniture), up to `speed` times as
+   * fast, hurting everyone once more. Caught, it goes back into the magazine (and ends the reload).
+   */
+  recall?: { speed: number };
+  /**
+   * Ladrón de Cinco Tomas: when it hurts an enemy the current jumps to the nearest one within
+   * `range` px, and on from there, `jumps` times; each jump does `mul` of the one before.
+   */
+  arc?: { jumps: number; range: number; mul: number };
+  /** Máquina de Chicles: each bounce adds `step` of the starting damage, `max` times at most. */
+  rise?: { step: number; max: number };
 }
 
 /**

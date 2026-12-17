@@ -605,6 +605,36 @@
     "frameH": 14,
     "frames": 1
   },
+  "arma-palomitera": {
+    "file": "arma-palomitera.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-videoclub": {
+    "file": "arma-videoclub.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-ladron": {
+    "file": "arma-ladron.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-chicles": {
+    "file": "arma-chicles.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-cafetera": {
+    "file": "arma-cafetera.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
   "sello-merito": {
     "file": "sello-merito.png",
     "frameW": 26,
@@ -1113,6 +1143,42 @@
     "file": "bala-infrarrojo.png",
     "frameW": 13,
     "frameH": 5,
+    "frames": 2
+  },
+  "bala-maiz": {
+    "file": "bala-maiz.png",
+    "frameW": 7,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-palomita": {
+    "file": "bala-palomita.png",
+    "frameW": 7,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-disco": {
+    "file": "bala-disco.png",
+    "frameW": 11,
+    "frameH": 11,
+    "frames": 2
+  },
+  "bala-chispazo": {
+    "file": "bala-chispazo.png",
+    "frameW": 13,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-chicle": {
+    "file": "bala-chicle.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "bala-cafe": {
+    "file": "bala-cafe.png",
+    "frameW": 15,
+    "frameH": 9,
     "frames": 2
   },
   "bala-roja": {
