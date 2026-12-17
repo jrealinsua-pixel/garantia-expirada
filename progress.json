@@ -1767,6 +1767,11 @@
       "sesion": "2026-12-17T09:24",
       "tarea": "M14 (p3): las visitas de la Sala de Espera sirven para algo entre partidas (src/data/visitors.ts, src/sim/visitors.ts, perfil, Mostrador)",
       "desde": "2026-12-17T09:30:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T08:24",
+      "tarea": "M14 variedad (v5a): cinco objetos que combinan con las armas nuevas (src/data/items.ts, mods, iconos)",
+      "desde": "2026-12-17T10:05:00+01:00"
     }
   ]
 }

@@ -582,8 +582,8 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     no tiene sitio: habrá que hacerla más grande o poner más pedestales.
   - [ ] (v3) Cinco armas más (de 20 a 25), una o dos como premio de un mérito nuevo.
   - [ ] (v4) Cinco armas más (de 25 a 30).
-  - [ ] (v5) Diez objetos (de 60 a 70), pensando en las armas nuevas (rebotes, saltos, presión, discos):
-    con sinergias directas e indirectas.
+  - [ ] (v5a) Cinco objetos que combinan con las armas nuevas (palomitas, saltos, rebotes, vuelta, reposo).
+  - [ ] (v5b) Cinco objetos más, uno o dos de ellos activos (solo hay tres).
   - [ ] (v6) Diez objetos más (de 70 a 80).
   - [ ] (v7) Los enemigos que falten hasta 30, y que el bot use las armas nuevas (hoy, en la planta, solo
     cambia entre secador, grapadora y plancha).
