@@ -2711,12 +2711,14 @@ export function templatesOf(kind: NonNullable<RoomTemplate['kind']>, level = 1):
 }
 
 /**
- * El Mostrador de Devoluciones (docs/DISENO.md): the hub between runs, 18 × 12 tiles, no enemies,
+ * El Mostrador de Devoluciones (docs/DISENO.md): the hub between runs, 18 × 19 tiles, no enemies,
  * no doors. The counter with the Caja, the phone, the board and the Servicio Técnico's «Cita
  * previa» notice (M12) on the back wall, the ticket
  * machine at the head of an empty queue of posts, the filing cabinet, the Chatarrero (only once a
  * boss has fallen: see createWorld) and, under «Mercancía devuelta», the conveyor (`>`) into the
- * warehouse: stepping on it starts a run. Not in ROOMS: it is never a floor room.
+ * warehouse: stepping on it starts a run. Below, through the gap in the partition, the Sala de
+ * Espera (M14 (p2)): rows of seats and the visitors already helped (`u`, `q`, `f`; see createWorld).
+ * Not in ROOMS: it is never a floor room.
  */
 export const HUB: RoomTemplate = {
   id: 'mostrador',
@@ -2731,9 +2733,16 @@ export const HUB: RoomTemplate = {
     '#...|...|...|....#',
     '#................#',
     '#...|...|...|..h.#',
-    '#................#',
     '#.......P........#',
+    '#................#',
     '#k..............b#',
+    '######......######',
+    '#.u............f.#',
+    '#.......q........#',
+    '#................#',
+    '#..iii......iii..#',
+    '#................#',
+    '#k.iii......iii.k#',
     '##################',
   ],
 };

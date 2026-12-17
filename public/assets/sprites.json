@@ -1475,6 +1475,12 @@
     "frameH": 52,
     "frames": 2
   },
+  "banco-espera": {
+    "file": "banco-espera.png",
+    "frameW": 24,
+    "frameH": 28,
+    "frames": 3
+  },
   "tablon": {
     "file": "tablon.png",
     "frameW": 76,

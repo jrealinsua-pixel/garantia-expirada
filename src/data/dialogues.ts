@@ -249,6 +249,12 @@ export const CHATARRERO = {
       pages: ['Dicen que en cada planta hay una sala que no sale en el plano.', 'Yo no la he visto. Pero yo no veo casi nada: soy un carrito.'],
     },
     {
+      id: 'chat-visitas',
+      when: { minRuns: 2 },
+      priority: 1,
+      pages: ['En la entrada de algunas plantas hay quien espera. Y pide cosas.', 'Hazles el favor y acaban aquí abajo, en la Sala de Espera. No es un chollo, es un sitio.'],
+    },
+    {
       id: 'chat-cita',
       when: { minBosses: 3, service: false },
       priority: 1,

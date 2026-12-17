@@ -157,6 +157,10 @@ const STATION_CHARS: Record<string, { kind: StationKind; prop?: string }> = {
   t: { kind: 'telefono' },
   // The Servicio Técnico's «Cita previa» notice (M12), on the back wall.
   y: { kind: 'cita' },
+  // The Sala de Espera (M14 (p2)): the visitors whose errand has been done.
+  u: { kind: 'buzon', prop: 'visita-buzon' },
+  q: { kind: 'regalo', prop: 'visita-regalo' },
+  f: { kind: 'fichador', prop: 'visita-fichador' },
 };
 
 export interface RoomDoor {
@@ -181,6 +185,8 @@ const PROP_CHARS: Record<string, string> = {
   l: 'estanteria',
   // M14b (h11a3): the Garrafa de agua (fillTemplate puts it in an empty obstacle slot now and then).
   g: 'garrafa',
+  // M14 (p2): a row of seats of the Mostrador's waiting room.
+  i: 'banco-espera',
 };
 const ENEMY_CHARS: Record<string, string> = {
   A: 'aspirador',

@@ -24,14 +24,21 @@ export function frameAxis(want: number, keep: Span, also: Span, view: number): n
 /**
  * How far the camera may scroll along one axis for a room `room` px long in a view `view` px
  * long: from the room's start to its end; a room shorter than the view sits centred in it (the
- * black margins on both sides, not all on one). `pinStart` keeps the room's start always in the
- * picture (the Mostrador: its signs hang on the top wall, and the room is barely taller than the
- * view, so the toaster is still in it at the bottom).
+ * black margins on both sides, not all on one).
  */
-export function scrollRange(room: number, view: number, pinStart = false): Span {
+export function scrollRange(room: number, view: number): Span {
   if (room < view) {
     const c = Math.floor((room - view) / 2);
     return { lo: c, hi: c };
   }
-  return { lo: 0, hi: pinStart ? 0 : room - view };
+  return { lo: 0, hi: room - view };
 }
+
+/** Px left under the toaster's feet when the Mostrador's camera starts to follow it down. */
+export const HUB_FOLLOW = 58;
+
+/**
+ * The Mostrador's camera (M14 (p2)): what hangs on its back wall has to be whole, so it stays up
+ * while the toaster is in the top half, and goes down with it towards the waiting room.
+ */
+export const hubScroll = (feetY: number, view: number): number => Math.max(0, feetY + HUB_FOLLOW - view);

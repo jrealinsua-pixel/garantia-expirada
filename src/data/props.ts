@@ -33,6 +33,9 @@ export const PROPS: Record<string, PropDef> = {
   turnos: { id: 'turnos', name: 'Máquina de Turnos', box: { x: -6, y: -8, w: 12, h: 7 }, blocksBullets: true },
   archivador: { id: 'archivador', name: 'Reclamaciones sin Resolver', box: { x: -10, y: -16, w: 20, h: 15 }, blocksBullets: true },
   chatarrero: { id: 'chatarrero', name: 'El Chatarrero', box: { x: -12, y: -12, w: 24, h: 10 }, blocksBullets: true },
+  // Two moulded seats on a bar (Atención al Cliente's, where they came from), for the Mostrador's waiting room (M14 (p2)).
+  // One pair per tile: a few in a row make a row of seats.
+  'banco-espera': { id: 'banco-espera', name: 'Asientos de Espera (Máximo 4 Horas)', box: { x: -11, y: -12, w: 22, h: 10 }, blocksBullets: false, low: true },
   // M14 (p1): the visitors at a floor's entrance (src/data/visitors.ts). They stand with their backs
   // to the wall: the box goes up to it.
   'visita-buzon': { id: 'visita-buzon', name: 'Buzón de Sugerencias', box: { x: -9, y: -12, w: 18, h: 11 }, blocksBullets: true },

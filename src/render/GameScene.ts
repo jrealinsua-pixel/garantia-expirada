@@ -153,7 +153,7 @@ import { profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun } from '
 import { dailyGift, startDaily } from '../sim/daily.ts';
 import { chatarreroHere, stationPages } from '../sim/dialogue.ts';
 import { errandRooms, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
-import { visitorDef, visitorLocked } from '../data/visitors.ts';
+import { visitorDef, visitorLocked, VISITORS } from '../data/visitors.ts';
 import { ERRAND_LOST, ERRAND_MISSED, errandCount } from '../data/texts.ts';
 import type { FallSide, PropInstance, Puddle, StationKind, TipSide } from '../sim/room.ts';
 import { departmentOf, departmentRect, isSpinning, MENU_ZONE_H, MENU_ZONE_W } from '../sim/enemies.ts';
@@ -191,7 +191,7 @@ import { BOARD_CARDS, FACE_BACK, FACE_H, FACE_W, CITA_BOXES, CITA_STAMP, CITA_W,
 import { Ambience } from './ambiente.ts';
 import { shadowSize } from '../art/luz.ts';
 import { addCanvasTexture, face, FONT, shadowTexture, sized } from './textures.ts';
-import { frameAxis, scrollRange } from './camera.ts';
+import { frameAxis, hubScroll, scrollRange } from './camera.ts';
 import { formLayout, STAMP_SCALE, type FormRole } from './form.ts';
 import { slipLayout, type SlipRole } from './ficha.ts';
 import { returnSlip, slipHint, slipNumber, STORIES } from '../data/stories.ts';
@@ -710,6 +710,7 @@ export class GameScene extends Phaser.Scene {
     this.hubViews = null;
     this.hubPending = {};
     this.visitorView = null;
+    this.guestViews.clear();
     this.visitHeard = 0;
     this.errandHud = null;
     this.panel = [];
@@ -749,7 +750,7 @@ export class GameScene extends Phaser.Scene {
     } else if (this.hubMode) {
       // The Mostrador de Devoluciones: where every run starts and ends. The Chatarrero comes once a boss has fallen.
       // The unlocked characters' starting weapons go with every run that leaves from here (weaponPool).
-      this.world = createWorld({ seed: 'mostrador', character, hub: { chatarrero: chatarreroHere(profile()), service: profile().service }, ...unlocksOf(profile()) });
+      this.world = createWorld({ seed: 'mostrador', character, hub: { chatarrero: chatarreroHere(profile()), guests: profile().visitors, service: profile().service }, ...unlocksOf(profile()) });
     } else if (this.daily) {
       // The daily challenge (M14 (r1)): the day's seed, the Tostadora and the day's gift, whoever plays.
       this.world = startDaily(this.daily);
@@ -948,11 +949,11 @@ export class GameScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     const xr = scrollRange(room.w, VIEW_W);
-    const yr = scrollRange(room.h, VIEW_H, room.kind === 'hub');
+    const yr = scrollRange(room.h, VIEW_H);
     cam.setBounds(xr.lo, yr.lo, xr.hi - xr.lo + VIEW_W, yr.hi - yr.lo + VIEW_H);
     cam.setRoundPixels(true);
     this.camX = this.world.player.x - VIEW_W / 2;
-    this.camY = this.world.player.y - VIEW_H / 2;
+    this.camY = room.kind === 'hub' ? hubScroll(this.world.player.y, VIEW_H) : this.world.player.y - VIEW_H / 2;
     cam.setScroll(Math.round(this.camX), Math.round(this.camY));
     this.leaving = false;
     if (carried) cam.fadeIn(ROOM_FADE_IN, 14, 12, 22);
@@ -1684,6 +1685,12 @@ export class GameScene extends Phaser.Scene {
       if (next) this.add.tileSprite(pr.x + 3, pr.y + 1 - TAPE_Y, next.x - pr.x - 6, 4, 'cinta-cola').setOrigin(0, 0).setDepth(pr.y - 0.1);
       return true;
     }
+    const guest = VISITORS.find((v) => v.prop === id);
+    if (guest) {
+      shadow(12);
+      this.guestViews.set(guest.id, this.add.image(pr.x, pr.y + 1, id, 0).setOrigin(0.5, 1).setDepth(pr.y));
+      return true;
+    }
     if (id === 'turnos' || id === 'chatarrero') {
       shadow(id === 'turnos' ? 6 : 16);
       const img = this.add.image(pr.x, pr.y + 1, id, 0).setOrigin(0.5, 1).setDepth(pr.y);
@@ -1696,7 +1703,7 @@ export class GameScene extends Phaser.Scene {
   /** An ordinary prop: its sprite (the floor's look, if it has one) and its shadow. */
   private makePropView(pr: PropInstance): Phaser.GameObjects.Image {
     const look = this.levelKey(pr.def.id);
-    const img = this.add.image(pr.x, pr.y, look, pr.def.id === 'caja' ? variantAt(pr.x, pr.y, 3) : 0).setOrigin(0.5, 1).setDepth(pr.y);
+    const img = this.add.image(pr.x, pr.y, look, pr.def.id === 'caja' || pr.def.id === 'banco-espera' ? variantAt(pr.x, pr.y, 3) : 0).setOrigin(0.5, 1).setDepth(pr.y);
     const shadow = this.add.image(pr.x, pr.y + 1, shadowTexture(this, Math.max(6, Math.floor(img.width / 2) - 3), 3)).setDepth(-50000);
     if (pr.def.hp) this.drumViews.set(`${pr.x},${pr.y}`, { s: img, shadow, x: pr.x, jolt: 0, smoke: 0 });
     return img;
@@ -1768,6 +1775,9 @@ export class GameScene extends Phaser.Scene {
       } else v.ghost.setVisible(false);
     }
   }
+
+  /** The visitors sitting in the waiting room (M14 (p2)). */
+  private guestViews = new Map<string, Phaser.GameObjects.Image>();
 
   private hubPending: { turnos?: Phaser.GameObjects.Image; chatarrero?: Phaser.GameObjects.Image } = {};
 
@@ -1978,6 +1988,13 @@ export class GameScene extends Phaser.Scene {
         this.sound2.play('recargar', { detune: st.kind === 'telefono' ? 500 : -300 });
         this.tillSay(first, rest);
       }
+    }
+    // The waiting room: whoever is talking moves its mouth; the rest blink, each in its own time.
+    let k = 0;
+    for (const [id, img] of this.guestViews) {
+      k += 900;
+      const mine = this.hubAt === id && !!this.bubble && this.bubbleT > 0.3;
+      img.setFrame((mine ? Math.floor(h.t * 7) % 2 === 0 : (h.t * 1000 + k) % 3700 < 130) ? 1 : 0);
     }
     // The phone's receiver swings on its cord; faster while the recording plays.
     h.phone?.setFrame(Math.floor(h.t * (this.bubble && this.hubAt === 'telefono' ? 6 : 1.2)) % 2);
@@ -6908,6 +6925,8 @@ export class GameScene extends Phaser.Scene {
     const boss = this.camFocus ? undefined : this.world.enemies.find((en) => en.def.boss);
     let tx = this.camFocus ? this.camFocus.x - VIEW_W / 2 : p.x + lx - VIEW_W / 2;
     let ty = this.camFocus ? this.camFocus.y - VIEW_H / 2 : p.y - BODY_HEIGHT + ly - VIEW_H / 2;
+    // The Mostrador's stays up, with the back wall whole, until the toaster goes down to the waiting room.
+    if (this.world.room.kind === 'hub' && !this.camFocus) ty = hubScroll(p.y, VIEW_H);
     if (boss) {
       // The whole boss (crown included) in the picture whenever it fits with the toaster; the
       // toaster always, clear of the corners of the HUD and the boss's life bar.
@@ -6919,11 +6938,9 @@ export class GameScene extends Phaser.Scene {
     this.camX += (tx - this.camX) * k;
     this.camY += (ty - this.camY) * k;
     const room = this.world.room;
-    // A room narrower or lower than the screen sits centred in it. The Mostrador is only a little
-    // taller than the screen: the camera stays up, so what hangs on the back wall (the sign, the
-    // board, the phone) is always whole; its bottom row is the wall.
+    // A room narrower or lower than the screen sits centred in it.
     const xr = scrollRange(room.w, VIEW_W);
-    const yr = scrollRange(room.h, VIEW_H, room.kind === 'hub');
+    const yr = scrollRange(room.h, VIEW_H);
     this.camX = Math.max(xr.lo, Math.min(xr.hi, this.camX));
     this.camY = Math.max(yr.lo, Math.min(yr.hi, this.camY));
     cam.setScroll(Math.round(this.camX), Math.round(this.camY));

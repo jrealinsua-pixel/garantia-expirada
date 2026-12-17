@@ -4,7 +4,7 @@ import { budgetCapOf, bulletSpeedOf, floorBossOf, HUB, ROOMS, slotEnemiesOf, tem
 import { FINDABLE_WEAPONS, WEAPONS, weaponsUpTo } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, FINDABLE_ACTIVES, ITEMS, itemsUpTo } from '../data/items.ts';
 import { ENEMIES } from '../data/enemies.ts';
-import { VISITOR_TICKETS, visitorDef, type VisitorId } from '../data/visitors.ts';
+import { VISITOR_TICKETS, visitorDef, VISITORS, type VisitorId } from '../data/visitors.ts';
 import { hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
 import type { BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
@@ -1320,6 +1320,8 @@ export interface WorldOptions {
 export interface HubOptions {
   /** The Chatarrero turns up once a boss has fallen; without him his spot is clear floor. */
   chatarrero?: boolean;
+  /** Visitors whose errand has been done (Profile.visitors): they sit in the waiting room (M14 (p2)). */
+  guests?: readonly string[];
   /** The appointment with the Servicio Técnico is granted: the runs started here carry it (World.service). */
   service?: boolean;
 }
@@ -1346,6 +1348,13 @@ export function createWorld(opts: WorldOptions): World {
   if (opts.hub && !opts.hub.chatarrero) {
     room.stations = room.stations.filter((st) => st.kind !== 'chatarrero');
     room.props = room.props.filter((pr) => pr.def.id !== 'chatarrero');
+  }
+  // And the waiting room only has whoever has been helped (M14 (p2)).
+  if (opts.hub) {
+    const here = opts.hub.guests ?? [];
+    const away = VISITORS.filter((v) => !here.includes(v.id));
+    room.stations = room.stations.filter((st) => !away.some((v) => v.id === st.kind));
+    room.props = room.props.filter((pr) => !away.some((v) => v.prop === pr.def.id));
   }
   let nextId = 1;
   const dummies: Dummy[] = room.dummySpawns.map((s) => ({ id: nextId++, def: s.def, x: s.x, y: s.y, lean: 0, leanV: 0, hitT: 0, damageTaken: 0 }));
@@ -1494,10 +1503,10 @@ export const VISITOR_REACH = 46;
 export function nearStation(w: World): Station | null {
   const p = w.player;
   let best: Station | null = null;
-  let bestD = w.room.kind === 'hub' ? STATION_REACH : VISITOR_REACH;
+  let bestD = Infinity;
   for (const st of w.room.stations) {
     const d = Math.hypot(st.x - p.x, st.y - p.y);
-    if (d < bestD) {
+    if (d < bestD && d < (visitorDef(st.kind) ? VISITOR_REACH : STATION_REACH)) {
       best = st;
       bestD = d;
     }

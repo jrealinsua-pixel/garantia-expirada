@@ -12,9 +12,10 @@ import { WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../src/art
 import { checkInvariants, createWorld, DT, leaveHub, NO_INPUT, nearStation, onBelt, step, worldHash } from '../src/sim/world.ts';
 import type { Input, SimEvent, World } from '../src/sim/world.ts';
 
-const ALL: StationKind[] = ['caja', 'telefono', 'turnos', 'tablon', 'archivador', 'chatarrero', 'cita'];
+const ALL: StationKind[] = ['caja', 'telefono', 'turnos', 'tablon', 'archivador', 'chatarrero', 'cita', 'buzon', 'regalo', 'fichador'];
+const GUESTS = ['buzon', 'regalo', 'fichador'];
 
-const hub = (chatarrero = true): World => createWorld({ seed: 'mostrador', hub: { chatarrero } });
+const hub = (chatarrero = true): World => createWorld({ seed: 'mostrador', hub: { chatarrero, guests: GUESTS } });
 
 /** One tick walking towards (x, y) round whatever is in the way, aiming and firing at it. */
 function walkTowards(w: World, x: number, y: number, fire = false): Input {
@@ -51,9 +52,9 @@ test('el Mostrador: sin enemigos, sin puertas, sin nada en el suelo y con todo l
   assert.equal(w.intro, null);
   assert.deepEqual(w.room.stations.map((s) => s.kind).sort(), [...ALL].sort());
   assert.ok(w.room.belt, 'no hay cinta');
-  // Unas 18 × 12 casillas, como dice el diseño.
+  // 18 × 19 casillas, como dice el diseño: el mostrador arriba y la sala de espera abajo.
   assert.equal(w.room.cols, 18);
-  assert.equal(w.room.rows, 12);
+  assert.equal(w.room.rows, 19);
   // La cola: postes que no paran balas (y el mostrador sí).
   const posts = w.room.props.filter((p) => p.def.id === 'poste');
   assert.ok(posts.length >= 4, 'la cola necesita postes');
@@ -66,6 +67,15 @@ test('el Chatarrero solo está cuando toca: sin él, su sitio es suelo libre', (
   assert.ok(!w.room.stations.some((s) => s.kind === 'chatarrero'));
   assert.ok(!w.room.props.some((p) => p.def.id === 'chatarrero'));
   assert.ok(hub(true).room.props.some((p) => p.def.id === 'chatarrero'));
+});
+
+test('la sala de espera solo tiene a quien has ayudado (M14 (p2))', () => {
+  const empty = createWorld({ seed: 'mostrador', hub: {} });
+  for (const id of GUESTS) assert.ok(!empty.room.stations.some((s) => s.kind === id) && !empty.room.props.some((p) => p.def.id === `visita-${id}`));
+  const one = createWorld({ seed: 'mostrador', hub: { guests: ['regalo'] } });
+  assert.deepEqual(one.room.stations.filter((s) => GUESTS.includes(s.kind)).map((s) => s.kind), ['regalo']);
+  assert.equal(one.room.props.filter((p) => p.def.id.startsWith('visita-')).length, 1);
+  assert.ok(empty.room.props.filter((p) => p.def.id === 'banco-espera').length >= 6, 'asientos hay de sobra');
 });
 
 test('se recorre entero: se llega a cada cosa del Mostrador y a la cinta', () => {
@@ -198,12 +208,12 @@ test('cada cosa del Mostrador tiene su sprite, y lo que cuelga cabe en la pared 
 
 test('el bot cruza el Mostrador: pasa por cada cosa y la cinta le lleva a la planta 1 de su semilla', () => {
   for (const chatarrero of [false, true]) {
-    const c = crossHub('cruce', { chatarrero });
+    const c = crossHub('cruce', { chatarrero, guests: chatarrero ? GUESTS : [] });
     assert.deepEqual(c.errors, []);
-    assert.equal(c.visited.length, chatarrero ? 7 : 6, `pasa por todo: ${c.visited.join(', ')}`);
+    assert.equal(c.visited.length, chatarrero ? 10 : 6, `pasa por todo: ${c.visited.join(', ')}`);
     assert.ok(c.run && c.run.floor && c.run.level === 1);
     assert.equal(worldHash(c.run), worldHash(createWorld({ seed: 'cruce', floor: true, level: 1 })), 'la misma partida que sin pasar por el Mostrador');
-    assert.ok(c.seconds < 20, `tarda ${c.seconds} s`);
+    assert.ok(c.seconds < 30, `tarda ${c.seconds} s`);
   }
 });
 

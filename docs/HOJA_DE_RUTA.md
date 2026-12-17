@@ -656,7 +656,22 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
       pedestales más en la Sala de Pruebas, `tests/armas-premio.test.ts`, e2e `19i`–`19j`.
 - [ ] PNJs que aparecen a veces en las plantas, piden cosas o proponen desafíos y, encontrados
   (según lo que se haya hecho antes), se quedan en el Mostrador: cuentan historia y desbloquean
-  cosas. El Mostrador, más grande y con más cosas.
+  cosas. El Mostrador, más grande y con más cosas. (Diseño: «Las visitas» en `docs/DISENO.md`.)
+  - [x] (p1) Las visitas: el motor (quién espera en la entrada de una planta, su encargo, el premio
+    allí donde se cumple, el perfil) y las tres primeras, el Buzón de Sugerencias (tres salas
+    seguidas sin un rasguño), el Regalo sin Ticket (un ticket) y el Reloj de Fichar (tres salas en
+    menos de 15 s), cada una con su objeto nuevo, que hasta entonces no sale en ningún cofre. Hecho
+    el 2026-12-17: `src/data/visitors.ts`, `src/sim/visitors.ts`, `tools/sprites/visitas.ts`,
+    `tests/visitas.test.ts`, `?visita=<id>`, e2e `66a`–`66e`.
+  - [x] (p2) El Mostrador, más grande: la Sala de Espera, donde se quedan las visitas a las que
+    has ayudado y cuentan lo suyo. Hecho el 2026-12-17: 18 × 19 casillas, la cámara baja con la
+    tostadora, e2e `67a`–`67b`.
+  - [ ] (p3) Que las de la Sala de Espera sirvan para algo entre partidas (una función cada una: por
+    ejemplo, el Reloj enseña tus mejores tiempos por planta, el Regalo deja elegir un objeto flojo
+    para empezar, el Buzón propone un encargo para la partida siguiente).
+  - [ ] (p4) Dos visitas más, para las plantas 3 a 5, con encargos de otra clase (llevar algo a
+    cuestas hasta el jefe, no gastar cupones en la planta, vencer al jefe en un tiempo) y un arma
+    como premio de una de ellas.
 - [x] Repaso del pixel art: enemigos más distinguibles entre sí. Hecho con M14c (todo el arte nuevo;
   `tests/estilo-a5.test.ts` y `estilo-a6.test.ts` miden que las siluetas de cada planta no se parezcan).
 

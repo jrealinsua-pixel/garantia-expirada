@@ -2980,7 +2980,8 @@ try {
   await page.waitForTimeout(300);
   await tapKeys('KeyF');
   await page.waitForTimeout(700);
-  if (!(await page.evaluate<boolean>("(() => { const w = window.__GE__.scene.world; return w.player.tickets === 0 && w.pickups.some((k) => k.item === 'lazo-reutilizado'); })()"))) throw new Error('El Regalo no cambia el ticket por el lazo');
+  const swapped = await page.evaluate<boolean>("(() => { const w = window.__GE__.scene.world; return w.player.tickets === 0 && w.pickups.some((k) => k.item === 'lazo-reutilizado'); })()");
+  if (!swapped) throw new Error('El Regalo no cambia el ticket por el lazo');
   await shot('66e-visita-regalo.png');
   console.log('Visitas: el Buzón, el Reloj (contrarreloj y premio en la sala) y el Regalo (ticket por lazo).');
 
@@ -3057,6 +3058,16 @@ try {
   await page.waitForFunction("window.__GE__ && window.__GE__.state().ready && window.__GE__.scene.world.room.kind === 'hub'", undefined, { timeout: 20000 });
   if (!(await page.evaluate<boolean>("window.__GE__.scene.world.room.stations.some((s) => s.kind === 'chatarrero')"))) throw new Error('El Chatarrero no sale tras vencer a un jefe');
   await standAt('chatarrero', 8, '', '46-chatarrero.png');
+  // M14 (p2): down in the waiting room, the visitors already helped; the one that was not, no.
+  await page.evaluate(`localStorage.setItem('garantia-expirada/perfil', JSON.stringify({ runs: 3, downs: 2, bosses: { 'nevera-suprema': 1 }, visitors: ['buzon', 'regalo'] }))`);
+  await page.goto(`${url}?mostrador`);
+  await page.waitForFunction("window.__GE__ && window.__GE__.state().ready && window.__GE__.scene.world.room.kind === 'hub'", undefined, { timeout: 20000 });
+  if (await page.evaluate<boolean>("window.__GE__.scene.world.room.stations.some((s) => s.kind === 'fichador')")) throw new Error('El Reloj está en la Sala de Espera sin haberle ayudado');
+  await page.waitForTimeout(500);
+  await shot('67a-mostrador-entero.png');
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; w.player.x = 170; w.player.y = 340; })()");
+  await page.waitForTimeout(700);
+  await standAt('regalo', 22, '', '67b-sala-de-espera.png');
   // The board opens its panel: the Batidora is unlocked (the Nevera fell), the rest are silhouettes.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'tablon'); w.player.x = c.x; w.player.y = c.y + 6; })()`);
   await page.waitForTimeout(150);

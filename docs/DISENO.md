@@ -1058,10 +1058,33 @@ meses, 3 meses, 6 semanas, 3 semanas, 10 días, 5 días, 2 días y, para siempre
 (el chiste de la portada). Ver el final apunta la Trituradora como jefe vencido, su documento («Parte
 de reacondicionado») y la planta del taller en el perfil.
 
+### Las visitas (M14 (p1), nota del humano del 2026-10-30)
+
+Personajes que a veces esperan en la **entrada** de una planta, junto a la puerta del fondo, y piden
+algo. Siempre es para esa misma planta, siempre se puede decir que no (basta con no hacerlo) y nunca
+castigan. El encargo se toma al hablar con ellos; bajo el plano sale en qué consiste y cuántas salas
+llevas. Al cumplirlo, el premio aparece **allí donde estés**: nadie tiene que volver andando.
+
+- El premio de la primera vez es un objeto que hasta entonces no salía en ningún cofre ni tienda
+  (como los de los méritos); desde ese momento, sí. Los tres son buenos.
+- A quien ayudas se muda a la **Sala de Espera** del Mostrador y cuenta su historia.
+- Sale alguien nuevo en dos de cada cinco plantas; si ya están todos en el Mostrador, los que
+  vuelven salen en una de cada siete, y pagan con un ticket.
+- Nunca en el reto del día (es igual para todos) ni en las partidas del bot.
+
+| Visita | Plantas | Aparece | Pide | Premio |
+| --- | --- | --- | --- | --- |
+| **Buzón de Sugerencias**: de hierro, mostaza, con un papel de caramelo en la boca. Nadie lo ha abierto nunca. | 1 a 5 | Desde la tercera partida | Tres salas seguidas sin un rasguño (un golpe y vuelta a empezar), para poder escribir una opinión buena | Carta Certificada: atraviesa a un enemigo y llega más lejos, pero más despacio |
+| **Regalo sin Ticket**: regalado seis veces, sin abrir ninguna. Quiere devolverse a sí mismo. | 2 a 5 | Tras vencer a un jefe | Un ticket de compra (un cofre que no abrirás) | Lazo Reutilizado: un corazón más, y el parpadeo tras un golpe dura más |
+| **Reloj de Fichar**: un ojo enorme y una ficha por lengua. Treinta años contando minutos ajenos. | 2 a 5 | Tras ayudar al Buzón | Tres salas limpias en menos de 15 segundos cada una, seguidas o no | Horas Extra: más daño, cadencia y paso, por un corazón de máximo |
+
+El Regalo no vuelve a salir: ya está devuelto (es el primero de la cola, que no se mueve).
+
 ### El Mostrador de Devoluciones (el centro, hito M9)
 
 Donde empieza y acaba cada partida: el mostrador de Devoluciones del sótano del Megamarket,
-una sala pequeña (unas 18 × 12 casillas) que se recorre andando, sin enemigos ni balas. Al
+una sala de 18 × 19 casillas (el mostrador arriba; la Sala de Espera, abajo) que se recorre andando,
+sin enemigos ni balas. Al
 abrir el juego, «Partida nueva» lleva aquí; tras el parte de baja (o tras ganar la última
 planta) se vuelve aquí. El chiste de fondo: es el único sitio del edificio donde de verdad te
 atienden, y no sirve para nada.
@@ -1096,6 +1119,9 @@ no al acercarse (nota del humano del 2026-10-30).
   interno) deja ver adónde van las piezas: a los juguetes de la temporada siguiente. El de la
   secreta de las Oficinas (un acta del Comité de Dirección) cuenta que la empresa compra a peso lo
   que el Servicio Técnico «reacondiciona» y lo apunta como activo, a precio de nuevo.
+- **La Sala de Espera** (M14 (p2)): por el hueco de las estanterías, hacia abajo. Filas de asientos
+  vacíos y, pegadas a la pared, las visitas a las que has ayudado (ver «Las visitas»). La cámara se
+  queda arriba, con los carteles enteros, hasta que bajas.
 - **La cinta de entrada al almacén**: una cinta transportadora con cortinas de tiras de
   plástico en una pared, bajo el cartel «Mercancía devuelta». Pisarla empieza la partida en la
   planta 1 (como un producto más que vuelve al almacén).

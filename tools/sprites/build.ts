@@ -337,6 +337,8 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'visita-buzon': { canvas: strip(VS.makeBuzon()), frameW: VS.BUZON_W, frameH: VS.BUZON_H },
     'visita-regalo': { canvas: strip(VS.makeRegalo()), frameW: VS.REGALO_W, frameH: VS.REGALO_H },
     'visita-fichador': { canvas: strip(VS.makeFichador()), frameW: VS.FICHADOR_W, frameH: VS.FICHADOR_H },
+    // The seats of the waiting room (M14 (p2)): Atención al Cliente's, all three of them.
+    'banco-espera': { canvas: strip([0, 1, 2].map((v) => PN.makeChairs(v).outline())), frameW: PN.BOX_W, frameH: PN.BOX_H },
     tablon: one(H.makeBoardNuevo()),
     'fichas-tablon': { canvas: H.makeBoardFacesNuevo(), frameW: FACE_W, frameH: FACE_H },
     telefono: { canvas: H.makeWallPhoneNuevo(), frameW: H.WALLPHONE_W, frameH: H.WALLPHONE_H },
