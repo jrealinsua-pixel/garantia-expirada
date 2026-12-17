@@ -1792,6 +1792,11 @@
       "sesion": "2026-12-17 12:24 (hora peninsular)",
       "tarea": "M14 (v3): cinco armas más (de 20 a 25), dos como premio de un mérito. Toca src/data/weapons.ts, logros.ts, tools/sprites de armas, synth, y en src/sim lo que pidan",
       "desde": "2026-12-17T12:36:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 13:24 (hora peninsular)",
+      "tarea": "M14 (v6): los seis objetos que faltan hasta 80. Toca src/data/items.ts, tools/sprites/items.ts y en src/sim lo que pidan; nada de armas",
+      "desde": "2026-12-17T13:26:00+01:00"
     }
   ]
 }
