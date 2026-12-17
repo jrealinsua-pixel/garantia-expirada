@@ -490,7 +490,24 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   delante). Aire caliente con cola deshilachada, grapa al rojo, etiqueta que aletea, cubito de zumo que
   da vueltas, vapor y almidón hechos de círculos, gota de estaño, onda con su eco, globo con su
   punto rojo y pulso infrarrojo. El borde de las enemigas es granate o verde azulado, no tinta: con
-  tinta parecían más pequeñas de lo que son. Las demás balas de enemigos y jefes, en la (a10c).
+  tinta parecían más pequeñas de lo que son. Las demás balas de enemigos y jefes, aquí debajo.
+- **Las demás balas enemigas** (M14c (a10c), `tools/sprites/balas-enemigas-nuevo.ts`, 32 colores de bala
+  en total): la misma regla, sin excepción de tinta. El papel (facturas, folios, tarjetas, tiques,
+  archivos, diapositivas) es blanco con un canto grueso de color. Las cosas **giran de verdad**:
+  `spin()` da las cuatro caras de una tarjeta (frente, de lado, de canto, dorso) y `wholeTurn()` las ocho
+  de una vuelta entera a partir de dos dibujos (recto y a 45°). De canto nunca miden menos de 4 px: una
+  bala no puede convertirse en una raya. Las pegatinas del Muñeco, antes amarillas, son **rojas con el
+  «%» blanco** (el amarillo es tuyo); sus zapatos y bolsos siguen en `fucsia`, la única excepción.
+  El tamaño de cada fotograma no se toca sin medir: el juego escala las balas enemigas con él.
+  Velocidad y fotogramas de cada una, en `BULLET_ANIM` de `GameScene.ts`. Lo que se lanza en parábola
+  (productos caducados, carta de despido) sí lleva tinta: es una cosa, no una bala.
+- **Lo que queda en el suelo** (M14c (a10c)): la **escarcha** es hielo fino (se ve el suelo) con costra
+  blanca arriba y cian abajo, plumas de hielo, grietas con su filo de luz y cristales de pie; la **tinta de
+  DENEGADO** falla por zonas y su marco interior se abre a los lados de la palabra; el **estaño** es un
+  espejo con el borde naranja (es tuyo); la **plastilina**, un pegote ciruela con vetas. Los **charcos de
+  agua** se calculan píxel a píxel (`src/art/charco.ts`): lóbulos según el sitio, la orilla de arriba en
+  sombra, la de abajo con luz y el reflejo de la lámpara; nunca salen de la elipse que moja.
+  Para mirarlo todo junto: `node tools/ver-balas.ts salida.png [clave,clave…]`.
 
 ### La interfaz (M14c (a11), `src/render/ventana.ts` y `tools/sprites/interfaz-nuevo.ts`)
 
@@ -768,12 +785,12 @@ cuatro e igual de oscuro); paredes azul noche `#1b2531`.
   espaldas (la etiqueta «made in» asomando del cuello) y de frente con las manos abiertas.
 - **Caja rota** (56×64): vacía, sin ventana (trozos de plástico en el marco), el troquel con la
   silueta del muñeco enseñando el cartón marrón, los alambres cortados colgando y el −70 % puesto.
-- **Pegatinas de oferta** (`bala-pegatina`, en `tools/sprites/props.ts`, 9×9, 4 fotogramas): las
+- **Pegatinas de oferta** (`bala-pegatina`; desde M14c (a10c) son rojas, ver «Las demás balas enemigas»; antes, 9×9, 4 fotogramas): las
   balas de la fase 3. Pegatina redonda amarilla con un «%» rojo y el borde granate (no marrón:
   es una bala y no puede confundirse con un cupón), con brillo arriba a la izquierda; cuatro
   cuartos de vuelta para que giren al volar. Al girar, el Muñeco enseña de frente (15), de lado
   (7), de espaldas (14) y del otro lado (7 en espejo).
-- **Accesorios** (`bala-accesorio`, 8 fotogramas de 9×9 en `tools/sprites/props.ts`): sus balas.
+- **Accesorios** (`bala-accesorio`, 16 fotogramas de 9×9 desde M14c (a10c)): sus balas.
   Un zapato de salón de plástico rosa (puntera, hueco oscuro, talón y tacón de aguja) y un bolsito
   con asa y cierre blanco, cada uno en sus cuatro giros de un cuarto de vuelta: en vuelo, la mitad
   son zapatos y la mitad bolsos, y van girando. Contorno ciruela oscuro, como el muñeco.

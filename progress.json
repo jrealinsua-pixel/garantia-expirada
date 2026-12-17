@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T01:40:00+01:00",
+  "actualizado": "2026-12-17T02:10:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -126,7 +126,7 @@
       "id": "M14c",
       "nombre": "Arte nuevo (nota del humano del 13 de noviembre)",
       "estado": "pendiente",
-      "hechas": 9,
+      "hechas": 10,
       "total": 13
     },
     {
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1259,
-    "tests_ok": 1259,
+    "tests": 1263,
+    "tests_ok": 1263,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 42065
+    "lineas_codigo": 42086
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T02:10:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a10c): el resto de las balas enemigas con el estilo nuevo (tarjetas, facturas, tornillos, calcetines, cartuchos…), que ahora giran de verdad; lo que se lanza en parábola; y lo que queda en el suelo: escarcha, tinta, estaño, plastilina y charcos de agua. Las pegatinas del Muñeco pasan a rojas para no confundirse con tus balas. Con esto, los efectos (a10) quedan terminados. Simulación sin cambios; 1263 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T01:40:00+01:00",
       "hito": "M14c",
@@ -1640,6 +1645,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/balas-enemigas.png",
+      "pie": "M14c (a10c): todas las balas y lo que queda en el suelo, antes (arriba) y ahora (abajo)"
+    },
+    {
+      "archivo": "capturas/balas-en-juego.png",
+      "pie": "M14c (a10c): los cables y las clavijas de la Centralita, en partida"
+    },
+    {
       "archivo": "capturas/atencion-sala.png",
       "pie": "M14c (a8f): Atención al Cliente antes (arriba) y ahora (abajo)"
     },
@@ -1654,17 +1667,9 @@
     {
       "archivo": "capturas/oficinas-en-juego.png",
       "pie": "M14c (a8e): el Espacio Diáfano en partida, con los armarios de cubículo"
-    },
-    {
-      "archivo": "capturas/portada-nueva.png",
-      "pie": "M14c (a11c): la portada, antes (arriba) y ahora (abajo)"
-    },
-    {
-      "archivo": "capturas/interfaz-marcador.png",
-      "pie": "M14c (a11a): el marcador y la barra del jefe, antes (arriba) y ahora (abajo)"
     }
   ],
-  "proximo": "M14c (a8g), el Taller de Reacondicionado, y (a8h), las puertas; (a10c) la está haciendo otra sesión; luego (a9), los trastos, y (a12), luz y ambiente.",
+  "proximo": "M14c (a8g), el Taller de Reacondicionado, y (a8h), las puertas; luego (a9), los trastos, y (a12), luz y ambiente.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1692,11 +1697,5 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": [
-    {
-      "sesion": "2026-12-17 01:24 (hora peninsular)",
-      "tarea": "M14c (a10c): las demás balas de enemigos y jefes, los charcos y la escarcha (tools/sprites/balas-nuevo.ts, charcos)",
-      "desde": "2026-12-17T01:30:00+01:00"
-    }
-  ]
+  "en_curso": []
 }

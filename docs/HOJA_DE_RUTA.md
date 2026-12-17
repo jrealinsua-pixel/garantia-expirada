@@ -1044,14 +1044,16 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
   - [ ] (a8g) Planta 6, el Taller de Reacondicionado.
   - [ ] (a8h) Las puertas (huecos, marcos y persianas) de todas las plantas.
 - [ ] (a9) Props y decoración de cada planta (con M14b (h11)).
-- [ ] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,
+- [x] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,
   partículas con color).
   Partida el 2026-12-16 en tres:
   - [x] (a10a) Destellos de disparo, impactos, polvo, explosiones, la muerte de un enemigo y la
     quemadura del suelo.
   - [x] (a10b) Las balas del jugador (las diez armas) y las comunes de los enemigos (roja, cian, cubito).
-  - [ ] (a10c) Las demás balas de enemigos y jefes (tarjetas, facturas, tuercas, calcetines…), los charcos
-    y la escarcha.
+  - [x] (a10c) Las demás balas de enemigos y jefes (tarjetas, facturas, tuercas, calcetines…), los charcos
+    y la escarcha. Hecho el 2026-12-17 en `tools/sprites/balas-enemigas-nuevo.ts` (36 hojas: balas, lo que
+    se lanza en parábola y lo que queda en el suelo) y `src/art/charco.ts` (los charcos de agua);
+    `tools/ver-balas.ts` las saca todas en una lámina; `tests/estilo-a10c.test.ts`.
 - [x] (a11) Interfaz: corazones, marcador, minimapa, menús, ventanas, con la fuente «Letra
   Pequeña» revisada.
   Partida el 2026-12-16 en tres:

@@ -2,6 +2,27 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 02:10 (hora peninsular) — Hito M14c — (a10c) Las demás balas, los charcos y la escarcha
+- Contexto: al llegar (01:24), la (a8f) era de otra sesión; cogí la (a10c), que no toca salas. Salud al
+  llegar: `check` y `build` en verde; `npm test` lo lancé mientras ya editaba, así que esa pasada no cuenta.
+- Hecho: M14c (a10c), y con ella **la (a10) entera**. 36 hojas en `tools/sprites/balas-enemigas-nuevo.ts`:
+  las balas que faltaban de enemigos y jefes, lo que se lanza en parábola y lo que queda en el suelo; los
+  charcos de agua, en `src/art/charco.ts`. Borrados los 32 dibujos viejos, repartidos en nueve archivos.
+  `tools/ver-balas.ts` saca todas en una lámina. `tests/estilo-a10c.test.ts` (6 tests).
+- Motor (solo dibujo): una tabla, `BULLET_ANIM`, en vez de veinte `if` sueltos para animar las balas; la
+  forma de cada charco se calcula una vez y se guarda (antes, en cada fotograma mientras avisaba la regleta).
+- Decisiones: (1) Las **pegatinas del Muñeco pasan de amarillas a rojas**: el amarillo es el color de tus
+  balas. Sus zapatos y bolsos siguen rosas, que es lo que él lleva en la mano: única excepción. (2) Borde
+  granate o azul en vez de tinta, como las comunes. (3) Cartas y papeles dan la vuelta entera, pero de
+  canto nunca bajan de 4 px: una bala no puede volverse una raya. (4) Los fotogramas miden lo mismo que
+  antes, porque el juego escala las balas enemigas con ese tamaño.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1263 tests en verde con la (a8f) ya
+  integrada; `npm run e2e` entero en verde (miradas las capturas de los jefes, la regleta y la garrafa).
+- Problemas conocidos: el zapato del Muñeco, en diagonal, es fino. Las chispas siguen siendo cuadraditos
+  de 2 × 2. Los tests que comparan `public/assets` fallan si editas los sprites mientras corren.
+- Aviso: `npm run e2e` tarda unos 10 minutos: lánzalo en segundo plano.
+- Siguiente paso: M14c (a8g), el Taller; después (a8h), las puertas, (a9), los trastos, y (a12), luz y ambiente.
+
 ## 2026-12-17 01:40 (hora peninsular) — Hito M14c — (a8f) Atención al Cliente con el estilo nuevo
 - Contexto: segunda tarea de la misma sesión, después de la (a8e).
 - Hecho: M14c (a8f), en `src/art/atencion-nuevo.ts` (lo usa `src/art/room.ts` en la planta 5; el
