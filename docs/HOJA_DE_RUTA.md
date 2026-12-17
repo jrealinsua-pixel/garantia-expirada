@@ -1190,6 +1190,20 @@ pasar a la versión de escritorio. La partida dura ya cinco plantas, y hasta aho
 **Criterios de aceptación:** se puede dejar una partida a medias y seguirla otro día; se puede jugar entera con un mando,
 del menú al parte, sin que nada nombre una tecla; y ninguna arma ni objeto gana o pierde partidas por sí solo.
 
+## M14e · La banda sonora
+
+Hito nuevo (2026-12-17). El juego tiene cinco plantas, un piso secreto y once jefes, y solo dos canciones: la del
+almacén suena igual en la Juguetería que en Atención al Cliente, en el Mostrador y en el final.
+
+- [ ] (m1) El motor: compases de tres o cuatro, más voces (caja de música, órgano), eco, notas desafinadas, más
+  percusión y dos capas por canción (en calma y en pelea) que suenan a la vez y se mezclan según lo que pase en la sala.
+- [ ] (m2) Una canción por planta, todas con la misma sintonía de la empresa escondida dentro.
+- [ ] (m3) Una canción de jefe por planta, con una segunda capa que entra cuando el jefe se enfada.
+- [ ] (m4) El Mostrador, la tienda, el piso secreto y el final, y dos sintonías cortas: planta superada y parte de baja.
+
+**Criterios de aceptación:** ninguna planta suena como otra; al entrar en pelea la música lo nota y al limpiar la sala
+se calma, sin cortes ni tirones; y preparar las canciones no frena el juego.
+
 ## M15 · Versión de escritorio (lo último)
 
 - [ ] Empaquetado con Tauri (o Electron) para Windows, macOS y Linux.
