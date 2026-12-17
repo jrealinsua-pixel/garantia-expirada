@@ -261,6 +261,13 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   falta; la nueva es `turquesa` y lleva un clip hundido. La garrafa vacía (40 × 30) rueda con la etiqueta
   dando la vuelta. Sus balas: el trago (cian, gordo, con aire dentro) y el vaso de cono, rojo y blanco.
   Para mirar cualquier hoja fotograma a fotograma: `node tools/ver-hoja.ts clave[,clave…] [salida.png]`.
+- **La Política de Devoluciones** (M14 (j6), `tools/sprites/politica.ts`), 84 × 92, ancla (42, 90): una hoja de
+  `crema` con una ondulación lenta (`heightShade`) entre dos rollos (`cylinderH` con su espiral en el canto).
+  La cara sale del documento: el título de frente, la firma de boca, las gafas de `laton` por debajo de los
+  ojos para que mire por encima. La letra pequeña son filas de palabras de 1 px, nunca una mancha. Enmendada:
+  notas `amarillo`, el título en `granate`, el lacre partido y los iris rojos. Enrollada, un tubo de 52 × 23 con
+  la cinta roja dando la vuelta. **Lo que lleva letras no se espeja**: el título y el «NO» de la Fuente van en
+  su hoja (`EnemyAnim.badge`), como la etiqueta del Muñeco.
 - **El Director de Recursos Inhumanos** (M14c (a7g), `tools/sprites/director-nuevo.ts`; el viejo
   se queda en `director.ts`, que sigue dibujando sus balas, las mamparas y la mesa larga hasta la
   (a9) y la (a10)), 84 × 88, ancla (40, 86). Tres materiales nuevos: **`bronceado`** (su moreno de

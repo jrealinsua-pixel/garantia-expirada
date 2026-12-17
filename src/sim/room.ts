@@ -226,6 +226,8 @@ const ENEMY_CHARS: Record<string, string> = {
   À: 'lavadora-eco',
   // Ò: La Fuente de Agua de Oficina, floor 4's second boss (M14 (j5)), in the Director's room.
   Ò: 'fuente-agua',
+  // Ù: La Política de Devoluciones, floor 5's second boss (M14 (j6)), in the Centralita's room.
+  Ù: 'politica-devoluciones',
   // Ú: La Centralita, floor 5's boss (M11 (5b)).
   Ú: 'centralita',
   // Ü: La Trituradora, the final boss (M12 (4a)), in the Servicio Técnico's workshop.

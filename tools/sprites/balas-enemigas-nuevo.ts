@@ -451,6 +451,33 @@ export function makeCup(): Canvas {
   return sheet(wholeTurn(down, slant), RED);
 }
 
+/** The Política's small print: white letters on red type. 6 × (7 × 7). */
+export function makeLetter(): Canvas {
+  const font: Rows[] = [
+    ['.4.', '4.4', '444', '4.4'], ['444', '44.', '4..', '444'], ['4.4', '444', '444', '4.4'],
+    ['.44', '4..', '..4', '44.'], ['444', '.4.', '.4.', '.4.'], ['44.', '4.4', '44.', '4.4'],
+  ];
+  return sheet(font.map((g) => ['.00000.', '0233320', ...g.map((r) => `02${r.replaceAll('.', '2')}20`), '.00000.']), RED);
+}
+
+/** Its asterisk: six fat arms, turning a sixth of a turn. 4 × (13 × 13). */
+export function makeAsterisk(): Canvas {
+  const S = 13;
+  const frames = [0, 1, 2, 3].map((f) =>
+    Array.from({ length: S }, (_, y) =>
+      Array.from({ length: S }, (_, x) => {
+        const dx = x - 6;
+        const dy = y - 6;
+        const r = Math.hypot(dx, dy);
+        const a = Math.atan2(dy, dx) - (f * Math.PI) / 12;
+        const off = Math.abs(a - Math.round(a / (Math.PI / 3)) * (Math.PI / 3)) * r;
+        if (r > 6.3 || (off > 1.6 && r > 2)) return '.';
+        if (r > 5.5 || off > 1.15) return r > 2 ? '0' : '2';
+        return off < 0.55 && r < 4.2 ? '4' : dy < 0 ? '3' : '2';
+      }).join('')));
+  return sheet(frames, RED);
+}
+
 /** A splash it throws, in the air: a ragged gob of water. 1 × (14 × 12). */
 export const makeSplash = (): Canvas =>
   sheet([
@@ -588,6 +615,8 @@ export const ENEMY_SHOT_SHEETS: Readonly<Record<string, readonly [() => Canvas, 
   'bala-cupon-falso': [makeFakeCoupon, 12, 12],
   'bala-burbuja': [makeGlug, 12, 12],
   'bala-vaso': [makeCup, 11, 11],
+  'bala-letra': [makeLetter, 7, 7],
+  'bala-asterisco': [makeAsterisk, 13, 13],
   salpicon: [makeSplash, 14, 12],
   escarcha: [makeFrostPatch, FROST_W, FROST_H],
   'charco-estano': [makeTinPuddle, 12, 10],

@@ -1598,7 +1598,13 @@ export const ENEMIES: Record<string, EnemyDef> = {
     // tools/sprites/fuente.ts FUENTE_FRAMES, ten per phase: 0-1 standing (a bubble goes up), 2-5
     // shuffling along, the water swinging, 6 the gulp (its attack), 7 the cups, 8 its taps and the
     // splash, 9 cleaning its filter. Ten on, without its bottle; twenty on, with the new one (greener).
-    anim: { idle: [0, 1], idleMs: 480, walk: [2, 3, 4, 5], stepPx: 8, stun: 9 },
+    anim: {
+      idle: [0, 1], idleMs: 480, walk: [2, 3, 4, 5], stepPx: 8, stun: 9,
+      badge: {
+        sprite: 'nota-fuente', x: 30, y: 79, w: 8, upTo: 30,
+        frameDy: { 1: 1, 3: -1, 4: 1, 5: -1, 6: 1, 9: 1, 11: 1, 13: -1, 14: 1, 15: -1, 16: 1, 19: 1, 21: 1, 23: -1, 24: 1, 25: -1, 26: 1, 29: 1 },
+      },
+    },
     brain: {
       kind: 'boss',
       roam: { leg: [0.8, 1.6], burst: [0.7, 1.4], spread: 45 },
@@ -1693,6 +1699,75 @@ export const ENEMIES: Record<string, EnemyDef> = {
       kind: 'windup', speed: 118, run: [4.5, 6.5], rundown: 1.5, windup: 0.8, exposed: 1.5,
       pattern: 'garrafa-gotas', bounceGap: 0.5, minSlant: 0.35, aimJitterDeg: 14, muzzleY: 10,
     },
+  },
+  // M14 (j6): floor 5's second boss, drawn instead of the Centralita by some seeds (FLOOR_BOSS_POOLS).
+  'politica-devoluciones': {
+    id: 'politica-devoluciones',
+    name: 'La Política de Devoluciones',
+    description:
+      'Cuarenta y ocho páginas a cuerpo seis. La leyó entera una persona, en 1998, y todavía está ' +
+      'esperando que le contesten.',
+    // Measured with the bot against the Centralita (148): see the log of j6.
+    hp: 144,
+    sprite: 'politica-devoluciones',
+    anchor: { x: 42, y: 90 },
+    hurt: { x: -22, y: -74, w: 44, h: 68 },
+    footRadius: 16,
+    contactPush: 260,
+    contactDamage: 1,
+    knockbackScale: 0,
+    loot: { coupons: [4, 6], hearts: 1 },
+    // tools/sprites/politica.ts POLITICA_FRAMES, ten per phase: 0-1 standing (the paper stirs), 2-5
+    // little steps, 6 reading its small print out, 7 striking a clause with the pen, 8 its asterisk up,
+    // 9 having itself read; 20 half rolled up, 21-24 rolling.
+    anim: {
+      idle: [0, 1], idleMs: 520, walk: [2, 3, 4, 5], stepPx: 5, stun: 9, scroll: { half: 20, roll: [21, 22, 23, 24] },
+      badge: { sprite: 'titulo-politica', x: 28, y: 19, w: 29, upTo: 21, frameDy: { 1: 1, 3: -1, 5: -1, 7: 1, 8: -1, 9: 1, 11: 1, 13: -1, 15: -1, 17: 1, 18: -1, 19: 1, 20: 24 } },
+    },
+    brain: {
+      kind: 'boss',
+      roam: { leg: [0.8, 1.6], burst: [0.7, 1.4], spread: 40 },
+      drift: 0.35,
+      rage: 0.5,
+      // «Se enrolla»: between one attack and the next it rolls itself up, rolls off and opens out elsewhere.
+      scroll: { open: 0.3, drift: 0.7, furl: 0.34, push: 4.6, arc: [55, 120] },
+      // Its mouth, in the middle of the small print.
+      muzzle: { x: 3, y: 36 },
+      phases: [
+        {
+          name: 'Condiciones generales',
+          from: 1,
+          walkSpeed: 44,
+          keep: 125,
+          rest: [0.4, 0.7],
+          attacks: [
+            { kind: 'pattern', pattern: 'politica-letra', telegraph: 0.7, weight: 3, pose: 6 },
+            { kind: 'pattern', pattern: 'politica-asteriscos', telegraph: 0.55, weight: 3, pose: 8 },
+            { kind: 'clauses', count: 3, size: 46, gap: 62, life: 2.6, telegraph: 1, weight: 2.5, pose: 7 },
+          ],
+          // Somebody is reading it: it stands still, flattered, and takes more meanwhile.
+          mute: { every: [10, 13], time: 2, taken: 1.5, line: 'Leyendo las condiciones... 1 %' },
+        },
+        {
+          name: 'Condiciones particulares',
+          badge: 1,
+          from: 0.5,
+          walkSpeed: 50,
+          keep: 120,
+          rest: [0.4, 0.7],
+          line: 'Hemos cambiado las condiciones. Si sigue vivo, las acepta.',
+          frameShift: 10,
+          attacks: [
+            { kind: 'pattern', pattern: 'politica-renglones', telegraph: 0.6, weight: 2.5, pose: 16 },
+            { kind: 'pattern', pattern: 'politica-letra-2', telegraph: 0.7, weight: 2, pose: 16 },
+            { kind: 'pattern', pattern: 'politica-asteriscos-2', telegraph: 0.5, weight: 3, pose: 18 },
+            { kind: 'clauses', count: 4, size: 46, gap: 60, life: 3, telegraph: 0.95, weight: 2.5, pose: 17 },
+          ],
+          mute: { every: [10, 13], time: 1.8, taken: 1.5, line: 'Leyendo las condiciones... 2 %' },
+        },
+      ],
+    },
+    boss: { title: 'La Política de Devoluciones', motto: 'Devolución en 14 días. Hábiles. Del año que viene.', subtitle: 'Jefa de planta · Atención al Cliente' },
   },
   // The Consola's loot boxes (M14 (j4)): shoot them open for a chance at something; left alone, they
   // open by themselves, and what comes out then is never good.

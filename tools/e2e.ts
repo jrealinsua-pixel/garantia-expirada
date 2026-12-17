@@ -1738,6 +1738,41 @@ try {
   await fuenteBullets('glug', 14, 0.4, '66h-fuente-garrafa-nueva.png');
   console.log('Fuente de Agua de Oficina: cartel, borbotones, vasos de cono, charcos, el filtro, la garrafa rodando, los dos grifos y la garrafa nueva.');
 
+  // M14 (j6): la Política de Devoluciones, floor 5's second boss: its card, the small print, the
+  // asterisks and their note, the clauses (marked, then in force), rolling, and the amended conditions.
+  await page.goto(`${url}?semilla=e2e-politica&sala=jefe-atencion&planta=5&jefe=Ù`);
+  await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+  await page.evaluate('window.__GE__.scene.world.noDamage = true');
+  const politicaJs = "window.__GE__.scene.world.enemies.find((e) => e.def.id === 'politica-devoluciones')";
+  if (!(await page.evaluate<boolean>(`!!${politicaJs} && !!window.__GE__.scene.world.intro`))) throw new Error('La Política no está en la sala del jefe o no se presenta');
+  await page.waitForTimeout(2000);
+  await shot('67a-politica-cartel.png');
+  await page.mouse.move(240, 120);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForFunction('!window.__GE__.scene.world.intro', undefined, { timeout: 1500 });
+  const politicaOnly = (pick: string): Promise<unknown> =>
+    page.evaluate(`(() => { const b = ${politicaJs}; b.muteIn = 99;
+      b.def.brain.phases[b.bossPhase ?? 0].attacks.forEach((a) => { a.weight = (a.pattern ?? a.kind) === '${pick}' ? 1 : 0; }); })()`);
+  const politicaWait = async (cond: string, name: string, what: string): Promise<void> => {
+    await page.waitForFunction(`(() => { const w = window.__GE__.scene.world; const b = ${politicaJs}; return ${cond}; })()`, undefined, { timeout: 25000 })
+      .catch(() => { throw new Error(`La Política: ${what}`); });
+    await shot(name);
+  };
+  await politicaOnly('politica-letra');
+  await politicaWait("w.bullets.filter((k) => k.color === 'letter').length >= 70", '67b-politica-letra.png', 'no suelta la letra pequeña');
+  await politicaOnly('politica-asteriscos');
+  await politicaWait("w.bullets.filter((k) => k.note && !k.resumed && k.age > 0.7).length >= 5", '67c-politica-asteriscos.png', 'no lanza asteriscos');
+  await politicaOnly('clauses');
+  await politicaWait('w.clauses.some((c) => c.t > c.warn * 0.6 && c.t < c.warn)', '67d-politica-clausulas-aviso.png', 'no marca cláusulas');
+  await politicaWait('w.clauses.some((c) => c.t > c.warn + 0.2)', '67e-politica-clausulas.png', 'las cláusulas no entran en vigor');
+  await politicaWait("b.scroll && b.scroll.mode === 'roll' && b.scroll.t > 0.2", '67f-politica-rodando.png', 'no se enrolla');
+  await page.evaluate(`(() => { const b = ${politicaJs}; b.damageTaken = Math.ceil(b.def.hp * 0.55); })()`);
+  await page.waitForFunction(`${politicaJs}.bossPhase === 1`, undefined, { timeout: 8000 });
+  await politicaOnly('politica-renglones');
+  await politicaWait("w.bullets.filter((k) => k.color === 'letter').length >= 24", '67g-politica-particulares.png', 'no lee los renglones');
+  console.log('Política de Devoluciones: cartel, letra pequeña, asteriscos, cláusulas marcadas y en vigor, enrollada y las condiciones particulares.');
+
   // M11 (5b, 2c2): La Centralita, floor 5's boss, in her room of four departments and low counters:
   // her card, the voice menu (the zones lit, then the wrong ones red and the rain), her plugs and
   // hold music; and «Le paso con el departamento» (the circle on the toaster, put through to another

@@ -389,6 +389,30 @@
     "frameH": 12,
     "frames": 6
   },
+  "nota-fuente": {
+    "file": "nota-fuente.png",
+    "frameW": 8,
+    "frameH": 4,
+    "frames": 1
+  },
+  "titulo-politica": {
+    "file": "titulo-politica.png",
+    "frameW": 29,
+    "frameH": 5,
+    "frames": 2
+  },
+  "politica-devoluciones": {
+    "file": "politica-devoluciones.png",
+    "frameW": 84,
+    "frameH": 92,
+    "frames": 25
+  },
+  "despiece-politica-devoluciones": {
+    "file": "despiece-politica-devoluciones.png",
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 6
+  },
   "centralita": {
     "file": "centralita.png",
     "frameW": 84,
@@ -994,6 +1018,18 @@
     "frameW": 11,
     "frameH": 11,
     "frames": 8
+  },
+  "bala-letra": {
+    "file": "bala-letra.png",
+    "frameW": 7,
+    "frameH": 7,
+    "frames": 6
+  },
+  "bala-asterisco": {
+    "file": "bala-asterisco.png",
+    "frameW": 13,
+    "frameH": 13,
+    "frames": 4
   },
   "salpicon": {
     "file": "salpicon.png",

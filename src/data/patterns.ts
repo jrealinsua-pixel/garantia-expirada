@@ -578,6 +578,36 @@ export const PATTERNS: Record<string, PatternDef> = {
   'fuente-salpicadura': { kind: 'ring', count: 5, speed: 56, life: 1.1, color: 'drop' },
   // What was left in the empty bottle, at each knock.
   'garrafa-gotas': { kind: 'fan', count: 3, spreadDeg: 44, speed: 88, color: 'glug' },
+  // La Política de Devoluciones (M14 (j6)). «Letra pequeña»: three rings of tiny slow letters with gaps
+  // between their words, each ring turned so its words cover the gaps of the last.
+  'politica-letra': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'ring', count: 45, speed: 56, radius: 2.4, life: 8, color: 'letter', gaps: { widthDeg: 26, atDeg: [0, 72, 144, 216, 288] } } },
+      { at: 0.7, pattern: { kind: 'ring', count: 45, speed: 56, radius: 2.4, life: 8, color: 'letter', gaps: { widthDeg: 26, atDeg: [30, 102, 174, 246, 318] } } },
+      { at: 1.4, pattern: { kind: 'ring', count: 45, speed: 56, radius: 2.4, life: 8, color: 'letter', gaps: { widthDeg: 26, atDeg: [0, 72, 144, 216, 288] } } },
+    ],
+  },
+  // «Asteriscos»: they fan out wide, stop, and go where their note is: where you were.
+  'politica-asteriscos': { kind: 'fan', count: 8, spreadDeg: 210, speed: 136, pause: { at: 0.6, wait: 0.45, lead: 0, note: true }, color: 'asterisk' },
+  'politica-asteriscos-2': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'fan', count: 8, spreadDeg: 220, speed: 142, pause: { at: 0.6, wait: 0.4, lead: 0, note: true }, color: 'asterisk' } },
+      { at: 0.55, pattern: { kind: 'fan', count: 6, spreadDeg: 160, speed: 142, pause: { at: 0.6, wait: 0.4, lead: 0, note: true }, color: 'asterisk' } },
+    ],
+  },
+  // «Renglones»: lines of small print read at you, one under the other, each starting further to a side: between the second and the third.
+  'politica-renglones': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'ring', count: 60, speed: 88, radius: 2.4, aimed: true, color: 'letter', gaps: { widthDeg: 284, atDeg: [180] } }, turnDeg: 0 },
+      { at: 0.32, pattern: { kind: 'ring', count: 60, speed: 88, radius: 2.4, aimed: true, color: 'letter', gaps: { widthDeg: 284, atDeg: [180] } }, turnDeg: 34 },
+      { at: 0.64, pattern: { kind: 'ring', count: 60, speed: 88, radius: 2.4, aimed: true, color: 'letter', gaps: { widthDeg: 284, atDeg: [180] } }, turnDeg: -34 },
+    ],
+  },
+  // «Condiciones particulares»: the small print again, in a spiral nobody has read to the end.
+  'politica-letra-2': { kind: 'spiral', arms: 7, steps: 22, stepDeg: 7, interval: 0.14, speed: 64, radius: 2.4, life: 8, color: 'letter' },
   // A frost ball shatters where it lands: a few slow splinters.
   'escarcha-esquirlas': { kind: 'ring', count: 6, speed: 52, offsetDeg: 30, color: 'ice' },
   // Generic aimed fan, for the weaker enemies.
