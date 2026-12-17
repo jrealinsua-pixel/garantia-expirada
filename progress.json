@@ -1747,5 +1747,16 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": []
+  "en_curso": [
+    {
+      "sesion": "2026-12-17T07:24",
+      "tarea": "M14 PNJs en las plantas (p1…): diseño, primer PNJ en una sala rara con encargo y su sitio en el Mostrador",
+      "desde": "2026-12-17T07:36:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T06:24",
+      "tarea": "M14 (j6): la Política de Devoluciones, segundo jefe de la planta 5 (datos, sprites, tests, bot, e2e)",
+      "desde": "2026-12-17T07:33:15+01:00"
+    }
+  ]
 }
