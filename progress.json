@@ -1812,6 +1812,11 @@
       "sesion": "2026-12-17 14:24 (hora peninsular)",
       "tarea": "M14 (p5): el Cajero Automático y su Hucha de Cerdito. Toca src/data/visitors.ts, src/sim/visitors.ts, src/data/weapons.ts",
       "desde": "2026-12-17T15:35:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 15:34 (hora peninsular)",
+      "tarea": "M14 (v7b): el Altavoz Inteligente, enemigo 30. Toca src/data/enemies.ts, IA de enemigos, sprites de enemigos, glosario",
+      "desde": "2026-12-17T15:34:00+01:00"
     }
   ]
 }
