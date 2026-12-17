@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROOMS } from '../src/data/rooms.ts';
 import { buildRoom, doorCells, type Room } from '../src/sim/room.ts';
-import { paintRoom } from '../src/art/room.ts';
-import { hx } from '../src/art/canvas.ts';
+import { paintRoom, type RoomArt } from '../src/art/room.ts';
+import { passage } from '../src/art/puertas.ts';
+import { Canvas, hx } from '../src/art/canvas.ts';
 
 // The painter gets the doorways as wall, like the renderer does (src/render/GameScene.ts).
 function paint(room: Room, seed: string) {
@@ -50,16 +51,24 @@ test('arte de sala: el suelo tiene variaciones (grietas, desgaste, parches)', ()
   }
 });
 
+/** Every doorway shows its passage (src/art/puertas.ts) and nothing else: no decoration in the way out. */
+function onlyPassages(art: RoomArt, level: number, id: string): void {
+  for (const d of art.doors) {
+    const clean = new Canvas(art.canvas.w, art.canvas.h);
+    passage(clean, d.dir === 'N' ? { ...d, h: 34 } : d, level);
+    for (let y = d.y; y < d.y + d.h; y++) {
+      // The north lintel's shadow line is the frame's.
+      if (d.dir === 'N' && y === d.y) continue;
+      for (let x = d.x; x < d.x + d.w; x++) assert.equal(art.canvas.get(x, y).join(), clean.get(x, y).join(), `${id}: puerta ${d.dir} tapada en (${x}, ${y})`);
+    }
+  }
+}
+
 test('arte de sala: la decoración no tapa los huecos de las puertas', () => {
-  const hole = hx('#0b0a12').join();
   for (const t of floorTemplates) {
     const room = buildRoom(t);
     const art = paint(room, 'puertas');
-    for (const d of art.doors) {
-      for (let y = d.y; y < d.y + d.h; y++) {
-        for (let x = d.x; x < d.x + d.w; x++) assert.equal(art.canvas.get(x, y).join(), hole, `${t.id}: puerta ${d.dir} pintada en (${x}, ${y})`);
-      }
-    }
+    onlyPassages(art, 1, t.id);
   }
 });
 
@@ -135,14 +144,9 @@ test('arte de sala, planta 2: cada tipo de sala tiene su cartel, su decoración 
 });
 
 test('arte de sala, planta 2: la decoración no tapa los huecos de las puertas', () => {
-  const hole = hx('#0b0a12').join();
   for (const t of floorTemplates) {
     const art = paint2(buildRoom(t), 'puertas');
-    for (const d of art.doors) {
-      for (let y = d.y; y < d.y + d.h; y++) {
-        for (let x = d.x; x < d.x + d.w; x++) assert.equal(art.canvas.get(x, y).join(), hole, `${t.id}: puerta ${d.dir} pintada en (${x}, ${y})`);
-      }
-    }
+    onlyPassages(art, 2, t.id);
   }
 });
 
@@ -229,14 +233,9 @@ test('arte de sala, planta 3: cada tipo de sala tiene su cartel, su decoración 
 });
 
 test('arte de sala, planta 3: la decoración no tapa los huecos de las puertas y las plantas 1 y 2 no cambian', () => {
-  const hole = hx('#0b0a12').join();
   for (const t of floorTemplates) {
     const art = paint3(buildRoom(t), 'puertas');
-    for (const d of art.doors) {
-      for (let y = d.y; y < d.y + d.h; y++) {
-        for (let x = d.x; x < d.x + d.w; x++) assert.equal(art.canvas.get(x, y).join(), hole, `${t.id}: puerta ${d.dir} pintada en (${x}, ${y})`);
-      }
-    }
+    onlyPassages(art, 3, t.id);
   }
   const room = buildRoom(ROOMS['carga-descarga']!);
   assert.notDeepEqual(paint3(room, 'x').canvas.p, paint2(room, 'x').canvas.p);
@@ -299,14 +298,9 @@ test('arte de sala, planta 4: cada tipo de sala tiene su cartel, su decoración 
 });
 
 test('arte de sala, planta 4: la decoración no tapa los huecos de las puertas y no es la Juguetería', () => {
-  const hole = hx('#0b0a12').join();
   for (const t of floorTemplates) {
     const art = paint4(buildRoom(t), 'puertas');
-    for (const d of art.doors) {
-      for (let y = d.y; y < d.y + d.h; y++) {
-        for (let x = d.x; x < d.x + d.w; x++) assert.equal(art.canvas.get(x, y).join(), hole, `${t.id}: puerta ${d.dir} pintada en (${x}, ${y})`);
-      }
-    }
+    onlyPassages(art, 4, t.id);
   }
   const room = buildRoom(ROOMS['carga-descarga']!);
   assert.notDeepEqual(paint4(room, 'x').canvas.p, paint3(room, 'x').canvas.p);
@@ -390,14 +384,9 @@ test('arte de sala, planta 5: lo de la pared del fondo no se pisa ni tapa la pue
 });
 
 test('arte de sala, planta 5: la decoración no tapa los huecos de las puertas y no son las Oficinas', () => {
-  const hole = hx('#0b0a12').join();
   for (const t of floorTemplates) {
     const art = paint5(buildRoom(t), 'puertas');
-    for (const d of art.doors) {
-      for (let y = d.y; y < d.y + d.h; y++) {
-        for (let x = d.x; x < d.x + d.w; x++) assert.equal(art.canvas.get(x, y).join(), hole, `${t.id}: puerta ${d.dir} pintada en (${x}, ${y})`);
-      }
-    }
+    onlyPassages(art, 5, t.id);
   }
   const room = buildRoom(ROOMS['carga-descarga']!);
   assert.notDeepEqual(paint5(room, 'x').canvas.p, paint4(room, 'x').canvas.p);
@@ -481,14 +470,9 @@ test('arte de sala, planta 6: el rótulo de la entrada cabe en la pared sin tapa
 });
 
 test('arte de sala, planta 6: la decoración no tapa los huecos de las puertas, no es la planta 5 y los desagües no se juntan', () => {
-  const hole = hx('#0b0a12').join();
   for (const t of floorTemplates) {
     const art = paint6(buildRoom(t), 'puertas');
-    for (const d of art.doors) {
-      for (let y = d.y; y < d.y + d.h; y++) {
-        for (let x = d.x; x < d.x + d.w; x++) assert.equal(art.canvas.get(x, y).join(), hole, `${t.id}: puerta ${d.dir} pintada en (${x}, ${y})`);
-      }
-    }
+    onlyPassages(art, 6, t.id);
   }
   const room = buildRoom(ROOMS['carga-descarga']!);
   assert.notDeepEqual(paint6(room, 'x').canvas.p, paint5(room, 'x').canvas.p);

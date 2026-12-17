@@ -12,6 +12,7 @@ import * as BE from './balas-enemigas-nuevo.ts';
 import * as FX from './efectos-nuevo.ts';
 import { ITEM_GRIDS, makeItem } from './items.ts';
 import * as UI from './interfaz-nuevo.ts';
+import * as SH from './persianas-nuevo.ts';
 import * as P from './props.ts';
 import * as NB from './nube.ts';
 import * as CO from './consola.ts';
@@ -299,24 +300,24 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     ranura: one(UI.makeSlot()),
     despiece: { canvas: P.makeToasterBits(), frameW: 8, frameH: 8 },
     // Door shutters: in the back wall (north), the front wall (south) and the side walls.
-    'persiana-n': { canvas: P.makeShutterFrames(48, 33), frameW: 48, frameH: 33 },
-    'persiana-s': { canvas: P.makeShutterFrames(48, 24), frameW: 48, frameH: 24 },
-    'persiana-v': { canvas: P.makeShutterFrames(24, 48), frameW: 24, frameH: 48 },
-    'persiana-n-2': { canvas: P.makeShutterFrames(48, 33, 2), frameW: 48, frameH: 33 },
-    'persiana-s-2': { canvas: P.makeShutterFrames(48, 24, 2), frameW: 48, frameH: 24 },
-    'persiana-v-2': { canvas: P.makeShutterFrames(24, 48, 2), frameW: 24, frameH: 48 },
-    'persiana-n-3': { canvas: P.makeShutterFrames(48, 33, 3), frameW: 48, frameH: 33 },
-    'persiana-s-3': { canvas: P.makeShutterFrames(48, 24, 3), frameW: 48, frameH: 24 },
-    'persiana-v-3': { canvas: P.makeShutterFrames(24, 48, 3), frameW: 24, frameH: 48 },
-    'persiana-n-4': { canvas: P.makeShutterFrames(48, 33, 4), frameW: 48, frameH: 33 },
-    'persiana-s-4': { canvas: P.makeShutterFrames(48, 24, 4), frameW: 48, frameH: 24 },
-    'persiana-v-4': { canvas: P.makeShutterFrames(24, 48, 4), frameW: 24, frameH: 48 },
-    'persiana-n-5': { canvas: P.makeShutterFrames(48, 33, 5), frameW: 48, frameH: 33 },
-    'persiana-s-5': { canvas: P.makeShutterFrames(48, 24, 5), frameW: 48, frameH: 24 },
-    'persiana-v-5': { canvas: P.makeShutterFrames(24, 48, 5), frameW: 24, frameH: 48 },
-    'persiana-n-6': { canvas: P.makeShutterFrames(48, 33, 6), frameW: 48, frameH: 33 },
-    'persiana-s-6': { canvas: P.makeShutterFrames(48, 24, 6), frameW: 48, frameH: 24 },
-    'persiana-v-6': { canvas: P.makeShutterFrames(24, 48, 6), frameW: 24, frameH: 48 },
+    'persiana-n': { canvas: SH.makeShutterFrames(48, 33), frameW: 48, frameH: 33 },
+    'persiana-s': { canvas: SH.makeShutterFrames(48, 24), frameW: 48, frameH: 24 },
+    'persiana-v': { canvas: SH.makeShutterFrames(24, 48), frameW: 24, frameH: 48 },
+    'persiana-n-2': { canvas: SH.makeShutterFrames(48, 33, 2), frameW: 48, frameH: 33 },
+    'persiana-s-2': { canvas: SH.makeShutterFrames(48, 24, 2), frameW: 48, frameH: 24 },
+    'persiana-v-2': { canvas: SH.makeShutterFrames(24, 48, 2), frameW: 24, frameH: 48 },
+    'persiana-n-3': { canvas: SH.makeShutterFrames(48, 33, 3), frameW: 48, frameH: 33 },
+    'persiana-s-3': { canvas: SH.makeShutterFrames(48, 24, 3), frameW: 48, frameH: 24 },
+    'persiana-v-3': { canvas: SH.makeShutterFrames(24, 48, 3), frameW: 24, frameH: 48 },
+    'persiana-n-4': { canvas: SH.makeShutterFrames(48, 33, 4), frameW: 48, frameH: 33 },
+    'persiana-s-4': { canvas: SH.makeShutterFrames(48, 24, 4), frameW: 48, frameH: 24 },
+    'persiana-v-4': { canvas: SH.makeShutterFrames(24, 48, 4), frameW: 24, frameH: 48 },
+    'persiana-n-5': { canvas: SH.makeShutterFrames(48, 33, 5), frameW: 48, frameH: 33 },
+    'persiana-s-5': { canvas: SH.makeShutterFrames(48, 24, 5), frameW: 48, frameH: 24 },
+    'persiana-v-5': { canvas: SH.makeShutterFrames(24, 48, 5), frameW: 24, frameH: 48 },
+    'persiana-n-6': { canvas: SH.makeShutterFrames(48, 33, 6), frameW: 48, frameH: 33 },
+    'persiana-s-6': { canvas: SH.makeShutterFrames(48, 24, 6), frameW: 48, frameH: 24 },
+    'persiana-v-6': { canvas: SH.makeShutterFrames(24, 48, 6), frameW: 24, frameH: 48 },
     montacargas: { canvas: P.makeGoodsLift(), frameW: 44, frameH: 34 },
     'montacargas-servicio': { canvas: P.makeServiceLift(), frameW: 44, frameH: 44 },
     'corazon-suelo': { canvas: UI.makeSpareHeart(), frameW: 13, frameH: 12 },

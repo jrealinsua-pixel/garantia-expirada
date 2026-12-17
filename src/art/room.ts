@@ -20,6 +20,7 @@ import * as JN from './jugueteria-nuevo.ts';
 import * as ON from './oficinas-nuevo.ts';
 import * as AN from './atencion-nuevo.ts';
 import * as RN from './taller-nuevo.ts';
+import * as DR from './puertas.ts';
 import { MATERIALS } from './paleta.ts';
 
 export interface PaintableRoom {
@@ -1059,23 +1060,12 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     count('cinta-transportadora');
   }
 
-  // Doorways: a dark hole in the wall with a steel frame; the renderer puts the shutter on top.
+  // Doorways (M14c (a8h), src/art/puertas.ts): the passage and its frame; the renderer puts the shutter on top.
   const doors: RoomArt['doors'] = [];
-  const FR = six ? R.C.frame : five ? A.C.frame : four ? O.C.frame : three ? J.C.frame : two ? I.C.frame : hx('#5d658a');
-  const FR_D = six ? R.C.frameDark : five ? A.C.frameDark : four ? O.C.frameDark : three ? J.C.frameDark : two ? I.C.frameDark : hx('#3e4560');
   for (const d of doorsIn) {
-    const hole = d.dir === 'N' ? { x: d.x, y: 14, w: d.w, h: 34 } : { x: d.x, y: d.y, w: d.w, h: d.h };
-    S.rect(hole.x, hole.y, hole.w, hole.h, hx('#0b0a12'));
-    if (d.dir === 'N' || d.dir === 'S') {
-      S.rect(hole.x - 2, hole.y - (d.dir === 'N' ? 2 : 0), 2, hole.h + 2, FR);
-      S.rect(hole.x + hole.w, hole.y - (d.dir === 'N' ? 2 : 0), 2, hole.h + 2, FR_D);
-      if (d.dir === 'N') S.rect(hole.x - 2, hole.y - 2, hole.w + 4, 2, FR);
-      doors.push({ dir: d.dir, x: hole.x, y: hole.y, w: hole.w, h: d.dir === 'N' ? 33 : hole.h });
-    } else {
-      S.rect(hole.x, hole.y - 2, hole.w, 2, FR);
-      S.rect(hole.x, hole.y + hole.h, hole.w, 2, FR_D);
-      doors.push({ dir: d.dir, ...hole });
-    }
+    const hole = d.dir === 'N' ? { dir: d.dir, x: d.x, y: 14, w: d.w, h: 34 } : { dir: d.dir, x: d.x, y: d.y, w: d.w, h: d.h };
+    DR.frame(S, hole, room.level ?? 1);
+    doors.push({ ...hole, h: d.dir === 'N' ? 33 : hole.h });
   }
 
   // Warm light pools under the lamps (stronger over the treasure: it wants to be seen).
