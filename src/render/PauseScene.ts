@@ -39,6 +39,12 @@ import {
   PAUSE_LINES,
   PAUSE_MENU,
   PAUSE_QUIT,
+  QUIT_HUB_TEXT,
+  quitKeptText,
+  RESTART_MENU,
+  RESTART_TITLE,
+  restartText,
+  resumeLabel,
   PAUSE_TITLE,
   QUIT_MENU,
   QUIT_TEXT,
@@ -58,7 +64,7 @@ import { topCause } from '../sim/profile.ts';
 import { DAILY_CHARACTER, dailyKey, dayOfWeek, dailyNumber, dailyStreak, giftName } from '../sim/daily.ts';
 import { CHARACTERS, classicOrigin } from '../data/characters.ts';
 import { DAILY_FOOT, DAILY_MENU, DAILY_START, DAILY_SUB, DAILY_TITLE, dailyLines } from '../data/texts.ts';
-import { profile, saveSeenAchievements } from './save.ts';
+import { profile, savedRun, saveSeenAchievements } from './save.ts';
 import { SYNERGIES } from '../data/synergies.ts';
 import { Menu, type MenuItem, type MenuResult } from './menu.ts';
 import { keyWords, saveSettings, settings } from './settings.ts';
@@ -78,7 +84,7 @@ const GOLD = UI.gold;
 const CREAM = UI.cream;
 const GREY = UI.grey;
 
-type Screen = 'main' | 'daily' | 'history' | 'glossary' | 'inventory' | 'options' | 'keys' | 'controls' | 'credits' | 'confirmNew' | 'confirmQuit';
+type Screen = 'main' | 'daily' | 'history' | 'glossary' | 'inventory' | 'options' | 'keys' | 'controls' | 'credits' | 'confirmNew' | 'confirmQuit' | 'confirmRestart';
 
 /** Where each first-screen action sits, so going back from a screen lands on what opened it. */
 const PAUSE_ITEMS: MenuItem[] = [
@@ -112,6 +118,7 @@ const OPENED_BY: Partial<Record<Screen, string>> = {
   credits: 'credits',
   confirmNew: 'newUnit',
   confirmQuit: 'quit',
+  confirmRestart: 'start',
 };
 
 export class PauseScene extends Phaser.Scene {
@@ -249,8 +256,23 @@ export class PauseScene extends Phaser.Scene {
       if (this.mode === 'pause') this.resume();
       return;
     }
-    const items = this.mode === 'title' ? TITLE_ITEMS : PAUSE_ITEMS;
+    const items = this.mainItems();
     this.show('main', Math.max(0, items.findIndex((it) => it.id === OPENED_BY[this.screen])));
+  }
+
+  /** The first screen's lines. On the title, the run left halfway goes first (M14d (c1)). */
+  private mainItems(): MenuItem[] {
+    if (this.mode !== 'title') return PAUSE_ITEMS;
+    const kept = savedRun();
+    return kept ? [{ kind: 'action', id: 'resumeRun', label: resumeLabel(kept.level) }, ...TITLE_ITEMS] : TITLE_ITEMS;
+  }
+
+  /** What leaving the game loses: nothing in the Mostrador, this floor in a run that is kept, the whole run in the others. */
+  private quitText(): string {
+    const w = this.game_.world;
+    if (w.room.kind === 'hub') return QUIT_HUB_TEXT;
+    const kept = savedRun();
+    return this.game_.isKept() && kept ? quitKeptText(kept.level) : QUIT_TEXT;
   }
 
   /** Where `id` sits in the options (to come back to it). */
@@ -318,7 +340,7 @@ export class PauseScene extends Phaser.Scene {
     // A line of the inventory or the glossary: nothing to do but read it.
     if (id.includes(':')) return;
     snd.play('recargar');
-    if (id === 'resume' || id === 'no' || id === 'back') this.back();
+    if (id === 'resume' || (id === 'no' && this.screen !== 'confirmRestart') || id === 'back') this.back();
     else if (id === 'options' || id === 'controls' || id === 'credits' || id === 'inventory' || id === 'history') this.show(id);
     else if (id === 'daily') {
       // Today, by the player's clock: fixed when the bulletin opens (past midnight it is still this one).
@@ -334,7 +356,11 @@ export class PauseScene extends Phaser.Scene {
     }
     else if (id === 'newUnit') this.show('confirmNew');
     else if (id === 'quit') this.show('confirmQuit');
-    else if (id === 'start' || id === 'practice') {
+    else if (id === 'start' && savedRun()) this.show('confirmRestart');
+    else if (id === 'resumeRun' || (id === 'no' && this.screen === 'confirmRestart')) {
+      snd.play('arma');
+      this.scene.start('game', { hub: true, resume: true });
+    } else if (id === 'start' || id === 'practice' || (id === 'yes' && this.screen === 'confirmRestart')) {
       snd.play('arma');
       // «Partida nueva» goes to the Mostrador, where every run starts and ends.
       this.scene.start('game', id === 'practice' ? { sala: 'sala-pruebas' } : { hub: true });
@@ -356,7 +382,7 @@ export class PauseScene extends Phaser.Scene {
     if (screen === 'main') {
       // «Glosario» says so when there are achievements nobody has looked at yet.
       const news = profile().unseen.length > 0;
-      this.menu = new Menu((this.mode === 'title' ? TITLE_ITEMS : PAUSE_ITEMS).map((it) => ({ ...it, ...(it.id === 'glossary' && news ? { label: glossaryMenuLabel(true) } : {}) })));
+      this.menu = new Menu(this.mainItems().map((it) => ({ ...it, ...(it.id === 'glossary' && news ? { label: glossaryMenuLabel(true) } : {}) })));
     }
     else if (screen === 'options') {
       const s = settings();
@@ -399,7 +425,7 @@ export class PauseScene extends Phaser.Scene {
       ]);
     } else if (screen === 'controls' || screen === 'credits' || screen === 'history') this.menu = new Menu([{ kind: 'action', id: 'back', label: PAUSE_MENU.back }]);
     else {
-      const t = screen === 'confirmNew' ? CONFIRM_MENU : QUIT_MENU;
+      const t = screen === 'confirmNew' ? CONFIRM_MENU : screen === 'confirmRestart' ? RESTART_MENU : QUIT_MENU;
       this.menu = new Menu([
         { kind: 'action', id: 'no', label: t.no },
         { kind: 'action', id: 'yes', label: t.yes },
@@ -462,10 +488,14 @@ export class PauseScene extends Phaser.Scene {
       credits: CREDITS_TITLE,
       confirmNew: CONFIRM_TITLE,
       confirmQuit: QUIT_TITLE,
+      confirmRestart: RESTART_TITLE,
     };
     const history = this.screen === 'history' ? this.historyRows() : this.screen === 'daily' ? this.dailyRows() : [];
     const keysSub = this.waiting ? KEYS_WAITING : this.keysNote || KEYS_SUB;
-    const subs: Partial<Record<Screen, string>> = { history: HISTORY_SUB, daily: DAILY_SUB, main: this.subtitle, confirmNew: CONFIRM_TEXT, confirmQuit: QUIT_TEXT, keys: keysSub };
+    const subs: Partial<Record<Screen, string>> = {
+      history: HISTORY_SUB, daily: DAILY_SUB, main: this.subtitle, confirmNew: CONFIRM_TEXT, keys: keysSub,
+      confirmQuit: this.screen === 'confirmQuit' ? this.quitText() : '', confirmRestart: restartText(savedRun()?.level ?? 1),
+    };
     const sub = titleMain ? '' : subs[this.screen] ?? '';
     const rows = this.screen === 'controls' ? controlsRows(keyWords()).length + 1 : this.screen === 'credits' ? CREDITS.length : history.length;
     let h = 44 + (sub ? 12 : 0) + (rows ? rows * 11 + 8 : 0) + this.menu.items.length * 13 + 18;
@@ -479,7 +509,8 @@ export class PauseScene extends Phaser.Scene {
       this.drawLogo(cx, 26);
       h = this.menu.items.length * 13 + 30;
       w = 200;
-      y0 = 112;
+      // (One line more with a run to go on with: it starts higher.)
+      y0 = Math.min(112, 242 - h);
     }
     // On the title, the other screens stand to the right, clear of the toaster.
     const x0 = titleMain ? Math.round(cx - w / 2) + 30 : this.mode === 'title' ? Math.max(Math.round(cx - w / 2), VIEW_W - 8 - w) : Math.round(cx - w / 2);

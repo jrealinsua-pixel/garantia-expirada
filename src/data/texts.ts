@@ -304,7 +304,7 @@ export interface DownWording {
 const TOASTER_WORDING: DownWording = { unit: DOWN_UNIT, lifeLabel: 'Vida útil', coverage: DOWN_COVERAGE, advice: DOWN_ADVICE };
 
 /** Over the goods lift when it is ready to go down after the boss. */
-export const LIFT_LINE = 'Montacargas a la planta 2 · Carga máxima: una tostadora';
+export const liftLine = (level: number): string => `Montacargas a la planta ${level} · Carga máxima: una tostadora`;
 /** Over the Servicio Técnico's lift (M12 (2)) when it is ready to go up, with the appointment. */
 export const SERVICE_LIFT_LINE = 'Servicio Técnico Oficial · Solo con cita previa';
 /** Over the fallen Centralita with the appointment: the run is won, and there is more. */
@@ -574,6 +574,10 @@ export const CONTROLS_ROWS = controlsRows(DEFAULT_KEY_WORDS);
 export const MENU_HINT = 'Flechas o WASD: elegir · Intro o espacio: aceptar · Esc: volver';
 export const QUIT_TITLE = '¿Salir al menú principal?';
 export const QUIT_TEXT = 'Esta partida se perderá. Como su garantía.';
+/** Leaving a run that is kept (M14d (c1)): it waits at the entrance of this floor. */
+export const quitKeptText = (level: number): string => `Tu expediente te esperará a la entrada de la planta ${level}.`;
+/** Leaving the Mostrador, where there is nothing to lose. */
+export const QUIT_HUB_TEXT = 'Aún no has reclamado nada. Nadie te echará de menos.';
 export const QUIT_MENU = { yes: 'Sí, salir', no: 'No, sigo' } as const;
 export const PAUSE_QUIT = 'Salir al menú principal';
 
@@ -587,6 +591,14 @@ export const TITLE_MENU = {
   controls: 'Controles',
   credits: 'Créditos',
 } as const;
+/** Going on with the run that was left halfway (M14d (c1)), first on the title's menu when there is one. */
+export const resumeLabel = (level: number): string => `Retomar expediente · Planta ${level}`;
+/** Said at the entrance of the floor it goes on from. */
+export const RESUME_LINE = 'Expediente retomado · Le atendemos por donde lo dejó';
+/** A new run while another one is waiting. */
+export const RESTART_TITLE = '¿Otra reclamación?';
+export const restartText = (level: number): string => `Al pisar la cinta, tu expediente de la planta ${level} irá a la trituradora.`;
+export const RESTART_MENU = { yes: 'Sí, empezar de cero', no: 'No, retomo el otro' } as const;
 export const TITLE_FOOTER = 'Megamarket Outlet · Almacén de devoluciones';
 export const CREDITS_TITLE = 'Créditos';
 /** Who made it (the engine's line is added by the title screen: data files may not name it). Every outside resource is listed in CREDITOS.md. */
