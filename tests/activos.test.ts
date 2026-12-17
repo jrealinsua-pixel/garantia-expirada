@@ -40,10 +40,10 @@ function ring(w: World, x: number, y: number): void {
   for (let i = 0; i < 6; i++) step(w, NO_INPUT);
 }
 
-test('hay 3 objetos activos con nombre corto, descripción, sprite y pilas', () => {
+test('hay 5 objetos activos con nombre corto, descripción, sprite y pilas', () => {
   const keys = new Set(Object.keys(JSON.parse(readFileSync(new URL('../public/assets/sprites.json', import.meta.url), 'utf8')) as object));
   const defs = Object.values(ACTIVE_ITEMS);
-  assert.equal(defs.length, 3);
+  assert.equal(defs.length, 5);
   assert.deepEqual([...FINDABLE_ACTIVES].sort(), Object.keys(ACTIVE_ITEMS).sort());
   for (const d of defs) {
     const words = d.name.split(' ').length;

@@ -235,6 +235,9 @@ export const SFX: Record<string, SfxParams> = {
   // ...the frosted glass sliding along its rail, a long low hiss...
   deslizar: { wave: 'noise', freq: 320, freqEnd: 520, attack: 0.08, sustain: 1.2, decay: 0.3, volume: 0.13, lowpass: 0.3, vibrato: 0.08, vibratoSpeed: 9 },
   // ...and a dismissal letter slapping open on the carpet.
+  // M14 (v5b): the second-hand airbag goes off, and the rubber stamp with its envelope going back.
+  airbag: { wave: 'noise', freq: 2200, freqEnd: 90, attack: 0.001, sustain: 0.06, decay: 0.42, volume: 0.34, lowpass: 0.45 },
+  rehusado: { wave: 'noise', freq: 420, freqEnd: 1500, attack: 0.002, sustain: 0.05, decay: 0.22, volume: 0.24, lowpass: 0.45, crush: 2 },
   carta: { wave: 'noise', freq: 1400, freqEnd: 500, attack: 0.002, sustain: 0.04, decay: 0.1, volume: 0.2, lowpass: 0.6, crush: 2 },
   espera: { wave: 'triangle', freq: 523, freqEnd: 392, attack: 0.05, sustain: 1.2, decay: 0.6, volume: 0.16, vibrato: 0.03, vibratoSpeed: 5 },
   // The Centralita's voice menu (M11 5b): one tone of a phone keypad, played for each zone that

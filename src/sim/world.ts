@@ -9,7 +9,7 @@ import { suggestionDef } from '../data/suggestions.ts';
 import { reviewSuggestion, type RunPrep, type Suggested } from './favors.ts';
 import { deliver, hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
-import type { BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
+import type { ActiveEffect, BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
 import { activeSynergies, moddedCharacter, moddedWeapon, perksOf } from './mods.ts';
 import { SYNERGIES } from '../data/synergies.ts';
 import { bossWarnSpot, isRunDown, shredBullet, shredSide, updateEnemies } from './enemies.ts';
@@ -139,6 +139,8 @@ export interface Player {
    */
   pet?: number;
   petHurt?: boolean;
+  /** Caja de Chinchetas (Perks.tacks): tacks left so far by the roll under way. */
+  tacksOut?: number;
   /** Pósit de Urgente: a roll has charged the next shot (it does Perks.urgent times the damage). */
   urgent?: boolean;
   /** The character as its modifiers leave it (see refreshPlayer); `base` is the untouched one. */
@@ -332,6 +334,8 @@ export interface Bullet {
   rises?: number;
   /** Player bullets: the first after a rest with Modo Reposo (its damage is already multiplied). */
   rested?: boolean;
+  /** Not a shot but an enemy bullet sent back (Devuélvase al Remitente), or a tack on the floor (Caja de Chinchetas). */
+  look?: 'returned' | 'tack';
   /** Player bullets fired with pressure (WeaponDef.pressure): how full it was (0–1). */
   power?: number;
   /** Id of the enemy (or 'maniqui') that fired it, for the cause in the sick-leave report. */
@@ -1020,7 +1024,15 @@ export type SimEvent =
   /** The active item was used (`effect` is its effect's type). */
   | { type: 'active'; item: string; effect: string; x: number; y: number }
   /** Q with an active item that cannot be used now (not charged, or nothing to heal). */
-  | { type: 'activeEmpty'; item: string | null; charge: number; needs: number }
+  /** Q did nothing: not enough batteries or, with `pointless` (the effect's type), nothing for it to do. */
+  | { type: 'activeEmpty'; item: string | null; charge: number; needs: number; pointless?: string }
+  /** Devuélvase al Remitente: these enemy bullets turned round. Cambio sin Ticket: what lay here was swapped. */
+  | { type: 'returned'; points: Array<{ x: number; y: number }> }
+  | { type: 'swapped'; points: Array<{ x: number; y: number }> }
+  /** Caja de Chinchetas: a tack dropped. Airbag de Segunda Mano: it went off. Monedero Electrónico: the fee of a blow. */
+  | { type: 'tack'; x: number; y: number }
+  | { type: 'airbag'; x: number; y: number; radius: number }
+  | { type: 'walletFee'; x: number; y: number; paid: number; left: number }
   /** A battery went into the active item (a combat room was cleared): `charge` of `needs`. */
   /** A battery into the active item: a room cleared, or (`walked`) the Móvil's «Carga en movimiento». */
   | { type: 'battery'; item: string; charge: number; needs: number; walked?: boolean }
@@ -2038,18 +2050,111 @@ export function useActive(w: World): boolean {
   const a = p.active;
   const def = a ? ACTIVE_ITEMS[a.id] : undefined;
   const effect = def?.effect;
-  const pointless = effect?.type === 'heal' && p.hp >= p.def.maxHp;
+  const pointless = !!effect && isPointless(w, effect);
   if (!a || !def || !effect || w.over || a.charge < def.charges || pointless) {
-    w.events.push({ type: 'activeEmpty', item: a?.id ?? null, charge: a?.charge ?? 0, needs: def?.charges ?? 0 });
+    const full = !!a && !!def && a.charge >= def.charges;
+    w.events.push({ type: 'activeEmpty', item: a?.id ?? null, charge: a?.charge ?? 0, needs: def?.charges ?? 0, ...(full && pointless ? { pointless: effect.type } : {}) });
     return false;
   }
   a.charge = 0;
   if (def.singleUse) p.active = null;
   if (effect.type === 'clearFire') clearEnemyFire(w);
   else if (effect.type === 'hold') w.holdT = Math.max(w.holdT, effect.seconds);
+  else if (effect.type === 'returnFire') returnFire(w, effect);
+  else if (effect.type === 'swapGoods') swapGoods(w);
   else p.hp = Math.min(p.def.maxHp, p.hp + effect.amount);
   w.events.push({ type: 'active', item: a.id, effect: effect.type, x: p.x, y: p.y });
   return true;
+}
+
+/** Whether using `effect` now would be a waste (then the batteries stay in). */
+function isPointless(w: World, effect: ActiveEffect): boolean {
+  const p = w.player;
+  if (effect.type === 'heal') return p.hp >= p.def.maxHp;
+  if (effect.type === 'returnFire') return !w.bullets.some((b) => returnable(w, b, effect.radius));
+  if (effect.type === 'swapGoods') return swaps(w).length === 0;
+  return false;
+}
+
+/** An enemy bullet near enough to be sent back. */
+const returnable = (w: World, b: Bullet, radius: number): boolean =>
+  b.owner === 'enemy' && !b.cut && Math.hypot(b.x - w.player.x, b.y - (w.player.y - PLAYER_HURT_Y)) < radius;
+
+/** Seconds a returned bullet flies. */
+const SENT_BACK_LIFE = 2;
+
+/**
+ * Devuélvase al Remitente: the enemy bullets round the toaster become its own, each straight back to
+ * the enemy that fired it if it is still up, else to the nearest one, else the way it came. It is
+ * not a shot: the weapon's items do nothing to it, only what multiplies the toaster's damage.
+ */
+function returnFire(w: World, effect: Extract<ActiveEffect, { type: 'returnFire' }>): void {
+  const points: Array<{ x: number; y: number }> = [];
+  const up = w.enemies.filter((en) => !isDead(en) && en.state !== 'gone' && en.state !== 'dying');
+  const body = (en: Enemy): { x: number; y: number } => {
+    const hb = dummyHurtBox(en);
+    return { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
+  };
+  const damage = effect.damage * shotScale(w);
+  w.bullets = w.bullets.map((b) => {
+    if (!returnable(w, b, effect.radius)) return b;
+    points.push({ x: b.x, y: b.y });
+    let to = up.find((en) => en.id === b.from);
+    if (!to) for (const en of up) if (!to || Math.hypot(en.x - b.x, en.y - b.y) < Math.hypot(to.x - b.x, to.y - b.y)) to = en;
+    const at = to && body(to);
+    const dir = at ? Math.atan2(at.y - b.y, at.x - b.x) : Math.atan2(b.y - (w.player.y - PLAYER_HURT_Y), b.x - w.player.x);
+    const speed = Math.min(420, Math.max(180, Math.abs(b.speed) * effect.speed));
+    return {
+      id: w.nextId++, owner: 'player', x: b.x, y: b.y, vx: Math.cos(dir) * speed, vy: Math.sin(dir) * speed, r: 4, life: SENT_BACK_LIFE,
+      damage, knockback: 40, color: 'red', age: 0, dir, speed, h: b.h, look: 'returned',
+    } satisfies Bullet;
+  });
+  w.events.push({ type: 'returned', points });
+}
+
+/**
+ * What Cambio sin Ticket can swap, and for what: each weapon, item and active item lying in the
+ * room with the next thing of its kind and quality in the decks (one it does not carry already).
+ */
+function swaps(w: World): Array<{ k: Pickup; deck: string[]; at: number }> {
+  const decks = decksOf(w);
+  const p = w.player;
+  const quality = (kind: PickupKind, id: string): string | undefined =>
+    (kind === 'arma' ? WEAPONS[id] : kind === 'objeto' ? ITEMS[id] : ACTIVE_ITEMS[id])?.quality;
+  const taken = new Set<string>();
+  const out: Array<{ k: Pickup; deck: string[]; at: number }> = [];
+  for (const k of w.pickups) {
+    if (k.kind !== 'arma' && k.kind !== 'objeto' && k.kind !== 'activo') continue;
+    const id = k.kind === 'arma' ? k.weapon! : k.item!;
+    const deck = k.kind === 'arma' ? decks.weapons : k.kind === 'objeto' ? decks.items : decks.actives;
+    const own = (o: string): boolean => (k.kind === 'arma' ? p.arsenal.some((ws) => ws.base.id === o) : k.kind === 'objeto' ? p.items.includes(o) : p.active?.id === o);
+    const at = deck.findIndex((o) => o !== id && !taken.has(o) && !own(o) && quality(k.kind, o) === quality(k.kind, id));
+    if (at < 0) continue;
+    taken.add(deck[at]!);
+    out.push({ k, deck, at });
+  }
+  return out;
+}
+
+/** Cambio sin Ticket: swaps all that can be swapped; what goes back goes to the bottom of its deck. */
+function swapGoods(w: World): void {
+  const points: Array<{ x: number; y: number }> = [];
+  const news = swaps(w).map(({ k, deck, at }) => ({ k, deck, id: deck[at]! }));
+  for (const { k, deck, id } of news) {
+    deck.splice(deck.indexOf(id), 1);
+    deck.push(k.kind === 'arma' ? k.weapon! : k.item!);
+    if (k.kind === 'arma') k.weapon = id;
+    else {
+      // An active one comes as full as the one that goes.
+      if (k.kind === 'activo') k.charge = Math.floor((ACTIVE_ITEMS[id]!.charges * (k.charge ?? 0)) / ACTIVE_ITEMS[k.item!]!.charges);
+      k.item = id;
+    }
+    // Another thing altogether: it hops out like one just dropped.
+    k.id = w.nextId++;
+    k.age = 0;
+    points.push({ x: k.x, y: k.y });
+  }
+  w.events.push({ type: 'swapped', points });
 }
 
 /** One battery into the active item (a combat room has been cleared). */
@@ -2560,6 +2665,7 @@ function updatePlayer(w: World, input: Input): void {
     p.rollDirY = dir.y;
     p.invulnerable = d.rollIframes;
     p.bladeHits = [];
+    p.tacksOut = 0;
     w.events.push({ type: 'roll', x: p.x, y: p.y, dirX: dir.x, dirY: dir.y });
     // Pósit de Urgente: the next shot is urgent.
     if (playerPerks(p).urgent > 1) p.urgent = true;
@@ -2572,6 +2678,7 @@ function updatePlayer(w: World, input: Input): void {
     p.vx = p.rollDirX * speed;
     p.vy = p.rollDirY * speed;
     p.rollT += DT;
+    dropTacks(w);
     // Over a low counter (PropDef.low): the roll carries on, slowly, until the toaster is off it
     // (never landing on top); if it cannot get off that way, it is put down beside it.
     let carryOn = false;
@@ -2760,6 +2867,32 @@ export function playerPerks(p: Player): Required<Perks> {
   return perksOf([...p.mods, ...p.synergies.map((id) => SYNERGIES[id]!).filter((s) => !s.weapon).map((s) => s.mod)]);
 }
 
+/**
+ * Caja de Chinchetas: the roll under way leaves its tacks one by one, evenly along its way, points
+ * up. Each is a stuck bullet of the toaster's on the floor: it hurts every enemy that walks over
+ * it, once, and stays until its time is up.
+ */
+function dropTacks(w: World): void {
+  const p = w.player;
+  const t = playerPerks(p).tacks;
+  const out = p.tacksOut ?? 0;
+  if (out >= t.count || p.rollT < (p.def.rollTime * (out + 0.5)) / t.count) return;
+  p.tacksOut = out + 1;
+  // A little to each side by turns, so the trail is as wide as a foot.
+  const side = out % 2 ? 4 : -4;
+  const x = p.x - p.rollDirY * side;
+  const y = p.y + p.rollDirX * side;
+  if (isWallAt(w.room, x, y)) return;
+  w.bullets.push({
+    id: w.nextId++, owner: 'player', x, y: y - 2, vx: 0, vy: 0, r: TACK_RADIUS, life: t.time, damage: t.damage * shotScale(w), knockback: 0,
+    color: 'red', age: 0, dir: 0, speed: 0, h: 2, pierce: STUCK_PIERCE, stuck: true, look: 'tack',
+  });
+  w.events.push({ type: 'tack', x, y });
+}
+
+/** A tack pricks from this far (px). */
+const TACK_RADIUS = 6;
+
 /** Flight mode: while rolling, the enemy bullets the toaster touches are cut. */
 function rollCut(w: World): void {
   const p = w.player;
@@ -2901,7 +3034,31 @@ export function removeModifier(w: World, id: string): boolean {
 /** What every bullet the toaster fires does on top of its weapon's damage: turbo, pet, mug and queue. */
 function shotScale(w: World): number {
   const p = w.player;
-  return (p.turbo ? TURBO_DAMAGE : 1) * petScale(p) * fullHpScale(p) * queueScale(w) * meritScale(p);
+  return (p.turbo ? TURBO_DAMAGE : 1) * petScale(p) * fullHpScale(p) * queueScale(w) * meritScale(p) * walletScale(p);
+}
+
+/** Monedero Electrónico: the damage multiplier of the coupons it carries (1 without it, or broke). */
+export function walletScale(p: Player): number {
+  const wa = playerPerks(p).wallet;
+  return 1 + Math.min(wa.max, wa.step * p.coupons);
+}
+
+/** Airbag de Segunda Mano: the blow throws everyone near away from the toaster, and leaves them dizzy. */
+function airbag(w: World): void {
+  const p = w.player;
+  const ab = playerPerks(p).airbag;
+  if (ab.radius <= 0) return;
+  for (const en of w.enemies) {
+    if (isDead(en) || en.state === 'gone' || en.state === 'dying') continue;
+    const d = Math.hypot(en.x - p.x, en.y - p.y);
+    if (d > ab.radius) continue;
+    const dir = d > 0.01 ? normalize(en.x - p.x, en.y - p.y) : { x: p.facing, y: 0 };
+    en.vx += dir.x * ab.push * en.def.knockbackScale;
+    en.vy += dir.y * ab.push * en.def.knockbackScale;
+    en.slowMul = (en.slowT ?? 0) > 0 ? Math.min(en.slowMul ?? 1, ab.slow.mul) : ab.slow.mul;
+    en.slowT = Math.max(en.slowT ?? 0, ab.slow.time);
+  }
+  w.events.push({ type: 'airbag', x: p.x, y: p.y - PLAYER_HURT_Y, radius: ab.radius });
 }
 
 /** «Experiencia demostrable»: the damage its points add (1 without the ability). */
@@ -4814,9 +4971,17 @@ export function hurtPlayer(w: World, damage: number, source: number, dirX: numbe
     p.pet = 0;
   }
   if (bySurge > 0 && p.surge === 0) surgeShock(w);
+  // Monedero Electrónico: every blow has its fee.
+  const fee = Math.min(p.coupons, playerPerks(p).wallet.fee);
+  if (fee > 0) {
+    p.coupons -= fee;
+    w.events.push({ type: 'walletFee', x: p.x, y: p.y - PLAYER_HURT_Y, paid: fee, left: p.coupons });
+  }
+  airbag(w);
+  const clear = Math.max(HURT_CLEAR_RADIUS, playerPerks(p).airbag.radius);
   const keep: Bullet[] = [];
   for (const b of w.bullets) {
-    if (b.owner === 'enemy' && Math.hypot(b.x - p.x, b.y - (p.y - PLAYER_HURT_Y)) < HURT_CLEAR_RADIUS) w.events.push({ type: 'bulletFade', x: b.x, y: b.y });
+    if (b.owner === 'enemy' && Math.hypot(b.x - p.x, b.y - (p.y - PLAYER_HURT_Y)) < clear) w.events.push({ type: 'bulletFade', x: b.x, y: b.y });
     else keep.push(b);
   }
   w.bullets = keep;

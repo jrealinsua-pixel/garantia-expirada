@@ -109,7 +109,8 @@ export function perksOf(mods: readonly Modifier[]): Required<Perks> {
     chargeMul: 1, expiredChests: 0,
     queue: { start: 1, step: 0, every: 1, max: 1 }, echo: { every: 0, delay: 0, mul: 0 }, recorded: { time: 0, mul: 1 },
     complaint: { shots: 0, turnDeg: 0 }, escalate: false, echoPierce: 0, stars: { need: 0, hp: 0 },
-    standby: { time: 0, mul: 1 },
+    standby: { time: 0, mul: 1 }, tacks: { count: 0, damage: 0, time: 0 }, airbag: { radius: 0, push: 0, slow: { mul: 1, time: 0 } },
+    wallet: { step: 0, max: 0, fee: 0 },
   };
   for (const m of mods) {
     out.charge += m.perks?.charge ?? 0;
@@ -132,6 +133,12 @@ export function perksOf(mods: readonly Modifier[]): Required<Perks> {
     out.urgent = Math.max(out.urgent, m.perks?.urgent ?? 1);
     const sb = m.perks?.standby;
     if (sb && sb.mul > out.standby.mul) out.standby = { ...sb };
+    const tk = m.perks?.tacks;
+    if (tk && tk.count > out.tacks.count) out.tacks = { ...tk };
+    const ab = m.perks?.airbag;
+    if (ab && ab.radius > out.airbag.radius) out.airbag = { ...ab };
+    const wa = m.perks?.wallet;
+    if (wa && wa.max > out.wallet.max) out.wallet = { ...wa };
     const ra = m.perks?.replyAll;
     if (ra && ra.chance > out.replyAll.chance) out.replyAll = { ...ra };
     out.chain ||= !!m.perks?.chain;

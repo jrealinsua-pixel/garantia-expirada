@@ -279,6 +279,8 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'bala-chispazo': two(BL.makeSpark()),
     'bala-chicle': two(BL.makeGumball()),
     'bala-cafe': two(BL.makeCoffee()),
+    'bala-devuelta': two(BL.makeReturned()),
+    chincheta: two(BL.makeTack()),
     'bala-roja': two(BL.makeRedBall()),
     'bala-cian': two(BL.makeCyanBall()),
     'bala-cubito': two(BL.makeIce()),

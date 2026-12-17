@@ -782,6 +782,14 @@ Enganche con el Ladrón, tres saltos):
 | Modo Reposo | 4 | Tras 1,4 s sin disparar (recargar cuenta), el siguiente disparo hace ×1,8, y avisa | Cadencia −7 % |
 | Devolución Gratuita | 5 (buena) | Todas las balas atraviesan y vuelven. La munición gastada no vuelve: eso es solo del Videoclub | Daño −35 %, alcance −20 % |
 
+Y tres que juegan con lo que los demás no tocan: la voltereta, el golpe y el monedero (M14 (v5b)):
+
+| Objeto | Planta | Da | Quita |
+| --- | --- | --- | --- |
+| Caja de Chinchetas | 2 | Cada voltereta deja cuatro chinchetas en el suelo, 5 s; pinchan una vez (1,5) a quien las pisa | Recarga un 12 % más lenta |
+| Airbag de Segunda Mano | 3 | Al recibir un golpe, aparta a los enemigos a menos de 100 px, los frena a la mitad 2,5 s y borra las balas del corro | Velocidad −5 % |
+| Monedero Electrónico | 4 | Cada cupón que lleves, daño +1 % (hasta +25 %): gastar o pegar | Cada golpe cobra dos cupones de comisión |
+
 Reglas con los objetos: lo que da más balas por disparo no regala discos (vuelve una por cada una
 gastada); los discos no se quedan pegados con la Plastilina; los trozos de Responder a Todos no
 revientan, ni saltan, ni vuelven; más cadencia llena antes la presión; el corro del Mando con Vibración
@@ -813,6 +821,8 @@ el suelo con sus pilas. Cada sala de combate limpia mete una pila; se usa cuando
 | Encuesta de Satisfacción | Su opinión es muy importante para nosotros. Por eso nadie la lee. | 2 | Borra todas las balas enemigas |
 | Música de Espera | Todos nuestros enemigos están ocupados. Su ataque será atendido en breve. | 3 | Enemigos, balas y ataques en espera 3,5 s (siguen recibiendo daño) |
 | Pegamento Exprés | Pega cualquier cosa a cualquier cosa. Sobre todo los dedos. Un solo tubo: después se seca. | — | Devuelve un corazón y se acaba: **un solo uso** (M9b 7; antes se recargaba en dos salas). Con la vida llena no se gasta |
+| Devuélvase al Remitente | Destinatario desconocido, ausente o harto. Marque la casilla que corresponda. | 3 | Las balas enemigas a menos de 130 px se vuelven sobres y van a quien las disparó (o al más cercano), a 1,2 de daño cada una (M14 (v5b)). Sin balas cerca no se gasta |
+| Cambio sin Ticket | Por otro artículo de igual valor. El valor lo decidimos nosotros. | 4 | Cambia cada arma, objeto o activo que haya en la sala (también en la tienda, al mismo precio) por otro de su clase y calidad; lo que se va, al fondo de la baraja (M14 (v5b)). Sin nada que cambiar no se gasta |
 
 La sala del tesoro tiene tres pedestales (un arma, un objeto pasivo y uno activo) y la secreta
 uno (lo siguiente que quede). Los cofres sacan de las mismas barajas, así que una planta no

@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T10:55:00+01:00",
+  "actualizado": "2026-12-17T12:12:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -142,15 +142,20 @@
     "enemigos": 29,
     "jefes": 11,
     "armas": 15,
-    "objetos": 69,
+    "objetos": 74,
     "plantillas_sala": 109,
-    "tests": 1367,
-    "tests_ok": 1367,
-    "partidas_bot": 100,
+    "tests": 1379,
+    "tests_ok": 1379,
+    "partidas_bot": 200,
     "fallos_bot": 0,
-    "lineas_codigo": 44909
+    "lineas_codigo": 47224
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T12:12:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v5b): cinco objetos nuevos. Dos activos, uno que devuelve las balas a quien las disparó y otro que cambia lo que hay en la sala o en la tienda; y tres pasivos: chinchetas al rodar, un airbag que aparta a los enemigos y un monedero que convierte cupones en daño. 1379 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T10:55:00+01:00",
       "hito": "M14",
@@ -1725,6 +1730,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/remitente.png",
+      "pie": "M14 (v5b): Devuélvase al Remitente convierte las balas enemigas en sobres"
+    },
+    {
+      "archivo": "capturas/airbag.png",
+      "pie": "M14 (v5b): el Airbag de Segunda Mano salta al recibir un golpe"
+    },
+    {
       "archivo": "capturas/objetos-v5a.png",
       "pie": "M14 (v5a): Palomitas, Enganche, Canica, Reposo y Devolución (y el Lazo, al lado)"
     },
@@ -1737,19 +1750,11 @@
       "pie": "M14 (p4): la Sala de Espera, con las cuatro visitas"
     },
     {
-      "archivo": "capturas/espera-envoltorio.png",
-      "pie": "M14 (p3): el Regalo, en la Sala de Espera, cambia el primer ticket por un objeto a elegir"
-    },
-    {
-      "archivo": "capturas/espera-marcas.png",
-      "pie": "M14 (p3): las mejores marcas de cada planta, en el Reloj de Fichar"
-    },
-    {
       "archivo": "capturas/armas-nuevas.png",
       "pie": "M14 (v1): Palomitera, Videoclub, Ladrón, Máquina de Chicles y Cafetera"
     }
   ],
-  "proximo": "En curso (otra sesión): M14 (v2), cinco armas más. Libre: M14 (p5), el Cajero Automático, o (v5b), cinco objetos más, con uno o dos activos.",
+  "proximo": "En curso (otra sesión): M14 (v2), cinco armas más. Libre: M14 (p5), el Cajero Automático, o (v6), los seis objetos que faltan hasta 80.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1782,11 +1787,6 @@
       "sesion": "2026-12-17T10:24",
       "tarea": "M14 variedad (v2): cinco armas más, de 15 a 20 (src/data/weapons.ts, balas, Sala de Pruebas más grande)",
       "desde": "2026-12-17T10:26:00+01:00"
-    },
-    {
-      "sesion": "2026-12-17T11:24",
-      "tarea": "M14 variedad (v5b): cinco objetos más, dos de ellos activos (src/data/items.ts)",
-      "desde": "2026-12-17T11:36:00+01:00"
     }
   ]
 }

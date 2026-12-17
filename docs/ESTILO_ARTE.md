@@ -1162,6 +1162,9 @@ silueta propia (lo mide `estilo-a13`).
 - **Balas**, naranjas y amarillas como todas las tuyas: `bala-maiz` (grano que da vueltas), `bala-palomita` (lo que
   suelta, sea del arma que sea), `bala-disco` (el brillo da la vuelta), `bala-chispazo`, `bala-chicle` y `bala-cafe` (la
   única con marrón dentro: el café va detrás y la espuma delante).
+- **Lo que no es un disparo** (M14 (v5b)): `bala-devuelta` (un sobre naranja y crema que da la vuelta: lo que vuelve es
+  tuyo, así que deja de ser rojo o cian) y `chincheta` (cabeza de latón, punta arriba; parpadea en su último segundo).
+  Van por `Bullet.look`, no por un arma.
 - **El salto de la corriente** es un rayo naranja con el centro blanco: el cian es de lo que te hace daño.
 - **La presión** se ve encima de la cabeza: una barra de 20×5 que pasa de amarilla a roja; llena, parpadea, el
   arma tiembla y echa vapor.

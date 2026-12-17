@@ -15,7 +15,7 @@ import { activeLines, modifierLines, weaponLines, type EffectLine } from '../dat
 import { WEAPONS } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, ITEMS } from '../data/items.ts';
 import { INTERACT_VERBS, interactPrompt, REPORT_MENU_HINT } from '../data/texts.ts';
-import { ACTIVE_LINES, DAILY_GIFT_KIND, dailyReportLine, itemKindActive, ITEM_KIND_PASSIVE, itemKindWeapon, NO_CHARGE_LINE } from '../data/texts.ts';
+import { ACTIVE_LINES, DAILY_GIFT_KIND, dailyReportLine, itemKindActive, ITEM_KIND_PASSIVE, itemKindWeapon, NO_CHARGE_LINE, POINTLESS_LINES, walletFeeLine } from '../data/texts.ts';
 import { BOSS_CARD_SKIP, BOSS_CARD_SUBTITLE, BOSS_DOWN_LINE, BOSS_DOWN_STAMP, bossPhaseLabel, HEART_LINE, LIFT_LINE, SERVICE_LIFT_LINE, SERVICE_WON_LINE } from '../data/texts.ts';
 import { SPECIAL_HEARTS } from '../data/hearts.ts';
 import { SURGE_HIT_LINE, SURGE_LINE, TURBO_END_LINE } from '../data/texts.ts';
@@ -2932,6 +2932,51 @@ export class GameScene extends Phaser.Scene {
           this.tweens.add({ targets: g, alpha: 0, duration: 170, ease: 'Quad.easeIn', onComplete: () => g.destroy() });
           break;
         }
+        case 'returned':
+          // Devuélvase al Remitente: the stamp comes down, and where each bullet was there is an envelope.
+          this.sound2.play('estampar', { detune: 400, volume: 0.7 });
+          this.sound2.play('rehusado');
+          this.hitstop = Math.max(this.hitstop, 0.06);
+          for (const q of e.points) {
+            this.burst('impacto-pared', q.x, q.y, 0.14, 85001, this.fx.int(0, 1) * (Math.PI / 4));
+            this.spark(q.x, q.y, this.fx.range(0, Math.PI * 2), this.fx.range(30, 70), 1, 0xfff4d0);
+          }
+          break;
+        case 'swapped':
+          for (const q of e.points) {
+            for (let i = 0; i < 5; i++) this.puff(q.x + this.fx.range(-7, 7), q.y - this.fx.range(0, 10), 0.6);
+            for (let i = 0; i < 6; i++) this.spark(q.x, q.y - 6, this.fx.range(0, Math.PI * 2), this.fx.range(30, 80), 1, 0xf6c431);
+          }
+          this.sound2.play('carton');
+          break;
+        case 'tack':
+          this.sound2.play('clinc', { detune: 500 + this.fx.range(-300, 300), volume: 0.25 });
+          break;
+        case 'airbag': {
+          // Airbag de Segunda Mano: the white cushion fills its whole reach in a moment, and the dust of years flies out.
+          this.sound2.play('airbag');
+          this.shake(160, 0.009);
+          const g = this.add.graphics().setDepth(84990);
+          const grow = { k: 0.15 };
+          this.tweens.add({
+            targets: grow, k: 1, duration: 190, ease: 'Cubic.easeOut',
+            onUpdate: () => {
+              g.clear();
+              g.fillStyle(0xf4f1e8, 0.5 * (1.1 - grow.k)).fillCircle(e.x, e.y, e.radius * grow.k);
+              g.lineStyle(3, 0xf4f1e8, 1 - grow.k * 0.6).strokeCircle(e.x, e.y, e.radius * grow.k);
+            },
+            onComplete: () => this.tweens.add({ targets: g, alpha: 0, duration: 120, onComplete: () => g.destroy() }),
+          });
+          for (let i = 0; i < 18; i++) {
+            const a = (i / 18) * Math.PI * 2;
+            this.puff(e.x + Math.cos(a) * e.radius * 0.5, e.y + Math.sin(a) * e.radius * 0.5, 0.8, 0xe9e4d4);
+          }
+          break;
+        }
+        case 'walletFee':
+          this.sound2.play('cajaError', { volume: 0.5 });
+          this.floatText(e.x, e.y - 30, fontText(walletFeeLine(e.paid)), 0xf6c431, 'fee', -12, 1.1);
+          break;
         case 'rested':
           // Modo Reposo: the little red light goes out, ready.
           this.sound2.play('clinc', { detune: -500, volume: 0.45 });
@@ -3927,7 +3972,7 @@ export class GameScene extends Phaser.Scene {
         case 'activeEmpty':
           this.sound2.play('sinCarga');
           this.activeShake = 0.3;
-          if (e.item) this.floatText(this.world.player.x, this.world.player.y - 30, fontText(NO_CHARGE_LINE), 0x858ea8);
+          if (e.item) this.floatText(this.world.player.x, this.world.player.y - 30, fontText(POINTLESS_LINES[e.pointless ?? ''] ?? NO_CHARGE_LINE), 0x858ea8);
           break;
         case 'phoneOff':
           if (!e.on) {
@@ -5678,7 +5723,7 @@ export class GameScene extends Phaser.Scene {
       let s = this.bulletSprites.get(b.id);
       if (!s) {
         const look = b.owner === 'player' ? WEAPONS[b.weapon ?? '']?.look : undefined;
-        const tex = b.toast ? 'despiece' : b.owner === 'player' ? (b.piece ? 'bala-palomita' : look?.bullet) ?? 'bala-jugador' : BULLET_TEXTURES[b.color];
+        const tex = b.look ? BULLET_LOOKS[b.look] : b.toast ? 'despiece' : b.owner === 'player' ? (b.piece ? 'bala-palomita' : look?.bullet) ?? 'bala-jugador' : BULLET_TEXTURES[b.color];
         s = this.bulletPool.pop()?.setTexture(tex).setVisible(true).setAlpha(1).setRotation(0) ?? this.add.image(b.x, b.y, tex);
         // The Tostadora's slices of toast: golden or burnt (frames of the bits she breaks into).
         if (b.toast) s.setFrame(b.toast === 'burnt' ? 1 : 0);
@@ -5698,6 +5743,19 @@ export class GameScene extends Phaser.Scene {
       // reaches at least ENEMY_BULLET_DRAWN times its hit radius, so a near miss looks like one.
       let size = b.owner === 'player' ? b.r / (b.piece ? POP_RADIUS : wdef?.bulletRadius ?? PLAYER_BULLET_R) : Math.max(1, (b.r * ENEMY_BULLET_DRAWN) / (Math.min(s.frame.width, s.frame.height) / 2));
       s.setPosition(Math.round(b.x), Math.round(b.y)).setDepth(b.y + 20);
+      if (b.look) {
+        // M14 (v5b): an envelope flutters back, turning over; a tack lies there, under everyone's
+        // feet, glints now and then and blinks in its last second.
+        const tack = b.look === 'tack';
+        size = 1;
+        s.setFrame(tack ? (Math.floor(this.time.now / 130 + b.id * 3) % 9 === 0 ? 1 : 0) : Math.floor(this.time.now / 110 + b.id) % 2);
+        if (tack) s.setDepth(b.y - 6).setAlpha(b.life < 1 && Math.floor(b.life * 12) % 2 ? 0.35 : 1).setScale(Math.min(1, b.age / 0.08));
+        else {
+          s.setRotation(Math.sin(b.age * 16 + b.id) * 0.35).setScale(b.life < 0.15 ? 0.6 : 1);
+          if (this.fx.chance(dt * 18)) this.spark(b.x - b.vx * 0.02, b.y - b.vy * 0.02, this.fx.range(0, Math.PI * 2), this.fx.range(5, 20), 1, 0xffd95a);
+        }
+        continue;
+      }
       if (b.toast) {
         // A slice tumbles as it flies; the burnt one leaves a trail of smoke.
         s.setRotation(b.age * 14 * (b.vx >= 0 ? 1 : -1));
@@ -7301,6 +7359,9 @@ const VAULT_LIFT_SPEED = 90;
 
 /** How much bigger than its hit circle an enemy bullet is drawn, at least (M14b (h8)). */
 const ENEMY_BULLET_DRAWN = 1.25;
+
+/** What is no weapon's shot (M14 (v5b)): a bullet sent back and a tack on the floor. */
+const BULLET_LOOKS = { returned: 'bala-devuelta', tack: 'chincheta' } as const;
 
 const BULLET_TEXTURES: Record<BulletColor, string> = {
   red: 'bala-roja', cyan: 'bala-cian', ice: 'bala-cubito', card: 'bala-tarjeta', invoice: 'bala-factura', nut: 'bala-tuerca',

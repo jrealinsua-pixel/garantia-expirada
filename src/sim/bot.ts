@@ -468,6 +468,8 @@ export class Bot {
     const p = w.player;
     if (!p.active || w.tick % 10 !== 0 || p.active.charge < (ACTIVE_ITEMS[p.active.id]?.charges ?? Infinity)) return false;
     if (p.active.id === 'pegamento') return p.hp <= p.def.maxHp - 2;
+    // Cambio sin Ticket: in peace, once, on what is on sale or on the floor (useActive says if there is anything to swap).
+    if (p.active.id === 'cambio') return !w.doorsShut && w.pickups.some((k) => (k.kind === 'arma' || k.kind === 'objeto') && Math.hypot(k.x - p.x, k.y - p.y) < 60);
     let near = 0;
     for (const b of w.bullets) if (b.owner === 'enemy' && Math.hypot(b.x - p.x, b.y - p.y) < 90) near++;
     return near >= 6;

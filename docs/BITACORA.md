@@ -2,6 +2,26 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 12:12 (hora peninsular) — Hito M14 — (v5b) Dos activos y tres pasivos
+- Contexto: al llegar (11:24), las cinco armas de la (v2) eran de otra sesión. Salud al llegar: 608 tests pasados en verde
+  antes de cortarlos (los estaba pisando con mis cambios) y el último «Publicar» de `main`, completo y en verde.
+- Hecho: M14 (v5b), de 69 a 74 objetos. Activos (van cinco): Devuélvase al Remitente (las balas cercanas se vuelven
+  sobres y van a quien las disparó) y Cambio sin Ticket (lo que haya en la sala o en la tienda, por otra cosa de
+  su clase y calidad). Pasivos: Caja de Chinchetas (2), Airbag de Segunda Mano (3) y Monedero Electrónico (4).
+  `tests/objetos-v5b.test.ts`, e2e `20g`–`20n` (solos, en doce segundos: `node tools/e2e-objetos.ts`).
+- Motor: efectos `returnFire` y `swapGoods`; `Perks.tacks`, `airbag` y `wallet`; `Bullet.look` para lo que no sale de un arma.
+- Arreglado: con el Pegamento cargado y la vida llena, la Q decía «Sin batería». Ahora cada activo dice por qué no se usa.
+- Decisiones: (1) Lo devuelto y las chinchetas no son disparos: no les afectan rebotes ni palomitas, solo lo que
+  multiplica tu daño. (2) Lo que cambias va al fondo de la baraja: no se pierde ni se repite, y un objeto bueno solo
+  se cambia por otro bueno. (3) El Monedero cobra comisión en cada golpe: si no, guardar cupones no tendría riesgo.
+  (4) Descartada la pareja Chinchetas con Contrato de Permanencia: medida, solo un 13 % más de chinchetas por un corazón.
+- Medidas (`npm run objetos -- --solo … --armas secador`, opciones nuevas; 30 Neveras y 40 salas, los activos empiezan
+  llenos): sin nada, 86,7 % y 15,8 s por sala; chinchetas 86,7 % y 14 s; airbag 86,7 % y 16,7 s; monedero (15 cupones) 90 % y
+  15,2 s; remitente 93,3 % y 12,8 s (la Encuesta, 96,7 % y 15 s). `bot`, 200 partidas, 0 fallos; la planta 1 se gana el
+  50 % (20 plantas). 1379 tests en verde; `npm run e2e` entero en verde.
+- Problemas conocidos: con cinco activos en la baraja, el Pegamento sale menos que antes. El bot casi no aprovecha el Cambio.
+- Siguiente paso: (p5), el Cajero Automático; o (v6), los seis objetos que faltan hasta 80.
+
 ## 2026-12-17 10:55 (hora peninsular) — Hito M14 — (p4) La Mochila de Reparto
 - Contexto: segunda tarea de la misma sesión, después de la (p3).
 - Hecho: M14 (p4). Una cuarta visita, de las plantas 3 a 5: una bolsa térmica sin repartidor que pide llevar un

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { ROOT, requirePackage } from './lib/deps.ts';
 import { serve } from './lib/serve.ts';
 import { waitingRoom } from './e2e-espera.ts';
+import { itemsV5b } from './e2e-objetos.ts';
 import { CHARACTERS } from '../src/data/characters.ts';
 import { ROSTER } from '../src/data/unlocks.ts';
 
@@ -2570,6 +2571,7 @@ try {
   await shot('20f-inventario-v5a.png');
   await tapKeys('Escape', 'Escape');
   console.log('Objetos nuevos: palomitas, enganche, canica, reposo y devolución en el inventario, y las balas vuelven.');
+  await itemsV5b(page, url, shot, tapKeys);
 
   // M5: active items. Pick one up in the treasure room, then in the test room put everything on
   // hold with the Música de Espera and wipe a pattern with the Encuesta (Q).

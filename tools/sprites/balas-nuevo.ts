@@ -104,6 +104,20 @@ export const makeGumball = (): Canvas =>
     ['..11111..', '.1233321.', '123355321', '123455321', '123345322', '122333221', '112222211', '.1122221.', '..11111..'],
   ], HOT);
 
+/** An enemy bullet sent back (Devuélvase al Remitente): an envelope that turns over, the flap and the address with its red stamp. */
+export const makeReturned = (): Canvas =>
+  sheet([
+    ['.222222222.', '25555555552', '23555555532', '25355555352', '25533533552', '25555355552', '25555555552', '.111111111.'],
+    ['.222222222.', '255555555r2', '25ooo555rr2', '25555555552', '25oooooo552', '25oooo55552', '25555555552', '.111111111.'],
+  ], { ...HOT, r: M.rojo[2]!, o: GLOW2 });
+
+/** A tack on the floor (Caja de Chinchetas), point up: steel on its brass head, and the glint on the point. */
+export const makeTack = (): Canvas =>
+  sheet([
+    ['...s...', '...S...', '...S...', '.23432.', '2344432', '.11111.'],
+    ['...5...', '...s...', '...S...', '.23332.', '2334332', '.11111.'],
+  ], { ...HOT, s: M.acero[1]!, S: M.acero[2]! });
+
 /** The Cafetera's: a jet of espresso, boiling, with its golden foam in front. */
 export const makeCoffee = (): Canvas =>
   sheet([

@@ -1181,6 +1181,18 @@
     "frameH": 9,
     "frames": 2
   },
+  "bala-devuelta": {
+    "file": "bala-devuelta.png",
+    "frameW": 11,
+    "frameH": 8,
+    "frames": 2
+  },
+  "chincheta": {
+    "file": "chincheta.png",
+    "frameW": 7,
+    "frameH": 6,
+    "frames": 2
+  },
   "bala-roja": {
     "file": "bala-roja.png",
     "frameW": 9,
@@ -2101,6 +2113,36 @@
   },
   "objeto-devolucion-gratuita": {
     "file": "objeto-devolucion-gratuita.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-caja-chinchetas": {
+    "file": "objeto-caja-chinchetas.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-airbag-segunda-mano": {
+    "file": "objeto-airbag-segunda-mano.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-monedero-electronico": {
+    "file": "objeto-monedero-electronico.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-remitente": {
+    "file": "objeto-remitente.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-cambio": {
+    "file": "objeto-cambio.png",
     "frameW": 16,
     "frameH": 16,
     "frames": 1

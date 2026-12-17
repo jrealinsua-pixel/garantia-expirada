@@ -4,10 +4,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { templatesOf } from '../src/data/rooms.ts';
+import { ACTIVE_ITEMS } from '../src/data/items.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
 import { weaponProfile } from '../src/data/describe.ts';
 import { Bot } from '../src/sim/bot.ts';
-import { createWorld, DT, giveItem, newWeapon, step, type World } from '../src/sim/world.ts';
+import { createWorld, DT, giveActive, giveItem, newWeapon, step, type World } from '../src/sim/world.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -38,7 +39,10 @@ export function fight(seed: string, room: string, weapon: string, maxSeconds: nu
   const w = createWorld({ seed, room, depth: 3 });
   if (boss) w.intro = null;
   armed(w, weapon);
-  for (const id of items) giveItem(w, id);
+  for (const id of items) if (ACTIVE_ITEMS[id]) giveActive(w, id);
+  else giveItem(w, id);
+  // What a purse would hold halfway through a run, for what depends on it.
+  if (items.includes('monedero-electronico')) w.player.coupons = 15;
   const bot = new Bot(seed);
   const out: Fight = { won: false, seconds: maxSeconds, hurts: 0, damage: 0, pellets: 0, hits: 0 };
   for (let t = 0; t < maxSeconds / DT && !w.over; t++) {

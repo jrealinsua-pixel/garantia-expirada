@@ -1,5 +1,5 @@
 // Passive item review (M7): what each item is worth to the bot, alone, with each weapon.
-//   node tools/objetos.ts [--jefes 40] [--salas 60]
+//   node tools/objetos.ts [--jefes 40] [--salas 60] [--solo id,id… (active ones too, full at the start)] [--armas id,id…]
 // With --parejas (M9b (14)): each indirect synergy (src/data/complements.ts) with the Secador,
 // against nothing, each item alone and the two together. Writes logs/parejas.json.
 // For every item and weapon: boss fights won (%) and their length, and hits taken per combat room,
@@ -17,6 +17,11 @@ const ROOT = join(import.meta.dirname, '..');
 function arg(name: string, def: number): number {
   const i = process.argv.indexOf('--' + name);
   return i >= 0 ? Number(process.argv[i + 1]) : def;
+}
+
+function list(name: string): string[] | undefined {
+  const i = process.argv.indexOf('--' + name);
+  return i >= 0 ? process.argv[i + 1]!.split(',') : undefined;
 }
 
 export interface ItemRow {
@@ -61,17 +66,17 @@ export function reviewPairs(bosses: number, rooms: number): ItemRow[] {
   return rows;
 }
 
-export function reviewItems(bosses: number, rooms: number): ItemRow[] {
+export function reviewItems(bosses: number, rooms: number, only: readonly string[] = Object.keys(ITEMS), weapons: readonly string[] = Object.keys(WEAPONS)): ItemRow[] {
   const rows: ItemRow[] = [];
-  for (const item of ['', ...Object.keys(ITEMS)]) {
-    for (const weapon of Object.keys(WEAPONS)) rows.push(measure(item || '(nada)', item ? [item] : [], weapon, bosses, rooms));
+  for (const item of ['', ...only]) {
+    for (const weapon of weapons) rows.push(measure(item || '(nada)', item ? [item] : [], weapon, bosses, rooms));
   }
   return rows;
 }
 
 if (import.meta.main) {
   const pairs = process.argv.includes('--parejas');
-  const rows = pairs ? reviewPairs(arg('jefes', 40), arg('salas', 60)) : reviewItems(arg('jefes', 40), arg('salas', 60));
+  const rows = pairs ? reviewPairs(arg('jefes', 40), arg('salas', 60)) : reviewItems(arg('jefes', 40), arg('salas', 60), list('solo'), list('armas'));
   mkdirSync(join(ROOT, 'logs'), { recursive: true });
   writeFileSync(join(ROOT, pairs ? 'logs/parejas.json' : 'logs/objetos.json'), JSON.stringify(rows, null, 2));
   console.log((pairs ? 'pareja' : 'objeto').padEnd(20) + ' arma        jefa %   s   heridas | s/sala heridas/sala');

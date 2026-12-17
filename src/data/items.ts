@@ -617,6 +617,34 @@ export const ITEMS: Record<string, PassiveItemDef> = {
     // Every bullet goes through everyone and comes back; each hit is worth much less.
     mod: { id: 'devolucion-gratuita', stats: [{ stat: 'damage', mul: 0.65 }, { stat: 'bulletLife', mul: 0.8 }], bullets: { recall: { speed: 1.1 } } },
   },
+  // ---- M14 (v5b): three that play with what the others do not: the roll, the blow and the purse ----
+  'caja-chinchetas': {
+    id: 'caja-chinchetas',
+    name: 'Caja de Chinchetas',
+    description: 'Cien unidades. Noventa y nueve aparecen enseguida.',
+    sprite: 'objeto-caja-chinchetas',
+    level: 2,
+    // Every roll leaves a trail of tacks, points up; a pocketful of them does not help to reload.
+    mod: { id: 'caja-chinchetas', stats: [{ stat: 'reloadTime', mul: 1.12 }], perks: { tacks: { count: 4, damage: 1.5, time: 5 } } },
+  },
+  'airbag-segunda-mano': {
+    id: 'airbag-segunda-mano',
+    name: 'Airbag de Segunda Mano',
+    description: 'Ya saltó una vez. Lo volvieron a doblar y le pasaron un paño.',
+    sprite: 'objeto-airbag-segunda-mano',
+    level: 3,
+    // The blow still hurts, but it clears the surroundings: everyone away, and dizzy. It is bulky.
+    mod: { id: 'airbag-segunda-mano', stats: [{ stat: 'speed', mul: 0.95 }], perks: { airbag: { radius: 100, push: 320, slow: { mul: 0.5, time: 2.5 } } } },
+  },
+  'monedero-electronico': {
+    id: 'monedero-electronico',
+    name: 'Monedero Electrónico',
+    description: 'El dinero está ahí. Tocarlo lleva comisión, y no tocarlo también.',
+    sprite: 'objeto-monedero-electronico',
+    level: 4,
+    // The coupons not spent are damage; every blow is charged a fee.
+    mod: { id: 'monedero-electronico', perks: { wallet: { step: 0.01, max: 0.25, fee: 2 } } },
+  },
 };
 
 /** Passive items a floor can hand out (seeded shuffle, see planFloor in src/sim/world.ts). */
@@ -657,6 +685,23 @@ export const ACTIVE_ITEMS: Record<string, ActiveItemDef> = {
     charges: 1,
     singleUse: true,
     effect: { type: 'heal', amount: 2 },
+  },
+  // M14 (v5b).
+  remitente: {
+    id: 'remitente',
+    name: 'Devuélvase al Remitente',
+    description: 'Destinatario desconocido, ausente o harto. Marque la casilla que corresponda.',
+    sprite: 'objeto-remitente',
+    charges: 3,
+    effect: { type: 'returnFire', radius: 130, damage: 1.2, speed: 1.6 },
+  },
+  cambio: {
+    id: 'cambio',
+    name: 'Cambio sin Ticket',
+    description: 'Por otro artículo de igual valor. El valor lo decidimos nosotros.',
+    sprite: 'objeto-cambio',
+    charges: 4,
+    effect: { type: 'swapGoods' },
   },
 };
 

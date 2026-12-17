@@ -115,4 +115,6 @@ export const COMPLEMENTS: readonly ComplementDef[] = [
     kind: 'multiplica',
     why: 'La canica pega más en cada rebote y el manual le añade dos. Nadie los había leído juntos.',
   },
+  // (M14 (v5b): the Caja de Chinchetas with the Contrato de Permanencia, more rolls and so more tacks,
+  // was measured: 13 % more tacks rolling non-stop, for a heart. Not worth a line here. Left out.)
 ];

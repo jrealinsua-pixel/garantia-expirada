@@ -225,6 +225,18 @@ export interface Perks {
    * toaster gets `hp` more maximum life (filled) and the count starts again; a hit wipes the stars.
    */
   stars?: { need: number; hp: number };
+  /** Caja de Chinchetas (M14 (v5b)): every roll leaves `count` tacks behind it for `time` s; each hurts whoever steps on it, once (the most tacks win). */
+  tacks?: { count: number; damage: number; time: number };
+  /**
+   * Airbag de Segunda Mano (M14 (v5b)): a blow throws the enemies within `radius` px away from the toaster
+   * at `push` px/s (as their weight allows), slows them, and takes the enemy bullets there too (the widest wins).
+   */
+  airbag?: { radius: number; push: number; slow: { mul: number; time: number } };
+  /**
+   * Monedero Electrónico (M14 (v5b)): `step` more damage for each coupon carried, up to `max`; every
+   * blow costs `fee` coupons (the highest max wins).
+   */
+  wallet?: { step: number; max: number; fee: number };
 }
 
 /** A number a modifier can change: the weapon's and the character's. */
@@ -309,7 +321,17 @@ export type ActiveEffect =
   /** Enemies, their bullets and their attacks stand still for `seconds` (they still take damage). */
   | { type: 'hold'; seconds: number }
   /** Gives back `amount` life (not usable at full life). */
-  | { type: 'heal'; amount: number };
+  | { type: 'heal'; amount: number }
+  /**
+   * The enemy bullets within `radius` px turn round: each goes back to who fired it (or to whoever is
+   * nearest), `speed` times as fast, and does `damage`. Not usable with no bullet that near.
+   */
+  | { type: 'returnFire'; radius: number; damage: number; speed: number }
+  /**
+   * Every weapon, item and active item lying in the room is swapped for another of its kind and
+   * quality from the decks (on sale, at the same price). Not usable with nothing to swap.
+   */
+  | { type: 'swapGoods' };
 
 /**
  * An active item: the toaster carries one at a time and uses it with Q once it has `charges`

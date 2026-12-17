@@ -62,6 +62,15 @@ export function modifierLines(m: Modifier): EffectLine[] {
   if (b?.recall) out.push({ text: 'Las balas atraviesan a todos y vuelven', good: true });
   const k = m.perks;
   if (k?.standby) out.push({ text: `Tras ${String(k.standby.time).replace('.', ',')} s sin disparar, la siguiente: daño ×${String(k.standby.mul).replace('.', ',')}`, good: true });
+  if (k?.tacks) out.push({ text: `Cada voltereta deja ${k.tacks.count} chinchetas en el suelo`, good: true });
+  if (k?.airbag) {
+    out.push({ text: 'Al recibir un golpe, aparta a los enemigos', good: true });
+    out.push({ text: `...y los frena un ${Math.round((1 - k.airbag.slow.mul) * 100)} % durante ${String(k.airbag.slow.time).replace('.', ',')} s`, good: true });
+  }
+  if (k?.wallet) {
+    out.push({ text: `Cada cupón que lleves: daño +${Math.round(k.wallet.step * 100)} % (hasta +${Math.round(k.wallet.max * 100)} %)`, good: true });
+    out.push({ text: `Cada golpe: ${k.wallet.fee} cupones de comisión`, good: false });
+  }
   if (k?.charge) out.push({ text: `+${k.charge} ${k.charge === 1 ? 'pila' : 'pilas'} por sala limpia`, good: true });
   if (k?.coupons) out.push({ text: `${Math.round(k.coupons * 100)} % de bajas con un cupón más`, good: true });
   if (k?.rollClear) out.push({ text: 'La voltereta corta balas', good: true });
@@ -111,6 +120,8 @@ export function activeLines(a: ActiveItemDef, keys: KeyWords = DEFAULT_KEY_WORDS
   let what: string;
   if (e.type === 'clearFire') what = 'Borra las balas enemigas';
   else if (e.type === 'hold') what = `Congela la sala ${String(e.seconds).replace('.', ',')} s (a los jefes, los frena)`;
+  else if (e.type === 'returnFire') what = 'Devuelve las balas cercanas a quien disparó';
+  else if (e.type === 'swapGoods') what = 'Cambia lo que hay en la sala por algo parecido';
   else what = `Cura ${e.amount / 2} ${e.amount === 2 ? 'corazón' : 'corazones'}`;
   return [
     { text: what, good: true },

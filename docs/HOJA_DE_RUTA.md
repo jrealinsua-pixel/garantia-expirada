@@ -585,8 +585,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
   - [x] (v5a) Cinco objetos que combinan con las armas nuevas, uno por planta: Palomitas de Microondas, Enganche
     a la Farola, Canica Perdida, Modo Reposo y Devolución Gratuita. Hecho el 2026-12-17: `tests/objetos-v5a.test.ts`,
     e2e `20d`–`20f`.
-  - [ ] (v5b) Cinco objetos más, uno o dos de ellos activos (solo hay tres).
-  - [ ] (v6) Diez objetos más (de 70 a 80).
+  - [x] (v5b) Cinco objetos más: dos activos (ya hay cinco), Devuélvase al Remitente y Cambio sin Ticket, y tres
+    pasivos, Caja de Chinchetas (planta 2), Airbag de Segunda Mano (3) y Monedero Electrónico (4). Hecho el
+    2026-12-17: `tests/objetos-v5b.test.ts`, e2e `20g`–`20n` (solos: `node tools/e2e-objetos.ts`).
+  - [ ] (v6) Los objetos que falten hasta 80 (hay 74).
   - [ ] (v7) Los enemigos que falten hasta 30, y que el bot use las armas nuevas (hoy, en la planta, solo
     cambia entre secador, grapadora y plancha).
 - [x] Salas especiales raras, retos diarios con semilla fija.
