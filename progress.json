@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T06:00:00+01:00",
+  "actualizado": "2026-12-17T06:15:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -126,8 +126,8 @@
       "id": "M14c",
       "nombre": "Arte nuevo (nota del humano del 13 de noviembre)",
       "estado": "pendiente",
-      "hechas": 12,
-      "total": 13
+      "hechas": 13,
+      "total": 14
     },
     {
       "id": "M15",
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1296,
-    "tests_ok": 1296,
+    "tests": 1303,
+    "tests_ok": 1303,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 41990
+    "lineas_codigo": 42309
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T06:15:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a12): luz y ambiente. Cada planta tiene ahora su luz, su penumbra en los rincones, su viñeta de color y algo flotando en el aire (polvo, pelusa, purpurina, hollín). Las balas, los disparos y las explosiones alumbran el suelo, y cada personaje y enemigo tiene una sombra violeta a su medida. Simulación sin cambios; 1303 tests, bot y e2e en verde, y 60 fps con 300 balas."
+    },
     {
       "fecha": "2026-12-17T06:00:00+01:00",
       "hito": "M14c",
@@ -1680,6 +1685,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/luz-antes-ahora.png",
+      "pie": "M14c (a12): la luz y el ambiente, antes (izquierda) y ahora (derecha)"
+    },
+    {
+      "archivo": "capturas/luz-en-juego.png",
+      "pie": "M14c (a12): una explosión y los disparos de la Trituradora alumbran el suelo"
+    },
+    {
       "archivo": "capturas/suelo.png",
       "pie": "M14c (a9d): los restos, la pintura, los felpudos y las alfombras de cada planta"
     },
@@ -1694,17 +1707,9 @@
     {
       "archivo": "capturas/mostrador-piezas.png",
       "pie": "M14c (a9c): todas las piezas del Mostrador y las máquinas, con sus fotogramas"
-    },
-    {
-      "archivo": "capturas/montacargas-nuevo.png",
-      "pie": "M14c (a9c): el montacargas en partida, tras caer la jefa"
-    },
-    {
-      "archivo": "capturas/salas-jefe.png",
-      "pie": "M14c (a9e): los trastos de las salas de jefe, antes (arriba) y ahora (abajo)"
     }
   ],
-  "proximo": "M14c (a12), luz y ambiente: lo último que queda de M14c (en curso en otra sesión). Libre: M14 (j5), la Fuente de Agua de Oficina, y el dibujo del final verdadero (tools/sprites/final.ts), que sigue con el estilo viejo.",
+  "proximo": "M14c (a14), el dibujo del final verdadero (en curso); libre: (j5), la Fuente de Agua de Oficina, segundo jefe de la planta 4.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1735,8 +1740,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17T05:24",
-      "tarea": "M14c (a12): luz y ambiente (sombras, luces por planta, viñeta, partículas)",
-      "desde": "2026-12-17T05:34:00+01:00"
+      "tarea": "M14c (a14): el dibujo del final verdadero (tools/sprites/final.ts, src/render/FinalScene.ts) con el estilo nuevo",
+      "desde": "2026-12-17T06:15:00+01:00"
     }
   ]
 }

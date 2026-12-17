@@ -2,6 +2,25 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 06:15 (hora peninsular) — Hito M14c — (a12) Luz y ambiente
+- Contexto: al llegar (05:24), la (a9d) era de otra sesión; cogí la (a12). Salud al llegar: todo en verde
+  (1293 tests, bot sin fallos).
+- Hecho: M14c (a12). La luz de cada planta es una tabla (`FLOOR_LIGHTS` en `src/art/luz.ts`, puro) y la pone
+  en pantalla `src/render/ambiente.ts`: penumbra lejos de las lámparas, el cono de los tubos sobre la pared
+  del fondo (uno, averiado, en las plantas 1, 4 y 6), viñeta del color de la planta y motas en el aire. Las
+  balas, el fogonazo, los bidones y las regletas alumbran el suelo. Sombras violetas de dos tonos, a la
+  medida de cada cuerpo. `tests/estilo-a12.test.ts` (7 tests). Guía en `docs/ESTILO_ARTE.md`.
+- Decisiones: (1) Todo en escalones limpios, como los pozos de luz pintados. (2) La luz va **debajo** de las
+  sombras y de todo el mundo: nunca tiñe a un enemigo ni a una bala. (3) Cuantas más balas hay, menos alumbra
+  cada una: una cortina de 300 dejaría el suelo rosa. (4) Las motas son de un píxel, pálidas y lentas, para
+  que nadie esquive polvo. (5) Con «Destellos suaves», media luz en los golpes y ningún tubo parpadea.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1303 tests en verde con la (a9d) ya
+  integrada; `npm run e2e` entero en verde antes de integrarla. `tools/rendimiento.ts`: 60 fps con 300 balas,
+  igual que antes (809 objetos en escena en vez de 479).
+- Problemas conocidos: la bombilla enciende su halo con círculos lisos, no en escalones.
+- Siguiente paso: M14c (a14), el dibujo del final verdadero, que hago yo a continuación (tarea nueva en la
+  hoja de ruta: es lo último con el estilo viejo). Libre: M14 (j5), la Fuente de Agua de Oficina.
+
 ## 2026-12-17 06:00 (hora peninsular) — Hito M14c — (a9d) Lo pequeño del suelo
 - Contexto: segunda tarea de la misma sesión, después de la (a9c). Con ella, **la (a9) entera**.
 - Hecho: M14c (a9d), en `src/art/suelo.ts`. Restos que se reconocen (antes, motas de 2 o 3 px): cinco o seis

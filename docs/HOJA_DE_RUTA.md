@@ -1094,8 +1094,11 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
   - [x] (a11c) La fuente «Letra Pequeña» revisada y la portada.
     Hecho el 2026-12-17: la letra grande (16 px) con su propio dibujo suavizado, la Q y la Ü
     corregidas, el logotipo (`src/art/logo.ts`) y el cartel de las sinergias; `tests/estilo-a11c.test.ts`.
-- [ ] (a12) Luz y ambiente: sombra bajo cada personaje, luces de color por planta, viñeta, y
+- [x] (a12) Luz y ambiente: sombra bajo cada personaje, luces de color por planta, viñeta, y
   una pasada de capturas comparando antes y después en el panel.
+  Hecho el 2026-12-17 en `src/art/luz.ts` (la luz de cada planta y sus texturas) y `src/render/ambiente.ts`
+  (penumbra, tubos, luz de balas, disparos y explosiones, motas y viñeta); `tests/estilo-a12.test.ts`.
+- [ ] (a14) El dibujo del final verdadero (`tools/sprites/final.ts`), lo último con el estilo viejo.
 - [x] (a13) Las armas con el estilo nuevo, empezando por el Secador (ya dibujado en
   `art/prueba/tostadora.png`): el dibujo en la mano (sin cambiar el agarre `GUN_GRIP` ni la boca
   del cañón, o cambiándolos para todas a la vez) y el del suelo y la tienda. Partida el 2026-11-14

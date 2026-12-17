@@ -1,5 +1,6 @@
 // Turns the shared pixel Canvas into Phaser textures, and registers the bitmap font.
 import { Canvas } from '../art/canvas.ts';
+import { shadowCanvas } from '../art/luz.ts';
 import { buildBigFontAtlas, buildFontAtlas, FONT_H, FONT_LINE } from '../art/font.ts';
 
 export const FONT = 'letra-pequena';
@@ -39,17 +40,11 @@ export function addCanvasTexture(scene: Phaser.Scene, key: string, cv: Canvas): 
   scene.textures.addCanvas(key, canvasToHtml(cv));
 }
 
-/** Soft floor shadow (pixel ellipse) of the given radii. */
+/** Floor shadow (pixel ellipse, src/art/luz.ts) of the given radii. */
 export function shadowTexture(scene: Phaser.Scene, rx: number, ry: number): string {
   const key = `sombra-${rx}x${ry}`;
   if (scene.textures.exists(key)) return key;
-  const cv = new Canvas(rx * 2 + 1, ry * 2 + 1);
-  for (let y = 0; y <= ry * 2; y++) {
-    for (let x = 0; x <= rx * 2; x++) {
-      if (((x - rx) / rx) ** 2 + ((y - ry) / ry) ** 2 <= 1) cv.set(x, y, [8, 6, 16, 105]);
-    }
-  }
-  addCanvasTexture(scene, key, cv);
+  addCanvasTexture(scene, key, shadowCanvas(rx, ry));
   return key;
 }
 

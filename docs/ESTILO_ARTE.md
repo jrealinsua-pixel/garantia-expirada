@@ -596,6 +596,24 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   La **mesa de juntas**, de `teca` barnizada con el reflejo de las lámparas, cinco sillas vacías y uno de
   cada cosa. La **caja de botín** es un cofre lacado cuya cerradura admite monedas.
 
+### La luz y el ambiente (M14c (a12), `src/art/luz.ts` y `src/render/ambiente.ts`)
+
+- Cada planta (y el Mostrador) tiene su entrada en `FLOOR_LIGHTS`: el color de sus lámparas, el de sus
+  rincones (oscuro y del tono de su suelo, nunca negro), cuánta penumbra y qué flota en el aire. Una planta
+  nueva, una entrada nueva.
+- **Todo en escalones limpios**, como los pozos de luz pintados: ni degradados ni tramado.
+- **Penumbra** lejos de las lámparas (tres escalones, como mucho un 40 %): en el rincón más oscuro se sigue
+  viendo el suelo. **Tubos**: un cono de luz sobre la pared del fondo; en las plantas 1, 4 y 6, uno está
+  averiado y parpadea cada siete segundos (con «Destellos suaves», no). **Viñeta** del color de la planta,
+  con el centro limpio.
+- **Las balas, el disparo y las explosiones alumbran el suelo**, por debajo de las sombras y de todo el
+  mundo: rojo o cian las enemigas, ámbar las tuyas. Cuantas más balas hay, menos alumbra cada una
+  (`crowdDim`): una cortina entera dejaría el suelo rosa y no se verían.
+- **Motas** de un píxel (polvo, pelusa, purpurina, papel, hollín): pálidas, lentas y visibles solo donde hay
+  luz; nada que se pueda tomar por una bala.
+- **Sombra** de cada uno: violeta, en dos tonos (donde pisa y el borde), tan ancha como su cuerpo
+  (`shadowSize`, de la caja de impacto). Los que vuelan, pequeña.
+
 ### La interfaz (M14c (a11), `src/render/ventana.ts` y `tools/sprites/interfaz-nuevo.ts`)
 
 Todo lo que no es el mundo es el **panel de mandos de un electrodoméstico viejo**: cristal ahumado

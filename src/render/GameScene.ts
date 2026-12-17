@@ -181,6 +181,8 @@ const LEAKS: ReadonlySet<string> = new Set(['barril', 'garrafa']);
 const TIP_ANIM = 0.18;
 const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52 };
 import { BOARD_CARDS, FACE_BACK, FACE_H, FACE_W, CITA_BOXES, CITA_STAMP, CITA_W, TAPE_Y, WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../art/hub.ts';
+import { Ambience } from './ambiente.ts';
+import { shadowSize } from '../art/luz.ts';
 import { addCanvasTexture, face, FONT, shadowTexture, sized } from './textures.ts';
 import { frameAxis, scrollRange } from './camera.ts';
 import { formLayout, STAMP_SCALE, type FormRole } from './form.ts';
@@ -377,6 +379,8 @@ export class GameScene extends Phaser.Scene {
 
   private hero!: Phaser.GameObjects.Sprite;
   private heroShadow!: Phaser.GameObjects.Image;
+  /** M14c (a12): the light, the air and the vignette of the floor. */
+  private ambience!: Ambience;
   private gun!: Phaser.GameObjects.Image;
   private hand!: Phaser.GameObjects.Image;
   private gunKick = 0;
@@ -782,6 +786,10 @@ export class GameScene extends Phaser.Scene {
     const art = paintRoom({ ...room, tiles, level: this.world.level }, seed);
     addCanvasTexture(this, 'sala', art.canvas);
     this.add.image(0, 0, 'sala').setOrigin(0, 0).setDepth(-100000);
+    this.ambience = new Ambience(this, {
+      w: room.w, h: room.h, top: 48, lamps: art.lamps, level: this.world.level, hub: room.kind === 'hub',
+      pools: room.kind === 'treasure' ? [{ x: room.w / 2, y: 48 + (room.h - 72) / 2 }] : art.lamps,
+    }, this.fx, { w: VIEW_W, h: VIEW_H });
     this.makeShutters(art.doors);
 
     for (const pr of room.props) {
@@ -843,7 +851,6 @@ export class GameScene extends Phaser.Scene {
     this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(2.5 / 18, 0.5).setVisible(false);
 
     // HUD, fixed to the screen.
-    this.add.image(0, 0, 'vineta').setOrigin(0, 0).setScrollFactor(0).setDepth(90000);
     this.hudPlates = this.hud(this.add.graphics()).setDepth(94900);
     this.gunIcon = this.hud(this.add.image(0, VIEW_H - 18, 'arma-secador').setOrigin(0, 0));
     this.syncHudSlots();
@@ -998,8 +1005,9 @@ export class GameScene extends Phaser.Scene {
 
   private makeEnemyView(en: Enemy): EnemyView {
     const flying = enemyAltitude(en) > 0;
-    const big = en.def.footRadius > 10;
-    const shadow = this.add.image(en.x, en.y, flying ? shadowTexture(this, 4, 2) : big ? shadowTexture(this, en.def.footRadius + 8, 5) : shadowTexture(this, 10, 3)).setDepth(-50000);
+    // M14c (a12): as wide as the body it belongs to, so each one stands on its own.
+    const under = shadowSize(en.def.hurt.w);
+    const shadow = this.add.image(en.x, en.y, flying ? shadowTexture(this, 5, 2) : shadowTexture(this, under.rx, under.ry)).setDepth(-50000);
     const sheet = this.textures.get(en.def.sprite);
     // A photocopy is drawn from a grey, toner-streaked copy of its original's sheet.
     // In the Servicio Técnico (M12 (3a)) they are all reconditioned: grey shell and a green sticker.
@@ -2592,6 +2600,11 @@ export class GameScene extends Phaser.Scene {
           const look = WEAPONS[e.weapon]?.look;
           this.muzzleT = MUZZLE_TIME;
           this.muzzleKind = look?.flash === 'vapor' ? 1 : 0;
+          {
+            // The bang lights the floor in front of the toaster.
+            const pl = this.world.player;
+            this.ambience.flash(pl.x + Math.cos(pl.aim) * 18, pl.y + Math.sin(pl.aim) * 12, 46, this.muzzleKind ? [226, 236, 240] : [255, 206, 120], 0.26, 0.09);
+          }
           this.shake(50, look?.shake ?? 0.0025, true);
           this.sound2.play(look?.sound ?? 'disparo', { detune: this.fx.range(-150, 150) });
           if (e.weapon === 'secador') this.sound2.play('disparoTono', { detune: this.fx.range(-100, 100) });
@@ -4197,6 +4210,7 @@ export class GameScene extends Phaser.Scene {
     this.sound2.play('apagar', { volume: 0.7 });
     this.add.image(e.x, e.floorY - 3, 'quemadura').setDepth(-49000);
     this.burst('cortocircuito', e.x, e.y, 0.5, e.floorY + 2);
+    this.ambience.flash(e.x, e.floorY, e.radius * 2, [120, 214, 236], 0.6, 0.4);
     const ring = this.add.circle(e.x, e.y, 6).setDepth(e.floorY + 32).setStrokeStyle(2, 0xb6f1f0, 1);
     this.tweens.add({ targets: ring, radius: e.radius, alpha: 0, duration: 240, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
     const g = this.add.graphics().setDepth(e.floorY + 33);
@@ -4468,6 +4482,7 @@ export class GameScene extends Phaser.Scene {
     this.add.image(e.x, e.floorY - 3, 'quemadura').setDepth(-49000);
     // M14c (a10a): the fireball that turns into smoke, and the ring that says how far it reached.
     this.burst('explosion', e.x, e.y - 4, 0.6, e.floorY + 2);
+    this.ambience.flash(e.x, e.floorY, e.radius * 2, [255, 170, 84], 0.75, 0.5);
     const ring = this.add.circle(e.x, e.y, 8).setDepth(e.floorY + 32).setStrokeStyle(2, 0xfff1a8, 1);
     this.tweens.add({ targets: ring, radius: e.radius, alpha: 0, duration: 260, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
     for (let i = 0; i < 18; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(60, 170), this.fx.int(1, 2));
@@ -4894,7 +4909,7 @@ export class GameScene extends Phaser.Scene {
     // Hero body: the character's own sheet (it changes in the Mostrador when another goes on display).
     const look = p.base.def.look;
     if (this.hero.texture.key !== look.sheet) this.hero.setTexture(look.sheet, 0);
-    const shadowKey = shadowTexture(this, look.shadowRx ?? 9, 3);
+    const shadowKey = shadowTexture(this, (look.shadowRx ?? 9) + 2, 5);
     if (this.heroShadow.texture.key !== shadowKey) this.heroShadow.setTexture(shadowKey);
     const handKey = look.hand ?? 'mano';
     if (this.hand.texture.key !== handKey) this.hand.setTexture(handKey);
@@ -5317,6 +5332,7 @@ export class GameScene extends Phaser.Scene {
     this.updateParticles(dt);
     this.updateHud(dt);
     this.updateCamera(dt);
+    this.ambience.update(dt, this.time.now, w);
   }
 
   /**
