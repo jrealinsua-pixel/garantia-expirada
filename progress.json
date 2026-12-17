@@ -1739,7 +1739,7 @@
       "pie": "M14 (p1): el Buzón pide tres salas sin un rasguño; el Reloj, contrarreloj"
     }
   ],
-  "proximo": "En curso: M14 (p4), dos visitas más. Libre: M14 (v2), cinco armas más, o (v5), diez objetos que combinen con las armas nuevas.",
+  "proximo": "En curso: M14 (v5a), (p4) y (v2). Libre: M14 (v7), el enemigo que falta y que el bot use las armas nuevas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1777,6 +1777,11 @@
       "sesion": "2026-12-17T09:24",
       "tarea": "M14 (p4): una visita más con un encargo de otra clase, la Mochila de Reparto (src/data/visitors.ts, src/sim/visitors.ts, tools/sprites/visitas.ts)",
       "desde": "2026-12-17T10:12:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T10:24",
+      "tarea": "M14 variedad (v2): cinco armas más, de 15 a 20 (src/data/weapons.ts, balas, Sala de Pruebas más grande)",
+      "desde": "2026-12-17T10:26:00+01:00"
     }
   ]
 }
