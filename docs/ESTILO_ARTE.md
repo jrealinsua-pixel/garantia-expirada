@@ -469,6 +469,18 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   Contorno de tinta cerrado y todo el color **hundido un 27 % hacia la tinta**, para que no parezcan cosas
   que recoger ni que usar. Al dibujar uno nuevo, cuidado con **dos manchas claras simétricas**: a este
   tamaño son unos ojos. Para mirarlos todos sobre su suelo: `node tools/ver-trastos.ts`.
+- **El Mostrador y las máquinas** (M14c (a9c), `tools/sprites/mostrador-nuevo.ts` y
+  `maquinas-nuevo.ts`): cajas en tres cuartos (`box34`) con los materiales de siempre. Los que hablan
+  crecen y llevan la cara en su pantalla: la **Caja de Devoluciones** (44 × 58, esmalte `menta`: dos dígitos
+  verdes bajo los párpados, y el cajón es la boca), el **Chatarrero** (50 × 48: un transistor `granate` en
+  el asiento del niño, con los ojos en el dial) y el **autocobro** (40 × 46, la pantalla en rojo al
+  negarse). Los rojos de fondo (carteles, franjas, carcasas) son `granate`; el `rojo` de las balas, solo en
+  luces y botones. El tablón lleva fotos de carné de 11 × 12 (`FACE_W`, `FACE_H` en `src/art/hub.ts`), las
+  mismas del panel, sobre `vidrio` para que las siluetas se lean. La cinta avanza 2 px por fotograma y sus
+  listones y flechas se repiten cada 8: quien la toque, que lo mantenga o dará saltos (lo mira un test).
+  Los dos montacargas comparten la plancha (`plate`): franjas de peligro y flecha abajo, o verde oficial y
+  flecha arriba; su centro no se mueve, que el juego cuenta con él. Para verlo todo: `node
+  tools/ver-mostrador.ts`.
 - **En las salas con forma**, lo que va de pie en la pared del fondo se reparte por tramos de la misma
   cara (`stretches` en `src/art/room.ts`, plantas 5 y 6), para que nada quede partido en la esquina.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas

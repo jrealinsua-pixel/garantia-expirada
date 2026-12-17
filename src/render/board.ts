@@ -2,6 +2,7 @@
 // Mostrador. Pure (no Phaser): the scene draws it, tests/tablon.test.ts checks that it fits at
 // both text sizes.
 import { FONT_LINE, textWidth, wrapLines } from '../art/font.ts';
+import { FACE_H, FACE_W } from '../art/hub.ts';
 import { HUD_H, HUD_W } from './hud.ts';
 import { BOARD_FOOT, BOARD_RESTOCK, BOARD_SHOWN, BOARD_TITLE } from '../data/texts.ts';
 
@@ -72,9 +73,9 @@ export function boardLayout(entries: readonly BoardEntry[], scale = 1, hint = ''
   const line = FONT_LINE * s;
   const w = big ? HUD_W - 8 : 340;
   const barH = line + 3;
-  const zoom = big ? 3 : 2;
-  const faceW = 6 * zoom;
-  const faceH = 7 * zoom;
+  const zoom = big ? 2 : 1;
+  const faceW = FACE_W * zoom;
+  const faceH = FACE_H * zoom;
   const textX = 8 + faceW + 6;
   const room = w - textX - 8;
   const texts: BoardText[] = [{ text: BOARD_TITLE, x: 6, y: 2, role: 'title' }];

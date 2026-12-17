@@ -2,6 +2,29 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 05:15 (hora peninsular) — Hito M14c — (a9c) El Mostrador y las máquinas
+- Contexto: al llegar (04:24), la (a9b) era de otra sesión; cogí la (a9c). Salud al llegar: todo en verde
+  (1278 tests, bot sin fallos).
+- Hecho: M14c (a9c). 19 hojas nuevas. En `tools/sprites/mostrador-nuevo.ts`, el Mostrador entero: el
+  mostrador, la Caja de Devoluciones, la cola, la máquina de turnos, el archivador, el Chatarrero, el tablón
+  y sus caras, el teléfono, el cartel de la cita con sus marcas y su sello, la cinta, las cortinas y su
+  cartel. En `maquinas-nuevo.ts`, el autocobro y los dos montacargas. Borrados los dibujos viejos (unas 900
+  líneas). `tools/ver-mostrador.ts` los saca en una lámina. `tests/estilo-a9c.test.ts` (7 tests).
+- Motor (solo dibujo): los bocadillos salen de más arriba, porque los que hablan son más altos; la Caja
+  va por delante de los tramos vecinos (es más ancha que el suyo); las caras del tablón pasan de 6 × 7 a
+  11 × 12 y el panel las enseña a su tamaño en vez de ampliadas.
+- Decisiones: (1) Crecen los que tienen cara (Caja, Chatarrero, autocobro); lo demás casi no, y las cajas
+  de choque nada. (2) El rojo vivo es de las balas: carteles y carcasas van en granate. (3) Las flechas de
+  la cinta se repiten cada 8 px, como los listones: con una sola, al dar la vuelta la animación saltaba
+  hacia atrás (la vieja lo hacía). (4) El teléfono, con disco y el auricular colgando de pie: tumbado
+  parecían dos patas.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. Tests en verde (también con la (a9e) ya
+  integrada); `npm run e2e` entero en verde (miradas las capturas del Mostrador, las tiendas y los dos
+  montacargas).
+- Problemas conocidos: al entrar en la tienda por abajo, el nombre de la sala tapa la cara del autocobro
+  hasta que te acercas (ya pasaba). El dibujo del final (`final.ts`) sigue con el estilo viejo.
+- Siguiente paso: la (a9d), lo pequeño del suelo, que hago yo a continuación; libre la (a12), luz y ambiente.
+
 ## 2026-12-17 05:10 (hora peninsular) — Hito M14c — (a9e) Los trastos de las salas de jefe
 - Contexto: segunda tarea de la misma sesión, después de la (a9b). Iba a hacer la (a9c), pero otra sesión la
   reservó antes de que yo publicara mi reserva: se la dejo y hago la (a9e), que no comparte archivos con ella.

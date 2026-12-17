@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Canvas, hx, scaled } from '../../src/art/canvas.ts';
+import { FACE_H, FACE_W } from '../../src/art/hub.ts';
 import { buildRoom } from '../../src/sim/room.ts';
 import { HUB, ROOMS } from '../../src/data/rooms.ts';
 import { paintRoom } from '../../src/art/room.ts';
@@ -27,7 +28,8 @@ import * as TRN from './trituradora-nuevo.ts';
 import * as FN from './final.ts';
 import { makeMeritSeal } from './meritos.ts';
 import { makeStuckLabels } from './etiquetadora.ts';
-import * as H from './mostrador.ts';
+import * as H from './mostrador-nuevo.ts';
+import * as MQ from './maquinas-nuevo.ts';
 import * as BV from './batidora-vaso.ts';
 import * as MV from './movil.ts';
 import { BECARIO_H, BECARIO_W, makeBecarioHand, makeBecarioSheet } from './becario.ts';
@@ -300,8 +302,9 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'persiana-n-6': { canvas: SH.makeShutterFrames(48, 33, 6), frameW: 48, frameH: 33 },
     'persiana-s-6': { canvas: SH.makeShutterFrames(48, 24, 6), frameW: 48, frameH: 24 },
     'persiana-v-6': { canvas: SH.makeShutterFrames(24, 48, 6), frameW: 24, frameH: 48 },
-    montacargas: { canvas: P.makeGoodsLift(), frameW: 44, frameH: 34 },
-    'montacargas-servicio': { canvas: P.makeServiceLift(), frameW: 44, frameH: 44 },
+    // M14c (a9c): the machines in the new style (maquinas-nuevo.ts).
+    montacargas: { canvas: MQ.makeGoodsLiftNuevo(), frameW: MQ.LIFT_W, frameH: MQ.LIFT_H },
+    'montacargas-servicio': { canvas: MQ.makeServiceLiftNuevo(), frameW: MQ.LIFT_W, frameH: MQ.SERVICE_LIFT_H },
     'corazon-suelo': { canvas: UI.makeSpareHeart(), frameW: 13, frameH: 12 },
     'garantia-provisional': { canvas: UI.makeShieldPickup(), frameW: 13, frameH: 12 },
     'garantias-hud': { canvas: UI.makeShieldHearts(), frameW: UI.HEART_W, frameH: UI.HEART_H },
@@ -314,25 +317,25 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     ticket: { canvas: UI.makeTicket(), frameW: 9, frameH: 11 },
     rasca: one(BT.makeScratch()),
     documento: one(BT.makeDocument()),
-    autocobro: { canvas: P.makeSelfCheckout(), frameW: 30, frameH: 36 },
+    autocobro: { canvas: MQ.makeSelfCheckoutNuevo(), frameW: MQ.CHECKOUT_W, frameH: MQ.CHECKOUT_H },
     expositor: one(BT.makeStand()),
-    // The Mostrador de Devoluciones (the hub): see tools/sprites/mostrador.ts.
-    mostrador: { canvas: H.makeCounter(), frameW: 24, frameH: 30 },
-    'caja-devoluciones': { canvas: H.makeReturnsTill(), frameW: 24, frameH: 46 },
-    poste: one(H.makePost()),
-    'cinta-cola': one(H.makeQueueTape()),
-    turnos: { canvas: H.makeTicketMachine(), frameW: 16, frameH: 34 },
-    archivador: one(H.makeFilingCabinet()),
-    chatarrero: { canvas: H.makeScrapDealer(), frameW: 36, frameH: 36 },
-    tablon: one(H.makeBoard()),
-    'fichas-tablon': { canvas: H.makeBoardFaces(), frameW: 6, frameH: 7 },
-    telefono: { canvas: H.makeWallPhone(), frameW: 18, frameH: 32 },
-    'cita-previa': one(H.makeAppointmentNotice()),
-    'cita-marcas': one(H.makeNoticeTicks()),
-    'cita-sello': one(H.makeGrantedStamp()),
-    'cinta-almacen': { canvas: H.makeConveyor(), frameW: 48, frameH: 24 },
-    cortinas: { canvas: H.makeStripCurtain(), frameW: 48, frameH: 33 },
-    'cartel-mercancia': one(H.makeReturnedGoodsSign()),
+    // The Mostrador de Devoluciones (the hub), M14c (a9c) in the new style: mostrador-nuevo.ts.
+    mostrador: { canvas: H.makeCounterNuevo(), frameW: H.COUNTER_W, frameH: H.COUNTER_H },
+    'caja-devoluciones': { canvas: H.makeReturnsTillNuevo(), frameW: H.TILL_W, frameH: H.TILL_H },
+    poste: one(H.makePostNuevo()),
+    'cinta-cola': one(H.makeQueueTapeNuevo()),
+    turnos: { canvas: H.makeTicketMachineNuevo(), frameW: H.TURNS_W, frameH: H.TURNS_H },
+    archivador: one(H.makeFilingCabinetNuevo()),
+    chatarrero: { canvas: H.makeScrapDealerNuevo(), frameW: H.DEALER_W, frameH: H.DEALER_H },
+    tablon: one(H.makeBoardNuevo()),
+    'fichas-tablon': { canvas: H.makeBoardFacesNuevo(), frameW: FACE_W, frameH: FACE_H },
+    telefono: { canvas: H.makeWallPhoneNuevo(), frameW: H.WALLPHONE_W, frameH: H.WALLPHONE_H },
+    'cita-previa': one(H.makeAppointmentNoticeNuevo()),
+    'cita-marcas': one(H.makeNoticeTicksNuevo()),
+    'cita-sello': one(H.makeGrantedStampNuevo()),
+    'cinta-almacen': { canvas: H.makeConveyorNuevo(), frameW: 48, frameH: 24 },
+    cortinas: { canvas: H.makeStripCurtainNuevo(), frameW: 48, frameH: 33 },
+    'cartel-mercancia': one(H.makeReturnedGoodsSignNuevo()),
     // The true ending (M12 (5)): final.ts BOX_FRAMES names the box's frames.
     'final-caja': { canvas: strip(FN.makeEndingBox()), frameW: FN.BOX_W, frameH: FN.BOX_H },
     'final-pegatina': one(FN.makeEndingSticker()),

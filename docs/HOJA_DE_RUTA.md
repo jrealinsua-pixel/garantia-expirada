@@ -1060,7 +1060,10 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     `tools/sprites/props-nuevo.ts`, `estanteria.ts` y `botin-nuevo.ts`: lo que explota es rojo en las seis
     plantas, tres cajas y dos mesas puestas por planta, y dibujo propio a medio romper;
     `tools/ver-props.ts`; `tests/estilo-a9b.test.ts`.
-  - [ ] (a9c) El Mostrador y las máquinas: autocobro, montacargas, la cinta y sus cortinas, el tablón.
+  - [x] (a9c) El Mostrador y las máquinas: autocobro, montacargas, la cinta y sus cortinas, el tablón.
+    Hecho el 2026-12-17 en `tools/sprites/mostrador-nuevo.ts` y `maquinas-nuevo.ts` (19 hojas: la Caja y
+    el Chatarrero más grandes, caras nuevas en el tablón, los dos montacargas); `tools/ver-mostrador.ts`;
+    `tests/estilo-a9c.test.ts`.
   - [ ] (a9d) Lo pequeño del suelo (recibos, tornillos, teclas, pintura, letras y líneas).
   - [x] (a9e) Los trastos de las salas de jefe: la carpeta de la Nube, la caja de botín de la Consola, las
     mamparas y la mesa de juntas del Director, los mostradores bajos y las zonas del menú de la

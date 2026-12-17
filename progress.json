@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T05:10:00+01:00",
+  "actualizado": "2026-12-17T05:15:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1286,
-    "tests_ok": 1286,
+    "tests": 1293,
+    "tests_ok": 1293,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 41922
+    "lineas_codigo": 41931
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T05:15:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a9c): el Mostrador de Devoluciones y las máquinas, redibujados. La Caja y el Chatarrero son más grandes y tienen cara de verdad; el tablón lleva fotos de carné de los cinco personajes; el autocobro, los dos montacargas, la cinta y las cortinas también son nuevos. Simulación sin cambios; tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T05:10:00+01:00",
       "hito": "M14c",
@@ -1670,6 +1675,18 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/mostrador-antes-ahora.png",
+      "pie": "M14c (a9c): el Mostrador de Devoluciones, antes (arriba) y ahora (abajo)"
+    },
+    {
+      "archivo": "capturas/mostrador-piezas.png",
+      "pie": "M14c (a9c): todas las piezas del Mostrador y las máquinas, con sus fotogramas"
+    },
+    {
+      "archivo": "capturas/montacargas-nuevo.png",
+      "pie": "M14c (a9c): el montacargas en partida, tras caer la jefa"
+    },
+    {
       "archivo": "capturas/salas-jefe.png",
       "pie": "M14c (a9e): los trastos de las salas de jefe, antes (arriba) y ahora (abajo)"
     },
@@ -1680,21 +1697,9 @@
     {
       "archivo": "capturas/props.png",
       "pie": "M14c (a9b): los trastos que se usan, antes (arriba) y ahora (abajo)"
-    },
-    {
-      "archivo": "capturas/props-en-juego.png",
-      "pie": "M14c (a9b): en partida, en las plantas 1, 2, 5 y 6"
-    },
-    {
-      "archivo": "capturas/trastos.png",
-      "pie": "M14c (a9a): los trastos de cada planta sobre su suelo, una fila por planta"
-    },
-    {
-      "archivo": "capturas/puertas.png",
-      "pie": "M14c (a8h): las puertas de las seis plantas, abiertas (izquierda) y cerradas (derecha)"
     }
   ],
-  "proximo": "M14c (a9c), el Mostrador y las máquinas (en curso en otra sesión); libres: (a9d), lo pequeño del suelo, y (a12), luz y ambiente.",
+  "proximo": "M14c (a9d), lo pequeño del suelo (en curso); libre: (a12), luz y ambiente.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1725,8 +1730,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17T04:24",
-      "tarea": "M14c (a9c): el Mostrador y las máquinas (autocobro, montacargas, cinta y cortinas, tablón)",
-      "desde": "2026-12-17T04:32:00+01:00"
+      "tarea": "M14c (a9d): lo pequeño del suelo (recibos, tornillos, cables, teclas, pintura, letras, felpudos, alfombras, telarañas)",
+      "desde": "2026-12-17T05:10:00+01:00"
     }
   ]
 }

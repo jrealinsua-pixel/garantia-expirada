@@ -179,8 +179,8 @@ const variantAt = (x: number, y: number, n: number): number => (Math.floor(x / T
 const LEAKS: ReadonlySet<string> = new Set(['barril', 'garrafa']);
 /** Seconds the table takes to go over (the drawing; the simulation tips it at once). */
 const TIP_ANIM = 0.18;
-const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 34, chatarrero: 34, tablon: 52, archivador: 34, cita: 52 };
-import { BOARD_CARDS, CITA_BOXES, CITA_STAMP, CITA_W, TAPE_Y, WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../art/hub.ts';
+const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52 };
+import { BOARD_CARDS, FACE_BACK, FACE_H, FACE_W, CITA_BOXES, CITA_STAMP, CITA_W, TAPE_Y, WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../art/hub.ts';
 import { addCanvasTexture, face, FONT, shadowTexture, sized } from './textures.ts';
 import { frameAxis, scrollRange } from './camera.ts';
 import { formLayout, STAMP_SCALE, type FormRole } from './form.ts';
@@ -483,7 +483,7 @@ export class GameScene extends Phaser.Scene {
   /** A line the till says once the one it is saying ends. */
   private tillNext: string[] = [];
   /** How far above the till's feet its bubble goes (the shop's till; the Mostrador's Caja is taller). */
-  private tillTop = 39;
+  private tillTop = 48;
   /** The Mostrador's station the toaster stands at, and whether it already spoke (again once it walks off). */
   private hubAt: StationKind | null = null;
   /** Who the bubble belongs to when it is not the till (a station of the Mostrador): where it points. */
@@ -677,7 +677,7 @@ export class GameScene extends Phaser.Scene {
     this.bubbleT = 0;
     this.tillNoT = 0;
     this.tillNext = [];
-    this.tillTop = 39;
+    this.tillTop = 48;
     this.hubAt = null;
     this.hubHeard = {};
     this.talkAt = null;
@@ -1648,9 +1648,10 @@ export class GameScene extends Phaser.Scene {
       return true;
     }
     if (id === 'caja-devoluciones') {
-      // The Caja talks through the shop till's bubble (tillSay), from higher up: it is taller.
-      this.till = this.add.image(pr.x, pr.y + 2, id, 0).setOrigin(0.5, 1).setDepth(pr.y);
-      this.tillTop = 46;
+      // The Caja talks through the shop till's bubble (tillSay), from higher up: it is taller. Over its
+      // neighbours: it is wider than its stretch of counter.
+      this.till = this.add.image(pr.x, pr.y + 2, id, 0).setOrigin(0.5, 1).setDepth(pr.y + 0.1);
+      this.tillTop = 58;
       return true;
     }
     if (id === 'poste') {
@@ -1662,7 +1663,7 @@ export class GameScene extends Phaser.Scene {
       return true;
     }
     if (id === 'turnos' || id === 'chatarrero') {
-      shadow(id === 'turnos' ? 5 : 13);
+      shadow(id === 'turnos' ? 6 : 16);
       const img = this.add.image(pr.x, pr.y + 1, id, 0).setOrigin(0.5, 1).setDepth(pr.y);
       this.hubPending[id] = img;
       return true;
@@ -1827,7 +1828,7 @@ export class GameScene extends Phaser.Scene {
     const g = this.panelPaper(L, 0xb97d48, 0xe0453b);
     for (const r of L.rules) for (let x = L.x + 6; x < L.x + L.w - 6; x += 4) g.fillStyle(0x3a3f5c, 1).fillRect(x, r, 2, 1);
     for (const f of L.faces) {
-      this.panelAdd(this.add.rectangle(f.x - 1, f.y - 1, 6 * f.zoom + 2, 7 * f.zoom + 2, 0xf4efdc, 1).setOrigin(0, 0));
+      this.panelAdd(this.add.rectangle(f.x - 1, f.y - 1, FACE_W * f.zoom + 2, FACE_H * f.zoom + 2, FACE_BACK, 1).setOrigin(0, 0));
       this.panelAdd(this.add.image(f.x, f.y, 'fichas-tablon', f.frame).setOrigin(0, 0).setScale(f.zoom));
     }
     const tints: Record<BoardRole, number> = { title: 0xf4f1e8, name: 0xf4f1e8, locked: 0x858ea8, text: 0xd6cdb2, progress: 0xf6c431, soon: 0x69dbd8, shown: 0x58b45a, foot: 0x5d647e, hint: 0xf6c431 };
@@ -4780,7 +4781,7 @@ export class GameScene extends Phaser.Scene {
     const left = till.x > room.w / 2;
     const bx = above
       ? Math.round(Math.min(room.w - 4 - w, Math.max(4, till.x - w / 2)))
-      : Math.round(left ? Math.max(4, till.x - 16 - w) : Math.min(room.w - 4 - w, till.x + 16));
+      : Math.round(left ? Math.max(4, till.x - 22 - w) : Math.min(room.w - 4 - w, till.x + 22));
     const by = above ? Math.round(till.y - top - h) : Math.round(Math.max(viewTop, till.y - 30 - h / 2));
     t.setPosition(bx + Math.round(w / 2), by + h - 3);
     // A dark plate with a light border (light text reads; dark text on light blurs this font).

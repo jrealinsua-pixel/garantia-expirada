@@ -7,7 +7,7 @@ import { HUD_H, HUD_W } from '../src/render/hud.ts';
 import { emptyProfile, recordRun, type Profile, type RunResult } from '../src/sim/profile.ts';
 import { rosterBoard } from '../src/sim/unlocks.ts';
 import { CHARACTERS } from '../src/data/characters.ts';
-import { BOARD_CARDS } from '../src/art/hub.ts';
+import { BOARD_CARDS, FACE_H } from '../src/art/hub.ts';
 import { FONT_CHARS, fontText } from '../src/art/font.ts';
 import { BOARD_FOOT, BOARD_RESTOCK, BOARD_TITLE } from '../src/data/texts.ts';
 
@@ -82,7 +82,7 @@ test('el tablón cabe en la pantalla y nada se sale ni se pisa, a los dos tamañ
         const B = boardTextBox(b, L.size);
         assert.ok(A.right + 4 <= B.left || B.right + 4 <= A.left, `«${a.text}» pisa «${b.text}» (escala ${scale})`);
       }
-      for (const f of L.faces) assert.ok(f.x >= L.x && f.y + 7 * f.zoom <= L.y + L.h);
+      for (const f of L.faces) assert.ok(f.x >= L.x && f.y + FACE_H * f.zoom <= L.y + L.h);
       assert.equal(L.faces.length, 5);
     }
   }
