@@ -2,6 +2,27 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 10:10 (hora peninsular) — Hito M14 — (p3) Las visitas de la Sala de Espera sirven para algo
+- Contexto: al llegar (09:24), las cinco armas nuevas eran de otra sesión. Salud al llegar: todo en verde.
+- Hecho: M14 (p3). Tras contar lo suyo, cada visita abre un panel: el Reloj, las mejores marcas por planta y de
+  la partida entera (y el parte de planta avisa de la mejor marca); el Regalo, un objeto corriente a elegir
+  entre tres, a cambio del ticket de salida; el Buzón, una sugerencia para la planta 1 de la partida siguiente
+  (seis, una distinta tras cada partida), que se ve bajo el plano y se resuelve al caer el jefe.
+- Código: datos en `src/data/suggestions.ts`, reglas en `src/sim/favors.ts` (`World.prep` en el Mostrador,
+  `World.suggestion` en la planta 1), paneles en `src/render/espera.ts`. Perfil nuevo: `times`, `bestWin`,
+  `suggestions`. `tests/sala-espera.test.ts` (6 tests), e2e `69c`–`69f`.
+- Decisiones: (1) Nada gratis: el Regalo cuesta el primer ticket y nunca ofrece objetos buenos. (2) La
+  sugerencia se mira cuando cae el jefe, no al coger el montacargas: un solo momento, y el premio al lado.
+  (3) Pulsar con el bocadillo puesto pasa la página: tres toques y se llega al panel. (4) Los paneles van
+  arriba, para no tapar a quien habla.
+- Medidas: los límites salen de 80 plantas 1 del bot: tarda 3:30 de media (el límite es 4:00), llega al final con 13
+  cupones de mediana (se piden 12) y en más de la mitad acaba con una sola arma. `bot`, 200 partidas, 0 fallos. 1340 tests en verde.
+- Nuevo: `node tools/e2e-espera.ts` corre solo este tramo del e2e en un minuto (`E2E_BIG=1`, con letra grande).
+  Merece la pena partir así el resto del e2e, que entero pasa de 17 minutos.
+- Problemas conocidos: 4:00 con un jugador de verdad puede ser poco o mucho: verlo jugando. Quien ya tenía
+  partidas guardadas empieza el registro de marcas en blanco (antes no se guardaban por planta).
+- Siguiente paso: M14 (p4), dos visitas más.
+
 ## 2026-12-17 09:57 (hora peninsular) — Hito M14 — (v1) Cinco armas nuevas
 - Contexto: al llegar (08:24), los PNJs eran de otra sesión; cogí la variedad y la partí en siete tandas
   (v1–v7 en la hoja de ruta). Salud al llegar: todo en verde (1323 tests, bot sin fallos).

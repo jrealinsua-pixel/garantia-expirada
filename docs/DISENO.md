@@ -1138,6 +1138,19 @@ llevas. Al cumplirlo, el premio aparece **allí donde estés**: nadie tiene que 
 
 El Regalo no vuelve a salir: ya está devuelto (es el primero de la cola, que no se mueve).
 
+**Para qué sirven en la Sala de Espera (M14 (p3)).** Primero cuentan lo suyo; si se vuelve a pulsar el
+botón, abren su panel. Nada es obligatorio y nada hace el juego más fácil gratis:
+
+- **Reloj de Fichar, «Registro de jornada»**: la mejor marca de cada planta y la de la partida entera.
+  Con él allí, el parte de una planta avisa cuando es su mejor marca.
+- **Regalo sin Ticket, «Envoltorio a elegir»**: tres objetos corrientes de las plantas 1 y 2 (nunca de
+  los buenos; antes, los que ya se conocen), distintos tras cada partida. Cuesta el ticket con el que
+  se empieza: se cambia un cofre a ciegas por algo flojo pero elegido.
+- **Buzón, «Sugerencia núm. N»**: algo que cumplir en la planta 1, distinto tras cada partida. Se
+  resuelve cuando cae el jefe; mientras, se ve bajo el plano. Fallar no cuesta nada. Las difíciles
+  pagan un ticket (jefe sin daños, menos de 4 minutos, solo el arma de serie) y las otras, 6 cupones
+  (todas las salas limpias, 12 cupones sin gastar, un ticket sin usar).
+
 ### El Mostrador de Devoluciones (el centro, hito M9)
 
 Donde empieza y acaba cada partida: el mostrador de Devoluciones del sótano del Megamarket,

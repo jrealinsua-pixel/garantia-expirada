@@ -688,9 +688,11 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
   - [x] (p2) El Mostrador, más grande: la Sala de Espera, donde se quedan las visitas a las que
     has ayudado y cuentan lo suyo. Hecho el 2026-12-17: 18 × 19 casillas, la cámara baja con la
     tostadora, e2e `69a`–`69b`.
-  - [ ] (p3) Que las de la Sala de Espera sirvan para algo entre partidas (una función cada una: por
-    ejemplo, el Reloj enseña tus mejores tiempos por planta, el Regalo deja elegir un objeto flojo
-    para empezar, el Buzón propone un encargo para la partida siguiente).
+  - [x] (p3) Que las de la Sala de Espera sirvan para algo entre partidas: el Reloj enseña tus mejores
+    tiempos por planta, el Regalo cambia tu primer ticket por uno de tres objetos corrientes y el
+    Buzón propone algo que hacer en la planta 1 de la partida siguiente. Hecho el 2026-12-17:
+    `src/data/suggestions.ts`, `src/sim/favors.ts`, `src/render/espera.ts`,
+    `tests/sala-espera.test.ts`, e2e `69c`–`69f` (solos: `node tools/e2e-espera.ts`).
   - [ ] (p4) Dos visitas más, para las plantas 3 a 5, con encargos de otra clase (llevar algo a
     cuestas hasta el jefe, no gastar cupones en la planta, vencer al jefe en un tiempo) y un arma
     como premio de una de ellas.
