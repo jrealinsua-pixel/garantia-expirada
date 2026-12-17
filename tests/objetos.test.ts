@@ -67,10 +67,10 @@ function reach(w: World): number {
 
 // ---------- The items as content ----------
 
-test('hay 65 objetos pasivos (20 de la planta 1, ocho de ellos solo como premio; 12 de la 2, 11 de la 3, 11 de la 4 y 11 de la 5) con nombre corto, descripción en el tono del juego y sprite', () => {
+test('hay 66 objetos pasivos (21 de la planta 1, nueve de ellos solo como premio; 12 de la 2, 11 de la 3, 11 de la 4 y 11 de la 5) con nombre corto, descripción en el tono del juego y sprite', () => {
   const keys = new Set(Object.keys(JSON.parse(readFileSync(new URL('../public/assets/sprites.json', import.meta.url), 'utf8')) as object));
   const defs = Object.values(ITEMS);
-  assert.equal(defs.length, 65);
+  assert.equal(defs.length, 66);
   assert.equal(defs.filter((d) => (d.level ?? 1) === 2).length, 12);
   assert.equal(defs.filter((d) => d.level === 3).length, 11);
   assert.equal(defs.filter((d) => d.level === 4).length, 11);

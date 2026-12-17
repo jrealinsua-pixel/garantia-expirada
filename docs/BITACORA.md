@@ -2,6 +2,21 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 10:55 (hora peninsular) — Hito M14 — (p4) La Mochila de Reparto
+- Contexto: segunda tarea de la misma sesión, después de la (p3).
+- Hecho: M14 (p4). Una cuarta visita, de las plantas 3 a 5: una bolsa térmica sin repartidor que pide llevar un
+  pedido en la cabeza hasta la sala del jefe. Aguanta dos golpes (se ve abollado); al tercero hay que volver a
+  por otro. Paga con el Casco de Talla Única (uno de cada seis golpes no hace daño, apunta algo peor). Se
+  queda en la Sala de Espera, donde de momento solo habla. `tests/visitas.test.ts`, e2e `68f`–`68h` y `69g`.
+- Motor: encargo `reparto` (`hurtOnErrand` dice si abolla o estropea, `deliver` lo entrega) y `errandBoxes`
+  para las casillas bajo el plano. Los paneles de la Sala de Espera son opcionales (`WAITING_VERBS`).
+- Decisiones: (1) Se entrega al acabar la presentación del jefe: antes no se vería el premio. (2) Perder el
+  pedido no cierra el encargo; volver a la entrada ya es el castigo. (3) La (p4) pedía dos visitas: la otra, el
+  Cajero Automático con un arma de premio, pasa a ser la (p5), porque dos sesiones tocaban hoy las armas.
+- Medidas: 1361 tests en verde; `bot`, 200 partidas, 0 fallos (el bot juega sin visitas); `npm run e2e` entero en verde.
+- Problemas conocidos: no hay medida de cuántas veces llega entero un pedido, porque el bot no los lleva.
+- Siguiente paso: M14 (p5), el Cajero Automático; o (v5), objetos que combinen con las armas nuevas.
+
 ## 2026-12-17 10:51 (hora peninsular) — Hito M14 — (v5a) Cinco objetos que combinan con las armas nuevas
 - Contexto: segunda tarea de la misma sesión, después de la (v1).
 - Hecho: M14 (v5a), de 63 a 68 objetos y activos: Palomitas de Microondas (planta 1), Enganche a la Farola (2), Canica

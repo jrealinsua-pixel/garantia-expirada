@@ -10,10 +10,12 @@ export type Errand =
   | { kind: 'intacto'; rooms: number }
   /** Clear this many combat rooms, each within `seconds` of its shutters coming down. */
   | { kind: 'fichar'; rooms: number; seconds: number }
+  /** Carry a parcel on its head into the boss's room; `hits` blows on the way and it is spoilt (there are more where it came from). */
+  | { kind: 'reparto'; hits: number }
   /** Hand over a purchase ticket. */
   | { kind: 'ticket' };
 
-export type VisitorId = 'buzon' | 'fichador' | 'regalo';
+export type VisitorId = 'buzon' | 'fichador' | 'regalo' | 'mochila';
 
 export interface VisitorDef {
   id: VisitorId;
@@ -36,6 +38,8 @@ export interface VisitorDef {
   /** What it says: the first time (the errand is taken), when it comes back, while it waits, and once it is done. */
   ask: readonly string[];
   askAgain: readonly string[];
+  /** When what it asked for was spoilt on the way and the toaster comes back for another ('reparto'). */
+  retry?: readonly string[];
   waiting: readonly string[];
   thanks: readonly string[];
   /** Floating over the toaster when the errand is done (and the prize turns up there). */
@@ -167,6 +171,49 @@ export const VISITORS: readonly VisitorDef[] = [
         },
       ],
       again: ['No tenga prisa. Se lo digo como reloj.', 'Son las mismas que antes, más un poco.', 'Estoy en mi descanso. Dura hasta la jubilación.'],
+    },
+  },
+  {
+    // A delivery rider's thermal bag. The rider left; the orders keep coming in, so it walks.
+    id: 'mochila',
+    name: 'Mochila de Reparto',
+    prop: 'visita-mochila',
+    levels: [3, 5],
+    appears: { minBosses: 2 },
+    errand: { kind: 'reparto', hits: 3 },
+    reward: 'casco-talla-unica',
+    returns: true,
+    verb: 'Hablar',
+    short: 'Pedido',
+    ask: [
+      'Soy autónoma. Significa que soy mi jefa y que aun así me exploto.',
+      'Tengo un pedido para la jefatura de esta planta. El ascensor es solo para clientes.',
+      'Llévelo a su despacho. Al tercer golpe ya no lo aceptan.',
+    ],
+    askAgain: [
+      'Otro pedido para jefatura. Por la otra entrega me bajaron la tarifa.',
+      'Mismo despacho, mismos tres golpes. Le espero aquí, sin cobrar la espera.',
+    ],
+    retry: ['Pedido devuelto. Me lo descuentan a mí, no se preocupe.', 'Tenga otro igual. Son todos iguales.'],
+    waiting: [
+      'Al despacho de jefatura. Con tres golpes lo devuelven.',
+      'La aplicación dice que usted está a cuatro minutos. Siempre dice cuatro minutos.',
+      'No lo abra. Yo tampoco quiero saberlo.',
+    ],
+    thanks: ['Entregado. Ha dejado propina: un casco.', 'Cinco estrellas. Se borran a medianoche.'],
+    done: 'Pedido entregado. Firme donde no pone nada.',
+    hub: {
+      lines: [
+        { id: 'mochila-app', pages: ['Me han desactivado la cuenta por estar parada.', 'Estaba parada porque me habían desactivado la cuenta.'] },
+        { id: 'mochila-nadie', pages: ['Mi repartidor lo dejó en marzo. La aplicación no se ha enterado.', 'Sigue siendo el empleado del mes.'] },
+        {
+          id: 'mochila-centralita',
+          when: { minBosses: 5 },
+          priority: 1,
+          pages: ['Una vez llevé un pedido al Servicio Técnico. No abrió nadie.', 'Lo dejé en la puerta. Al volver había otra puerta.'],
+        },
+      ],
+      again: ['Estoy disponible. Es lo único que estoy.', 'Aquí el pedido mínimo es una conversación.', 'Hoy no llueve. Pagan menos.'],
     },
   },
 ];
