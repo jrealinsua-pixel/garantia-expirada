@@ -973,7 +973,7 @@ try {
 
   // M8: the printer of floor 2. Invoices in the air, then a jam («Atasco de papel»).
   // (The seeds pick rooms with the enemy in them; the others are taken out, so only it is in the picture.)
-  await page.goto(`${url}?semilla=e2e-impresora-12-72&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-impresora-12-256&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate("(() => { const w = window.__GE__.scene.world; w.noDamage = true; w.enemies = w.enemies.filter((e) => e.def.id === 'impresora'); })()");
   if (!(await page.evaluate<boolean>('window.__GE__.scene.world.enemies.length > 0'))) throw new Error('No hay impresora en la sala de la prueba');
@@ -985,7 +985,7 @@ try {
   console.log('Impresora: facturas al vuelo y un atasco de papel.');
 
   // M8: the fake chargers: lying as bait, then jumping up and giving a shock.
-  await page.goto(`${url}?semilla=e2e-cargador-2-14&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-cargador-2-9&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   // Only the chargers, and the toaster near them (but not near enough to wake them), so the camera shows them.
   // Left on their own they would jump up at once (M9b): they are told to be patient for this test.
@@ -1005,7 +1005,7 @@ try {
   console.log('Cargador Falso: de cebo en el suelo a calambre.');
 
   // M8: the wireless mouse: frozen without signal, the spot where it will turn up marked.
-  await page.goto(`${url}?semilla=e2e-raton-6-75&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-raton-6-14&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.noDamage = true; w.enemies = w.enemies.filter((e) => e.def.id === 'raton-inalambrico');
     const r = w.enemies[0]; w.player.x = r.x - 60; w.player.y = r.y + 70; })()`);
@@ -1017,7 +1017,7 @@ try {
   console.log('Ratón Inalámbrico: se congela, aparece donde marcaba y hace clic.');
 
   // M8: the webcam: recording you with its line of sight, then sharing its screen with the microwave.
-  await page.goto(`${url}?semilla=e2e-webcam-17-1&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-webcam-17-1556&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.noDamage = true; w.room.props = [];
     w.enemies = w.enemies.filter((e) => e.def.id === 'webcam' || e.def.id === 'microondas');
@@ -1122,7 +1122,7 @@ try {
 
   // M10 planta 4 (4d): the portable air conditioner. Its cone of cold air with the streaks, the
   // toaster pushed along in it and its bullets bending away; then the frost it blows.
-  await page.goto(`${url}?semilla=e2e-climatizador-53&sala=planta-diafana&planta=4`);
+  await page.goto(`${url}?semilla=e2e-climatizador-302&sala=planta-diafana&planta=4`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.spawnsEnemies = false; w.enemies = []; w.bullets = [];
     const p = w.player; g.spawnIdle('climatizador', p.x - 120, p.y + 5); g.spawnIdle('batidora', p.x + 110, p.y - 40); w.enemies[0].until = 1.6; })()`);

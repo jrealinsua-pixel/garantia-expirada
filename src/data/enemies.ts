@@ -312,7 +312,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     id: 'altavoz',
     name: 'Altavoz Inteligente',
     description: 'Le dijeron que dejara de escuchar y contestó que vale. Acude a donde suena un disparo, y cuanto más seguido le hablas, más alto contesta.',
-    hp: 7,
+    hp: 6,
     sprite: 'altavoz',
     anchor: { x: 19, y: 42 },
     hurt: { x: -11, y: -33, w: 22, h: 31 },

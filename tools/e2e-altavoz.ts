@@ -29,7 +29,7 @@ export async function speaker(page: Page, url: string, shot: (name: string) => P
     const en = ${EN}; if (!en) throw new Error('No hay altavoz en la sala de la prueba');
     w.enemies = [en]; w.player.x = en.x < 240 ? en.x + 130 : en.x - 130; w.player.y = en.y + 10; en.def = { ...en.def, hp: 999 }; })()`);
   await page.waitForTimeout(400);
-  await shot('35n-altavoz-dormido.png');
+  await shot('35ma-altavoz-dormido.png');
   // Firing upwards, away from it.
   await page.mouse.move(480, 30);
   await page.mouse.down();
@@ -38,16 +38,16 @@ export async function speaker(page: Page, url: string, shot: (name: string) => P
   await page.mouse.up();
   await page.evaluate(`(() => { const w = ${W}; w.player.y -= 70; })()`);
   await page.waitForTimeout(120);
-  await shot('35o-altavoz-oye.png');
+  await shot('35mb-altavoz-oye.png');
   await page.mouse.down();
   await until(`${EN}.state === 'warn' && ${EN}.t > 0.35`, 'El altavoz no se llena');
-  await shot('35p-altavoz-lleno.png');
+  await shot('35mc-altavoz-lleno.png');
   await page.mouse.up();
   await until(`${EN}.state === 'brake'`, 'El altavoz no contesta');
-  await shot('35q-altavoz-contesta.png');
+  await shot('35md-altavoz-contesta.png');
   await until(`${EN}.state === 'walk' && ${EN}.heardAt`, 'Callado, no pregunta si sigues ahí');
   await page.waitForTimeout(250);
-  await shot('35r-altavoz-sigues-ahi.png');
+  await shot('35me-altavoz-sigues-ahi.png');
   console.log('Altavoz Inteligente: oye los disparos, se llena y contesta.');
 }
 

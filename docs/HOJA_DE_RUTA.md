@@ -570,9 +570,9 @@ del 23 % al 35 %); la captura es la `47c-los-cinco` del e2e (los cinco en fila e
 `tests/cinco-juntos.test.ts` vigila que no haya dos con el mismo color dominante ni con casi la
 misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
 
-## M14 · Más contenido y rejugabilidad
+## M14 · Más contenido y rejugabilidad (hecho)
 
-- [ ] Mucha variedad: hasta 30 armas, 80 objetos, 30 enemigos y 8 jefes en total. (Jefes: 11, hecho.)
+- [x] Mucha variedad: hasta 30 armas, 80 objetos, 30 enemigos y 8 jefes en total. (Hecho: 31, 80, 30 y 11.)
   Partida en tandas el 2026-12-17; cada arma u objeto tiene que hacer algo que no haga ningún otro.
   - [x] (v1) Cinco armas (de 10 a 15): la Palomitera de Fiesta (planta 1), el Videoclub a Domicilio y el
     Ladrón de Cinco Tomas (2), la Máquina de Chicles (3) y la Cafetera de 19 Bares (4). Hecho el
@@ -603,10 +603,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
   - [x] (v7a) Que el bot use todas las armas que encuentra. Hecho el 2026-12-17: `src/sim/armory.ts` las valora con
     sus propios números según la distancia y la compañía del enemigo (las nuevas entran solas), y vacía una
     antes de recargar; `tests/bot-armas.test.ts`, `node tools/medir-arsenal.ts`.
-  - [ ] (v7b) El enemigo que falta hasta 30. Idea: el Altavoz Inteligente, de la planta 2, que siempre escucha. Rueda
-    hacia donde oyó el último disparo; cada disparo le sube el volumen (se ve en su aro de luz) y, lleno, contesta
-    «Perdona, no te he entendido» con anillos de ondas. Sin disparar un momento, se apaga. Castiga
-    disparar sin parar, cosa que hoy no castiga nadie.
+  - [x] (v7b) El enemigo que faltaba: ya son 30. El Altavoz Inteligente, desde la planta 2: acude a donde oyó el último
+    disparo, cada disparo le sube el volumen (en su aro de luz) y, lleno, contesta con tres ondas; callado, se apaga.
+    Hecho el 2026-12-17: `ListenerBrain`, `src/sim/listener.ts`, `src/render/altavoz.ts`, `tools/sprites/altavoz.ts`,
+    `tests/altavoz.test.ts`, e2e `35ma`–`35me` (solo: `node tools/e2e-altavoz.ts`).
 - [x] Salas especiales raras, retos diarios con semilla fija.
   - [x] (r1) El reto del día: una partida al día con la semilla fija, la misma para todos (la
     Tostadora, sin desbloqueos, con un regalo del día), en la portada como «Boletín de ofertas del
