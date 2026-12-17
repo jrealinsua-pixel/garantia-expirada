@@ -371,6 +371,24 @@
     "frameH": 52,
     "frames": 1
   },
+  "fuente-agua": {
+    "file": "fuente-agua.png",
+    "frameW": 84,
+    "frameH": 96,
+    "frames": 30
+  },
+  "garrafa-vacia": {
+    "file": "garrafa-vacia.png",
+    "frameW": 40,
+    "frameH": 30,
+    "frames": 7
+  },
+  "despiece-fuente-agua": {
+    "file": "despiece-fuente-agua.png",
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 6
+  },
   "centralita": {
     "file": "centralita.png",
     "frameW": 84,
@@ -964,6 +982,24 @@
     "frameW": 12,
     "frameH": 12,
     "frames": 2
+  },
+  "bala-burbuja": {
+    "file": "bala-burbuja.png",
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 2
+  },
+  "bala-vaso": {
+    "file": "bala-vaso.png",
+    "frameW": 11,
+    "frameH": 11,
+    "frames": 8
+  },
+  "salpicon": {
+    "file": "salpicon.png",
+    "frameW": 14,
+    "frameH": 12,
+    "frames": 1
   },
   "escarcha": {
     "file": "escarcha.png",

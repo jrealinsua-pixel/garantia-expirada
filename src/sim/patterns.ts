@@ -30,10 +30,12 @@ import type { Rng } from './rng.ts';
  * `cartridge` and `fakecoupon` are the Consola Edición Coleccionista's (M14 (j4)): red game
  * cartridges with a white label, tumbling end over end; and fake coupons out of its loot boxes, red
  * with a white «%», fluttering.
+ * `glug` and `cone` are the Fuente de Agua's (M14 (j5)): fat gulps of water with a bubble of air in
+ * them, wobbling; and paper cone cups, white with a red rim, tumbling point over brim.
  */
 export type BulletColor =
   | 'red' | 'cyan' | 'ice' | 'card' | 'invoice' | 'nut' | 'confetti' | 'accessory' | 'sticker' | 'strip' | 'sheet' | 'ink' | 'bizcard' | 'slide' | 'cut' | 'ticket' | 'steel' | 'bubble' | 'help'
-  | 'call' | 'note' | 'plug' | 'cord' | 'screw' | 'spring' | 'key' | 'foam' | 'sock' | 'drop' | 'file' | 'cartridge' | 'fakecoupon';
+  | 'call' | 'note' | 'plug' | 'cord' | 'screw' | 'spring' | 'key' | 'foam' | 'sock' | 'drop' | 'file' | 'cartridge' | 'fakecoupon' | 'glug' | 'cone';
 
 /**
  * «Escribiendo…»: at `at` s it stops in mid-air for `wait` s, then sets off again (at its speed)
@@ -72,6 +74,13 @@ interface Common {
   radius?: number;
   /** Walls (and props) it bounces off before it breaks: the Lavadora's odd socks. */
   bounce?: number;
+  /** It flies in an arc, turning this many degrees per second (positive: clockwise): the Fuente's paper cups. */
+  curl?: number;
+  /**
+   * «Sube y baja» (the Fuente's gulps): it goes out slower and slower, stops `ebb` s after it was
+   * fired (at speed × ebb / 2 px) and falls back the way it came, gone when it gets there.
+   */
+  ebb?: number;
 }
 
 /** `count` bullets evenly around a full circle. `offsetDeg` rotates the ring. */
@@ -149,6 +158,8 @@ export interface ShotSpec {
   life?: number;
   radius?: number;
   bounce?: number;
+  curl?: number;
+  ebb?: number;
 }
 
 const DEG = Math.PI / 180;
@@ -164,6 +175,11 @@ function shot(def: Common, delay: number, angle: number): ShotSpec {
   if (def.life) s.life = def.life;
   if (def.radius) s.radius = def.radius;
   if (def.bounce) s.bounce = def.bounce;
+  if (def.curl) s.curl = def.curl;
+  if (def.ebb) {
+    s.ebb = def.ebb;
+    s.life = def.ebb * 2;
+  }
   return s;
 }
 

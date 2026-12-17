@@ -613,7 +613,11 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     abierta sola de `selfSurprise`; `SurpriseDef.pattern` para los cupones falsos) y el «Pase de
     temporada» (`BossPhase.seasons` y `season` en cada ataque). El bot la mide; glosario y créditos.
     `tests/consola.test.ts`, e2e `65a`–`65f`.
-  - [ ] (j5) Planta 4: la Fuente de Agua de Oficina.
+  - [x] (j5) Planta 4: la Fuente de Agua de Oficina. Hecho el 2026-12-17: `fuente-agua` (letra `Ò`),
+    `tools/sprites/fuente.ts` (ya con el estilo de M14c); en los datos, nuevos: balas que suben y caen
+    (`ebb`) y balas en curva (`curl`), el paso a oleadas (`BossBrain.slosh`), salpicones que mojan
+    (`BossSpitAttack.puddle`) y charcos que se secan; todos los charcos resbalan (`PUDDLE_GRIP`). El
+    bot la mide; glosario y créditos. `tests/fuente.test.ts`, e2e `66a`–`66h`.
   - [ ] (j6) Planta 5: la Política de Devoluciones.
   - [ ] (j7) El glosario, los logros y los créditos con los jefes nuevos; el bot mide cada uno.
 - [x] Glosario de enemigos y armas descubiertos, en el Mostrador o en la pausa.

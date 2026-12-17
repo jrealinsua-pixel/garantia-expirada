@@ -82,7 +82,7 @@ test('estilo a12: cada bala echa al suelo la luz de su color (la del dibujo), y 
     assert.equal(bulletLight('enemy', color as BulletColor), red > blue ? BULLET_LIGHT.hot : BULLET_LIGHT.cold, color!);
     seen++;
   }
-  assert.equal(seen, 31);
+  assert.equal(seen, 33);
   assert.equal(bulletLight('player', 'red'), BULLET_LIGHT.mine);
   assert.equal(crowdDim(10), 1);
   assert.ok(crowdDim(100) < 0.5 && crowdDim(1000) === 0.3);

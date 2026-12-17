@@ -153,7 +153,7 @@ export function vignetteCanvas(w: number, h: number, shade: RGB, strength = 0.56
 }
 
 /** Enemy bullets come in two threats, red and cyan, and so does the light they shed on the floor. */
-const COLD: ReadonlySet<BulletColor> = new Set<BulletColor>(['cyan', 'ice', 'bizcard', 'steel', 'bubble', 'note', 'foam', 'drop']);
+const COLD: ReadonlySet<BulletColor> = new Set<BulletColor>(['cyan', 'ice', 'bizcard', 'steel', 'bubble', 'note', 'foam', 'drop', 'glug']);
 export const BULLET_LIGHT = { hot: [255, 84, 72] as RGB, cold: [84, 206, 226] as RGB, mine: [255, 206, 120] as RGB };
 
 export function bulletLight(owner: 'player' | 'enemy', color: BulletColor): RGB {

@@ -437,6 +437,29 @@ export const makeFakeCoupon = (): Canvas =>
     ['............', '0000........', '053300000...', '034433333000', '034443433320', '003443443200', '.0334334430.', '003343344300', '022334344420', '...022233320', '.....0002210', '........0000'],
   ], RED);
 
+/** The Fuente's gulp of water: a fat wobbling drop with air in it. 2 × (12 × 12). */
+export const makeGlug = (): Canvas =>
+  sheet([
+    ['....0000....', '..00333300..', '.0353333320.', '.0353444320.', '035344443220', '033444443220', '033444443210', '033344433210', '.0333332210.', '.0222222110.', '..00111100..', '....0000....'],
+    ['............', '...000000...', '.0033333300.', '035533444320', '035334444320', '033344444320', '033344443220', '033334432210', '022222222110', '.0011111100.', '...000000...', '............'],
+  ], CYAN);
+
+/** Its paper cone cups: the red brim, the white cone and its point, tumbling. 8 × (11 × 11). */
+export function makeCup(): Canvas {
+  const down: Rows = ['.000000000.', '05333333320', '02111111120', '.034444420.', '.034444420.', '..0344420..', '..0344420..', '...03420...', '...03420...', '....020....', '....000....'];
+  const slant: Rows = ['.....00....', '....0330...', '...034130..', '..03444130.', '..034444130', '.0344444420', '.034444420.', '03444420...', '0344200....', '02200......', '000........'];
+  return sheet(wholeTurn(down, slant), RED);
+}
+
+/** A splash it throws, in the air: a ragged gob of water. 1 × (14 × 12). */
+export const makeSplash = (): Canvas =>
+  sheet([
+    [
+      '..00.....00...', '.0330...0350..', '.03300000330..', '..003333333000', '.0353344333320', '03533444443320',
+      '03334444433220', '02333444332210', '.0222333222100', '..00222211030.', '.0320000000200', '..00......00..',
+    ],
+  ], CYAN);
+
 // --- On the floor -------------------------------------------------------------------------------
 
 const FROST_W = 46;
@@ -563,6 +586,9 @@ export const ENEMY_SHOT_SHEETS: Readonly<Record<string, readonly [() => Canvas, 
   'bala-archivo': [makeFile, 12, 12],
   'bala-cartucho': [makeCartridge, 12, 12],
   'bala-cupon-falso': [makeFakeCoupon, 12, 12],
+  'bala-burbuja': [makeGlug, 12, 12],
+  'bala-vaso': [makeCup, 11, 11],
+  salpicon: [makeSplash, 14, 12],
   escarcha: [makeFrostPatch, FROST_W, FROST_H],
   'charco-estano': [makeTinPuddle, 12, 10],
   'pegote-plastilina': [makePegote, 12, 10],

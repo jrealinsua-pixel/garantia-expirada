@@ -529,6 +529,55 @@ export const PATTERNS: Record<string, PatternDef> = {
       { at: 0.9, pattern: { kind: 'ring', count: 15, speed: 70, color: 'cartridge', gaps: { widthDeg: 54, atDeg: [70] } } },
     ],
   },
+  // La Fuente de Agua de Oficina (M14 (j5)). «Borbotón»: two rings of gulps that come up, hang in
+  // the air and fall back into the bottle, the second in the gaps of the first: you are between
+  // them twice, once each way.
+  'fuente-borboton': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'ring', count: 13, speed: 176, ebb: 1.6, color: 'glug' } },
+      { at: 0.55, pattern: { kind: 'ring', count: 13, speed: 150, ebb: 1.6, offsetDeg: 13.8, color: 'glug' } },
+    ],
+  },
+  // Paper cone cups that fly in arcs: a fan that bends one way, then one that bends the other.
+  'fuente-vasos': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'fan', count: 5, spreadDeg: 76, speed: 108, curl: 26, color: 'cone' }, turnDeg: -18 },
+      { at: 0.4, pattern: { kind: 'fan', count: 5, spreadDeg: 76, speed: 108, curl: -26, color: 'cone' }, turnDeg: 18 },
+    ],
+  },
+  // «Cambio de garrafa»: three fans of cups, bending this way and that.
+  'fuente-vasos-2': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'fan', count: 5, spreadDeg: 84, speed: 116, curl: 30, color: 'cone' }, turnDeg: -20 },
+      { at: 0.3, pattern: { kind: 'fan', count: 5, spreadDeg: 84, speed: 116, curl: -30, color: 'cone' }, turnDeg: 20 },
+      { at: 0.7, pattern: { kind: 'fan', count: 4, spreadDeg: 50, speed: 124, color: 'cone' } },
+    ],
+  },
+  // Its two taps open at once: the cold one (blue) sweeps in from one side and the hot one (red, it
+  // has never been hot) from the other; they cross in front of you.
+  'fuente-grifos': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'spiral', arms: 1, steps: 13, stepDeg: 8, interval: 0.085, speed: 104, aimed: true, offsetDeg: -70, preview: true, color: 'drop' } },
+      { at: 0.25, pattern: { kind: 'spiral', arms: 1, steps: 13, stepDeg: -8, interval: 0.085, speed: 104, aimed: true, offsetDeg: 70, preview: true, color: 'red' } },
+    ],
+  },
+  // «Misma agua»: three rings of gulps, each further round.
+  'fuente-borboton-2': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'ring', count: 13, speed: 190, ebb: 1.6, color: 'glug' } },
+      { at: 0.5, pattern: { kind: 'ring', count: 13, speed: 168, ebb: 1.6, offsetDeg: 9.2, color: 'glug' } },
+      { at: 1, pattern: { kind: 'ring', count: 13, speed: 146, ebb: 1.6, offsetDeg: 18.4, color: 'glug' } },
+    ],
+  },
+  // A splash where it lands, before the puddle.
+  'fuente-salpicadura': { kind: 'ring', count: 5, speed: 56, life: 1.1, color: 'drop' },
+  // What was left in the empty bottle, at each knock.
+  'garrafa-gotas': { kind: 'fan', count: 3, spreadDeg: 44, speed: 88, color: 'glug' },
   // A frost ball shatters where it lands: a few slow splinters.
   'escarcha-esquirlas': { kind: 'ring', count: 6, speed: 52, offsetDeg: 30, color: 'ice' },
   // Generic aimed fan, for the weaker enemies.

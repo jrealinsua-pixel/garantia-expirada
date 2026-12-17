@@ -98,6 +98,7 @@ test('variado: no se repite el mismo chiste en dos sitios', () => {
     'La Consola Edición Coleccionista',
     'El Muñeco de Moda',
     'El Director de Recursos Inhumanos',
+    'La Fuente de Agua de Oficina',
     'La Centralita',
     'La Trituradora',
     // The Mostrador's NPCs are also its props.

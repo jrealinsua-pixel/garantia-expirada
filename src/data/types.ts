@@ -778,6 +778,8 @@ export interface BossSpitAttack {
   weight: number;
   /** What it throws, if not expired products: a sprite (the Director's dismissal letters, `carta-despido`). */
   look?: string;
+  /** What it throws is water (the Fuente, M14 (j5)): each leaves this puddle, slippery, that dries after `life` s. */
+  puddle?: { rx: number; ry: number; life: number };
   /** Frame it strikes while it warns and throws. */
   pose?: number;
 }
@@ -1080,6 +1082,13 @@ export interface BossBrain {
    * step, still at its ends). A phase may swing wider and quicker (BossPhase.waddle).
    */
   waddle?: { angle: number; step: number };
+  /**
+   * «Oleaje» (the Fuente de Agua, M14 (j5)): the water in its bottle drags it about: it follows its
+   * walk (bossRoam) in swells of `period` s: first a surge forward, up to `push` times its speed, and
+   * then the backwash, up to `back` times its speed the other way. Every `spill.every` swells some
+   * goes over the side at the end of the surge and leaves a puddle at its feet.
+   */
+  slosh?: { period: number; push: number; back: number; spill: { every: number; rx: number; ry: number; life: number } };
   /**
    * «Cambio de punto de acceso» (the Router, M14b (h10a2)): every `every` s (random in the range)
    * between attacks, if it has relays standing, it picks the one nearest the player (but not within

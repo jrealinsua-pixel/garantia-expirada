@@ -19,6 +19,7 @@ const ARENAS: Record<string, { room: string; level: number; boss?: string }> = {
   'consola-coleccionista': { room: 'jefe-jugueteria', level: 3, boss: 'È' },
   'muneco-moda': { room: 'jefe-jugueteria', level: 3 },
   'director-rrhh': { room: 'jefe-oficinas', level: 4 },
+  'fuente-agua': { room: 'jefe-oficinas', level: 4, boss: 'Ò' },
   centralita: { room: 'jefe-atencion', level: 5 },
   trituradora: { room: 'jefe-taller', level: 6 },
 };

@@ -1,6 +1,6 @@
 // Which frame of its sprite sheet an enemy shows (pure: tests use it without Phaser).
 import type { Enemy, EnemyState } from '../sim/world.ts';
-import { isSpinning } from '../sim/enemies.ts';
+import { isSpinning, SURGE } from '../sim/enemies.ts';
 
 /** States in which it stands planted: no breathing, no steps (stunned, braking, dying...). */
 const PLANTED: ReadonlySet<EnemyState> = new Set<EnemyState>(['brake', 'stun', 'dying', 'roar', 'blink', 'gone']);
@@ -171,6 +171,21 @@ export function waddleTilt(en: Enemy): number {
   const wd = b.phases[en.bossPhase ?? 0]?.waddle ?? b.waddle;
   return -(en.waddleSide ?? 1) * WADDLE_TILT * Math.sin((Math.PI * en.waddleT) / wd.step);
 }
+
+/**
+ * How far the Fuente leans with its water (BossBrain.slosh), in radians: forward as the surge takes
+ * it, back with the backwash; upright whenever it stands.
+ */
+export function sloshTilt(en: Enemy): number {
+  const b = en.def.brain;
+  if (b.kind !== 'boss' || !b.slosh || en.sloshT === undefined || PLANTED.has(en.state)) return 0;
+  if (Math.hypot(en.vx, en.vy) < 4) return 0;
+  const way = Math.sign(en.vx) * (en.sloshT < SURGE ? 1 : -1);
+  return way * SLOSH_TILT * Math.sin(Math.PI * 2 * en.sloshT);
+}
+
+/** Most the Fuente leans with its water (radians). */
+const SLOSH_TILT = 0.08;
 
 /** Most a boss walking by pivots leans (radians). */
 const WADDLE_TILT = 0.07;

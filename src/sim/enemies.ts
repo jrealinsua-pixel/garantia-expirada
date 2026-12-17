@@ -39,6 +39,7 @@ import {
   throwFrost,
   layFrost,
   inFrost,
+  wetFloor,
   type Enemy,
   type SimEvent,
   type World,
@@ -1717,7 +1718,8 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
       } else if (b.treads) {
         ({ x: walkX, y: walkY } = treadWalk(w, en, b.treads, phase.walkSpeed * rage, rage, true));
         glided = true;
-      } else ({ x: walkX, y: walkY } = waddleWalk(w, en, b, phase, bossRoam(w, en, b, phase.walkSpeed * rage, phase.keep)));
+      } else if (b.slosh) ({ x: walkX, y: walkY } = sloshWalk(w, en, b.slosh, bossRoam(w, en, b, phase.walkSpeed * rage, phase.keep)));
+      else ({ x: walkX, y: walkY } = waddleWalk(w, en, b, phase, bossRoam(w, en, b, phase.walkSpeed * rage, phase.keep)));
       // Lagging, it snaps to its ghost now and then (BossBrain.lag).
       if (b.lag) updateLag(w, en, b.lag);
       // Gone quiet: its lights blank, it stops dead and takes more (BossPhase.mute). Only between
@@ -1884,7 +1886,7 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
             if (!isClear(w, tx, ty, 4)) ({ x: tx, y: ty } = freeSpot(w, tx, ty, 4));
             const product = a.look ? 0 : w.rng.int(0, EXPIRED_PRODUCTS.length - 1);
             const opts = { r: 12, life: 0, slow: 1, flight: a.flight * w.rng.range(0.75, 1.25), shatter: a.burst, product, source: en.id, by: en.def.id };
-            throwFrost(w, sx, en.y, sh, tx, ty, a.look ? { ...opts, look: a.look } : opts);
+            throwFrost(w, sx, en.y, sh, tx, ty, a.look ? { ...opts, look: a.look, ...(a.puddle ? { r: a.puddle.rx * 0.8, puddle: a.puddle } : {}) } : opts);
           }
         } else if (a.kind === 'sync') {
           // Synced: everything it was holding goes out all round, at once.
@@ -2000,6 +2002,7 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
           ({ x: walkX, y: walkY } = catwalkWalk(w, en, b.catwalk, phase.walkSpeed * rage * CAT_FIRING, phase.keep, rage));
           glided = true;
         } else if (b.lag) ({ x: walkX, y: walkY } = lagWalk(w, en, b, v * b.lag.pace, phase.keep));
+        else if (b.slosh) ({ x: walkX, y: walkY } = sloshWalk(w, en, b.slosh, bossRoam(w, en, b, v, phase.keep)));
         else ({ x: walkX, y: walkY } = waddleWalk(w, en, b, phase, bossRoam(w, en, b, v, phase.keep)));
       }
       if (en.t >= en.until) enter(en, 'idle', w.rng.range(phase.rest[0], phase.rest[1]));
@@ -2599,6 +2602,31 @@ function waddleWalk(w: World, en: Enemy, b: BossBrain, phase: BossPhase, want: {
   const c = Math.cos(a);
   const sn = Math.sin(a);
   return { x: (want.x * c - want.y * sn) * k, y: (want.x * sn + want.y * c) * k };
+}
+
+/** Share of a swell that goes forward (BossBrain.slosh); the rest is the backwash. */
+export const SURGE = 0.62;
+
+/**
+ * «Oleaje» (BossBrain.slosh): `want` (where its walk takes it) in swells: a surge that way, then the
+ * backwash, shorter and weaker. Now and then some goes over the side at the end of the surge.
+ */
+function sloshWalk(w: World, en: Enemy, sl: NonNullable<BossBrain['slosh']>, want: { x: number; y: number }): { x: number; y: number } {
+  const was = en.sloshT ?? 0;
+  const t = was + DT / sl.period;
+  en.sloshT = t >= 1 ? t - 1 : t;
+  if (was < SURGE && t >= SURGE && !w.over) {
+    en.sloshN = (en.sloshN ?? 0) + 1;
+    const spill = en.sloshN >= sl.spill.every;
+    const dirX = want.x >= 0 ? 1 : -1;
+    if (spill) {
+      en.sloshN = 0;
+      wetFloor(w, en.x + dirX * 10, en.y + 2, sl.spill);
+    }
+    w.events.push({ type: 'slosh', boss: en.id, x: en.x, y: en.y, dirX, spill });
+  }
+  const k = en.sloshT < SURGE ? sl.push * Math.sin((Math.PI * en.sloshT) / SURGE) : -sl.back * Math.sin((Math.PI * (en.sloshT - SURGE)) / (1 - SURGE));
+  return { x: want.x * k, y: want.y * k };
 }
 
 /**
