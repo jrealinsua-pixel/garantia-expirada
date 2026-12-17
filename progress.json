@@ -1787,5 +1787,11 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": []
+  "en_curso": [
+    {
+      "sesion": "2026-12-17 12:24 (hora peninsular)",
+      "tarea": "M14 (v3): cinco armas más (de 20 a 25), dos como premio de un mérito. Toca src/data/weapons.ts, logros.ts, tools/sprites de armas, synth, y en src/sim lo que pidan",
+      "desde": "2026-12-17T12:36:00+01:00"
+    }
+  ]
 }
