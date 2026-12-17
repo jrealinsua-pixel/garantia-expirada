@@ -39,7 +39,8 @@ function crowdShare(d: WeaponDef): number {
   if (b?.tag) share += 0.15;
   if (d.pressure?.pierce) share += 0.2;
   if (d.lob) share += 0.7;
-  if (d.cord) share += 0.8;
+  if (d.cord || d.swing) share += 0.8;
+  if (d.snooze || d.leash) share += 0.4;
   return share;
 }
 
