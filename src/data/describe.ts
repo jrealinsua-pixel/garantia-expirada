@@ -150,14 +150,19 @@ export function weaponProfile(w: WeaponDef): WeaponProfile {
   // Bursts (the Etiquetadora): the pause after each one slows the rate down.
   // Pressure (the Cafetera): every shot let go full, so the time to fill it goes on top.
   const rate = w.burst ? w.burst.shots / (w.burst.shots / w.fireRate + w.burst.pause) : w.pressure ? 1 / (1 / w.fireRate + w.pressure.time) : w.fireRate;
-  const magazineSeconds = w.magazine / rate;
+  // Gathering speed (the Molinillo): the climb costs the shots it would have fired in it.
+  const climb = w.spin ? w.spin.up * (1 - (1 + w.spin.from) / 2) : 0;
+  const magazineSeconds = w.magazine / rate + climb;
   // Labels (the Etiquetadora): against one enemy, every `need`-th one also goes off.
   const tag = w.bullets?.tag;
   // Discs (the Videoclub) hit once on the way out and once more on the way back.
-  const perShot = alpha * (w.bullets?.recall ? 2 : 1) + (tag ? (w.damage * tag.mul) / tag.need : 0);
+  // The Datáfono's instalments are always collected; of the Táper's cloud, two thirds of what it has in it,
+  // four whiffs (it is also hurt on landing).
+  const later = alpha * (w.bullets?.owe ? w.bullets.owe.times * w.bullets.owe.mul : 0) + (w.lob ? w.lob.cloud.damage * 4 : 0);
+  const perShot = alpha * (w.bullets?.recall ? 2 : 1) + later + (tag ? (w.damage * tag.mul) / tag.need : 0);
   return {
     dps: (perShot * w.magazine) / (magazineSeconds + w.reloadTime),
-    burst: perShot * rate,
+    burst: (perShot * w.magazine) / magazineSeconds,
     alpha,
     range: w.bulletSpeed * w.bulletLife,
     magazineSeconds,
@@ -188,6 +193,12 @@ export function weaponLines(w: WeaponDef): EffectLine[] {
     ...(w.bullets?.recall ? [{ text: 'Atraviesa, vuelve a la mano y hiere dos veces', good: true }] : []),
     ...(w.bullets?.arc ? [{ text: `La corriente salta a ${w.bullets.arc.jumps} enemigos más`, good: true }] : []),
     ...(w.bullets?.bounce ? [{ text: `Rebota ${w.bullets.bounce} veces${w.bullets.rise ? ` · daño +${Math.round(w.bullets.rise.step * 100)} % en cada una` : ''}`, good: true }] : []),
+    // M14 (v2): and the next five.
+    ...(w.spin ? [{ text: `Coge velocidad en ${round1(w.spin.up)} s sin soltar el gatillo`, good: true }] : []),
+    ...(w.bullets?.pull ? [{ text: 'Arrastra a los demás hacia el que golpea', good: true }] : []),
+    ...(w.bullets?.quench ? [{ text: 'Su polvo apaga las balas que toca', good: true }] : []),
+    ...(w.lob ? [{ text: `Vuela por encima de todo y apesta ${round1(w.lob.cloud.life)} s`, good: true }] : []),
+    ...(w.bullets?.owe ? [{ text: `Y ${w.bullets.owe.times} plazos del ${Math.round(w.bullets.owe.mul * 100)} % del daño cada uno`, good: true }] : []),
     ...(w.pressure ? [{ text: `Mantén pulsado ${round1(w.pressure.time)} s y suelta: daño máximo`, good: true }] : []),
     // The labeller: bursts, and the label that goes off.
     ...(w.burst ? [{ text: `En ráfagas de ${w.burst.shots}${w.bullets?.tag ? ` · la ${ORDINALS[w.bullets.tag.need] ?? String(w.bullets.tag.need)} estalla` : ''}`, good: true }] : []),

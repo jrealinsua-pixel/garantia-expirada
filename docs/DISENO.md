@@ -797,6 +797,21 @@ sale con café sin presión. Medido con `npm run armas` (bot solo con el arma, 1
 20 Neveras; el Secador, 16,1 s por sala y 80 % a la jefa): palomitera 13,6 s y 100 %, videoclub 13 s y 100 %,
 ladrón 13,7 s y 85 %, chicles 15,1 s y 95 %, cafetera 12,5 s y 90 %.
 
+Armas de M14 (v2), una más por planta. Misma idea: una regla que no tiene ninguna otra y, contra uno solo,
+más o menos lo mismo que las demás.
+
+| Arma | Planta | Su regla | Gana en | Pierde en |
+| --- | --- | --- | --- | --- |
+| Molinillo a Pilas | 1 | Arranca a un cuarto de su cadencia y en 1 s sin soltar llega a 13 granos/s; al soltar o recargar se para | No soltar el gatillo; cargador de 42 | El primer segundo, el daño por grano y la recarga más larga |
+| Imanes de Nevera | 2 | El golpeado atrae a los que tenga a 110 px (a los jefes no) | Juntar a todos para lo que venga después | Empuje (ninguno); uno solo |
+| Extintor Caducado | 3 | Cada nube de polvo apaga dos balas enemigas y sigue | Escudo | Alcance y puntería |
+| Táper Olvidado | 4 | Vuela por encima de todo hasta donde apuntas, salpica (20 px) y deja una nube que hiere 2,4 s | Detrás de muebles y en los pasos estrechos | Tarda en caer; cuatro tiros |
+| Datáfono sin Contacto | 5 | Cada golpe se cobra en el acto y en cuatro plazos del 30 %, uno cada medio segundo; los planes se suman | Pegar y esconderse | Daño inmediato |
+
+Detalles: el Táper no atraviesa ni rebota (va por el aire), pero frena, pega etiquetas, cobra, revienta
+en palomitas y deja saltar la corriente si un objeto lo dice (con la Devolución Gratuita no vuelve: lo que cae, cae), y balas más grandes son una nube más grande; su nube es la misma pieza que el vapor de la Plancha (`World.steam`).
+A quien no se puede herir (un jefe rugiendo) no se le cobra: queda a deber.
+
 Atención al Cliente se ve a la primera (M11 (1)): linóleo azul institucional con una línea
 amarilla pintada en el suelo («Siga la línea») que no lleva a ninguna parte, colas de postes con
 cinta, filas de sillas de espera atornilladas al suelo como obstáculos, mostradores de ventanilla

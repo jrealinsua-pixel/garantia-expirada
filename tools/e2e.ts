@@ -6,6 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, requirePackage } from './lib/deps.ts';
 import { serve } from './lib/serve.ts';
+import { weaponsV2 } from './e2e-armas.ts';
 import { waitingRoom } from './e2e-espera.ts';
 import { itemsV5b } from './e2e-objetos.ts';
 import { CHARACTERS } from '../src/data/characters.ts';
@@ -3162,6 +3163,7 @@ try {
   await page.evaluate("(() => { const w = window.__GE__.scene.world; w.player.x = 170; w.player.y = 340; })()");
   await page.waitForTimeout(700);
   await standAt('regalo', 22, '', '69b-sala-de-espera.png');
+  await weaponsV2(page, url, shot);
   await waitingRoom(page, url, shot, tapKeys, throughHub);
   // The board opens its panel: the Batidora is unlocked (the Nevera fell), the rest are silhouettes.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'tablon'); w.player.x = c.x; w.player.y = c.y + 6; })()`);

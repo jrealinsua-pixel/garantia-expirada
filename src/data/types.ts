@@ -41,6 +41,17 @@ export interface WeaponDef {
    * full, the safety valve gives in and it fires by itself.
    */
   pressure?: { time: number; min: number; hold: number; pierce: number };
+  /**
+   * Gathers speed (the Molinillo de Pimienta, M14 (v2)): while the trigger is held the rate climbs from
+   * `from` (0–1) of `fireRate` to all of it in `up` s; let go (or reloading) it winds down in `down` s.
+   */
+  spin?: { from: number; up: number; down: number };
+  /**
+   * Lobbed (the Táper Olvidado, M14 (v2)): what it fires flies in an arc over everything to the spot
+   * aimed at (never further than its reach), and there it bursts on every enemy within `radius` px,
+   * leaving a cloud (Steam) that hurts `cloud.damage` every `cloud.tick` s, for `cloud.life` s.
+   */
+  lob?: { radius: number; cloud: { r: number; life: number; damage: number; tick: number } };
   /** What its bullets do besides flying straight (from items; see src/sim/mods.ts). */
   bullets?: BulletBehaviour;
   /** How it looks and sounds (render only): held sprite, bullet sprite, shot sound. */
@@ -129,6 +140,18 @@ export interface BulletBehaviour {
   arc?: { jumps: number; range: number; mul: number };
   /** Máquina de Chicles: each bounce adds `step` of the starting damage, `max` times at most. */
   rise?: { step: number; max: number };
+  /**
+   * Imanes de Nevera (M14 (v2)): when it hurts an enemy, the others within `range` px are dragged
+   * towards it at `force` px/s (less the further they are, and the less each one can be pushed).
+   */
+  pull?: { range: number; force: number };
+  /** Extintor Caducado: it puts out the enemy bullets it touches, this many at most, and flies on. */
+  quench?: number;
+  /**
+   * Datáfono sin Contacto: every hit is also charged in instalments, `times` of them, one every
+   * `every` s, each with `mul` of its damage. Every hit opens its own plan: they add up.
+   */
+  owe?: { times: number; every: number; mul: number };
 }
 
 /**

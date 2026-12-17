@@ -45,6 +45,8 @@ export const EXPIRED_LINE = 'Promoción caducada';
 export const RECORDED_LINE = 'Llamada grabada';
 /** Etiquetadora: the third label on the same enemy goes off (one of these, at random). */
 export const MARKDOWN_LINES: readonly string[] = ['Rebajado', 'Rebajado -30 %', 'Rebajado -50 %', 'Rebajado -70 %', 'Rebajado: sin devolución'];
+/** Datáfono sin Contacto (M14 (v2)): over the enemy that falls paying an instalment (one of these, at random). */
+export const REPOSSESSED_LINES: readonly string[] = ['Embargado', 'Pagado el último plazo', 'Impago', 'Saldo insuficiente'];
 /** Hoja de Reclamaciones (M11 6b2): over the enemy that hurt the toaster, the complaint filed. */
 export const COMPLAINT_LINE = 'Reclamación presentada';
 /** Valoración de Cinco Estrellas (M11 6b2): a star earned, the heart they pay, or the stars wiped by a hit. */

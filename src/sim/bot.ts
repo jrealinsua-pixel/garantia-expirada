@@ -638,6 +638,8 @@ export class Bot {
     // A weapon that builds up pressure is held until it is full, and then let go.
     const full = pressTime(p.weapon);
     const press = p.weapon.press ?? 0;
+    // One that gathers speed is never let go while there is someone to shoot at.
+    if (p.weapon.def.spin && targets.length > 0) this.burst = Math.max(this.burst, 2);
     const fire = press > 0 ? press < full : this.burst > 0 && (!w.floor || targets.length > 0);
     this.burst--;
     // The right tool for the distance: the iron up close, the stapler at mid range, else the dryer.

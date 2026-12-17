@@ -141,20 +141,25 @@
     "personajes": 5,
     "enemigos": 29,
     "jefes": 11,
-    "armas": 15,
+    "armas": 20,
     "objetos": 74,
     "plantillas_sala": 109,
-    "tests": 1379,
-    "tests_ok": 1379,
+    "tests": 1397,
+    "tests_ok": 1397,
     "partidas_bot": 200,
     "fallos_bot": 0,
-    "lineas_codigo": 47224
+    "lineas_codigo": 47702
   },
   "sesiones": [
     {
       "fecha": "2026-12-17T12:12:00+01:00",
       "hito": "M14",
-      "resumen": "M14 (v5b): cinco objetos nuevos. Dos activos, uno que devuelve las balas a quien las disparó y otro que cambia lo que hay en la sala o en la tienda; y tres pasivos: chinchetas al rodar, un airbag que aparta a los enemigos y un monedero que convierte cupones en daño. 1379 tests, bot y e2e en verde."
+      "resumen": "M14 (v5b): cinco objetos nuevos. Dos activos, uno que devuelve las balas a quien las disparó y otro que cambia lo que hay en la sala o en la tienda; y tres pasivos: chinchetas al rodar, un airbag que aparta a los enemigos y un monedero que convierte cupones en daño. 1397 tests, bot y e2e en verde."
+    },
+    {
+      "fecha": "2026-12-17T11:24:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v2): cinco armas más, ya son 20, una por planta. El Molinillo coge velocidad, los Imanes juntan a los enemigos, el Extintor apaga balas, el Táper Olvidado vuela por encima de todo y apesta, y el Datáfono cobra a plazos. 1385 tests, bot y e2e en verde."
     },
     {
       "fecha": "2026-12-17T10:55:00+01:00",
@@ -1738,23 +1743,23 @@
       "pie": "M14 (v5b): el Airbag de Segunda Mano salta al recibir un golpe"
     },
     {
-      "archivo": "capturas/objetos-v5a.png",
-      "pie": "M14 (v5a): Palomitas, Enganche, Canica, Reposo y Devolución (y el Lazo, al lado)"
+      "archivo": "capturas/imanes.png",
+      "pie": "M14 (v2): los Imanes de Nevera arrastran a los demás"
     },
     {
-      "archivo": "capturas/mochila-pedido.png",
-      "pie": "M14 (p4): el pedido de la Mochila de Reparto, ya abollado, camino del jefe"
+      "archivo": "capturas/extintor.png",
+      "pie": "M14 (v2): el Extintor Caducado apaga balas"
     },
     {
-      "archivo": "capturas/sala-de-espera.png",
-      "pie": "M14 (p4): la Sala de Espera, con las cuatro visitas"
+      "archivo": "capturas/taper.png",
+      "pie": "M14 (v2): el Táper Olvidado, por el aire, y su nube"
     },
     {
-      "archivo": "capturas/armas-nuevas.png",
-      "pie": "M14 (v1): Palomitera, Videoclub, Ladrón, Máquina de Chicles y Cafetera"
+      "archivo": "capturas/datafono.png",
+      "pie": "M14 (v2): el Datáfono deja un recibo con los plazos"
     }
   ],
-  "proximo": "En curso (otra sesión): M14 (v2), cinco armas más. Libre: M14 (p5), el Cajero Automático, o (v6), los seis objetos que faltan hasta 80.",
+  "proximo": "Libre: M14 (v3), cinco armas más; (p5), el Cajero Automático con un arma de premio; o (v6), los seis objetos que faltan hasta 80.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1782,11 +1787,5 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": [
-    {
-      "sesion": "2026-12-17T10:24",
-      "tarea": "M14 variedad (v2): cinco armas más, de 15 a 20 (src/data/weapons.ts, balas, Sala de Pruebas más grande)",
-      "desde": "2026-12-17T10:26:00+01:00"
-    }
-  ]
+  "en_curso": []
 }

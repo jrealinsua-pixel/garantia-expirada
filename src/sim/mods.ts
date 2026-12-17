@@ -96,6 +96,9 @@ export function bulletBehaviour(mods: readonly Modifier[]): BulletBehaviour | nu
     }
     // Bounces that hit harder: the biggest step, for all the bounces of both.
     if (b.rise) out.rise = { step: Math.max(out.rise?.step ?? 0, b.rise.step), max: (out.rise?.max ?? 0) + b.rise.max };
+    if (b.pull && (!out.pull || b.pull.force > out.pull.force)) out.pull = { ...b.pull };
+    if (b.quench) out.quench = (out.quench ?? 0) + b.quench;
+    if (b.owe && (!out.owe || b.owe.mul * b.owe.times > out.owe.mul * out.owe.times)) out.owe = { ...b.owe };
   }
   return Object.keys(out).length ? out : null;
 }

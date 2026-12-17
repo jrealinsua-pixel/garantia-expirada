@@ -8,6 +8,7 @@ import { buildRoom } from '../../src/sim/room.ts';
 import { HUB, ROOMS } from '../../src/data/rooms.ts';
 import { paintRoom } from '../../src/art/room.ts';
 import { GUNS } from './armas-nuevo.ts';
+import * as V2 from './armas-v2.ts';
 import * as BL from './balas-nuevo.ts';
 import * as BE from './balas-enemigas-nuevo.ts';
 import * as FX from './efectos-nuevo.ts';
@@ -281,6 +282,13 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'bala-cafe': two(BL.makeCoffee()),
     'bala-devuelta': two(BL.makeReturned()),
     chincheta: two(BL.makeTack()),
+    'bala-pimienta': two(BL.makePepper()),
+    'bala-iman': two(BL.makeMagnet()),
+    'bala-polvo': two(BL.makePowder()),
+    'bala-taper': two(BL.makeLunchBox()),
+    'bala-recibo': two(BL.makeReceipt()),
+    'nube-taper': { canvas: strip(V2.makeStink()), frameW: V2.STINK_W, frameH: V2.STINK_H },
+    'recibo-plazos': { canvas: strip(V2.makeDue()), frameW: V2.DUE_W, frameH: V2.DUE_H },
     'bala-roja': two(BL.makeRedBall()),
     'bala-cian': two(BL.makeCyanBall()),
     'bala-cubito': two(BL.makeIce()),

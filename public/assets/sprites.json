@@ -635,6 +635,36 @@
     "frameH": 14,
     "frames": 1
   },
+  "arma-molinillo": {
+    "file": "arma-molinillo.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-imanes": {
+    "file": "arma-imanes.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-extintor": {
+    "file": "arma-extintor.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-taper": {
+    "file": "arma-taper.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-datafono": {
+    "file": "arma-datafono.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
   "sello-merito": {
     "file": "sello-merito.png",
     "frameW": 26,
@@ -1192,6 +1222,48 @@
     "frameW": 7,
     "frameH": 6,
     "frames": 2
+  },
+  "bala-pimienta": {
+    "file": "bala-pimienta.png",
+    "frameW": 9,
+    "frameH": 5,
+    "frames": 2
+  },
+  "bala-iman": {
+    "file": "bala-iman.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "bala-polvo": {
+    "file": "bala-polvo.png",
+    "frameW": 11,
+    "frameH": 11,
+    "frames": 2
+  },
+  "bala-taper": {
+    "file": "bala-taper.png",
+    "frameW": 13,
+    "frameH": 10,
+    "frames": 2
+  },
+  "bala-recibo": {
+    "file": "bala-recibo.png",
+    "frameW": 13,
+    "frameH": 7,
+    "frames": 2
+  },
+  "nube-taper": {
+    "file": "nube-taper.png",
+    "frameW": 60,
+    "frameH": 58,
+    "frames": 4
+  },
+  "recibo-plazos": {
+    "file": "recibo-plazos.png",
+    "frameW": 9,
+    "frameH": 15,
+    "frames": 4
   },
   "bala-roja": {
     "file": "bala-roja.png",

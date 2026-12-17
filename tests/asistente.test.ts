@@ -24,6 +24,7 @@ function counter(seed: string, dx = 120, still = false): { w: World; a: Enemy } 
   const w = createWorld({ seed, noEnemies: true });
   w.noDamage = true;
   w.room.props = [];
+  w.dummies = [];
   w.player.x = w.room.w / 2 - 40;
   w.player.y = w.room.h / 2 + 10;
   const a = spawnEnemy(w.nextId++, def, w.player.x + dx, w.player.y);

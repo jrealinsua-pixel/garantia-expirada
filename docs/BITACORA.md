@@ -19,8 +19,31 @@ La entrada más reciente va arriba. Cada sesión añade una.
   llenos): sin nada, 86,7 % y 15,8 s por sala; chinchetas 86,7 % y 14 s; airbag 86,7 % y 16,7 s; monedero (15 cupones) 90 % y
   15,2 s; remitente 93,3 % y 12,8 s (la Encuesta, 96,7 % y 15 s). `bot`, 200 partidas, 0 fallos; la planta 1 se gana el
   50 % (20 plantas). 1379 tests en verde; `npm run e2e` entero en verde.
+- Al integrar llegó la (v2): 1397 tests y el bot en verde con todo junto; del e2e, repetidos solo los tramos de armas y objetos.
 - Problemas conocidos: con cinco activos en la baraja, el Pegamento sale menos que antes. El bot casi no aprovecha el Cambio.
 - Siguiente paso: (p5), el Cajero Automático; o (v6), los seis objetos que faltan hasta 80.
+
+## 2026-12-17 11:24 (hora peninsular) — Hito M14 — (v2) Cinco armas más: ya son 20
+- Contexto: al llegar (10:24), los objetos (v5a) y las visitas (p4) eran de otras sesiones; cogí la (v2). Salud al
+  llegar: todo en verde.
+- Hecho: M14 (v2), una por planta: Molinillo a Pilas (1, coge velocidad sin soltar), Imanes de Nevera (2, el golpeado
+  atrae a los demás), Extintor Caducado (3, apaga balas), Táper Olvidado (4, vuela por encima de todo y deja una nube) y
+  Datáfono sin Contacto (5, cobra en cuatro plazos). Dibujos, balas, ocho sonidos, fichas y glosario.
+  La Sala de Pruebas tiene una fila más, con un pedestal por arma. `tests/armas-v2.test.ts` (9 tests).
+- Motor, reutilizable desde los datos: `spin` y `lob` en `WeaponDef`; `pull`, `quench` y `owe` en
+  `BulletBehaviour` (estos tres valen ya para objetos). Las nubes usan `World.steam`, cada una con su daño.
+- Decisiones: (1) El Táper cae donde apuntas, no a distancia fija, y nunca dentro de una pared. (2) Los
+  imanes no mueven a los jefes: los sacarían de su sitio. (3) El polvo apaga dos balas por nube: sin límite era un muro.
+  (4) A quien no se puede herir no se le cobra el plazo: queda a deber.
+- Medidas: `npm run armas` (120 salas y 20 Neveras; el Secador, 16,1 s y 80 %): molinillo 13,2 s y 95 %, imanes 15 s y 100 %,
+  extintor 17 s y 90 %, táper 11,4 s y 100 %, datáfono 17 s y 100 %. El Táper empezó en 8,8 s (la mitad que las demás): menos
+  daño, menos radio y más lento en el aire. `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 65 % (20 plantas).
+  1385 tests y `npm run e2e` entero en verde.
+- Nuevo: `node tools/e2e-armas.ts` corre solo este tramo en un minuto y medio (`19r`–`19w`).
+- Problemas conocidos: el Táper sigue siendo la que antes limpia salas con el bot, que no falla un tiro por alto: verlo
+  jugando. El bot no usa el Extintor como escudo. Con la Devolución Gratuita el Táper solo pierde (no vuelve).
+- Al integrar llegó la (v5a): comprobado que sus objetos funcionan con el Táper (palomitas y corriente al caer).
+- Siguiente paso: (v3), cinco armas más, o (v5b)/(v6), objetos que usen `pull`, `quench` y `owe`.
 
 ## 2026-12-17 10:55 (hora peninsular) — Hito M14 — (p4) La Mochila de Reparto
 - Contexto: segunda tarea de la misma sesión, después de la (p3).

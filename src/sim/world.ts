@@ -96,6 +96,8 @@ export interface WeaponState {
   burstN?: number;
   /** Weapons that build up pressure (WeaponDef.pressure): seconds the trigger has been held. */
   press?: number;
+  /** Weapons that gather speed (WeaponDef.spin): how fast it is turning (0–1). */
+  spin?: number;
 }
 
 export interface Player {
@@ -127,7 +129,7 @@ export interface Player {
   queueLevel?: number;
   /** Contestador Automático (Perks.echo): seconds before the next shot is recorded, and the shot waiting to be played back. */
   echoCd?: number;
-  echo?: { t: number; aim: number; power?: number };
+  echo?: { t: number; aim: number; power?: number; far?: number };
   /** Hoja de Reclamaciones (Perks.complaint): the enemy that last hurt the toaster, and the pulls left that chase it. */
   complaint?: { target: number; left: number };
   /** Valoración de Cinco Estrellas (Perks.stars): stars earned so far, and whether this room has hurt the toaster. */
@@ -332,6 +334,12 @@ export interface Bullet {
   /** Player bullets that hit harder with each bounce (BulletBehaviour.rise), and the bounces counted so far. */
   rise?: NonNullable<BulletBehaviour['rise']>;
   rises?: number;
+  /** M14 (v2): what drags the others towards whoever it hurts, the enemy bullets it can still put out, and the instalments it charges. */
+  pull?: NonNullable<BulletBehaviour['pull']>;
+  quench?: number;
+  owe?: NonNullable<BulletBehaviour['owe']>;
+  /** Player bullets in an arc over everything (WeaponDef.lob): the seconds it flies, its size and its cloud. */
+  lob?: NonNullable<WeaponDef['lob']> & { time: number };
   /** Player bullets: the first after a rest with Modo Reposo (its damage is already multiplied). */
   rested?: boolean;
   /** Not a shot but an enemy bullet sent back (Devuélvase al Remitente), or a tack on the floor (Caja de Chinchetas). */
@@ -422,6 +430,10 @@ export interface Dummy {
   leanV: number;
   hitT: number;
   damageTaken: number;
+  /** Datáfono (BulletBehaviour.owe): the plans it is paying, seconds to the next instalment, and between two. */
+  plans?: { left: number; damage: number }[];
+  planT?: number;
+  planEvery?: number;
   /** Etiquetadora (BulletBehaviour.tag): labels stuck on it, and seconds before they peel off. */
   tags?: number;
   tagT?: number;
@@ -516,6 +528,10 @@ export interface Enemy {
   /** Llamada Grabada (Perks.recorded): seconds left of taking `markMul` times the player's bullets. */
   markT?: number;
   markMul?: number;
+  /** Datáfono (BulletBehaviour.owe): the plans it is paying, seconds to the next instalment, and between two. */
+  plans?: { left: number; damage: number }[];
+  planT?: number;
+  planEvery?: number;
   /** Etiquetadora (BulletBehaviour.tag): labels stuck on it, and seconds before they peel off. */
   tags?: number;
   tagT?: number;
@@ -662,7 +678,7 @@ export interface Enemy {
  * flying from (fromX, fromY) to (x, y); at 0 it lands and the patch slows the player down
  * (to `slow` of its speed) inside an ellipse of `r` by `r` × FROST_FLAT until `t` reaches `life`.
  */
-/** A puff of steam the Plancha de Vapor leaves on the floor (SoleAbility): `t` s old, gone at `life`. */
+/** A puff of steam the Plancha de Vapor leaves on the floor (SoleAbility), or a forgotten lunch's cloud: `t` s old, gone at `life`. */
 export interface Steam {
   id: number;
   x: number;
@@ -670,6 +686,11 @@ export interface Steam {
   r: number;
   t: number;
   life: number;
+  /** What it does to whoever has its feet on it, and every how many seconds. */
+  damage: number;
+  tick: number;
+  /** The Táper Olvidado's cloud (M14 (v2)): green, and it stinks. */
+  stink?: boolean;
 }
 
 export interface Frost {
@@ -764,7 +785,7 @@ export const BRICK_RADIUS = 5;
 export type SimEvent =
   /** The interact button at a station of the Mostrador: it talks (or opens its panel). */
   | { type: 'interact'; station: StationKind }
-  | { type: 'shot'; x: number; y: number; angle: number; weapon: string; limited?: boolean; urgent?: boolean; power?: number }
+  | { type: 'shot'; x: number; y: number; angle: number; weapon: string; limited?: boolean; urgent?: boolean; power?: number; spin?: number }
   /** Responder a Todos: a bullet split at (x, y) into pieces flying off at `angles`. */
   | { type: 'replyAll'; x: number; y: number; angles: number[]; urgent?: boolean }
   | { type: 'hit'; x: number; y: number; angle: number; damage: number; target: number; crit?: boolean }
@@ -778,7 +799,7 @@ export type SimEvent =
   /** Giro de cuchillas: the rolling blender ground `target` (an enemy or a dummy) at (x, y), coming from `angle`. */
   | { type: 'blade'; x: number; y: number; angle: number; damage: number; target: number }
   /** Suela caliente: the steam on the floor scalded `target` (an enemy or a dummy) standing at (x, y). */
-  | { type: 'scald'; x: number; y: number; damage: number; target: number }
+  | { type: 'scald'; x: number; y: number; damage: number; target: number; stink?: boolean }
   | { type: 'revive'; item: string; x: number; y: number; hp: number }
   | { type: 'jam'; x: number; y: number; source: number }
   /** A wind-up toy sets off, bounces off something, runs down, or starts winding itself up. */
@@ -1000,6 +1021,10 @@ export type SimEvent =
   | { type: 'pop'; x: number; y: number; count: number }
   | { type: 'arc'; points: { x: number; y: number }[] }
   | { type: 'caught'; x: number; y: number; weapon: string }
+  /** M14 (v2): magnets drag these towards (x, y); a lunch box bursts on the floor; an instalment is paid (`last`: it fell paying it). */
+  | { type: 'pull'; x: number; y: number; from: { x: number; y: number }[] }
+  | { type: 'splat'; x: number; y: number; radius: number; hit: number }
+  | { type: 'instalment'; x: number; y: number; target: number; damage: number; left: number; last: boolean }
   /** Modo Reposo: it has rested enough, the next shot is the strong one. */
   | { type: 'rested'; x: number; y: number }
   /** A weapon that builds up pressure: it starts (`full` in `time` s), and it is full. */
@@ -2219,6 +2244,7 @@ export function selectWeapon(w: World, slot: number, found = false): void {
   if (i === p.slot && !found) return;
   p.weapon.reload = 0;
   delete p.weapon.press;
+  delete p.weapon.spin;
   p.slot = i;
   p.weapon = p.arsenal[i]!;
   p.weapon.reload = 0;
@@ -2817,6 +2843,9 @@ function shotBehaviour(b: BulletBehaviour | undefined): Partial<Bullet> {
   if (b.pop) out.pop = b.pop;
   if (b.arc) out.arc = b.arc;
   if (b.rise) out.rise = b.rise;
+  if (b.pull) out.pull = b.pull;
+  if (b.quench) out.quench = b.quench;
+  if (b.owe) out.owe = b.owe;
   if (b.recall) {
     // It goes through everyone and never stays stuck: it has to come back.
     out.recall = b.recall;
@@ -2975,18 +3004,17 @@ const STEAM_MAX = 80;
  */
 function updateSole(w: World, ox: number, oy: number): void {
   for (const s of w.steam) s.t += DT;
-  if (w.steam.length && w.steam[0]!.t >= w.steam[0]!.life) w.steam = w.steam.filter((s) => s.t < s.life);
+  if (w.steam.some((s) => s.t >= s.life)) w.steam = w.steam.filter((s) => s.t < s.life);
   const p = w.player;
   const ab = p.def.ability;
-  if (ab?.kind !== 'sole') return;
-  if (!isRolling(p) && !w.over && w.room.kind !== 'hub') {
+  if (ab?.kind === 'sole' && !isRolling(p) && !w.over && w.room.kind !== 'hub') {
     const d = Math.hypot(p.x - ox, p.y - oy);
     // A teleport (a new room, the lift) is not a walk.
     if (d < 20) {
       p.soleWalked = (p.soleWalked ?? 0) + d;
       while (p.soleWalked >= ab.every) {
         p.soleWalked -= ab.every;
-        w.steam.push({ id: w.nextId++, x: p.x, y: p.y, r: ab.radius, t: 0, life: ab.life });
+        w.steam.push({ id: w.nextId++, x: p.x, y: p.y, r: ab.radius, t: 0, life: ab.life, damage: ab.damage, tick: ab.tick });
       }
       if (w.steam.length > STEAM_MAX) w.steam.splice(0, w.steam.length - STEAM_MAX);
     }
@@ -2994,23 +3022,27 @@ function updateSole(w: World, ox: number, oy: number): void {
   for (const en of w.enemies) if (en.scaldCd) en.scaldCd = Math.max(0, en.scaldCd - DT);
   for (const d of w.dummies) if (d.scaldCd) d.scaldCd = Math.max(0, d.scaldCd - DT);
   if (!w.steam.length) return;
-  const onSteam = (x: number, y: number, foot: number): boolean => w.steam.some((s) => (s.x - x) ** 2 + ((s.y - y) / 0.7) ** 2 < (s.r + foot) ** 2);
+  // Standing on several at once, only the worst of them counts.
+  const onSteam = (x: number, y: number, foot: number): Steam | null =>
+    w.steam.reduce<Steam | null>((best, s) => ((s.x - x) ** 2 + ((s.y - y) / 0.7) ** 2 < (s.r + foot) ** 2 && (!best || s.damage > best.damage) ? s : best), null);
   for (const en of w.enemies) {
     if (isDead(en) || en.state === 'gone' || en.state === 'dying' || (en.scaldCd ?? 0) > 0) continue;
-    if (enemyAltitude(en) > 2 || !onSteam(en.x, en.y, en.def.footRadius)) continue;
-    const damage = en.state === 'roar' ? 0 : ab.damage * takenScale(en);
-    en.scaldCd = ab.tick;
+    const s = enemyAltitude(en) > 2 ? null : onSteam(en.x, en.y, en.def.footRadius);
+    if (!s) continue;
+    const damage = en.state === 'roar' ? 0 : s.damage * takenScale(en);
+    en.scaldCd = s.tick;
     if (damage <= 0) continue;
     en.hitT = Math.max(en.hitT, 0.08);
     en.damageTaken += damage;
-    w.events.push({ type: 'scald', x: en.x, y: en.y, damage, target: en.id });
+    w.events.push({ type: 'scald', x: en.x, y: en.y, damage, target: en.id, ...(s.stink ? { stink: true } : {}) });
   }
   for (const d of w.dummies) {
-    if ((d.scaldCd ?? 0) > 0 || !onSteam(d.x, d.y, 6)) continue;
-    d.scaldCd = ab.tick;
+    const s = (d.scaldCd ?? 0) > 0 ? null : onSteam(d.x, d.y, 6);
+    if (!s) continue;
+    d.scaldCd = s.tick;
     d.hitT = Math.max(d.hitT, 0.08);
-    d.damageTaken += ab.damage;
-    w.events.push({ type: 'scald', x: d.x, y: d.y, damage: ab.damage, target: d.id });
+    d.damageTaken += s.damage;
+    w.events.push({ type: 'scald', x: d.x, y: d.y, damage: s.damage, target: d.id, ...(s.stink ? { stink: true } : {}) });
   }
 }
 
@@ -3146,6 +3178,7 @@ function updateEcho(w: World): void {
   const aim = p.echo.aim;
   // A shot let go before it was full is played back just as weak.
   const power = p.echo.power ?? 1;
+  const far = p.echo.far ?? Infinity;
   delete p.echo;
   if (w.over || w.room.kind === 'hub') return;
   const def = p.weapon.def;
@@ -3175,6 +3208,7 @@ function updateEcho(w: World): void {
       ...shotBehaviour(def.bullets),
       echo: true,
     });
+    if (def.lob) lobBullet(w, w.bullets[w.bullets.length - 1]!, far);
     // Buzón Lleno: the playback goes through enemies too.
     const extra = playerPerks(p).echoPierce;
     if (extra > 0) {
@@ -3194,6 +3228,10 @@ function updateWeapon(w: World, input: Input): void {
   if (p.rushT) p.rushT = Math.max(0, p.rushT - DT);
   updateQueue(w);
   updateEcho(w);
+  if (def.spin) {
+    const turning = input.fire && !isRolling(p) && ws.reload <= 0;
+    ws.spin = Math.max(0, Math.min(1, (ws.spin ?? 0) + (turning ? DT / def.spin.up : -DT / def.spin.down)));
+  }
   const standby = playerPerks(p).standby;
   if (standby.mul > 1 && w.room.kind !== 'hub') {
     const was = p.restT ?? 0;
@@ -3255,7 +3293,8 @@ function updateWeapon(w: World, input: Input): void {
   // The limited-edition sticker: the last bullet of the magazine (before it goes down).
   const lastOne = ws.ammo === 1 && def.bullets?.last ? def.bullets.last : undefined;
   ws.ammo--;
-  ws.cooldown = 1 / (def.fireRate * ((p.rushT ?? 0) > 0 ? playerPerks(p).rush.mul : 1));
+  const spin = def.spin ? def.spin.from + (1 - def.spin.from) * (ws.spin ?? 0) : 1;
+  ws.cooldown = 1 / (def.fireRate * spin * ((p.rushT ?? 0) > 0 ? playerPerks(p).rush.mul : 1));
   // Bursts (the Etiquetadora): the last shot of one waits the pause on top.
   if (def.burst && (ws.burstN = (ws.burstN ?? 0) + 1) >= def.burst.shots) {
     ws.burstN = 0;
@@ -3273,6 +3312,8 @@ function updateWeapon(w: World, input: Input): void {
   delete p.restT;
   // Hoja de Reclamaciones: this pull chases whoever hurt the toaster, while it is still there.
   const chase = complaintTarget(w);
+  // Lobbed, it goes to the spot aimed at.
+  const far = Math.hypot(input.aimX - mx, input.aimY - my);
   for (let i = 0; i < def.pellets; i++) {
     const a = p.aim + ((w.rng.range(-1, 1) * def.spreadDeg) / 180) * Math.PI;
     // A critical hit is decided when the bullet leaves the barrel (no roll without the item).
@@ -3298,6 +3339,7 @@ function updateWeapon(w: World, input: Input): void {
       ...(isCrit ? { crit: true } : {}),
       ...(chase ? { chase: chase.target, chaseTurn: playerPerks(p).complaint.turnDeg } : {}),
     });
+    if (def.lob) lobBullet(w, w.bullets[w.bullets.length - 1]!, far);
     if (def.pressure) {
       const b = w.bullets[w.bullets.length - 1]!;
       b.power = power;
@@ -3326,12 +3368,13 @@ function updateWeapon(w: World, input: Input): void {
   }
   p.vx -= Math.cos(p.aim) * def.recoil * power;
   p.vy -= Math.sin(p.aim) * def.recoil * power;
-  w.events.push({ type: 'shot', x: mx, y: my, angle: p.aim, weapon: def.id, ...(lastOne ? { limited: true } : {}), ...(urgent > 1 ? { urgent: true } : {}), ...(def.pressure ? { power } : {}) });
+  const how = { ...(lastOne ? { limited: true } : {}), ...(urgent > 1 ? { urgent: true } : {}), ...(def.pressure ? { power } : {}), ...(def.spin ? { spin: ws.spin ?? 0 } : {}) };
+  w.events.push({ type: 'shot', x: mx, y: my, angle: p.aim, weapon: def.id, ...how });
   if (chase && --chase.left <= 0) delete p.complaint;
   // Contestador Automático: when it is ready, this shot is recorded to be played back.
   const echo = playerPerks(p).echo;
   if (echo.every > 0 && (p.echoCd ?? 0) <= 0 && !p.echo) {
-    p.echo = { t: echo.delay, aim: p.aim, ...(def.pressure ? { power } : {}) };
+    p.echo = { t: echo.delay, aim: p.aim, ...(def.pressure ? { power } : {}), ...(def.lob ? { far } : {}) };
     p.echoCd = echo.every;
     w.events.push({ type: 'echo', played: false, x: mx, y: my, angle: p.aim, weapon: def.id });
   }
@@ -3402,6 +3445,15 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     // A boss on hold: its bullets go in slow motion (and still hurt).
     const dt = b.owner === 'enemy' ? DT * enemyScale : DT;
     b.life -= dt;
+    // A lunch box in the air: over everything and everyone, until it lands.
+    if (b.lob) {
+      b.age += dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.life > 0) keep.push(b);
+      else splat(w, b, born);
+      continue;
+    }
     if (b.life <= 0 && b.recall && !b.returning) turnBack(b);
     if (b.life <= 0) {
       if (b.pop) popBullet(w, b, born);
@@ -3547,14 +3599,7 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             en.hitT = damage > 0 ? 0.12 : 0.04;
             en.damageTaken += damage;
             en.lastHit = angle;
-            if (b.slow && damage > 0) {
-              en.slowMul = (en.slowT ?? 0) > 0 ? Math.min(en.slowMul ?? 1, b.slow.mul) : b.slow.mul;
-              en.slowT = Math.max(en.slowT ?? 0, b.slow.time);
-              if (en.slowMul === b.slow.mul) {
-                if (b.slow.look) en.slowLook = b.slow.look;
-                else delete en.slowLook;
-              }
-            }
+            if (b.slow && damage > 0) slowDown(en, b.slow);
             const k = b.knockback * en.def.knockbackScale;
             en.vx += Math.cos(angle) * k;
             en.vy += Math.sin(angle) * k;
@@ -3563,6 +3608,8 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             if (damage > 0) learnHit(w, en, angle);
             if (b.tag && damage > 0) stickLabel(w, b, en);
             if (b.arc && damage > 0) arcFrom(w, b, en);
+            if (b.pull && damage > 0) pullTo(w, b.pull, en);
+            if (b.owe && damage > 0) openPlan(b, en);
             if (pierces(b, en.id)) continue;
             if (b.pop) popBullet(w, b, born, en.id);
             alive = false;
@@ -3571,16 +3618,21 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         }
         if (!alive) break;
         // Loyalty cards can be shot down: both bullets are lost. A burnt slice's smoke wipes out
-        // every enemy bullet it touches, and flies on.
+        // every enemy bullet it touches, and flies on; so does the Extintor's powder, a few of them.
         for (const o of w.bullets) {
-          if (o.owner !== 'enemy' || (!o.shootable && b.toast !== 'burnt') || o.cut) continue;
+          const wipes = b.toast === 'burnt' || (b.quench ?? 0) > 0;
+          if (o.owner !== 'enemy' || (!o.shootable && !wipes) || o.cut) continue;
           const dx = o.x - b.x;
           const dy = o.y - b.y;
-          const rr = o.r + b.r + (b.toast === 'burnt' ? 2 : 1);
+          const rr = o.r + b.r + (wipes ? 2 : 1);
           if (dx * dx + dy * dy < rr * rr) {
             o.cut = true;
             w.events.push({ type: 'bulletCut', x: o.x, y: o.y, color: o.color });
             if (b.toast === 'burnt') continue;
+            if (b.quench) {
+              b.quench--;
+              continue;
+            }
             alive = false;
             break;
           }
@@ -3597,6 +3649,8 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             w.events.push({ type: 'hit', x: b.x, y: b.y, angle, damage: b.damage, target: d.id, ...(b.crit ? { crit: true } : {}) });
             if (b.tag) stickLabel(w, b, d);
             if (b.arc) arcFrom(w, b, d);
+            if (b.pull) pullTo(w, b.pull, d);
+            if (b.owe) openPlan(b, d);
             if (pierces(b, d.id)) continue;
             if (b.pop) popBullet(w, b, born, d.id);
             alive = false;
@@ -3682,11 +3736,7 @@ function popBullet(w: World, b: Bullet, born: Bullet[], hit?: number): void {
 /** Ladrón de Cinco Tomas: the current goes on from `first` to the nearest one it has not been through, jump by jump. */
 function arcFrom(w: World, b: Bullet, first: Enemy | Dummy): void {
   const arc = b.arc!;
-  const middle = (o: Enemy | Dummy): { x: number; y: number } => {
-    const hb = dummyHurtBox(o);
-    return { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
-  };
-  const points = [middle(first)];
+  const points = [middleOf(first)];
   const been = new Set([first.id]);
   let damage = b.damage;
   for (let j = 0; j < arc.jumps; j++) {
@@ -3695,7 +3745,7 @@ function arcFrom(w: World, b: Bullet, first: Enemy | Dummy): void {
     let best = arc.range;
     for (const o of [...w.enemies.filter((en) => !isDead(en) && !['gone', 'dying', 'roar', 'lurk'].includes(en.state)), ...w.dummies]) {
       if (been.has(o.id)) continue;
-      const m = middle(o);
+      const m = middleOf(o);
       const d = Math.hypot(m.x - from.x, m.y - from.y);
       if (d < best) {
         best = d;
@@ -3704,13 +3754,167 @@ function arcFrom(w: World, b: Bullet, first: Enemy | Dummy): void {
     }
     if (!next) break;
     been.add(next.id);
-    points.push(middle(next));
+    points.push(middleOf(next));
     damage *= arc.mul;
     next.hitT = 0.12;
     if ('state' in next) next.damageTaken = Math.min(next.def.hp, next.damageTaken + damage * takenScale(next) * markScale(next));
     else next.damageTaken += damage;
   }
   if (points.length > 1) w.events.push({ type: 'arc', points });
+}
+
+/** Glitter, starch: a hit that leaves `en` slower for a while (the strongest wins). */
+function slowDown(en: Enemy, slow: NonNullable<Bullet['slow']>): void {
+  en.slowMul = (en.slowT ?? 0) > 0 ? Math.min(en.slowMul ?? 1, slow.mul) : slow.mul;
+  en.slowT = Math.max(en.slowT ?? 0, slow.time);
+  if (en.slowMul !== slow.mul) return;
+  if (slow.look) en.slowLook = slow.look;
+  else delete en.slowLook;
+}
+
+/** The middle of what can be hit of an enemy or a dummy. */
+function middleOf(o: Enemy | Dummy): { x: number; y: number } {
+  const hb = dummyHurtBox(o);
+  return { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
+}
+
+/** Closer to the magnet than this (px), nobody is dragged any more: they would end up on top of it. */
+const PULL_NEAR = 16;
+
+/** Imanes de Nevera: everyone round `to` is dragged towards it, harder the nearer they are. */
+function pullTo(w: World, pull: NonNullable<BulletBehaviour['pull']>, to: Enemy | Dummy): void {
+  const c = middleOf(to);
+  const from: { x: number; y: number }[] = [];
+  for (const en of w.enemies) {
+    if (en === to || isDead(en) || en.def.boss || en.def.knockbackScale <= 0 || ['gone', 'dying', 'roar', 'lurk'].includes(en.state)) continue;
+    const m = middleOf(en);
+    const d = Math.hypot(c.x - m.x, c.y - m.y);
+    if (d > pull.range || d < PULL_NEAR) continue;
+    const k = pull.force * (1 - (0.5 * d) / pull.range) * Math.min(1, en.def.knockbackScale);
+    // (It takes the place of its own pace: several magnets in a row do not fling it across the room.)
+    en.vx = ((c.x - m.x) / d) * k;
+    en.vy = ((c.y - m.y) / d) * k;
+    from.push(m);
+  }
+  if (from.length) w.events.push({ type: 'pull', x: c.x, y: c.y, from });
+}
+
+/** Datáfono sin Contacto: a hit opens a plan of instalments on `t`. */
+function openPlan(b: Bullet, t: Enemy | Dummy): void {
+  const owe = b.owe!;
+  (t.plans ??= []).push({ left: owe.times, damage: b.damage * owe.mul });
+  // All of its plans are charged together, on the same day of the month.
+  t.planT ??= owe.every;
+  t.planEvery = owe.every;
+}
+
+/** Instalments still to be paid by an enemy (or a dummy), the longest plan's. */
+export const instalmentsLeft = (t: { plans?: { left: number }[] }): number => t.plans?.reduce((n, p) => Math.max(n, p.left), 0) ?? 0;
+
+/** Every tick: whoever owes pays when it is due, all of its plans at once. */
+function chargePlans(w: World): void {
+  for (const t of [...w.enemies, ...w.dummies]) {
+    if (!t.plans) continue;
+    const en = 'state' in t ? t : null;
+    if (en && (isDead(en) || en.state === 'dying')) {
+      delete t.plans;
+      delete t.planT;
+      continue;
+    }
+    t.planT = (t.planT ?? 0) - DT;
+    // (Nobody collects from who cannot be hurt right now: it stays due.)
+    if (t.planT > 1e-9 || (en && ['gone', 'roar', 'lurk'].includes(en.state))) continue;
+    let damage = 0;
+    for (const p of t.plans) {
+      p.left--;
+      damage += p.damage;
+    }
+    t.plans = t.plans.filter((p) => p.left > 0);
+    if (t.plans.length) t.planT = t.planEvery ?? 0.5;
+    else {
+      delete t.plans;
+      delete t.planT;
+    }
+    if (en) {
+      damage *= takenScale(en) * markScale(en);
+      en.damageTaken = Math.min(en.def.hp, en.damageTaken + damage);
+    } else t.damageTaken += damage;
+    t.hitT = Math.max(t.hitT, 0.08);
+    const m = middleOf(t);
+    w.events.push({ type: 'instalment', x: m.x, y: m.y, target: t.id, damage, left: instalmentsLeft(t), last: !!en && isDead(en) });
+  }
+}
+
+/** Nothing lobbed lands closer to the hand than this (px). */
+const LOB_MIN = 24;
+
+/**
+ * Táper Olvidado: the bullet just fired flies in an arc to the spot aimed at, `far` px away (as far
+ * as it reaches at most), or to the last bit of floor before a wall.
+ */
+function lobBullet(w: World, b: Bullet, far: number): void {
+  const ws = w.player.weapon;
+  const reach = b.speed * b.life;
+  let d = Math.max(LOB_MIN, Math.min(far, reach));
+  const open = (at: number): boolean => {
+    const [x, y] = [b.x + Math.cos(b.dir) * at, b.y + b.h + Math.sin(b.dir) * at];
+    return !isWallAt(w.room, x, y) && !isWallAt(w.room, x, y - 6);
+  };
+  // Back from the aim until there is floor under it.
+  while (d > 4 && !open(d)) d -= 4;
+  const size = b.r / ws.base.bulletRadius;
+  // A short throw goes up too: it never takes less than a third of the longest.
+  const time = Math.max(d, reach / 3) / b.speed;
+  const lob = ws.def.lob!;
+  b.lob = { radius: lob.radius * size, cloud: { ...lob.cloud, r: lob.cloud.r * size, damage: (lob.cloud.damage * b.damage) / ws.base.damage }, time };
+  b.life = time;
+  b.speed = d / time;
+  b.vx = Math.cos(b.dir) * b.speed;
+  b.vy = Math.sin(b.dir) * b.speed;
+}
+
+/** The lunch box lands: it hurts everyone near, once, and leaves its cloud on the floor. */
+function splat(w: World, b: Bullet, born: Bullet[]): void {
+  const lob = b.lob!;
+  const x = b.x;
+  const y = b.y + b.h;
+  let hit = 0;
+  let first: Enemy | Dummy | null = null;
+  for (const t of [...w.enemies, ...w.dummies]) {
+    const en = 'state' in t ? t : null;
+    if (en && (isDead(en) || ['gone', 'dying', 'lurk'].includes(en.state))) continue;
+    const hb = dummyHurtBox(t);
+    // Measured on the floor and at the body: whatever it splashes.
+    const near = (cy: number): boolean => Math.hypot(t.x - x, cy - y) <= lob.radius + hb.w / 2;
+    if (!near(t.y) && !near(hb.y + hb.h / 2)) continue;
+    const angle = Math.atan2(t.y - y, t.x - x);
+    const damage = en ? (en.state === 'roar' ? 0 : b.damage * takenScale(en) * markScale(en)) : b.damage;
+    t.hitT = damage > 0 ? 0.12 : 0.04;
+    t.damageTaken += damage;
+    w.events.push({ type: 'hit', x: hb.x + hb.w / 2, y: hb.y + hb.h / 2, angle, damage, target: t.id, ...(b.crit && damage > 0 ? { crit: true } : {}) });
+    if (damage <= 0) continue;
+    hit++;
+    first ??= t;
+    if (en) {
+      en.lastHit = angle;
+      en.vx += Math.cos(angle) * b.knockback * en.def.knockbackScale;
+      en.vy += Math.sin(angle) * b.knockback * en.def.knockbackScale;
+      if (b.slow) slowDown(en, b.slow);
+    }
+    if (b.tag) stickLabel(w, b, t);
+    if (b.owe) openPlan(b, t);
+  }
+  for (const pr of w.room.props.slice()) {
+    if (pr.def.hp && Math.hypot(pr.x - x, pr.y + pr.def.box.y + pr.def.box.h / 2 - y) <= lob.radius + pr.def.box.w / 2) damageProp(w, pr, b.damage);
+  }
+  // What items add: the current jumps and the magnets pull from the first one splashed; it pops all round.
+  if (first && b.arc) arcFrom(w, b, first);
+  if (first && b.pull) pullTo(w, b.pull, first);
+  if (b.pop) popBullet(w, b, born);
+  const c = lob.cloud;
+  w.steam.push({ id: w.nextId++, x, y, r: c.r, t: 0, life: c.life, damage: c.damage, tick: c.tick, stink: true });
+  if (w.steam.length > STEAM_MAX) w.steam.splice(0, w.steam.length - STEAM_MAX);
+  w.events.push({ type: 'splat', x, y, radius: lob.radius, hit });
 }
 
 /** Reply-all pieces fly for this long (s), at the bullet's speed, and are this size next to it. */
@@ -3771,6 +3975,9 @@ function replyAll(w: World, b: Bullet, en: Enemy, born: Bullet[]): void {
     delete piece.recall;
     delete piece.returning;
     delete piece.refund;
+    delete piece.pull;
+    delete piece.quench;
+    delete piece.owe;
     born.push(piece);
   }
   w.events.push({ type: 'replyAll', x: b.x, y: b.y, angles, ...(b.urgent ? { urgent: true } : {}) });
@@ -5981,6 +6188,7 @@ export function step(w: World, input: Input): void {
     w.bullets.push(...w.pendingBullets);
     w.pendingBullets = [];
   }
+  chargePlans(w);
   updateProps(w);
   if (!paused) updateSlides(w);
   if (!paused) {
