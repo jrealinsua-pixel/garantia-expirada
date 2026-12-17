@@ -2,7 +2,7 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
-## 2026-12-17 11:00 (hora peninsular) — Hito M14 — (p4) La Mochila de Reparto
+## 2026-12-17 10:55 (hora peninsular) — Hito M14 — (p4) La Mochila de Reparto
 - Contexto: segunda tarea de la misma sesión, después de la (p3).
 - Hecho: M14 (p4). Una cuarta visita, de las plantas 3 a 5: una bolsa térmica sin repartidor que pide llevar un
   pedido en la cabeza hasta la sala del jefe. Aguanta dos golpes (se ve abollado); al tercero hay que volver a
