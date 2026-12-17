@@ -108,6 +108,16 @@ export const SFX: Record<string, SfxParams> = {
   cafetera: { wave: 'noise', freq: 4400, freqEnd: 700, attack: 0.002, sustain: 0.08, decay: 0.2, volume: 0.32, lowpass: 0.5 },
   presion: { wave: 'saw', freq: 90, freqEnd: 300, attack: 0.08, sustain: 0.5, decay: 0.12, volume: 0.07, lowpass: 0.4, vibrato: 0.12, vibratoSpeed: 24 },
   presionLista: { wave: 'square', freq: 1500, freqEnd: 1900, attack: 0.002, sustain: 0.05, decay: 0.08, volume: 0.1, duty: 0.25 },
+  // M14 (v2): a peppercorn through the mill; the magnet thrown, and its clack dragging the others; the
+  // extinguisher's blast; the lunch box thrown and its splat; the card reader's beep and each instalment.
+  molinillo: { wave: 'noise', freq: 2400, freqEnd: 1300, attack: 0.001, sustain: 0.01, decay: 0.03, volume: 0.13, lowpass: 0.45, vibrato: 0.4, vibratoSpeed: 120, crush: 4 },
+  iman: { wave: 'triangle', freq: 240, freqEnd: 520, attack: 0.002, sustain: 0.025, decay: 0.07, volume: 0.22, crush: 2 },
+  imanTira: { wave: 'saw', freq: 110, freqEnd: 420, attack: 0.01, sustain: 0.06, decay: 0.07, volume: 0.13, lowpass: 0.4, vibrato: 0.15, vibratoSpeed: 45 },
+  extintor: { wave: 'noise', freq: 3800, freqEnd: 1500, attack: 0.004, sustain: 0.07, decay: 0.14, volume: 0.2, lowpass: 0.4 },
+  taper: { wave: 'square', freq: 260, freqEnd: 470, attack: 0.002, sustain: 0.02, decay: 0.07, volume: 0.15, duty: 0.4, crush: 3 },
+  taperCae: { wave: 'noise', freq: 1100, freqEnd: 260, attack: 0.001, sustain: 0.06, decay: 0.2, volume: 0.32, lowpass: 0.55, vibrato: 0.3, vibratoSpeed: 26 },
+  datafono: { wave: 'square', freq: 1760, freqEnd: 1760, attack: 0.001, sustain: 0.03, decay: 0.03, volume: 0.08, duty: 0.5 },
+  plazo: { wave: 'square', freq: 1180, freqEnd: 880, attack: 0.001, sustain: 0.02, decay: 0.05, volume: 0.08, duty: 0.25 },
   rebajado: { wave: 'square', freq: 2350, freqEnd: 2300, attack: 0.001, sustain: 0.05, decay: 0.28, volume: 0.13, duty: 0.25, vibrato: 0.03, vibratoSpeed: 30 },
   vaporGolpe: { wave: 'square', freq: 150, freqEnd: 50, attack: 0.001, sustain: 0.03, decay: 0.1, volume: 0.24, duty: 0.5 },
   // Changing weapon (a holster click) and finding one (a little fanfare).

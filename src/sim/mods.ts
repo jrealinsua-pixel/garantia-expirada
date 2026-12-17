@@ -89,6 +89,9 @@ export function bulletBehaviour(mods: readonly Modifier[]): BulletBehaviour | nu
     if (b.recall && (!out.recall || b.recall.speed > out.recall.speed)) out.recall = { ...b.recall };
     if (b.arc && (!out.arc || b.arc.jumps > out.arc.jumps)) out.arc = { ...b.arc };
     if (b.rise && (!out.rise || b.rise.step > out.rise.step)) out.rise = { ...b.rise };
+    if (b.pull && (!out.pull || b.pull.force > out.pull.force)) out.pull = { ...b.pull };
+    if (b.quench) out.quench = (out.quench ?? 0) + b.quench;
+    if (b.owe && (!out.owe || b.owe.mul * b.owe.times > out.owe.mul * out.owe.times)) out.owe = { ...b.owe };
   }
   return Object.keys(out).length ? out : null;
 }

@@ -353,10 +353,132 @@ export const WEAPONS: Record<string, WeaponDef> = {
     pellets: 1,
     look: { sprite: 'arma-cafetera', bullet: 'bala-cafe', turn: true, flash: 'vapor', sound: 'cafetera', shake: 0.005 },
   },
+  /**
+   * M14 (v2), floor 1: a battery pepper mill that has to get going: at first a grain now and then, at
+   * full speed the highest rate of all. Wins for whoever holds the trigger down (and has a long magazine to
+   * do it); loses on the first second, on damage per grain (the lowest) and on the longest reload.
+   */
+  molinillo: {
+    id: 'molinillo',
+    name: 'Molinillo de Pimienta a Pilas',
+    description: 'Lleva seis pilas y una linterna que nadie pidió. Tarda en arrancar, como todos a primera hora.',
+    fireRate: 16,
+    spin: { from: 0.25, up: 1, down: 0.8 },
+    magazine: 48,
+    reloadTime: 2.6,
+    spreadDeg: 11,
+    bulletSpeed: 350,
+    bulletLife: 0.62,
+    damage: 0.52,
+    bulletRadius: 1.8,
+    recoil: 11,
+    knockback: 12,
+    pellets: 1,
+    look: { sprite: 'arma-molinillo', bullet: 'bala-pimienta', turn: true, sound: 'molinillo', shake: 0.0012 },
+  },
+  /**
+   * M14 (v2), floor 2: souvenir magnets. Whoever they hit drags the others towards it: it gathers a
+   * crowd for whatever comes next. Wins on putting them together (the only one that pulls instead of
+   * pushing); loses on push and, against a single enemy, has nothing to add.
+   */
+  imanes: {
+    id: 'imanes',
+    level: 2,
+    name: 'Imanes de Nevera',
+    description: 'Recuerdo de una playa y de tres pizzerías. Todo acaba pegado en la misma puerta.',
+    fireRate: 2.8,
+    magazine: 9,
+    reloadTime: 1.3,
+    spreadDeg: 4,
+    bulletSpeed: 290,
+    bulletLife: 0.85,
+    damage: 1.65,
+    bulletRadius: 3.5,
+    recoil: 22,
+    knockback: 0,
+    pellets: 1,
+    bullets: { pull: { range: 110, force: 260 } },
+    look: { sprite: 'arma-imanes', bullet: 'bala-iman', sound: 'iman', shake: 0.0018 },
+  },
+  /**
+   * M14 (v2), floor 3: short blasts of powder that put out the enemy bullets in their way. Wins as a
+   * shield (the only one that does it by shooting); loses on reach (about the iron's) and on accuracy.
+   */
+  extintor: {
+    id: 'extintor',
+    level: 3,
+    name: 'Extintor Caducado',
+    description: 'Última revisión: 2009. Apaga lo que le echen, menos las llamadas de la aseguradora.',
+    fireRate: 4,
+    magazine: 12,
+    reloadTime: 2,
+    spreadDeg: 22,
+    bulletSpeed: 230,
+    bulletLife: 0.5,
+    damage: 0.95,
+    bulletRadius: 5,
+    recoil: 45,
+    knockback: 45,
+    pellets: 2,
+    bullets: { quench: 2 },
+    look: { sprite: 'arma-extintor', bullet: 'bala-polvo', flash: 'vapor', sound: 'extintor', shake: 0.002, swell: { from: 0.7, to: 1.4, fade: 0.5 } },
+  },
+  /**
+   * M14 (v2), floor 4 (Oficinas Centrales): somebody's lunch from the shared fridge. It flies over
+   * everything to the spot aimed at, bursts and leaves a cloud that goes on hurting. Wins behind
+   * cover and on ground nobody should tread; loses on speed (it can be walked out of) and on rate.
+   */
+  taper: {
+    id: 'taper',
+    level: 4,
+    name: 'Táper Olvidado',
+    description: 'Nevera de la oficina, balda del fondo. Lleva nombre, fecha y, desde hace poco, vida propia.',
+    // (With 2.9, 0.45 and 24 px the bot cleared rooms in half the time of any other weapon.)
+    fireRate: 1.3,
+    lob: { radius: 20, cloud: { r: 22, life: 2.4, damage: 0.42, tick: 0.4 } },
+    magazine: 4,
+    reloadTime: 1.9,
+    spreadDeg: 4,
+    bulletSpeed: 235,
+    bulletLife: 0.92,
+    damage: 2.35,
+    bulletRadius: 4,
+    recoil: 30,
+    knockback: 40,
+    pellets: 1,
+    look: { sprite: 'arma-taper', bullet: 'bala-taper', sound: 'taper', shake: 0.0015 },
+  },
+  /**
+   * M14 (v2), floor 5 (Atención al Cliente): every hit is charged on the spot and again in four
+   * instalments. Wins on hit and hide (what is charged keeps coming, whoever it is and wherever it goes); loses on
+   * damage per hit and on getting anyone off your back now.
+   */
+  datafono: {
+    id: 'datafono',
+    level: 5,
+    name: 'Datáfono sin Contacto',
+    description: 'Cuatro cómodos plazos, sin intereses para quien cobra. Acerque la tarjeta. Más. Ya está.',
+    fireRate: 3,
+    magazine: 10,
+    reloadTime: 1.4,
+    spreadDeg: 4,
+    bulletSpeed: 340,
+    bulletLife: 0.75,
+    damage: 0.75,
+    bulletRadius: 3,
+    recoil: 12,
+    knockback: 15,
+    pellets: 1,
+    bullets: { owe: { times: 4, every: 0.5, mul: 0.3 } },
+    look: { sprite: 'arma-datafono', bullet: 'bala-recibo', turn: true, sound: 'datafono', shake: 0.0012 },
+  },
 };
 
 /** Weapons the toaster can find, in the order a floor hands them out (seeded shuffle). */
-export const FINDABLE_WEAPONS: readonly string[] = ['grapadora', 'plancha', 'megafono', 'etiquetadora', 'soldador', 'mando', 'palomitera', 'videoclub', 'ladron', 'chicles', 'cafetera'];
+export const FINDABLE_WEAPONS: readonly string[] = [
+  'grapadora', 'plancha', 'megafono', 'etiquetadora', 'soldador', 'mando', 'palomitera', 'videoclub', 'ladron', 'chicles', 'cafetera',
+  'molinillo', 'imanes', 'extintor', 'taper', 'datafono',
+];
 
 /**
  * The findable weapons floor `level` can hand out: its own and the lower floors' (like itemsUpTo).

@@ -221,6 +221,12 @@ test('cada arma gana claramente en algo y pierde en otra cosa (nota del humano)'
     'ida y vuelta': (id) => (WEAPONS[id]!.bullets?.recall ? 1 : 0),
     'salta a otros': (id) => WEAPONS[id]!.bullets?.arc?.jumps ?? 0,
     rebotes: (id) => WEAPONS[id]!.bullets?.bounce ?? 0,
+    // M14 (v2): gathering speed, dragging, putting out, the cloud and the instalments.
+    'coge velocidad': (id) => WEAPONS[id]!.spin?.up ?? 0,
+    arrastra: (id) => WEAPONS[id]!.bullets?.pull?.force ?? 0,
+    'apaga balas': (id) => WEAPONS[id]!.bullets?.quench ?? 0,
+    nube: (id) => WEAPONS[id]!.lob?.cloud.life ?? 0,
+    'a plazos': (id) => WEAPONS[id]!.bullets?.owe?.times ?? 0,
     'daño por bala': (id) => WEAPONS[id]!.damage,
     recarga: (id) => -WEAPONS[id]!.reloadTime,
   };

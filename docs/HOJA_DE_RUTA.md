@@ -578,8 +578,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     Ladrón de Cinco Tomas (2), la Máquina de Chicles (3) y la Cafetera de 19 Bares (4). Hecho el
     2026-12-17: `pop`, `recall`, `arc` y `rise` en `BulletBehaviour` y `pressure` en `WeaponDef`;
     `tests/armas-v1.test.ts`, e2e `19k`–`19q`.
-  - [ ] (v2) Cinco armas más (de 15 a 20), dos de ellas para las plantas 4 y 5. La Sala de Pruebas ya
-    no tiene sitio: habrá que hacerla más grande o poner más pedestales.
+  - [x] (v2) Cinco armas más (de 15 a 20), una por planta: el Molinillo de Pimienta a Pilas (1), los Imanes
+    de Nevera (2), el Extintor Caducado (3), el Táper Olvidado (4) y el Datáfono sin Contacto (5). Hecho el
+    2026-12-17: `spin` y `lob` en `WeaponDef`, `pull`, `quench` y `owe` en `BulletBehaviour`; la Sala de
+    Pruebas, una fila más larga; `tests/armas-v2.test.ts`, `tools/e2e-armas.ts` (`19r`–`19w`).
   - [ ] (v3) Cinco armas más (de 20 a 25), una o dos como premio de un mérito nuevo.
   - [ ] (v4) Cinco armas más (de 25 a 30).
   - [ ] (v5a) Cinco objetos que combinan con las armas nuevas (palomitas, saltos, rebotes, vuelta, reposo).

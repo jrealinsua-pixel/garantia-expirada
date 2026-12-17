@@ -1165,3 +1165,15 @@ silueta propia (lo mide `estilo-a13`).
 - **El salto de la corriente** es un rayo naranja con el centro blanco: el cian es de lo que te hace daño.
 - **La presión** se ve encima de la cabeza: una barra de 20×5 que pasa de amarilla a roja; llena, parpadea, el
   arma tiembla y echa vapor.
+
+### Las armas de M14 (v2) (`tools/sprites/armas-nuevo.ts`, `balas-nuevo.ts`, `armas-v2.ts`)
+
+- **`arma-molinillo`**: molinillo de madera torneada tumbado, con la muela de acero delante y la linterna debajo.
+  **`arma-imanes`**: herradura roja, abierta hacia delante (la única arma con hueco), con un sol, una palmera y una porción
+  de pizza pegados. **`arma-extintor`**: botella roja con etiqueta y bocina negra. **`arma-taper`**: tapa azul
+  levantada y lentejas verdes saliendo por delante, con un ojo. **`arma-datafono`**: turquesa, pantalla verde y el recibo rizado.
+- **Balas**, naranjas y amarillas: `bala-pimienta`, `bala-iman`, `bala-polvo`, `bala-taper` (con verde dentro) y `bala-recibo`.
+- **`nube-taper`** (60×58, cuatro fotogramas en bucle): tufo verde aplastado en el suelo, con la luz **solo desde arriba** y
+  el borde tramado (con luz en diagonal parecía una sandía), y tres hilos en ese que suben. Va debajo de todos.
+- **`recibo-plazos`** (9×15): el recibo que cuelga de quien debe; un renglón por plazo pendiente.
+- Lo que va por el aire lleva su sombra en el suelo y crece un poco en lo alto del arco.

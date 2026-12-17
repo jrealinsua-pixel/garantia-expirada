@@ -439,6 +439,132 @@ export function makeCafetera(): Canvas {
   });
 }
 
+/**
+ * Molinillo de Pimienta a Pilas (M14 (v2)): a turned-wood pepper mill lying down, the knob behind and the
+ * steel grinder in front, with peppercorns in its teeth, and the torch nobody asked for under it.
+ */
+export function makeMolinillo(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '........00111.......',
+      '......0011112222....',
+      '.12..0*1112222233AB.',
+      '1*23011111222223ABCk',
+      '12233111122222334BCD',
+      '2233322222222334kCDk',
+      '.34..3333333344CDEE.',
+      '......333444445EEFk.',
+      '.......abcABCDyz....',
+      '.......bcdDEEEoy....',
+      '.......bcd..........',
+      '.......cde..........',
+    ], { ...COMMON, ...tones('teca'), k: ['goma', 5], y: ['amarillo', 1], z: ['amarillo', 0], o: ['amarillo', 2] });
+  });
+}
+
+/**
+ * Imanes de Nevera (M14 (v2)): a red horseshoe magnet with its bare tips to the front, a spark between
+ * them, and the souvenirs that stuck to it: a sun, a palm tree and a slice of pizza.
+ */
+export function makeImanes(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '....000yYy11111.....',
+      '..00111Yzy1gG112AABB',
+      '.01112222ygGgG33BCCD',
+      '011222333.3tT334CDDE',
+      '01123.....T......z..',
+      '0122.............zy.',
+      '1223............zy..',
+      '12222......Pp....y..',
+      '.22233333pPrP334AABB',
+      '..3333344rPp4445CDDE',
+      '....44bcd.p.5555DEEF',
+      '......cde...........',
+    ], {
+      ...COMMON, ...tones('rojo'), y: ['amarillo', 1], Y: ['amarillo', 2], z: ['amarillo', 0], g: ['verde', 1], G: ['verde', 3],
+      t: ['teca', 1], T: ['teca', 3], p: ['tostada', 0], P: ['amarillo', 1], r: ['rojo', 2],
+    });
+    pixels(p, 8, 11, ['bcd', 'cde'], COMMON);
+  });
+}
+
+/**
+ * Extintor Caducado (M14 (v2)): the red bottle lying down with its white label (the date, crossed
+ * out), the valve with its pin still in and the hose round to the black horn, white with powder.
+ */
+export function makeExtintor(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '...........yy..bbc..',
+      '.........AByAb...cd.',
+      '..0000111.BC......bw',
+      '.0**111112CD...abbcw',
+      '011wwwww122DBCabccdW',
+      '111wqqrw2223CDbccddw',
+      '122wwrww2233DEbcddeW',
+      '223WrWWW333E..cdeefw',
+      '.33333334445.....eew',
+      '..444bcd55........e.',
+      '......bcd...........',
+      '......cdee..........',
+    ], { ...COMMON, ...tones('rojo'), w: ['esmalte', 0], W: ['esmalte', 2], q: ['goma', 3], r: ['rojo', 2], y: ['amarillo', 1] });
+    pixels(p, 8, 10, ['bcd'], COMMON);
+  });
+}
+
+/**
+ * Táper Olvidado (M14 (v2)): the box with its blue lid popping off, the name on a strip of tape and what used
+ * to be lentils, green, climbing out at the front with an eye of its own.
+ */
+export function makeTaper(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '........00112.......',
+      '.....0011112223.....',
+      '..0*1111222333......',
+      '.01112223333........',
+      '.223333.............',
+      '.2...gG.gGGg..gwkg..',
+      '.vgGggGGGGGhGGGGkGh.',
+      '.VGgwwwwwwGGhGHHGGHg',
+      '.VgGwqqqqwGGGGHVhHGh',
+      '.XGHwwwwwwHGHHHV.gHh',
+      '..XVVbcdVVVVVVX...h.',
+      '......cdee..........',
+    ], {
+      ...COMMON, ...tones('azul'), v: ['vidrio', 1], V: ['vidrio', 3], X: ['vidrio', 4], w: ['esmalte', 0], q: ['goma', 2],
+      g: ['verde', 0], G: ['verde', 1], h: ['verde', 2], H: ['verde', 3], k: ['goma', 5],
+    });
+  });
+}
+
+/**
+ * Datáfono sin Contacto (M14 (v2)): the card reader of every bar: grey case, green screen, its keys (the red
+ * one worn blank) and the receipt curling out at the front, longer than it should be.
+ */
+export function makeDatafono(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '...............wwW..',
+      '..0111111122..wqqwW.',
+      '.011111111223ww..wqW',
+      '01ppppppp1223qW...wW',
+      '01pGgGggp1k1kwW..wW.',
+      '11pgGGgGp2kkkW..ww..',
+      '12ppppppp2k2kW......',
+      '122222222233334.....',
+      '.23rR3Yy3gG33344....',
+      '..444444444445......',
+      '.......bcd..........',
+      '.......cdee.........',
+    ], {
+      ...COMMON, ...tones('turquesa'), p: ['pantalla', 4], g: ['verde', 0], G: ['verde', 2], k: ['esmalte', 1],
+      w: ['esmalte', 0], W: ['esmalte', 3], q: ['rojo', 2], r: ['rojo', 2], R: ['rojo', 3], y: ['amarillo', 2], Y: ['amarillo', 1],
+    });
+  });
+}
+
 /** Every weapon's drawing, by the key of its sheet. */
 export const GUNS: Record<string, () => Canvas> = {
   'arma-secador': makeSecador,
@@ -456,4 +582,9 @@ export const GUNS: Record<string, () => Canvas> = {
   'arma-ladron': makeLadron,
   'arma-chicles': makeChicles,
   'arma-cafetera': makeCafetera,
+  'arma-molinillo': makeMolinillo,
+  'arma-imanes': makeImanes,
+  'arma-extintor': makeExtintor,
+  'arma-taper': makeTaper,
+  'arma-datafono': makeDatafono,
 };

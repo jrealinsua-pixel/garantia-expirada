@@ -130,11 +130,14 @@ import {
   BODY_HEIGHT,
 } from '../sim/world.ts';
 import { dropHeart, dropTicket, giveActive, giveItem, interactable, placeChest, setCharacter, type DownCause, type Enemy, type SimEvent, type World } from '../sim/world.ts';
-import { pairUp, spawnEnemy, tapesOf, TIP_FACING, PLAYER_HURT_Y, POP_RADIUS, pressTime, type HeartKind, type Player } from '../sim/world.ts';
+import { instalmentsLeft, pairUp, spawnEnemy, tapesOf, TIP_FACING, PLAYER_HURT_Y, POP_RADIUS, pressTime, type HeartKind, type Player } from '../sim/world.ts';
 import { puddleRuns, type PuddlePart, type PuddleRun } from '../art/charco.ts';
 import { BLAST_FUSE, crushRect, dummyHurtBox, onWater, wetPuddles, zapCentre, zapPhase, type Dummy } from '../sim/world.ts';
 import { PROPS } from '../data/props.ts';
-import { MARKDOWN_LINES } from '../data/texts.ts';
+import { MARKDOWN_LINES, REPOSSESSED_LINES } from '../data/texts.ts';
+
+/** How high a lunch box gets at the top of its arc (px). */
+const LOB_HEIGHT = 34;
 
 /** What the toaster has on loan after its hearts, in the order it pays: surge, warranties, turbo. */
 function loanIcons(p: Player): { key: string; half: boolean }[] {
@@ -428,6 +431,9 @@ export class GameScene extends Phaser.Scene {
   private frostViews = new Map<number, { ball: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image; patch: Phaser.GameObjects.Sprite | null }>();
   /** The squares of DENEGADO ink on the floor, by Ink id. */
   private inkViews = new Map<number, Phaser.GameObjects.Image>();
+  /** M14 (v2): receipts hanging from whoever owes instalments, and the shadows of what is lobbed, by id. */
+  private dueViews = new Map<number, Phaser.GameObjects.Image>();
+  private lobShadows = new Map<number, Phaser.GameObjects.Ellipse>();
   /** Suela caliente: the puffs of steam on the floor (World.steam), by id. */
   private steamViews = new Map<number, Phaser.GameObjects.Image>();
   /** When the steam last sizzled (ms), so a crowd on the trail does not buzz. */
@@ -682,6 +688,8 @@ export class GameScene extends Phaser.Scene {
     this.dummySprites = new Map();
     this.enemySprites = new Map();
     this.labelViews = new Map();
+    this.dueViews = new Map();
+    this.lobShadows = new Map();
     this.bulletSprites = new Map();
     this.bulletPool = [];
     this.pickupSprites = new Map();
@@ -2872,7 +2880,7 @@ export class GameScene extends Phaser.Scene {
             this.ambience.flash(pl.x + Math.cos(pl.aim) * 18, pl.y + Math.sin(pl.aim) * 12, 46, this.muzzleKind ? [226, 236, 240] : [255, 206, 120], 0.26, 0.09);
           }
           this.shake(50, look?.shake ?? 0.0025, true);
-          this.sound2.play(look?.sound ?? 'disparo', { detune: this.fx.range(-150, 150) });
+          this.sound2.play(look?.sound ?? 'disparo', { detune: this.fx.range(-150, 150) + (e.spin !== undefined ? 900 * e.spin - 600 : 0) });
           if (e.weapon === 'secador') this.sound2.play('disparoTono', { detune: this.fx.range(-100, 100) });
           // The limited edition's last bullet: a collector's chime and a bigger kick.
           if (e.limited) {
@@ -2922,6 +2930,24 @@ export class GameScene extends Phaser.Scene {
           this.tweens.add({ targets: g, alpha: 0, duration: 170, ease: 'Quad.easeIn', onComplete: () => g.destroy() });
           break;
         }
+        case 'pull':
+          // Magnets: a dashed line of sparks from each one it drags, towards the magnet.
+          this.sound2.play('imanTira', { detune: this.fx.range(-150, 150) });
+          for (const f of e.from) {
+            const a = Math.atan2(e.y - f.y, e.x - f.x);
+            const d = Math.hypot(e.x - f.x, e.y - f.y);
+            for (let q = 0; q < d; q += 9) this.spark(f.x + Math.cos(a) * q, f.y + Math.sin(a) * q, a, 70, 1, (q / 9) % 2 ? 0xff7d5c : 0xfff6c2);
+          }
+          break;
+        case 'splat':
+          this.splatFx(e);
+          break;
+        case 'instalment':
+          // The card reader charges: a beep and a figure; whoever falls paying is repossessed.
+          this.sound2.play('plazo', { detune: 250 * e.left });
+          for (let i = 0; i < 4; i++) this.spark(e.x, e.y, -Math.PI / 2 + this.fx.range(-1.2, 1.2), this.fx.range(30, 70), i % 2, i % 2 ? 0xfffbea : 0xffd95a);
+          if (e.last) this.floatText(e.x, e.y - 20, fontText(this.fx.pick(REPOSSESSED_LINES)), 0xffd95a, `plazo:${e.target}`, -14, 1);
+          break;
         case 'caught':
           // The disc slots back in: a click, a glint and a nudge of the gun.
           this.sound2.play('discoVuelta', { detune: this.fx.range(-100, 100) });
@@ -4187,7 +4213,11 @@ export class GameScene extends Phaser.Scene {
             this.scaldHeard = this.time.now;
             this.sound2.play('suela', { detune: this.fx.range(-300, 300) });
           }
-          for (let i = 0; i < 3; i++) this.spark(e.x + this.fx.range(-6, 6), e.y - this.fx.range(0, 4), -Math.PI / 2 + this.fx.range(-0.6, 0.6), this.fx.range(25, 55), i % 2, i ? 0xf4f1e8 : 0xff9a2f);
+          // (In the Táper's cloud, the wisps are green.)
+          for (let i = 0; i < 3; i++) {
+            const tint = e.stink ? (i ? 0xa6e070 : 0xe4f7a8) : i ? 0xf4f1e8 : 0xff9a2f;
+            this.spark(e.x + this.fx.range(-6, 6), e.y - this.fx.range(0, 4), -Math.PI / 2 + this.fx.range(-0.6, 0.6), this.fx.range(25, 55), i % 2, tint);
+          }
           break;
         }
         case 'bulletCut':
@@ -4953,6 +4983,43 @@ export class GameScene extends Phaser.Scene {
     this.floatText(e.x, e.y - 22, fontText(this.fx.pick(MARKDOWN_LINES)), 0xf6c431, `markdown:${e.target}`, -14, 0.9);
   }
 
+  /** Táper Olvidado: it lands with a splat, a ring the size of what it splashed and green drops all round. */
+  private splatFx(e: Extract<SimEvent, { type: 'splat' }>): void {
+    this.hitstop = Math.max(this.hitstop, e.hit > 0 ? 0.04 : 0);
+    this.shake(120, 0.005);
+    this.sound2.play('taperCae', { detune: this.fx.range(-200, 200) });
+    const ring = this.add.ellipse(e.x, e.y, 12, 9).setDepth(e.y + 41).setStrokeStyle(2, 0xe4f7a8, 1);
+    this.tweens.add({ targets: ring, scaleX: e.radius / 6, scaleY: e.radius / 6, alpha: 0, duration: 230, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+    for (let i = 0; i < 14; i++) this.spark(e.x, e.y - 3, this.fx.range(0, Math.PI * 2), this.fx.range(50, 130), this.fx.int(0, 2), [0xa6e070, 0x64b85a, 0xffd95a][i % 3]);
+    for (let i = 0; i < 3; i++) this.puff(e.x + this.fx.range(-10, 10), e.y - this.fx.range(2, 10), 0.5, 0xa6e070);
+  }
+
+  /** Datáfono: the receipt of what is still to pay, hanging beside whoever owes it. */
+  private drawDues(w: World): void {
+    const seen = new Set<number>();
+    for (const t of [...w.enemies, ...w.dummies]) {
+      const left = instalmentsLeft(t);
+      const enemy = 'state' in t ? t : null;
+      if (left <= 0 || enemy?.state === 'gone') continue;
+      seen.add(t.id);
+      let s = this.dueViews.get(t.id);
+      if (!s) {
+        s = this.add.image(0, 0, 'recibo-plazos').setOrigin(0.5, 0);
+        this.dueViews.set(t.id, s);
+      }
+      const hb = dummyHurtBox(t);
+      // It jumps as each instalment is torn off.
+      const tug = (t.planEvery ?? 0) - (t.planT ?? 0) < 0.08 ? 2 : 0;
+      s.setFrame(Math.min(s.texture.frameTotal - 1, left) - 1);
+      s.setPosition(Math.round(hb.x + hb.w + 3), Math.round(hb.y - 2 - tug - (enemy ? enemyAltitude(enemy) : 0))).setDepth(t.y + 0.5);
+    }
+    for (const [id, s] of this.dueViews) {
+      if (seen.has(id)) continue;
+      s.destroy();
+      this.dueViews.delete(id);
+    }
+  }
+
   /** A scrap of paper (a warranty slip) thrown out from (x, y). */
   private paperBit(x: number, y: number): void {
     const a = this.fx.range(0, Math.PI * 2);
@@ -5484,8 +5551,11 @@ export class GameScene extends Phaser.Scene {
     this.muzzle.setVisible(this.muzzleT > 0 && !rolling).setPosition(Math.round(mzx), Math.round(mzy)).setRotation(p.aim).setDepth(p.y + 1);
 
     this.drawGauge(armed, heroDepth);
+    // The Molinillo trembles as it gathers speed.
+    if (armed && (p.weapon.spin ?? 0) > 0.3 && Math.floor(this.time.now / 35) % 2) this.gun.y += 1;
 
     this.drawLabels(w);
+    this.drawDues(w);
     // Dummies.
     for (const d of w.dummies) {
       const s = this.dummySprites.get(d.id);
@@ -5674,6 +5744,19 @@ export class GameScene extends Phaser.Scene {
       // reaches at least ENEMY_BULLET_DRAWN times its hit radius, so a near miss looks like one.
       let size = b.owner === 'player' ? b.r / (b.piece ? POP_RADIUS : wdef?.bulletRadius ?? PLAYER_BULLET_R) : Math.max(1, (b.r * ENEMY_BULLET_DRAWN) / (Math.min(s.frame.width, s.frame.height) / 2));
       s.setPosition(Math.round(b.x), Math.round(b.y)).setDepth(b.y + 20);
+      if (b.lob) {
+        // Lobbed: up in an arc and down to the floor, end over end, over its own shadow.
+        const k = Math.min(1, b.age / b.lob.time);
+        s.setY(Math.round(b.y + b.h * k * k - LOB_HEIGHT * 4 * k * (1 - k))).setDepth(b.y + 60);
+        s.setRotation(b.age * 9 * (b.vx >= 0 ? 1 : -1));
+        size *= 1 + 0.35 * 4 * k * (1 - k);
+        let sh = this.lobShadows.get(b.id);
+        if (!sh) {
+          sh = this.add.ellipse(0, 0, 12, 6, 0x100d24, 0.45).setDepth(-60000);
+          this.lobShadows.set(b.id, sh);
+        }
+        sh.setPosition(Math.round(b.x), Math.round(b.y + b.h)).setScale(1 - 0.4 * 4 * k * (1 - k));
+      }
       if (b.toast) {
         // A slice tumbles as it flies; the burnt one leaves a trail of smoke.
         s.setRotation(b.age * 14 * (b.vx >= 0 ? 1 : -1));
@@ -5744,8 +5827,13 @@ export class GameScene extends Phaser.Scene {
         size *= 1.5;
         s.setTint(Math.floor(this.time.now / 60) % 2 ? 0xf6c431 : 0xfff4a8);
       }
-      const sc = (b.life < 0.15 ? 0.6 : 1) * size;
+      const sc = (b.life < 0.15 && !b.lob ? 0.6 : 1) * size;
       s.setScale(sc);
+    }
+    for (const [id, sh] of this.lobShadows) {
+      if (alive.has(id)) continue;
+      sh.destroy();
+      this.lobShadows.delete(id);
     }
     for (const [id, s] of this.bulletSprites) {
       if (!alive.has(id)) {
@@ -5899,8 +5987,16 @@ export class GameScene extends Phaser.Scene {
       alive.add(k.id);
       let v = this.steamViews.get(k.id);
       if (!v) {
-        v = this.add.image(Math.round(k.x), Math.round(k.y) - 3, 'vapor-suela', 0).setDepth(-60400);
+        v = this.add.image(Math.round(k.x), Math.round(k.y) - 3, k.stink ? 'nube-taper' : 'vapor-suela', 0).setDepth(-60400);
         this.steamViews.set(k.id, v);
+      }
+      if (k.stink) {
+        // The Táper's cloud: it opens up, boils in place and thins out at the end, bubbles rising.
+        const open = Math.min(1, 0.4 + k.t / 0.15);
+        v.setFrame(Math.floor(k.t / 0.16) % 4).setY(Math.round(k.y - 12));
+        v.setScale((open * k.r) / 24).setAlpha(Math.min(1, (k.life - k.t) / 0.5) * 0.9);
+        if (this.fx.chance(0.06)) this.spark(k.x + this.fx.range(-k.r, k.r) * 0.8, k.y - this.fx.range(0, 10), -Math.PI / 2, this.fx.range(12, 28), 1, 0xe4f7a8);
+        continue;
       }
       v.setFrame(Math.min(3, Math.floor((k.t / k.life) * 4)));
       // The cloud drifts up a little as it thins.
