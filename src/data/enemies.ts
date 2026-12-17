@@ -307,6 +307,37 @@ export const ENEMIES: Record<string, EnemyDef> = {
       shy: { cone: 35, speed: 75 },
     },
   },
+  // M14 (v7b): the thirtieth. The only one that punishes firing without a rest.
+  altavoz: {
+    id: 'altavoz',
+    name: 'Altavoz Inteligente',
+    description: 'Le dijeron que dejara de escuchar y contestó que vale. Acude a donde suena un disparo, y cuanto más seguido le hablas, más alto contesta.',
+    hp: 6,
+    sprite: 'altavoz',
+    anchor: { x: 19, y: 42 },
+    hurt: { x: -11, y: -33, w: 22, h: 31 },
+    footRadius: 6,
+    contactPush: 150,
+    contactDamage: 1,
+    knockbackScale: 0.6,
+    loot: { coupons: [0, 1] },
+    // 0-1 breathing, 2-5 walking, with its ring dark; the same six for each of its four marks of
+    // volume (6-29); 30-31 answering.
+    anim: { idle: [0, 1], idleMs: 480, walk: [2, 3, 4, 5], stepPx: 4, volume: { step: 6, levels: 4 }, talk: [30, 31], talkMs: 110 },
+    brain: {
+      kind: 'listener',
+      gap: 0.4,
+      fill: 1.9,
+      quiet: 0.7,
+      drain: 1.6,
+      speed: [38, 84],
+      bored: 4.5,
+      telegraph: 0.7,
+      pattern: 'altavoz-respuesta',
+      muzzleY: 15,
+      recover: 0.7,
+    },
+  },
   // Floor 3 (Juguetería). Toys that punish standing still and not watching the floor.
   'robot-cuerda': {
     id: 'robot-cuerda',

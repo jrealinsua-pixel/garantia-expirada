@@ -13,6 +13,7 @@ import { patternDuration } from './patterns.ts';
 import { inConveyor, layFloorBelt } from './conveyors.ts';
 import { layClauses } from './clauses.ts';
 import { startCrates, tickCrates } from './crates.ts';
+import { listen, updateListener } from './listener.ts';
 import { normalize, overlaps, type Rect } from './vec.ts';
 import { BACK_WALL_ROWS, isWallAt, TILE, wallRectsNear } from './room.ts';
 import {
@@ -50,6 +51,7 @@ import {
 const KNOCK_FRICTION = 900;
 
 export function updateEnemies(w: World): void {
+  listen(w);
   for (const en of w.enemies) {
     en.hitT = Math.max(0, en.hitT - DT);
     en.contactCooldown = Math.max(0, en.contactCooldown - DT);
@@ -154,6 +156,9 @@ export function updateEnemies(w: World): void {
       case 'lootbox':
         updateLootbox(w, en, en.def.brain);
         break;
+      case 'listener':
+        updateListener(w, en, en.def.brain);
+        break;
     }
     // Watched live: the time it waits between attacks runs faster.
     if (en.rush) {
@@ -221,14 +226,14 @@ function separate(w: World): void {
   }
 }
 
-function enter(en: Enemy, state: Enemy['state'], until: number): void {
+export function enter(en: Enemy, state: Enemy['state'], until: number): void {
   en.state = state;
   en.t = 0;
   en.until = until;
 }
 
 /** Slows (vx, vy) by `decel` px/s² towards (tx, ty). */
-function approach(en: Enemy, tx: number, ty: number, decel: number): void {
+export function approach(en: Enemy, tx: number, ty: number, decel: number): void {
   const dx = tx - en.vx;
   const dy = ty - en.vy;
   const d = Math.hypot(dx, dy);
@@ -3427,7 +3432,7 @@ const QUEUE_REPATH = 0.35;
  * to `goal`: straight at it if nothing is in the way; otherwise the farthest point of the tile path
  * it can walk to in a straight line (worked out every QUEUE_REPATH s and kept in `dest`).
  */
-function wayTo(w: World, en: Enemy, goal: { x: number; y: number }): { x: number; y: number } {
+export function wayTo(w: World, en: Enemy, goal: { x: number; y: number }): { x: number; y: number } {
   const r = en.def.footRadius + 1;
   en.pathT = (en.pathT ?? 0) - DT;
   if (clearLine(w, en, goal, r)) {
@@ -4275,7 +4280,7 @@ export function hideSpot(w: World, en: Enemy, gap: number): { x: number; y: numb
   return spot;
 }
 
-function muzzleHeight(w: World, en: Enemy, muzzleY: number): number {
+export function muzzleHeight(w: World, en: Enemy, muzzleY: number): number {
   let h = 0;
   while (h < muzzleY && !isWallAt(w.room, en.x, en.y - h - 3)) h++;
   return h;

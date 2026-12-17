@@ -218,6 +218,8 @@ const ENEMY_CHARS: Record<string, string> = {
   Á: 'poste-cola',
   // É: the virtual assistant (M11 (4c)).
   É: 'asistente-virtual',
+  // Â: the smart speaker (M14 (v7b)), floor 2's.
+  Â: 'altavoz',
   // Ó: the reception phone (M11 (4d)).
   Ó: 'telefono-recepcion',
   // Ç: La Nube de Almacenamiento, floor 2's second boss (M14 (j3)), in the Router's room.

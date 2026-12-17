@@ -75,6 +75,15 @@ export const PATTERNS: Record<string, PatternDef> = {
       { at: 0.15, pattern: { kind: 'fan', count: 4, spreadDeg: 30, speed: 105, color: 'red' } },
     ],
   },
+  // Altavoz Inteligente: its answer, three sound waves one after another, each turned half a gap.
+  'altavoz-respuesta': {
+    kind: 'sequence',
+    parts: [
+      { at: 0, pattern: { kind: 'ring', count: 14, speed: 104, color: 'cyan' } },
+      { at: 0.32, pattern: { kind: 'ring', count: 14, speed: 104, offsetDeg: 12.86, color: 'cyan' } },
+      { at: 0.64, pattern: { kind: 'ring', count: 14, speed: 104, color: 'cyan' } },
+    ],
+  },
   // Sobre Sorpresa: short fans of gift-wrap confetti (they flutter and die out in a couple of metres).
   'sobre-confeti': {
     kind: 'sequence',

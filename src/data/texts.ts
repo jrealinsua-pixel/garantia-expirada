@@ -168,6 +168,10 @@ export const REC_LINE = 'Grabando';
 export const REC_LOST_LINE = 'Conexión perdida';
 export const ALERT_LINE = 'Compartiendo pantalla';
 
+/** What the smart speaker answers when it is full (in turn), and what it asks when nobody talks to it. */
+export const SPEAKER_LINES = ['Perdona, no te he entendido', 'Vale. Añadido a tu cesta', 'Esto es lo que he encontrado'] as const;
+export const SPEAKER_BORED_LINE = '¿Sigues ahí?';
+
 /** Title of the sick-leave report (parte de baja) shown instead of «game over». */
 export const DOWN_TITLE = 'Parte de baja';
 export const DOWN_HINT = 'R o clic: pedir otra unidad';
@@ -193,6 +197,7 @@ export const DOWN_CAUSES: Record<string, { bullet?: string; contact?: string }> 
   cargador: { bullet: 'Calambre de un cargador no homologado', contact: 'Cargador no homologado' },
   'raton-inalambrico': { bullet: 'Doble clic accidental', contact: 'Ratón que apareció de repente' },
   webcam: { bullet: 'Foto subida sin consentimiento', contact: 'Videollamada sorpresa' },
+  altavoz: { bullet: 'Respuesta a una pregunta que nadie hizo', contact: 'Asistencia por voz a domicilio' },
   'robot-cuerda': { bullet: 'Tuerca suelta de un juguete de segunda mano', contact: 'Atropello por juguete sin frenos' },
   'coche-teledirigido': { contact: 'Atropello por un coche sin carné' },
   destructora: { bullet: 'Papeleo devuelto sin leer', contact: 'Triturado por error' },

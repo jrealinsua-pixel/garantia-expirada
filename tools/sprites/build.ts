@@ -40,6 +40,7 @@ import { BECARIO_H, BECARIO_W, makeBecarioHand, makeBecarioSheet } from './becar
 import * as PV from './plancha-vapor.ts';
 import * as DS from './despiece.ts';
 import * as ES from './estanteria.ts';
+import { ALTAVOZ_H, ALTAVOZ_W, makeAltavozFrames } from './altavoz.ts';
 import * as P2 from './planta2-nuevo.ts';
 import * as P3 from './planta3-nuevo.ts';
 import * as P4 from './planta4-nuevo.ts';
@@ -115,6 +116,8 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     cargador: { canvas: strip(P2.makeCargadorNuevoFrames()), frameW: P2.CARGADOR_W, frameH: P2.CARGADOR_H },
     'raton-inalambrico': { canvas: strip(P2.makeRatonNuevoFrames()), frameW: P2.RATON_W, frameH: P2.RATON_H },
     webcam: { canvas: strip(P2.makeWebcamNuevaFrames()), frameW: P2.WEBCAM_W, frameH: P2.WEBCAM_H },
+    // M14 (v7b): 0-5 as usual with its ring dark, the same for each of its four marks, 30-31 answering.
+    altavoz: { canvas: strip(makeAltavozFrames()), frameW: ALTAVOZ_W, frameH: ALTAVOZ_H },
     // Floor 3 (Juguetería), M14c (a6a) in the new style (tools/sprites/planta3-nuevo.ts):
     // 0-1 standing, 2-5 marching, 6 run down, 7-8 winding itself up.
     'robot-cuerda': { canvas: strip(P3.makeRobotNuevoFrames()), frameW: P3.ROBOT_W, frameH: P3.ROBOT_H },

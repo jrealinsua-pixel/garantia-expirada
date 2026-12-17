@@ -65,6 +65,7 @@ test('esquivando recibe muchos menos golpes que sin esquivar', () => {
   assert.ok(withDodge * 2 < without, `con esquiva ${withDodge}, sin esquiva ${without}`);
 });
 
+// (In 30 s: in 60 the one wandering also ended most of them once a smart speaker came looking for it, M14 (v7b).)
 test('en una sala suelta, el bot que caza va a por los enemigos y limpia más salas que el que pasea', async () => {
   const { templatesOf, slotEnemiesOf } = await import('../src/data/rooms.ts');
   const { fillTemplate } = await import('../src/sim/room.ts');
@@ -78,7 +79,7 @@ test('en una sala suelta, el bot que caza va a por los enemigos y limpia más sa
         const tpl = fillTemplate(t, new Rng(seed), { depth: 6, pool: slotEnemiesOf(5) });
         const w = createWorld({ seed, template: tpl, level: 5 });
         const bot = new Bot(seed, { hunt });
-        for (let n = 0; n < 60 / DT && w.enemies.length > 0; n++) {
+        for (let n = 0; n < 30 / DT && w.enemies.length > 0; n++) {
           step(w, bot.think(w));
           w.player.hp = w.player.def.maxHp;
         }
