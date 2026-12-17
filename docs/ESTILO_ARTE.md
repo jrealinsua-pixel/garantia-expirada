@@ -1208,3 +1208,13 @@ silueta propia (lo mide `estilo-a13`).
 - **El golpe de raqueta** es un abanico naranja, amarillo y blanco que se abre detrás de ella, con la corriente por el borde; la
   mano se adelanta con él. **El rayo** es naranja con el centro blanco: nunca rojo ni cian, que es lo que hiere.
 - **Seis estallidos seguidos** no pueden tapar a quien está debajo: son un círculo que se abre y se va, no la nube de los bidones.
+
+### El Altavoz Inteligente, M14 (v7b) (`tools/sprites/altavoz.ts`; efectos en `src/render/altavoz.ts`)
+
+- **`altavoz`** (40×44, pies en (19, 42), boca en la fila de su `muzzleY`, 15): cilindro de tela `mostaza` (un hilo de cada dos,
+  un tono más hondo, siguiendo la curva), base de `acero` blanco, la tapa de `goma` con su aro de luz, la pegatina de la
+  tienda, el piloto rojo de «micrófono apagado» y la mano de delante detrás de la oreja.
+- **Treinta y dos fotogramas**: los seis de siempre (0-1 respirar, 2-5 andar) por cada marca de volumen, de 0 a 4, y 30-31
+  contestando. El aro se llena por cuartos, en `cian`, luego `amarillo` y al final `rojo`, y los ojos se abren con él.
+- **Contestando**, ojos cerrados de amabilidad, las manos arriba y la boca, un ecualizador.
+- **En el suelo**, dos ondas elípticas donde oyó el último disparo, del color del aro: es adonde va.

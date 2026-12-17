@@ -167,6 +167,12 @@
     "frameH": 40,
     "frames": 7
   },
+  "altavoz": {
+    "file": "altavoz.png",
+    "frameW": 40,
+    "frameH": 44,
+    "frames": 32
+  },
   "robot-cuerda": {
     "file": "robot-cuerda.png",
     "frameW": 42,

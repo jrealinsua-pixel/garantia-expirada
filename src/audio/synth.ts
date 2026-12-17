@@ -238,6 +238,9 @@ export const SFX: Record<string, SfxParams> = {
   // A webcam: the beep of REC coming on, and the shutter of the photo it shares.
   grabar: { wave: 'square', freq: 1480, freqEnd: 1480, attack: 0.001, sustain: 0.05, decay: 0.05, volume: 0.1, duty: 0.5 },
   obturador: { wave: 'noise', freq: 2600, freqEnd: 900, attack: 0.001, sustain: 0.012, decay: 0.08, volume: 0.24, lowpass: 0.5, crush: 2 },
+  // The smart speaker: the blip of each mark of its ring, and the courteous chime before it answers.
+  oido: { wave: 'sine', freq: 620, freqEnd: 760, attack: 0.002, sustain: 0.03, decay: 0.07, volume: 0.13 },
+  asistente: { wave: 'sine', freq: 520, freqEnd: 1040, attack: 0.01, sustain: 0.22, decay: 0.3, volume: 0.2, vibrato: 0.05, vibratoSpeed: 9 },
   // A wind-up robot: the key ratcheting as it winds itself up, the spring running down, and the
   // tin clank of a bounce.
   cuerda: { wave: 'square', freq: 1100, freqEnd: 1500, attack: 0.001, sustain: 0.4, decay: 0.08, volume: 0.1, duty: 0.2, crush: 3, vibrato: 0.6, vibratoSpeed: 32 },

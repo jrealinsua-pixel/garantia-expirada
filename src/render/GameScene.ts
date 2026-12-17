@@ -75,6 +75,8 @@ import {
   REC_LINE,
   REC_LOST_LINE,
   ALERT_LINE,
+  SPEAKER_BORED_LINE,
+  SPEAKER_LINES,
   REVIVE_LINE,
   SHRUG_LINE,
   MUG_LOST_LINE,
@@ -215,6 +217,7 @@ import { returnSlip, slipHint, slipNumber, STORIES } from '../data/stories.ts';
 import { BOSS_BAR, bossBarVeiled, cardLayout, departmentLabelBox, GUN_GRIP, GUN_H, GUN_W, hudLayout, splitTitle, titleLines, stackFloat, TITLE_TOP, titleX, type Box, type HudLayout } from './hud.ts';
 import { HEART_X, HEART_Y } from './hud.ts';
 import { battery, card, colour, fillGauge, formSheet, GAUGE, gaugeTube, hazardTape, hudPlate, UI, well } from './ventana.ts';
+import { drawListeners, type ListenerMarks } from './altavoz.ts';
 import { bulbLit, enemyFrame, rattleOffset, sloshTilt, spinMirrored, waddleTilt } from './enemyAnim.ts';
 import { ROLL_SPIN_END, heroFrame } from './heroAnim.ts';
 
@@ -467,6 +470,7 @@ export class GameScene extends Phaser.Scene {
   /** Virtual assistants' shields of frequently asked questions, by the assistant's id. */
   private faqViews = new Map<number, Phaser.GameObjects.Image>();
   private faqG!: Phaser.GameObjects.Graphics;
+  private listenG!: ListenerMarks;
   /** The reception phones' dotted lines to the colleague they pass you on to. */
   private transferG!: Phaser.GameObjects.Graphics;
   /** Tapes snapping back into a post: a line that shrinks towards it for a moment. */
@@ -998,6 +1002,7 @@ export class GameScene extends Phaser.Scene {
     this.turnG = this.add.graphics().setDepth(-60350);
     this.menuG = this.add.graphics().setDepth(83700);
     this.faqG = this.add.graphics().setDepth(83900);
+    this.listenG = { floor: this.add.graphics().setDepth(-48000), air: this.add.graphics().setDepth(83900) };
     this.transferG = this.add.graphics().setDepth(83800);
     this.windG = this.add.graphics().setDepth(-60100);
     this.crosshair = this.hud(this.add.image(0, 0, 'mira')).setDepth(100000);
@@ -3394,6 +3399,19 @@ export class GameScene extends Phaser.Scene {
           }
           for (let i = 0; i < 8; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(40, 90), 0);
           this.floatText(e.x, e.y - 10, fontText(ALERT_LINE), 0xf6c431, `rec:${e.source}`, -14, 1.1);
+          break;
+        case 'speakerUp':
+          // The smart speaker's ring lights up one more mark: a blip, higher each time.
+          this.sound2.play('oido', { detune: (e.mark - 1) * 300, volume: 0.5 + 0.15 * e.mark });
+          break;
+        case 'speakerAnswer':
+          // Full: its polite chime, and one of its answers.
+          this.sound2.play('asistente');
+          this.floatText(e.x, e.y - 38, fontText(SPEAKER_LINES[e.n % SPEAKER_LINES.length]!), 0xb6f1f0, `speaker:${e.source}`, -8, 1.4);
+          break;
+        case 'speakerBored':
+          this.sound2.play('oido', { detune: -400, volume: 0.6 });
+          this.floatText(e.x, e.y - 26, fontText(SPEAKER_BORED_LINE), 0xb6f1f0, `speaker:${e.source}`, -10, 1.1);
           break;
         case 'jam':
           // A printer jams: grinding, a couple of scraps of paper and its line over it.
@@ -5984,6 +6002,7 @@ export class GameScene extends Phaser.Scene {
     this.drawMenus(dt);
     this.drawTapes(dt);
     this.drawFaqs();
+    drawListeners(this.listenG, this.world, this.time.now);
     this.drawTransfers();
     this.drawChests(dt);
     this.drawLateProps();

@@ -2603,6 +2603,8 @@ export const SLOT_ENEMIES_2: readonly SlotEnemy[] = [
   { ch: 'F', cost: 3, weight: 3, max: 1 },
   { ch: 'R', cost: 3, weight: 3, max: 2 },
   { ch: 'W', cost: 3, weight: 3, max: 1 },
+  // Â: the smart speaker (M14 (v7b)); one at most: two would answer the same shots at once.
+  { ch: 'Â', cost: 3, weight: 3, max: 1 },
 ];
 
 /**

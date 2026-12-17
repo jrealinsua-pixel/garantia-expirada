@@ -1,6 +1,7 @@
 // Which frame of its sprite sheet an enemy shows (pure: tests use it without Phaser).
 import type { Enemy, EnemyState } from '../sim/world.ts';
 import { isSpinning, SURGE } from '../sim/enemies.ts';
+import { volumeMark } from '../sim/listener.ts';
 
 /** States in which it stands planted: no breathing, no steps (stunned, braking, dying...). */
 const PLANTED: ReadonlySet<EnemyState> = new Set<EnemyState>(['brake', 'stun', 'dying', 'roar', 'blink', 'gone']);
@@ -59,7 +60,10 @@ function sideFrame(en: Enemy, now: number): number {
   const a = look ? { ...base, idle: look.idle, walk: look.walk, warn: look.warn, clap: look.clap ?? base.clap } : base;
   // Chewing a bullet it swallowed: the blades show red for a moment.
   if (a.warn !== undefined && (en.chompT ?? 0) > 0) return a.warn;
-  const own = phaseFrameShift(en);
+  // The smart speaker: answering, or the frames for what its ring of light shows.
+  const asks = en.def.brain.kind === 'listener';
+  if (asks && a.talk && (en.state === 'warn' || en.state === 'fire')) return a.talk[Math.floor(now / (a.talkMs ?? 160)) % a.talk.length]!;
+  const own = a.volume ? volumeMark(en) * a.volume.step : phaseFrameShift(en);
   const shift = own ?? (a.phaseShift !== undefined && (en.bossPhase ?? 0) >= 1 ? a.phaseShift : 0);
   if (a.spin && isSpinning(en)) return a.spin[spinStep(en) % a.spin.length]!;
   if (a.off !== undefined && !bulbLit(en, now)) return a.off;

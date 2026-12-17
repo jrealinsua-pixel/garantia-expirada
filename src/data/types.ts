@@ -1757,8 +1757,31 @@ export interface LootboxBrain {
   shake: number;
 }
 
+/**
+ * The smart speaker (M14 (v7b)): it hears the toaster's shots and nothing else. Each one sends it to
+ * where it was fired from and turns its volume up by the time since the one before (at most `gap` s,
+ * so a slow weapon fills it as fast as a quick one): `fill` s of firing without a rest and it is full.
+ * Then it stops, warns for `telegraph` s and answers with its `pattern`, and starts again from zero.
+ * After `quiet` s without a shot its volume drains away (from full to nothing in `drain` s). It rolls
+ * from `speed[0]` px/s, silent, to `speed[1]`, full. With nothing to hear for `bored` s it asks if you
+ * are still there and goes to see.
+ */
+export interface ListenerBrain {
+  kind: 'listener';
+  gap: number;
+  fill: number;
+  quiet: number;
+  drain: number;
+  speed: [number, number];
+  bored: number;
+  telegraph: number;
+  pattern: string;
+  muzzleY: number;
+  recover: number;
+}
+
 export type EnemyBrain =
-  | LootboxBrain | PhoneBrain | ChatbotBrain | QueuerBrain
+  | ListenerBrain | LootboxBrain | PhoneBrain | ChatbotBrain | QueuerBrain
   | TurnerBrain | BlowerBrain | StamperBrain | CopierBrain | ShredderBrain | HopperBrain | LobberBrain | RcCarBrain | WindupBrain | RelayBrain | ChargerBrain | TurretBrain | MothBrain
   | ChaserBrain | BlinkerBrain | BossBrain | MimicBrain | LaggerBrain | WatcherBrain;
 
@@ -1851,6 +1874,11 @@ export interface EnemyAnim {
   reveal?: number;
   /** Ringing (the reception phone): these frames in turn, `ringMs` each, while it rings. */
   ring?: readonly number[];
+  /**
+   * Its volume (the smart speaker, ListenerBrain): the standing and walking frames again for each of
+   * `levels` more marks of the ring of light, `step` frames on each. Answering, it shows `talk`.
+   */
+  volume?: { step: number; levels: number };
   /** Talking (the Centralita reading out her voice menu, putting you through): these frames in turn, `talkMs` each. */
   talk?: readonly number[];
   talkMs?: number;

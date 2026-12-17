@@ -8,6 +8,7 @@ import { ROOT, requirePackage } from './lib/deps.ts';
 import { serve } from './lib/serve.ts';
 import { weaponsV2 } from './e2e-armas.ts';
 import { weaponsV3 } from './e2e-armas-v3.ts';
+import { speaker } from './e2e-altavoz.ts';
 import { weaponsV4 } from './e2e-armas-v4.ts';
 import { waitingRoom } from './e2e-espera.ts';
 import { itemsV5b, itemsV6 } from './e2e-objetos.ts';
@@ -875,7 +876,7 @@ try {
 
   // M10 planta 4 (6b2): Pósit de Urgente and Responder a Todos (Cadena de Correos): after a roll,
   // the urgent shot (yellow and red) hits and splits towards the others, its pieces urgent too.
-  await page.goto(`${url}?semilla=e2e-correos&sala=oficina-diafana&planta=4`);
+  await page.goto(`${url}?semilla=e2e-correos-302&sala=oficina-diafana&planta=4`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.holdT = 30;
     g.giveItem('posit-urgente'); g.giveItem('responder-todos'); })()`);
@@ -948,7 +949,7 @@ try {
 
   // M11 (6b2): the complaint form. The toaster fires away from the enemy that hurt it and the pink
   // copies turn round after it; over the toaster, the five-star rating counts a star.
-  await page.goto(`${url}?semilla=e2e-reclamacion&sala=ventanillas&planta=5`);
+  await page.goto(`${url}?semilla=e2e-reclamacion-195&sala=ventanillas&planta=5`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.holdT = 60;
     for (const id of ['hoja-reclamaciones', 'cinco-estrellas']) g.giveItem(id); })()`);
@@ -972,7 +973,7 @@ try {
 
   // M8: the printer of floor 2. Invoices in the air, then a jam («Atasco de papel»).
   // (The seeds pick rooms with the enemy in them; the others are taken out, so only it is in the picture.)
-  await page.goto(`${url}?semilla=e2e-impresora-12&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-impresora-12-72&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate("(() => { const w = window.__GE__.scene.world; w.noDamage = true; w.enemies = w.enemies.filter((e) => e.def.id === 'impresora'); })()");
   if (!(await page.evaluate<boolean>('window.__GE__.scene.world.enemies.length > 0'))) throw new Error('No hay impresora en la sala de la prueba');
@@ -984,7 +985,7 @@ try {
   console.log('Impresora: facturas al vuelo y un atasco de papel.');
 
   // M8: the fake chargers: lying as bait, then jumping up and giving a shock.
-  await page.goto(`${url}?semilla=e2e-cargador-2&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-cargador-2-14&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   // Only the chargers, and the toaster near them (but not near enough to wake them), so the camera shows them.
   // Left on their own they would jump up at once (M9b): they are told to be patient for this test.
@@ -1004,7 +1005,7 @@ try {
   console.log('Cargador Falso: de cebo en el suelo a calambre.');
 
   // M8: the wireless mouse: frozen without signal, the spot where it will turn up marked.
-  await page.goto(`${url}?semilla=e2e-raton-6&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-raton-6-75&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.noDamage = true; w.enemies = w.enemies.filter((e) => e.def.id === 'raton-inalambrico');
     const r = w.enemies[0]; w.player.x = r.x - 60; w.player.y = r.y + 70; })()`);
@@ -1016,7 +1017,7 @@ try {
   console.log('Ratón Inalámbrico: se congela, aparece donde marcaba y hace clic.');
 
   // M8: the webcam: recording you with its line of sight, then sharing its screen with the microwave.
-  await page.goto(`${url}?semilla=e2e-webcam-17&sala=taller-expres&planta=2`);
+  await page.goto(`${url}?semilla=e2e-webcam-17-1&sala=taller-expres&planta=2`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.noDamage = true; w.room.props = [];
     w.enemies = w.enemies.filter((e) => e.def.id === 'webcam' || e.def.id === 'microondas');
@@ -1028,6 +1029,9 @@ try {
   await page.waitForTimeout(160);
   await shot('35m-webcam-comparte.png');
   console.log('Webcam: graba con la línea de mira y comparte pantalla.');
+
+  // M14 (v7b): the smart speaker.
+  await speaker(page, url, shot);
 
   // M10 (4a): the wind-up robot: running and bouncing (a fan of nuts on each bounce), run down
   // with its line over it, and winding itself up.
@@ -1046,7 +1050,7 @@ try {
 
   // M10 planta 4 (4a): the shredder. Shot from the front it swallows the bullets (no damage) and
   // spits strips of paper back; then, close and in front, it warns with its blades red and lunges.
-  await page.goto(`${url}?semilla=e2e-destructora&sala=planta-diafana&planta=4`);
+  await page.goto(`${url}?semilla=e2e-destructora-54&sala=planta-diafana&planta=4`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.spawnsEnemies = false; w.enemies = []; w.bullets = [];
     const p = w.player; p.weapon.ammo = p.weapon.def.magazine; p.weapon.reload = 0; g.spawnIdle('destructora', p.x + 150, p.y - 10); })()`);
@@ -1118,7 +1122,7 @@ try {
 
   // M10 planta 4 (4d): the portable air conditioner. Its cone of cold air with the streaks, the
   // toaster pushed along in it and its bullets bending away; then the frost it blows.
-  await page.goto(`${url}?semilla=e2e-climatizador&sala=planta-diafana&planta=4`);
+  await page.goto(`${url}?semilla=e2e-climatizador-53&sala=planta-diafana&planta=4`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.spawnsEnemies = false; w.enemies = []; w.bullets = [];
     const p = w.player; g.spawnIdle('climatizador', p.x - 120, p.y + 5); g.spawnIdle('batidora', p.x + 110, p.y - 40); w.enemies[0].until = 1.6; })()`);
@@ -1163,7 +1167,7 @@ try {
 
   // M11 (4a): the ticket dispenser. A turn called (the circle with its number and countdown),
   // missed (red, the fan of tickets), and the next one served (green).
-  await page.goto(`${url}?semilla=e2e-dispensador&sala=ventanillas&planta=5`);
+  await page.goto(`${url}?semilla=e2e-dispensador-62&sala=ventanillas&planta=5`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.spawnsEnemies = false; w.enemies = []; w.bullets = [];
     const p = w.player; g.spawnIdle('dispensador-turnos', p.x - 120, p.y - 10); w.enemies[0].callT = 0.2; w.enemies[0].until = 99; })()`);
@@ -1245,7 +1249,7 @@ try {
   await shot('50zg-asistente-ayudado.png');
   console.log('Asistente Virtual: bocadillos que esperan a mitad de camino, escudo de preguntas frecuentes y «¿Le he ayudado?».');
   // M14b (h9e2): it evades the question. Aimed at for a moment, it glides out of the line of fire.
-  await page.goto(`${url}?semilla=e2e-asistente-evasivas&sala=ventanillas&planta=5`);
+  await page.goto(`${url}?semilla=e2e-asistente-evasivas-310&sala=ventanillas&planta=5`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.spawnsEnemies = false; w.enemies = []; w.bullets = [];
     const p = w.player; g.spawnIdle('asistente-virtual', p.x + 110, p.y); const a = w.enemies[0]; a.state = 'walk'; a.until = 999; })()`);
@@ -1317,7 +1321,7 @@ try {
 
   // M10 (4d): the surprise envelope, on floor 3: hopping and spitting confetti, then torn open
   // (what comes out pops out sideways, with its line).
-  await page.goto(`${url}?semilla=e2e-sobre&sala=taller-expres&planta=3`);
+  await page.goto(`${url}?semilla=e2e-sobre-7&sala=taller-expres&planta=3`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
   await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.spawnsEnemies = false; w.enemies = []; w.bullets = [];
     const p = w.player; p.y -= 50; g.spawnIdle('sobre-sorpresa', p.x + 100, p.y - 10); g.spawnIdle('sobre-sorpresa', p.x - 90, p.y + 20);

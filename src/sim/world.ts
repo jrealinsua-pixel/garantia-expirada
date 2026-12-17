@@ -563,6 +563,14 @@ export interface Enemy {
   /** Seconds before being hit makes a blinker vanish again; and the damage it had last tick. */
   blinkCd?: number;
   seenDamage?: number;
+  /**
+   * The smart speaker (ListenerBrain): its volume (0-1), seconds since the last shot it heard, where
+   * it was fired from (until it gets there), and how many answers it has given.
+   */
+  volume?: number;
+  quietT?: number;
+  heardAt?: { x: number; y: number };
+  answers?: number;
   /** Being watched live (a webcam shared its screen): for `t` more s its waits run `scale` times faster. */
   rush?: { t: number; scale: number };
   /** Remote-control cars: seconds before its batteries next give out (see RcCarBrain.stall). */
@@ -951,6 +959,10 @@ export type SimEvent =
   | { type: 'recStart'; x: number; y: number; source: number }
   | { type: 'recLost'; x: number; y: number; source: number }
   | { type: 'alert'; x: number; y: number; told: number[]; source: number }
+  // The smart speaker (M14 (v7b)): its ring goes up to `mark` of its lights, it answers, or it wonders if you are there.
+  | { type: 'speakerUp'; x: number; y: number; mark: number; source: number }
+  | { type: 'speakerAnswer'; x: number; y: number; n: number; source: number }
+  | { type: 'speakerBored'; x: number; y: number; source: number }
   | { type: 'bulletFade'; x: number; y: number }
   | { type: 'roll'; x: number; y: number; dirX: number; dirY: number }
   /** M14b (h7): a roll took the toaster up onto something low (a table, a box, a drum) to jump it. */
@@ -2548,6 +2560,8 @@ export function spawnEnemy(id: number, def: EnemyDef, x: number, y: number): Ene
   } else if (b.kind === 'copier') {
     // Its first copy comes a little sooner than the next ones.
     until = b.interval[0] * 0.6;
+  } else if (b.kind === 'listener') {
+    until = Infinity;
   } else if (b.kind === 'windup') {
     // It comes in winding itself up: a moment to see it before it sets off.
     state = 'jam';
@@ -4961,6 +4975,11 @@ export function activeWarnings(w: World): Warning[] {
     if (b.kind === 'stamper' && en.dest) {
       // Up in the air: a square shadow on the floor where it will stamp.
       out.push({ x: en.dest.x, y: en.dest.y, k: Math.min(1, en.t / en.until), aim: 0, aimed: false, color: 'red', bullets: false, source: en.id, mark: 'stamp', size: { w: b.ink.w, h: b.ink.h } });
+      continue;
+    }
+    if (b.kind === 'listener') {
+      // Full: the ring closes on its mesh, where the waves will come from.
+      out.push({ x: en.x, y: en.y - b.muzzleY, k: Math.min(1, en.t / en.until), aim: 0, aimed: false, color: 'cyan', bullets: true, source: en.id });
       continue;
     }
     if (b.kind === 'lobber') {
