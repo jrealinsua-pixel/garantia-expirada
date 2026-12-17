@@ -1732,6 +1732,11 @@
       "sesion": "2026-12-17T04:24",
       "tarea": "M14c (a9d): lo pequeño del suelo (recibos, tornillos, cables, teclas, pintura, letras, felpudos, alfombras, telarañas)",
       "desde": "2026-12-17T05:10:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T05:24",
+      "tarea": "M14c (a12): luz y ambiente (sombras, luces por planta, viñeta, partículas)",
+      "desde": "2026-12-17T05:34:00+01:00"
     }
   ]
 }
