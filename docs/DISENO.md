@@ -477,6 +477,12 @@ despliega. Enrollada no ataca, atropella, y se le da donde está el rollo (bajo 
 - **Esquiva rodando** (espacio o botón): recorre unas 3 casillas, invulnerable las primeras
   0,4 s, enfriamiento corto. Es la mecánica central: el combate se diseña alrededor de ella.
 - Objeto activo (Q o botón) y cambio de arma (rueda o botón).
+- **Con mando** (M14d (c2)): los textos nombran los botones del mando mientras se juega con él (los de PlayStation,
+  por su nombre) y las teclas en cuanto se toca el teclado o el ratón. El mando **vibra** con los temblores de cámara.
+  La **ayuda de puntería** del stick derecho acaba de apuntar a quien está casi en línea (hasta 6° de lleno, hasta 16°
+  a medias), nunca se da la vuelta, no atraviesa paredes ni delata a quien se hace pasar por otra cosa. Las dos se
+  quitan en Opciones. Con el stick derecho suelto y sin disparar, la tostadora mira hacia donde anda. Tras un parte, el
+  botón de recargar sigue y el de volver va a la portada.
 - **Accesibilidad** (Opciones): quitar el temblor de cámara, **destellos suaves** (sin blancos
   sólidos ni parpadeos), **texto grande** (lo que se lee con calma a doble tamaño; el HUD no
   cambia) y **cambiar teclas** (cada acción del teclado a la tecla que se quiera; Esc y P son
@@ -494,6 +500,10 @@ despliega. Enrollada no ataca, atropella, y se le da donde está el rollo (bajo 
   unos requisitos (vencer a los 5 jefes, ganar con varios personajes, reunir la historia).
   Mucha variedad de enemigos, jefes, armas y objetos en cada planta.
 - **Muerte permanente.** Al morir se pierde la partida. Se conservan los desbloqueos.
+- **La partida se guarda** (M14d (c1)) a la entrada de cada planta: lo que lleva la tostadora y la semilla, así que la
+  planta vuelve a ser la misma. «Retomar expediente» en la portada sigue desde ahí; lo hecho en la planta a medias se
+  pierde. Hay una sola, se borra con la baja o con la victoria, y la siguiente la pisa al subir a la cinta del
+  Mostrador. El reto del día no se guarda: es de una sentada.
 
 ### Economía
 
