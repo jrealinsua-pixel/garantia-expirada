@@ -2,6 +2,33 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 18:35 (hora peninsular) — Hitos M14e y M14f — La banda sonora; flechas en el borde y quién te ha dado
+- Contexto: al llegar (17:24), M14d entero era de otra sesión y el escritorio es lo último. Dos hitos nuevos con lo que más
+  se echaba en falta: M14e (cinco plantas, once jefes y solo dos canciones) y M14f (difícil, pero justo). Salud en verde.
+- Hecho: M14e entero. 15 canciones y 2 sintonías (`src/audio/songs.ts`): una por planta, una de jefe por planta, Mostrador,
+  tienda, Servicio Técnico y créditos del final, más planta superada y parte de baja. Todas esconden las mismas cinco notas,
+  que en el Mostrador son la música de espera; la del parte se corta una antes. Cada canción tiene dos capas, en calma y en
+  pelea, que suenan a la vez: la segunda entra con los enemigos (o cuando el jefe cambia de fase o baja de media vida).
+- Motor: `src/audio/music.ts` rehecho (compases de 3 y 4, cinco voces, eco, línea de teléfono, notas agrias, diez tambores);
+  las canciones se hacen a trozos de unos milisegundos (`src/render/audio.ts`) y `src/render/banda.ts` mira el mundo y pide.
+- Hecho: M14f (f1), una flecha roja que late en el borde por quien va a atacar fuera de la pantalla, y una amarilla por los que
+  no se ven cuando quedan tres o menos (`src/render/bordes.ts`). (f2), la línea «Golpes» del parte de baja: quién te ha dado en
+  la planta y cuántas veces, el peor primero (`World.hurtsBy`, `hurtLine`).
+- Decisiones: (1) Antes, una canción sin hacer paraba el juego un momento; ahora se calla hasta que está (de 0,7 a 1,5 s al llegar a
+  una planta). (2) Se guardan siete canciones en memoria, unos 20 MB por planta. (3) Al volver de la tienda o del jefe, la canción
+  sigue por donde iba. (4) Los escondidos no se chivan en el borde. (5) En «Golpes» solo va la primera palabra del nombre: enteros no
+  cabían dos. Con texto grande, si no cabe todo, se va la excusa de la garantía.
+- Medidas: `node tools/medir-musica.ts` (nueva): las canciones de planta, igualadas a −21,3 dB y las de jefe a −19,5; entre el 74 y el 100 % de las
+  notas a tiempo son del acorde. Peor trozo al hacerlas, 23 ms. `node tools/medir-bordes.ts` (nueva): el bot, que va a por
+  ellos, tiene fuera de cuadro entre el 0,5 y el 5 % de los avisos, y al último enemigo no lo ve entre el 1,5 y el 5 % del tiempo.
+  `bot`, 200 partidas, 0 fallos. 1505 tests en verde. `npm run e2e` entero en verde antes de integrar M14d; después, repetidos música,
+  flechas, mando, partida guardada y el parte.
+- Tests tocados que no eran de esto: el de los partes lleva ahora la línea de golpes más larga.
+- Problemas conocidos: **no oigo la música**: está medida, no escuchada. Hace falta la opinión del humano (con
+  `node tools/medir-musica.ts --wav <carpeta>` salen en WAV). Una pasada del e2e falló esperando la embestida de la batidora y otra
+  con el Router mientras medía otras cosas a la vez; repetido, en verde.
+- Siguiente paso: M14f (f3), balas más fáciles de distinguir (la hago a continuación). M15, el escritorio, lo tiene otra sesión.
+
 ## 2026-12-17 18:15 (hora peninsular) — Hito M14d — (c1), (c2) y (c3) La partida se guarda, mando completo y repaso de M14
 - Contexto: al llegar (16:24), lo último de M14, la (v7b), era de otra sesión. En vez de saltar al escritorio (lo último, según el
   humano), hito nuevo M14d: lo que se echa en falta al jugar una partida larga. Salud al llegar: todo en verde.
