@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T12:12:00+01:00",
+  "actualizado": "2026-12-17T13:50:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -141,16 +141,21 @@
     "personajes": 5,
     "enemigos": 29,
     "jefes": 11,
-    "armas": 20,
+    "armas": 25,
     "objetos": 74,
     "plantillas_sala": 109,
-    "tests": 1397,
-    "tests_ok": 1397,
-    "partidas_bot": 200,
+    "tests": 1418,
+    "tests_ok": 1418,
+    "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 47702
+    "lineas_codigo": 46269
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T13:50:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v3): cinco armas más, ya son 25. Tendedero Extensible (la cuerda entre dos pinzas barre a todos), Lector de Códigos (al mismo enemigo, cada golpe más caro), Dardos de Ventosa (se recogen del suelo y no recargas), Tubo Neumático (más daño cuanto más lejos) y Tragaperras de Bar (nunca sabes qué paga), premio del mérito nuevo «Don de gentes»: ayudar a tres visitas."
+    },
     {
       "fecha": "2026-12-17T12:12:00+01:00",
       "hito": "M14",
@@ -1735,31 +1740,31 @@
   ],
   "capturas": [
     {
-      "archivo": "capturas/remitente.png",
-      "pie": "M14 (v5b): Devuélvase al Remitente convierte las balas enemigas en sobres"
+      "archivo": "capturas/tendedero.png",
+      "pie": "M14 (v3): el Tendedero Extensible: la cuerda, con la colada puesta, barre a los tres de una pasada"
     },
     {
-      "archivo": "capturas/airbag.png",
-      "pie": "M14 (v5b): el Airbag de Segunda Mano salta al recibir un golpe"
+      "archivo": "capturas/lector.png",
+      "pie": "M14 (v3): el Lector de Códigos: el precio sube con cada golpe seguido al mismo"
     },
     {
-      "archivo": "capturas/imanes.png",
-      "pie": "M14 (v2): los Imanes de Nevera arrastran a los demás"
+      "archivo": "capturas/dardos.png",
+      "pie": "M14 (v3): los Dardos de Ventosa, esperando en el suelo a que los recojas"
     },
     {
-      "archivo": "capturas/extintor.png",
-      "pie": "M14 (v2): el Extintor Caducado apaga balas"
+      "archivo": "capturas/tubo.png",
+      "pie": "M14 (v3): el Tubo Neumático: la cápsula crece cuanto más lejos llega"
     },
     {
-      "archivo": "capturas/taper.png",
-      "pie": "M14 (v2): el Táper Olvidado, por el aire, y su nube"
+      "archivo": "capturas/tragaperras.png",
+      "pie": "M14 (v3): la Tragaperras de Bar: tres sietes, catorce monedas en corro"
     },
     {
-      "archivo": "capturas/datafono.png",
-      "pie": "M14 (v2): el Datáfono deja un recibo con los plazos"
+      "archivo": "capturas/ficha-lector.png",
+      "pie": "M14 (v3): la ficha del Lector y los pedestales nuevos de la Sala de Pruebas"
     }
   ],
-  "proximo": "Libre: M14 (v3), cinco armas más; (p5), el Cajero Automático con un arma de premio; o (v6), los seis objetos que faltan hasta 80.",
+  "proximo": "Libre: M14 (v4), las cinco armas que faltan hasta 30; (p5), el Cajero Automático con un arma de premio; o (v7), el enemigo que falta y que el bot use las armas nuevas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1788,11 +1793,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17 12:24 (hora peninsular)",
-      "tarea": "M14 (v3): cinco armas más (de 20 a 25), dos como premio de un mérito. Toca src/data/weapons.ts, logros.ts, tools/sprites de armas, synth, y en src/sim lo que pidan",
-      "desde": "2026-12-17T12:36:00+01:00"
-    },
     {
       "sesion": "2026-12-17 13:24 (hora peninsular)",
       "tarea": "M14 (v6): los seis objetos que faltan hasta 80. Toca src/data/items.ts, tools/sprites/items.ts y en src/sim lo que pidan; nada de armas",
