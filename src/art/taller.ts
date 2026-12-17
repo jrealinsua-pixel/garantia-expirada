@@ -7,12 +7,10 @@ import { Rng } from '../sim/rng.ts';
 import { Canvas, hx, type RGBA } from './canvas.ts';
 import { K, WHITE } from './lib.ts';
 import { stencil, stencilWidth } from './warehouse.ts';
+import { stripe } from './suelo.ts';
 import type { RoomStyle } from './warehouse.ts';
 
 export const C = {
-  /** Floor paint: the green of the «Reacondicionado» labels, faded. */
-  paint: [112, 188, 104, 140] as RGBA,
-  dash: hx('#7a744a'),
   frame: hx('#8c9088'),
   frameDark: hx('#4e524c'),
   /** Fluorescent tubes: cold, a little green (the starter is going). */
@@ -54,18 +52,7 @@ export function swarf(S: Canvas, rng: Rng, x0: number, y0: number, x1: number, y
 /** The painted pedestrian walkway: two yellow lines and, now and then, a little walking figure. */
 export function walkway(S: Canvas, x: number, y: number, len: number, vertical: boolean): void {
   const gap = 18;
-  for (let i = 0; i < len; i++) {
-    for (const off of [0, gap]) {
-      for (let k = 0; k < 2; k++) {
-        const px = vertical ? x + off + k : x + i;
-        const py = vertical ? y + i : y + off + k;
-        // Worn where the trolleys cross.
-        if ((px * 5 + py * 11) % 19 === 0) continue;
-        if (S.get(px, py)[3] === 0) continue;
-        S.set(px, py, C.walk);
-      }
-    }
-  }
+  for (const off of [0, gap]) vertical ? stripe(S, x + off, y, 2, len, C.walk) : stripe(S, x, y + off, len, 2, C.walk);
   // The figure: a head and a body striding, every 72 px.
   for (let i = 30; i < len - 10; i += 72) {
     const fx = vertical ? x + 8 : x + i;
@@ -73,31 +60,6 @@ export function walkway(S: Canvas, x: number, y: number, len: number, vertical: 
     const fig = ['.#.', '###', '.#.', '#.#'];
     fig.forEach((row, j) => [...row].forEach((p, k) => p === '#' && S.set(fx + k, fy + j, C.walk)));
   }
-}
-
-/** A coil spring off something that will never close again. */
-export function spring(S: Canvas, x: number, y: number): void {
-  const c: RGBA = [150, 154, 146, 150];
-  for (let i = 0; i < 6; i += 2) {
-    S.set(x + i, y, c);
-    S.set(x + i + 1, y + 1, c);
-  }
-}
-
-/** A washer: a tiny ring. */
-export function washer(S: Canvas, x: number, y: number): void {
-  const c: RGBA = [160, 162, 154, 140];
-  S.set(x + 1, y, c);
-  S.set(x, y + 1, c);
-  S.set(x + 2, y + 1, c);
-  S.set(x + 1, y + 2, c);
-}
-
-/** A green «Reacondicionado» sticker that came off its product: a small green rectangle with a tick. */
-export function lostSticker(S: Canvas, x: number, y: number): void {
-  S.rect(x, y, 5, 3, [88, 180, 90, 130]);
-  S.set(x + 1, y + 1, [244, 241, 232, 150]);
-  S.set(x + 2, y + 2, [244, 241, 232, 150]);
 }
 
 // ---------------------------------------------------------------------------------------------

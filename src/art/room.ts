@@ -13,6 +13,7 @@ import * as A from './atencion.ts';
 import * as R from './taller.ts';
 import { hubHung } from './hub.ts';
 import * as D from './decor.ts';
+import * as F from './suelo.ts';
 import * as N from './almacen-nuevo.ts';
 import * as E from './almacen-estanterias.ts';
 import * as IN from './informatica-nuevo.ts';
@@ -249,6 +250,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   const six = (room.level ?? 1) >= 6;
   /** Any floor above the warehouse. */
   const up = two || three || four || five || six;
+  const look = F.FLOOR_LOOKS[Math.max(1, Math.min(6, room.level ?? 1)) - 1]!;
   const style: W.RoomStyle = STYLES.includes(room.kind as W.RoomStyle) ? (room.kind as W.RoomStyle) : 'combat';
   const features: string[] = [];
   const W_ = room.cols * T;
@@ -558,22 +560,27 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   } else if (!five && (style === 'combat' || style === 'test') && rng.chance(0.6)) {
     const vertical = rng.chance(0.4);
     const tracks = (x: number, y: number, len: number, v: boolean): void =>
-      six ? R.walkway(S, x, y, len, v) : four ? O.runner(S, rng, x, y, len, v) : three ? J.roadRug(S, rng, x, y, len, v) : (two ? I.cableCover : W.tyreTracks)(S, x, y, len, v);
+      six ? R.walkway(S, x, y, len, v) : four ? O.runner(S, rng, x, y, len, v) : three ? J.roadRug(S, rng, x, y, len, v) : (two ? I.cableCover : F.tyreTracks)(S, x, y, len, v);
     if (vertical) tracks(rng.int(floorX0 + 20, floorX1 - 32), floorY0, floorY1 - floorY0, true);
     else tracks(floorX0, rng.int(floorY0 + 20, floorY1 - 32), floorX1 - floorX0, false);
     count(six ? 'pasarela' : four ? 'pasillo' : three ? 'carretera' : two ? 'cubrecables' : 'rodadas');
+  }
+  // Painted safety lines, 16 px inside the walls (nobody painted the secret room).
+  if (style !== 'secret') {
+    F.safetyLine(S, { x0: floorX0 + 15, y0: floorY0 + 11, x1: floorX1 - 15, y1: floorY1 - 12 }, look.line);
+  }
+
+  // Where the shop's (or the bank's) carpet will go: nothing is painted under it.
+  if (style === 'shop' || style === 'rare') {
+    const half = style === 'shop' ? 22 : 30;
+    used.push({ x: Math.round(W_ / 2) - half, y: floorY0 + 2 * T, w: half * 2, h: floorY1 - floorY0 - 2 * T });
   }
   // A painted loading bay.
   if ((style === 'combat' || style === 'test') && rng.chance(0.45)) {
     const w = rng.int(3, 4) * T;
     const p = place(w, 2 * T, 30, T);
     if (p) {
-      if (six) W.loadingBay(S, p.x + 3, p.y + 3, w - 6, 2 * T - 6, rng.pick(['EN REPARACIÓN', 'SIN PIEZA', 'DIAGNÓSTICO']), [104, 176, 96], [26, 26, 20, 200]);
-      else if (five) W.loadingBay(S, p.x + 3, p.y + 3, w - 6, 2 * T - 6, rng.pick(['ESPERE AQUÍ', 'COLA', 'NO PASAR']), [214, 176, 48], [24, 36, 48, 200]);
-      else if (four) W.loadingBay(S, p.x + 3, p.y + 3, w - 6, 2 * T - 6, rng.pick(['PUESTO LIBRE', 'NO RESERVAR', 'REUNIÓN 5 MIN']), [196, 192, 206], [30, 29, 34, 200]);
-      else if (three) W.loadingBay(S, p.x + 3, p.y + 3, w - 6, 2 * T - 6, rng.pick(['ZONA DE JUEGO', 'NO TOCAR', 'AGOTADO', 'DEMO']), [236, 156, 186], [40, 26, 40, 200]);
-      else if (two) W.loadingBay(S, p.x + 3, p.y + 3, w - 6, 2 * T - 6, rng.pick(['DEMO', 'EXPOSICIÓN', 'SIN STOCK', 'AGOTADO']), [118, 196, 160], [20, 32, 30, 200]);
-      else W.loadingBay(S, p.x + 3, p.y + 3, w - 6, 2 * T - 6, rng.pick(['CARGA', 'DESCARGA', 'DESCARTES', 'MERMA']));
+      F.bay(S, p.x + 3, p.y + 3, w - 6, 2 * T - 6, rng.pick(look.bays), look.paint);
       count(six ? 'zona-banco' : five ? 'zona-espera' : four ? 'puesto-libre' : three ? 'zona-juego' : two ? 'expositor' : 'muelle');
     }
   }
@@ -585,12 +592,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     const tw = W.stencilWidth(text);
     const p = place(tw + 4, 9);
     if (p) {
-      if (six) W.floorStencil(S, p.x + 2, p.y + 2, text, R.C.paint);
-      else if (five) W.floorStencil(S, p.x + 2, p.y + 2, text, A.C.paint);
-      else if (four) W.floorStencil(S, p.x + 2, p.y + 2, text, O.C.paint);
-      else if (three) W.floorStencil(S, p.x + 2, p.y + 2, text, J.C.paint);
-      else if (two) W.floorStencil(S, p.x + 2, p.y + 2, text, I.C.paint);
-      else W.floorStencil(S, p.x + 2, p.y + 2, text);
+      F.floorWord(S, p.x + 2, p.y + 2, text, look.paint);
       count(`letrero:${text}`);
     }
   }
@@ -604,43 +606,22 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
       const cy = d.y + d.h / 2;
       const tip = d.dir === 'N' ? { x: cx, y: floorY0 + 8 } : d.dir === 'S' ? { x: cx, y: floorY1 - 8 } : d.dir === 'W' ? { x: floorX0 + 10, y: cy } : { x: floorX1 - 11, y: cy };
       if (!onFloor(tip.x, tip.y)) continue;
-      W.chevrons(S, Math.round(tip.x), Math.round(tip.y), d.dir, six ? R.C.paint : five ? A.C.paint : four ? O.C.paint : three ? J.C.paint : two ? I.C.paint : undefined);
+      F.chevrons(S, Math.round(tip.x), Math.round(tip.y), d.dir, look.paint);
       n++;
     }
     if (n > 0) count('flechas');
   }
   // Odds and ends: receipts, screws, a cable.
   const litter = style === 'shop' || style === 'rare' ? 0.4 : style === 'secret' ? 1.6 : 1;
-  for (let i = 0; i < Math.round(9 * area * litter); i++) {
+  const drop = (piece: Canvas): void => {
     const { x, y } = randFloor(4);
-    if (onFloor(x, y) && onFloor(x + 5, y + 2)) W.receipt(S, rng, x, y);
-  }
-  for (let i = 0; i < Math.round(6 * area * litter); i++) {
-    const { x, y } = randFloor(4);
-    if (!onFloor(x, y)) continue;
-    if (six) {
-      const k = rng.next();
-      if (k < 0.4) W.screw(S, x, y);
-      else if (k < 0.65 && onFloor(x + 6, y + 2)) R.spring(S, x, y);
-      else if (k < 0.85) R.washer(S, x, y);
-      else if (onFloor(x + 5, y + 3)) R.lostSticker(S, x, y);
-    } else if (five) {
-      if (rng.chance(0.6) && onFloor(x + 4, y + 5)) A.queueTicket(S, rng, x, y);
-      else A.paperCup(S, x, y);
-    } else if (four) {
-      if (rng.chance(0.4) && onFloor(x + 5, y + 5)) O.postIt(S, rng, x, y);
-      else O.paperClip(S, x, y);
-    } else if (three) {
-      if (rng.chance(0.7)) J.brick(S, rng, x, y);
-      else J.marble(S, rng, x, y);
-    } else if (!two) W.screw(S, x, y);
-    else if (rng.chance(0.75)) I.keycap(S, rng, x, y);
-    else if (onFloor(x + 6, y + 2)) I.usbStick(S, rng, x, y);
-  }
-  for (let i = 0; i < Math.max(1, Math.round(area * litter)); i++) {
-    const { x, y } = randFloor(12);
-    if (onFloor(x - 2, y - 3) && onFloor(x + 12, y + 3)) W.cable(S, rng, x, y);
-  }
+    // The whole of it on the floor: no corner over a wall, nor under the shelves.
+    // And not over the words painted there.
+    if (free(x, y, piece.w, piece.h) && onFloor(x, y) && onFloor(x + piece.w, y) && onFloor(x, y + piece.h) && onFloor(x + piece.w, y + piece.h)) F.putLitter(S, piece, x, y);
+  };
+  for (let i = 0; i < Math.round(5 * area * litter); i++) drop(F.litterPiece(rng, F.RECEIPT));
+  for (let i = 0; i < Math.round(8 * area * litter); i++) drop(F.litterPiece(rng, rng.pick(look.litter)));
+  for (let i = 0; i < Math.max(1, Math.round(area * litter)); i++) drop(F.cable(rng));
   count('basura');
 
   // What each kind of room has of its own on the floor.
@@ -648,29 +629,19 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   const midX = Math.round(W_ / 2);
   if (style === 'start') {
     const x = (southDoor ? southDoor.x + southDoor.w / 2 : midX) - 26;
-    if (six) W.doormat(S, Math.round(x), floorY1 - 16, 52, 'TRAIGA CITA', hx('#2a2c24'), hx('#9ad08e'), hx('#14150f'));
-    else if (five) W.doormat(S, Math.round(x), floorY1 - 16, 52, 'COJA NÚMERO', hx('#22303e'), hx('#a9cbf2'), hx('#121a24'));
-    else if (four) W.doormat(S, Math.round(x), floorY1 - 16, 52, 'FICHE AQUÍ', hx('#33343e'), hx('#b8bcc8'), hx('#1a1a20'));
-    else if (three) W.doormat(S, Math.round(x), floorY1 - 16, 52, 'A JUGAR', hx('#6a3a52'), hx('#f2c0d0'), hx('#341c2a'));
-    else if (two) W.doormat(S, Math.round(x), floorY1 - 16, 52, 'CONECTANDO', hx('#26384a'), hx('#8fb8d8'), hx('#141e28'));
-    else W.doormat(S, Math.round(x), floorY1 - 16, 52, 'BIENVENIDO');
+    F.doormat(S, Math.round(x), floorY1 - 16, 52, look.mat[0], hx(look.mat[1]), hx(look.mat[2]), hx(look.mat[3]));
     count('felpudo');
   } else if (style === 'shop') {
     const top = floorY0 + 2 * T;
-    if (six) W.carpet(S, midX - 22, top, 44, floorY1 - top - 2, hx('#2a3a2c'), hx('#8c9088'));
-    else if (five) W.carpet(S, midX - 22, top, 44, floorY1 - top - 2, hx('#4a2a3a'), hx('#c9b44a'));
-    else if (four) W.carpet(S, midX - 22, top, 44, floorY1 - top - 2, hx('#2f3f5f'), hx('#9aa0aa'));
-    else if (three) W.carpet(S, midX - 22, top, 44, floorY1 - top - 2, hx('#6a2f5a'), hx('#e0b23c'));
-    else if (two) W.carpet(S, midX - 22, top, 44, floorY1 - top - 2, hx('#2a4a7a'), hx('#9aa2c0'));
-    else W.carpet(S, midX - 22, top, 44, floorY1 - top - 2);
+    F.carpet(S, midX - 22, top, 44, floorY1 - top - 2, hx(look.carpet[0]), hx(look.carpet[1]));
     count('alfombra');
  } else if (style === 'rare') {
     // The Oficina de Financiación (M14 (r2)): the bank's carpet, green with a gold border, the
     // same on every floor (the bank is the same everywhere).
     const top = floorY0 + 2 * T;
     // The Sorteo's (M14 (r2b)), red: the colour of the numbers you never get.
-    if (room.id === 'sorteo') W.carpet(S, midX - 30, top, 60, floorY1 - top - 2, hx('#5a2430'), hx('#c9a23a'));
-    else W.carpet(S, midX - 30, top, 60, floorY1 - top - 2, hx('#24442e'), hx('#c9a23a'));
+    if (room.id === 'sorteo') F.carpet(S, midX - 30, top, 60, floorY1 - top - 2, hx('#5a2430'), hx('#c9a23a'));
+    else F.carpet(S, midX - 30, top, 60, floorY1 - top - 2, hx('#24442e'), hx('#c9a23a'));
     count('alfombra-banco');
   } else if (style === 'boss' && six) {
     // The crusher's room: swarf all over the floor, and the cold of the workshop's tubes on everything.
@@ -685,7 +656,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     // The board room: the good carpet (charcoal with a burgundy border, the only one that gets cleaned)
     // and air conditioning set to 17 degrees: everything a little colder.
     const top = floorY0 + T;
-    W.carpet(S, floorX0 + 2 * T, top, floorX1 - floorX0 - 4 * T, floorY1 - top - T, hx('#323138'), hx('#7a3a44'));
+    F.carpet(S, floorX0 + 2 * T, top, floorX1 - floorX0 - 4 * T, floorY1 - top - T, hx('#323138'), hx('#7a3a44'));
     for (let y = floorY0; y < floorY1; y++) for (let x = floorX0; x < floorX1; x++) S.set(x, y, [200, 220, 240, 10]);
     count('moqueta-juntas');
   } else if (style === 'boss' && three) {
@@ -701,7 +672,7 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
   } else if (style === 'boss') {
     for (let i = 0; i < Math.round(4 * area); i++) {
       const { x, y } = randFloor(20);
-      W.frost(S, rng, x, Math.min(y, floorY0 + rng.int(10, 70)), rng.int(14, 26));
+      F.frost(S, rng, x, Math.min(y, floorY0 + rng.int(10, 70)), rng.int(14, 26));
     }
     // Cold air: everything a little bluer.
     for (let y = floorY0; y < floorY1; y++) for (let x = floorX0; x < floorX1; x++) S.set(x, y, [105, 219, 216, 14]);
@@ -719,27 +690,6 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
     const dust: RGBA = six ? [126, 122, 104, 22] : five ? [118, 130, 140, 22] : four ? [120, 118, 128, 22] : [110, 74, 52, 22];
     for (let y = floorY0; y < floorY1; y++) for (let x = floorX0; x < floorX1; x++) S.set(x, y, dust);
     count('polvo');
-  }
-
-  // Painted safety lines, 16 px inside the walls (nobody painted the secret room).
-  if (style !== 'secret') {
-    const dash = six ? R.C.dash : five ? A.C.dash : four ? O.C.dash : three ? J.C.dash : two ? I.C.dash : hx('#8a7424');
-    const lx0 = floorX0 + 16;
-    const lx1 = floorX1 - 16;
-    const ly0 = floorY0 + 12;
-    const ly1 = floorY1 - 12;
-    for (let x = lx0; x < lx1; x++) {
-      if (Math.floor(x / 10) % 2 === 0) {
-        S.set(x, ly0, dash);
-        S.set(x, ly1, dash);
-      }
-    }
-    for (let y = ly0; y <= ly1; y++) {
-      if (Math.floor(y / 10) % 2 === 0) {
-        S.set(lx0, y, dash);
-        S.set(lx1 - 1, y, dash);
-      }
-    }
   }
 
   // The floor's own junk (M14b (h11b)): the walls' shadow, clutter piled in the corners and odd
@@ -1045,10 +995,10 @@ export function paintRoom(room: PaintableRoom, seed: string): RoomArt {
 
   // Cobwebs in the corners of the room nobody visits.
   if (style === 'secret') {
-    W.cobweb(S, floorX0, floorY0, 1, 1);
-    W.cobweb(S, floorX1 - 1, floorY0, -1, 1);
-    W.cobweb(S, floorX0, floorY1 - 1, 1, -1);
-    W.cobweb(S, floorX1 - 1, floorY1 - 1, -1, -1);
+    F.cobweb(S, floorX0, floorY0, 1, 1);
+    F.cobweb(S, floorX1 - 1, floorY0, -1, 1);
+    F.cobweb(S, floorX0, floorY1 - 1, 1, -1);
+    F.cobweb(S, floorX1 - 1, floorY1 - 1, -1, -1);
     count('telarañas');
   }
 

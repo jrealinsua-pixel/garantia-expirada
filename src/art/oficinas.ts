@@ -23,8 +23,6 @@ export const C = {
   runner: hx('#2f2d34'),
   wall: hx('#232227'),
   seam: hx('#19181d'),
-  paint: [196, 192, 206, 92] as RGBA,
-  dash: hx('#6a6672'),
   frame: hx('#8c8a94'),
   frameDark: hx('#55535c'),
   /** Fluorescent tubes: cold and a little green, the light of a Monday. */
@@ -77,23 +75,6 @@ export function chairArcs(S: Canvas, rng: Rng, cx: number, cy: number): void {
       S.set(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.6), [210, 206, 220, 26]);
     }
   }
-}
-
-/** A sticky note that fell off somebody's screen: «llamar», «URGENTE», a phone number. */
-export function postIt(S: Canvas, rng: Rng, x: number, y: number): void {
-  const c = hx(rng.pick(['#c9b44a', '#c97a8a', '#7ab0c9', '#9ac97a']));
-  const col: RGBA = [c[0], c[1], c[2], 150];
-  S.rect(x, y, 5, 5, col);
-  S.rect(x, y, 5, 1, shade(col, 18));
-  S.rect(x + 1, y + 2, 3, 1, [40, 40, 50, 110]);
-}
-
-/** A paper clip, bent open (somebody was nervous). */
-export function paperClip(S: Canvas, x: number, y: number): void {
-  const c: RGBA = [184, 190, 204, 150];
-  S.rect(x, y, 4, 1, c);
-  S.set(x + 4, y + 1, c);
-  S.rect(x + 1, y + 2, 3, 1, c);
 }
 
 /** The dark carpet runner along the corridor, with its bound edges (where the floor 3 had a road). */

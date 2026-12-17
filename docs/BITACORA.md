@@ -2,6 +2,28 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 06:00 (hora peninsular) — Hito M14c — (a9d) Lo pequeño del suelo
+- Contexto: segunda tarea de la misma sesión, después de la (a9c). Con ella, **la (a9) entera**.
+- Hecho: M14c (a9d), en `src/art/suelo.ts`. Restos que se reconocen (antes, motas de 2 o 3 px): cinco o seis
+  por planta (tornillos, teclas, ceras, post-its, turnos, muelles…), más el recibo y el cable enrollado. La
+  pintura del suelo (palabras, flechas, zonas, línea de seguridad, la línea amarilla, la pasarela), los
+  felpudos, las alfombras, las rodadas, la escarcha y las telarañas. `tools/ver-suelo.ts` lo saca en una
+  lámina. `tests/estilo-a9d.test.ts` (3 tests).
+- Limpieza: lo que cambia de una planta a otra es una tabla (`FLOOR_LOOKS`) y no seis `if` seguidos por cada
+  cosa; fuera los dibujos viejos de los archivos de cada planta.
+- Decisiones: (1) La pintura se gasta **a manchas**: borrar un píxel de cada cinco hacía que los chistes del
+  suelo no se pudieran leer. Las letras se apagan, pero no pierden píxeles. (2) Menos recibos (de 9 a 5 por
+  pantalla) y más cosas propias (de 6 a 8). (3) Nada cae encima de una palabra, y bajo la alfombra no se
+  pinta: en el Sorteo tapaba el «SIGA PARTICIPANDO». (4) El turno de papel, rehecho: con dos cifras
+  separadas era un fantasma con ojos.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. Tests en verde; `npm run e2e` entero en
+  verde (miradas salas de las seis plantas, la entrada, la secreta, la del jefe y la tienda).
+- Problemas conocidos: las pegatinas, huellas y letras que forman parte de las baldosas siguen siendo de
+  sus archivos. Las salas tienen los mismos trastos, pero algún cartel ha cambiado de sitio.
+- Siguiente paso: la (a12), luz y ambiente, la ha cogido otra sesión (05:45). Libres: el primer jefe que
+  falta de M14, (j5), la Fuente de Agua de Oficina (mejor con una sesión entera), y el dibujo del final
+  verdadero (`tools/sprites/final.ts`), que es lo último con el estilo viejo.
+
 ## 2026-12-17 05:15 (hora peninsular) — Hito M14c — (a9c) El Mostrador y las máquinas
 - Contexto: al llegar (04:24), la (a9b) era de otra sesión; cogí la (a9c). Salud al llegar: todo en verde
   (1278 tests, bot sin fallos).

@@ -15,6 +15,7 @@ import { Rng } from '../sim/rng.ts';
 import { Canvas, hx, type RGBA } from './canvas.ts';
 import { K, WHITE } from './lib.ts';
 import { shade, stencil, stencilWidth } from './warehouse.ts';
+import { stripe } from './suelo.ts';
 import type { RoomStyle } from './warehouse.ts';
 
 export const C = {
@@ -27,8 +28,6 @@ export const C = {
   weld: hx('#22384a'),
   wall: hx('#1b2531'),
   seam: hx('#131a24'),
-  paint: [226, 200, 92, 96] as RGBA,
-  dash: hx('#5a7a8a'),
   frame: hx('#7d94a4'),
   frameDark: hx('#4a5e6c'),
   /** The panels: cold, a little blue, the light of a waiting room at nine in the morning. */
@@ -93,14 +92,13 @@ export function followLine(S: Canvas, pts: ReadonlyArray<{ x: number; y: number 
     const y0 = Math.min(a.y, b.y);
     const x1 = Math.max(a.x, b.x);
     const y1 = Math.max(a.y, b.y);
-    for (let y = y0; y <= y1 + 3; y++) {
-      for (let x = x0; x <= x1 + 3; x++) {
-        // Worn where people actually walk: a pixel gone here and there.
-        if ((x * 7 + y * 13) % 23 === 0) continue;
-        if (S.get(x, y)[3] === 0) continue;
-        S.set(x, y, C.line);
-      }
-    }
+    // Each stretch stops where the next one starts, so the corners are not painted twice.
+    const horizontal = a.y === b.y;
+    const skip = k > 0 ? 4 : 0;
+    const back = horizontal ? b.x < a.x : b.y < a.y;
+    const w = x1 - x0 + 4 - (horizontal ? skip : 0);
+    const h = y1 - y0 + 4 - (horizontal ? 0 : skip);
+    stripe(S, x0 + (horizontal && !back ? skip : 0), y0 + (!horizontal && !back ? skip : 0), w, h, C.line);
   }
   // Where it ends: nothing. A worn arrowhead that points at more floor.
   const a = pts[pts.length - 2]!;
@@ -111,25 +109,8 @@ export function followLine(S: Canvas, pts: ReadonlyArray<{ x: number; y: number 
   const cy = b.y + 1.5;
   for (let i = 0; i < 5; i++) {
     const half = 4 - i;
-    for (let j = -half; j <= half; j++) S.set(Math.round(cx + dx * (3 + i) - dy * j), Math.round(cy + dy * (3 + i) + dx * j), C.line);
+    for (let j = -half; j <= half; j++) stripe(S, Math.round(cx + dx * (3 + i) - dy * j), Math.round(cy + dy * (3 + i) + dx * j), 1, 1, C.line);
   }
-}
-
-/** A queue ticket somebody threw away when the number was called and they were in the toilet. */
-export function queueTicket(S: Canvas, rng: Rng, x: number, y: number): void {
-  const paper: RGBA = rng.chance(0.7) ? [224, 220, 206, 150] : [230, 170, 186, 140];
-  S.rect(x, y, 4, 5, paper);
-  S.rect(x + 1, y + 1, 2, 1, [40, 44, 60, 120]);
-  S.set(x + 1, y + 3, [40, 44, 60, 90]);
-}
-
-/** A paper cone from the water dispenser, squashed flat. */
-export function paperCup(S: Canvas, x: number, y: number): void {
-  const c: RGBA = [226, 232, 240, 140];
-  S.rect(x, y, 5, 1, c);
-  S.rect(x + 1, y + 1, 3, 1, c);
-  S.set(x + 2, y + 2, c);
-  S.set(x, y, [255, 255, 255, 160]);
 }
 
 /** Loops of magnetic tape pulled out of a cassette (the recordings «for quality purposes»). */

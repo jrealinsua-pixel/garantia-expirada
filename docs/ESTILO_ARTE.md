@@ -469,6 +469,14 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   Contorno de tinta cerrado y todo el color **hundido un 27 % hacia la tinta**, para que no parezcan cosas
   que recoger ni que usar. Al dibujar uno nuevo, cuidado con **dos manchas claras simétricas**: a este
   tamaño son unos ojos. Para mirarlos todos sobre su suelo: `node tools/ver-trastos.ts`.
+- **Lo pequeño del suelo** (M14c (a9d), `src/art/suelo.ts`): todo lo que cambia por planta está en
+  `FLOOR_LOOKS`. **Restos**: filas de letras como los trastos, de 10 × 7 como mucho, sin contorno, hundidos
+  un 36 % y con un hilo de sombra debajo; cinco o seis por planta más el recibo y el cable enrollado, que
+  salen en todas. **Pintura**: se gasta a manchas (`worn`, ruido suave), nunca cada tantos píxeles, que hace
+  ilegibles las palabras; las letras y las flechas se apagan pero no se borran. Ningún resto cae encima de
+  una palabra ni se pinta nada donde irá la alfombra. **Felpudos** de coco con marco de goma y **alfombras**
+  con cenefa de rombos y flecos. Ojo con los restos que tienen dos manchas oscuras juntas: el turno con dos
+  cifras era un fantasma. Para verlo: `node tools/ver-suelo.ts`.
 - **El Mostrador y las máquinas** (M14c (a9c), `tools/sprites/mostrador-nuevo.ts` y
   `maquinas-nuevo.ts`): cajas en tres cuartos (`box34`) con los materiales de siempre. Los que hablan
   crecen y llevan la cara en su pantalla: la **Caja de Devoluciones** (44 × 58, esmalte `menta`: dos dígitos

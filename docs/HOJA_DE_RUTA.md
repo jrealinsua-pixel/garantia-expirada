@@ -1051,7 +1051,7 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     `src/art/puertas.ts` (el paso, el umbral y un marco por planta) y `tools/sprites/persianas-nuevo.ts`
     (caja con piloto, lamas, guías y un cartel por planta); `tools/ver-puertas.ts` las saca todas;
     `tests/estilo-a8h.test.ts`.
-- [ ] (a9) Props y decoración de cada planta (con M14b (h11)).
+- [x] (a9) Props y decoración de cada planta (con M14b (h11)).
   Partida el 2026-12-17 en cinco:
   - [x] (a9a) Los trastos de los rincones y las paredes: seis por planta (antes, tres o cuatro).
     Hecho el 2026-12-17 en `src/art/decor.ts`; `tools/ver-trastos.ts`; `tests/estilo-a9a.test.ts`.
@@ -1064,7 +1064,9 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     Hecho el 2026-12-17 en `tools/sprites/mostrador-nuevo.ts` y `maquinas-nuevo.ts` (19 hojas: la Caja y
     el Chatarrero más grandes, caras nuevas en el tablón, los dos montacargas); `tools/ver-mostrador.ts`;
     `tests/estilo-a9c.test.ts`.
-  - [ ] (a9d) Lo pequeño del suelo (recibos, tornillos, teclas, pintura, letras y líneas).
+  - [x] (a9d) Lo pequeño del suelo (recibos, tornillos, teclas, pintura, letras y líneas). Hecho el
+    2026-12-17 en `src/art/suelo.ts` (restos, pintura gastada, felpudos, alfombras, escarcha y telarañas);
+    `tools/ver-suelo.ts`; `tests/estilo-a9d.test.ts`.
   - [x] (a9e) Los trastos de las salas de jefe: la carpeta de la Nube, la caja de botín de la Consola, las
     mamparas y la mesa de juntas del Director, los mostradores bajos y las zonas del menú de la
     Centralita, la pila de cajas, la cinta, los rodillos y las etiquetas de la Trituradora. Hecho el

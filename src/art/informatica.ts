@@ -9,7 +9,7 @@
 import { Rng } from '../sim/rng.ts';
 import { Canvas, hx, type RGBA } from './canvas.ts';
 import { K } from './lib.ts';
-import { shade, stencil, type RoomStyle } from './warehouse.ts';
+import { stencil, type RoomStyle } from './warehouse.ts';
 
 /** Colours of the floor. The panels are a dark green-grey; the grout is the gap between them. */
 export const C = {
@@ -19,8 +19,6 @@ export const C = {
   bevel: hx('#405a54'),
   wall: hx('#1b2524'),
   seam: hx('#141c1b'),
-  paint: [118, 196, 160, 95] as RGBA,
-  dash: hx('#3f7a62'),
   frame: hx('#5e7a74'),
   frameDark: hx('#3a4b48'),
   light: [178, 240, 214] as const,
@@ -75,21 +73,6 @@ export function cableCover(S: Canvas, x: number, y: number, len: number, vertica
       else S.set(x + i, y + k, c);
     }
   }
-}
-
-/** A key that came off a keyboard. */
-export function keycap(S: Canvas, rng: Rng, x: number, y: number): void {
-  const c = rng.chance(0.7) ? hx('#3a4048') : hx('#b7bed0');
-  S.rect(x, y, 3, 3, c);
-  S.rect(x, y, 3, 1, shade(c, 25));
-  S.set(x + 1, y + 1, shade(c, rng.chance(0.5) ? 40 : -30));
-}
-
-/** A memory card / USB stick somebody lost (with all their photos). */
-export function usbStick(S: Canvas, rng: Rng, x: number, y: number): void {
-  const c = hx(rng.pick(['#3f74bd', '#c23d38', '#2a2f36']));
-  S.rect(x, y, 4, 2, c);
-  S.rect(x + 4, y, 2, 2, hx('#9aa2c0'));
 }
 
 /** Electrical interference (the boss room): dead pixels and green snow, stronger near the back wall. */

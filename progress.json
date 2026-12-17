@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T05:15:00+01:00",
+  "actualizado": "2026-12-17T06:00:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -126,7 +126,7 @@
       "id": "M14c",
       "nombre": "Arte nuevo (nota del humano del 13 de noviembre)",
       "estado": "pendiente",
-      "hechas": 11,
+      "hechas": 12,
       "total": 13
     },
     {
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1293,
-    "tests_ok": 1293,
+    "tests": 1296,
+    "tests_ok": 1296,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 41931
+    "lineas_codigo": 41990
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T06:00:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a9d): lo pequeño del suelo. Los restos se reconocen (tornillos, teclas, ceras, post-its, turnos, muelles…, distintos en cada planta) y las palabras pintadas en el suelo por fin se leen. Felpudos, alfombras, rodadas, escarcha y telarañas, también nuevos. Con esto, los trastos y la decoración (a9) quedan terminados. Simulación sin cambios; tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T05:15:00+01:00",
       "hito": "M14c",
@@ -1675,6 +1680,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/suelo.png",
+      "pie": "M14c (a9d): los restos, la pintura, los felpudos y las alfombras de cada planta"
+    },
+    {
+      "archivo": "capturas/suelo-antes-ahora.png",
+      "pie": "M14c (a9d): el suelo de Informática y del Taller, antes y ahora"
+    },
+    {
       "archivo": "capturas/mostrador-antes-ahora.png",
       "pie": "M14c (a9c): el Mostrador de Devoluciones, antes (arriba) y ahora (abajo)"
     },
@@ -1689,17 +1702,9 @@
     {
       "archivo": "capturas/salas-jefe.png",
       "pie": "M14c (a9e): los trastos de las salas de jefe, antes (arriba) y ahora (abajo)"
-    },
-    {
-      "archivo": "capturas/salas-jefe-en-juego.png",
-      "pie": "M14c (a9e): en partida, con el Director, la Centralita, la Nube y la Consola"
-    },
-    {
-      "archivo": "capturas/props.png",
-      "pie": "M14c (a9b): los trastos que se usan, antes (arriba) y ahora (abajo)"
     }
   ],
-  "proximo": "M14c (a9d), lo pequeño del suelo (en curso); libre: (a12), luz y ambiente.",
+  "proximo": "M14c (a12), luz y ambiente: lo último que queda de M14c (en curso en otra sesión). Libre: M14 (j5), la Fuente de Agua de Oficina, y el dibujo del final verdadero (tools/sprites/final.ts), que sigue con el estilo viejo.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1728,11 +1733,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17T04:24",
-      "tarea": "M14c (a9d): lo pequeño del suelo (recibos, tornillos, cables, teclas, pintura, letras, felpudos, alfombras, telarañas)",
-      "desde": "2026-12-17T05:10:00+01:00"
-    },
     {
       "sesion": "2026-12-17T05:24",
       "tarea": "M14c (a12): luz y ambiente (sombras, luces por planta, viñeta, partículas)",

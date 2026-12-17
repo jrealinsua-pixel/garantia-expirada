@@ -36,7 +36,7 @@ interface Junk {
 
 const M = MATERIALS;
 /** The fixed colours. Capital: the same thing in shade. */
-const LETTERS: Readonly<Record<string, RGBA>> = {
+export const LETTERS: Readonly<Record<string, RGBA>> = {
   k: INK,
   w: M.crema[2]!, W: M.crema[3]!, e: M.crema[4]!,
   a: M.acero[2]!, A: M.acero[3]!, S: M.acero[4]!, D: M.acero[5]!,

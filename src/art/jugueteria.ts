@@ -10,7 +10,7 @@
 import { Rng } from '../sim/rng.ts';
 import { Canvas, hx, type RGBA } from './canvas.ts';
 import { K, WHITE } from './lib.ts';
-import { shade, stencil, type RoomStyle } from './warehouse.ts';
+import { stencil, type RoomStyle } from './warehouse.ts';
 
 /** Faded EVA foam colours: red, mustard, blue, green, pink. Weighted so the floor reads warm. */
 export const EVA: ReadonlyArray<{ c: RGBA; w: number }> = [
@@ -25,8 +25,6 @@ export const C = {
   concrete: hx('#3d3c40'),
   wall: hx('#291d2b'),
   seam: hx('#1e1520'),
-  paint: [236, 156, 186, 110] as RGBA,
-  dash: hx('#7d4a64'),
   frame: hx('#8a6a8c'),
   frameDark: hx('#523e56'),
   /** Warm, slightly pink shop light. */
@@ -111,26 +109,6 @@ export function glitter(S: Canvas, rng: Rng, cx: number, cy: number, r: number):
     const c = rng.pick(cols);
     S.set(Math.round(cx + Math.cos(a) * d), Math.round(cy + Math.sin(a) * d * 0.6), [c[0], c[1], c[2], rng.int(50, 95)]);
   }
-}
-
-/**
- * A loose building brick (you step on it once), flat and faded into the mat: half the size of the
- * pieces a Cubo de Piezas throws and without their outline and shadow, so it never passes for one.
- */
-export function brick(S: Canvas, rng: Rng, x: number, y: number): void {
-  const c = hx(rng.pick(['#9a3a36', '#3f66a6', '#c2a23a', '#3f7a42', '#d3d8e4']));
-  const a: RGBA = [c[0], c[1], c[2], 120];
-  S.rect(x, y, 4, 3, a);
-  S.set(x + 1, y, shade(a, 30));
-  S.set(x + 3, y, shade(a, 30));
-  S.rect(x, y + 2, 4, 1, shade(a, -40));
-}
-
-/** A marble that rolled under everything. */
-export function marble(S: Canvas, rng: Rng, x: number, y: number): void {
-  const c = hx(rng.pick(['#5f93d4', '#58b45a', '#e88fa4', '#69dbd8']));
-  S.rect(x, y, 2, 2, [c[0], c[1], c[2], 170]);
-  S.set(x, y, [255, 255, 255, 150]);
 }
 
 /** The toy road rug across the room: tarmac grey, kerbs, a dashed centre line, a zebra crossing. */
