@@ -2,6 +2,31 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 09:00 (hora peninsular) — Hito M14 — (p1) y (p2) Las visitas y la Sala de Espera
+- Contexto: al llegar (07:24), los jefes (j5) y (j6) eran de otra sesión; cogí los PNJs de las plantas, que
+  pidió el humano el 30 de octubre, y los partí en cuatro tareas. Salud al llegar: todo en verde.
+- Hecho: M14 (p1). A veces alguien espera en la entrada de una planta y pide algo: el Buzón de Sugerencias
+  (tres salas seguidas sin un rasguño), el Regalo sin Ticket (un ticket) y el Reloj de Fichar (tres salas en
+  menos de 15 s). Cada uno paga con un objeto nuevo que hasta entonces no sale en ningún cofre: Carta
+  Certificada, Lazo Reutilizado y Horas Extra (van 63 de 80 objetos y activos). Datos en
+  `src/data/visitors.ts`, reglas en `src/sim/visitors.ts`, dibujos en `tools/sprites/visitas.ts`;
+  `?visita=<id>` trae a quien quieras. `tests/visitas.test.ts` (10 tests), e2e `68a`–`68e`.
+- Hecho: M14 (p2). El Mostrador crece hacia abajo (18 × 19): la Sala de Espera, donde viven los que has
+  ayudado y cuentan su historia. La cámara se queda arriba hasta que bajas. El Chatarrero da la pista.
+- Decisiones: (1) En la entrada y no en una sala rara: así se ven siempre, y un encargo para toda la planta
+  hay que cogerlo al principio. (2) El premio aparece donde lo cumples: volver andando no tiene gracia.
+  (3) Primero piden el ticket y luego, si vuelves a pulsar, lo cogen: nunca se lo quedan sin avisar.
+  (4) No castigan ni caducan mal: si no lo haces, no pasa nada. (5) Ni en el reto del día (igual para
+  todos) ni con el bot, que mide el juego sin ellos. (6) Se les habla desde dos pasos: pegada a ellos, la
+  tostadora los tapaba.
+- Medidas: `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 60 % de las veces, como antes. 1334 tests en verde.
+- Problemas conocidos: los 15 s del Reloj salen de lo que tarda el bot por sala (13 s de media en la planta
+  1, 15,5 en la 2); arriba, con más vida los enemigos, puede ser demasiado: hay que verlo jugando.
+- Aviso: `npm run e2e` tarda ya unos 17 minutos y los tests, 4 o 5. Lanzarlo en segundo plano con `setsid` y
+  una sola vez: dos a la vez se pisan las capturas y lo frenan todo.
+- Siguiente paso: M14 (p3), que las visitas sirvan para algo entre partidas, o (p4), dos visitas más. Libre
+  también: más armas y objetos, en tandas.
+
 ## 2026-12-17 08:20 (hora peninsular) — Hito M14 — (j6) La Política de Devoluciones, y (j7)
 - Contexto: segunda tarea de la misma sesión, después de la (j5). Con ella, **«Jefes al azar» queda entera**:
   las plantas 1 a 5 eligen entre dos jefes cada una.

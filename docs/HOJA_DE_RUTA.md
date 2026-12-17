@@ -668,10 +668,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     seguidas sin un rasguño), el Regalo sin Ticket (un ticket) y el Reloj de Fichar (tres salas en
     menos de 15 s), cada una con su objeto nuevo, que hasta entonces no sale en ningún cofre. Hecho
     el 2026-12-17: `src/data/visitors.ts`, `src/sim/visitors.ts`, `tools/sprites/visitas.ts`,
-    `tests/visitas.test.ts`, `?visita=<id>`, e2e `66a`–`66e`.
+    `tests/visitas.test.ts`, `?visita=<id>`, e2e `68a`–`68e`.
   - [x] (p2) El Mostrador, más grande: la Sala de Espera, donde se quedan las visitas a las que
     has ayudado y cuentan lo suyo. Hecho el 2026-12-17: 18 × 19 casillas, la cámara baja con la
-    tostadora, e2e `67a`–`67b`.
+    tostadora, e2e `69a`–`69b`.
   - [ ] (p3) Que las de la Sala de Espera sirvan para algo entre partidas (una función cada una: por
     ejemplo, el Reloj enseña tus mejores tiempos por planta, el Regalo deja elegir un objeto flojo
     para empezar, el Buzón propone un encargo para la partida siguiente).
@@ -681,7 +681,7 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
 - [x] Repaso del pixel art: enemigos más distinguibles entre sí. Hecho con M14c (todo el arte nuevo;
   `tests/estilo-a5.test.ts` y `estilo-a6.test.ts` miden que las siluetas de cada planta no se parezcan).
 
-## M14b · Lo que pidió el humano el 13 de noviembre
+## M14b · Lo que pidió el humano el 13 de noviembre (hecho)
 
 Dos notas largas después de jugar (en `docs/NOTAS_DEL_HUMANO.md`). Van antes que el resto de M14
 porque son notas del humano. Lo que se aprendió mirando otros juegos, en «Lo que hacen otros
@@ -787,7 +787,7 @@ juegos del género» de `docs/DISENO.md`.
     (`Room.outside`) y se pinta como más pared de fuera, con la pared del fondo que dobla la esquina
     (`cutOut` en `src/art/room.ts`); `tests/salas-forma.test.ts`, e2e `14d`–`14g`.
 
-## M14c · Arte nuevo (nota del humano del 13 de noviembre)
+## M14c · Arte nuevo (nota del humano del 13 de noviembre) (hecho)
 
 El humano dice que el arte es feo y pide un hito entero para mejorarlo. El estilo aprobado de
 `docs/ESTILO_ARTE.md` se puede **cambiar** en este hito porque lo pide él; `art/referencia/` se

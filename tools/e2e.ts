@@ -2998,18 +2998,18 @@ try {
     await page.waitForTimeout(500);
   };
   await meet('buzon');
-  await shot('66a-visita-buzon.png');
+  await shot('68a-visita-buzon.png');
   await meet('fichador');
-  await shot('66b-visita-reloj.png');
+  await shot('68b-visita-reloj.png');
   await page.evaluate("(() => { const w = window.__GE__.scene.world; const r = w.room.doors[0]; w.player.x = r.x + r.w / 2; w.player.y = r.y + 12; })()");
   await page.waitForFunction('window.__GE__.scene.world.doorsShut', undefined, { timeout: 8000 });
   await page.waitForTimeout(2000);
-  await shot('66c-visita-contrarreloj.png');
+  await shot('68c-visita-contrarreloj.png');
   await page.evaluate("(() => { const w = window.__GE__.scene.world; w.shutTick = w.tick; w.floor.visit.rooms = 2; for (const e of w.enemies) e.damageTaken = e.def.hp; })()");
   await page.waitForFunction("window.__GE__.scene.world.pickups.some((k) => k.item === 'horas-extra')", undefined, { timeout: 8000 })
     .catch(() => { throw new Error('Cumplido el encargo del Reloj, no aparecen las Horas Extra'); });
   await page.waitForTimeout(700);
-  await shot('66d-visita-cumplida.png');
+  await shot('68d-visita-cumplida.png');
   await meet('regalo');
   await page.evaluate('window.__GE__.scene.bubbleT = 0; window.__GE__.scene.tillNext = []');
   await page.waitForTimeout(300);
@@ -3017,7 +3017,7 @@ try {
   await page.waitForTimeout(700);
   const swapped = await page.evaluate<boolean>("(() => { const w = window.__GE__.scene.world; return w.player.tickets === 0 && w.pickups.some((k) => k.item === 'lazo-reutilizado'); })()");
   if (!swapped) throw new Error('El Regalo no cambia el ticket por el lazo');
-  await shot('66e-visita-regalo.png');
+  await shot('68e-visita-regalo.png');
   console.log('Visitas: el Buzón, el Reloj (contrarreloj y premio en la sala) y el Regalo (ticket por lazo).');
 
   // M9: the secret room keeps a story document on the floor; walking over it files it.
@@ -3099,10 +3099,10 @@ try {
   await page.waitForFunction("window.__GE__ && window.__GE__.state().ready && window.__GE__.scene.world.room.kind === 'hub'", undefined, { timeout: 20000 });
   if (await page.evaluate<boolean>("window.__GE__.scene.world.room.stations.some((s) => s.kind === 'fichador')")) throw new Error('El Reloj está en la Sala de Espera sin haberle ayudado');
   await page.waitForTimeout(500);
-  await shot('67a-mostrador-entero.png');
+  await shot('69a-mostrador-entero.png');
   await page.evaluate("(() => { const w = window.__GE__.scene.world; w.player.x = 170; w.player.y = 340; })()");
   await page.waitForTimeout(700);
-  await standAt('regalo', 22, '', '67b-sala-de-espera.png');
+  await standAt('regalo', 22, '', '69b-sala-de-espera.png');
   // The board opens its panel: the Batidora is unlocked (the Nevera fell), the rest are silhouettes.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'tablon'); w.player.x = c.x; w.player.y = c.y + 6; })()`);
   await page.waitForTimeout(150);
