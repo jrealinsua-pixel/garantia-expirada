@@ -1757,6 +1757,11 @@
       "sesion": "2026-12-17T07:24",
       "tarea": "M14 PNJs en las plantas (p1…): diseño, primer PNJ en una sala rara con encargo y su sitio en el Mostrador",
       "desde": "2026-12-17T07:36:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T08:24",
+      "tarea": "M14 variedad (v1): cinco armas nuevas (de 10 a 15): src/data/weapons.ts, balas, sprites, sonidos",
+      "desde": "2026-12-17T08:35:00+01:00"
     }
   ]
 }
