@@ -38,7 +38,7 @@ export const ITEMS: Record<string, PassiveItemDef> = {
     description: 'Seis enchufes y un solo contrato de luz. Lo que salte después no está cubierto.',
     sprite: 'objeto-regleta',
     // One more bullet per shot, more spread, a little slower.
-    mod: { id: 'regleta', stats: [{ stat: 'pellets', add: 1 }, { stat: 'spreadDeg', add: 6 }, { stat: 'fireRate', mul: 0.6 }] },
+    mod: { id: 'regleta', stats: [{ stat: 'pellets', add: 1 }, { stat: 'spreadDeg', add: 6 }, { stat: 'fireRate', mul: 0.55 }] },
   },
   tarjeta: {
     id: 'tarjeta',
