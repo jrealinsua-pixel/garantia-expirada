@@ -1782,6 +1782,11 @@
       "sesion": "2026-12-17T10:24",
       "tarea": "M14 variedad (v2): cinco armas más, de 15 a 20 (src/data/weapons.ts, balas, Sala de Pruebas más grande)",
       "desde": "2026-12-17T10:26:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T11:24",
+      "tarea": "M14 variedad (v5b): cinco objetos más, dos de ellos activos (src/data/items.ts)",
+      "desde": "2026-12-17T11:36:00+01:00"
     }
   ]
 }
