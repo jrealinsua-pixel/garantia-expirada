@@ -1,4 +1,4 @@
-// M14f (f1), part of npm run e2e: the arrows on the edge of the screen for who is about to attack out of
+// M14f (f1) and (f3), part of npm run e2e: the rings round the enemy's bullets, and the arrows on the edge of the screen for who is about to attack out of
 // sight and for the last ones left. On its own, with its pictures in capturas/: node tools/e2e-bordes.ts
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -32,7 +32,22 @@ export async function edges(page: Page, url: string, shot: (name: string) => Pro
   // Nobody out of the picture, no arrows.
   await page.evaluate(`(() => { clearInterval(${G}.edgeTest); ${G}.world.enemies = []; })()`);
   await page.waitForFunction(`!(${drawn})`, undefined, { timeout: 3000 }).catch(() => { throw new Error('Las flechas se quedan sin nadie a quien señalar'); });
-  console.log('Flechas en el borde: señalan al que va a atacar fuera de cuadro y a los últimos.');
+  // (f3) With the option on, a white ring round every enemy bullet, and none round the toaster's.
+  const opts = "'garantia-expirada/opciones'";
+  const before = await page.evaluate<string | null>(`localStorage.getItem(${opts})`);
+  await page.evaluate(`localStorage.setItem(${opts}, JSON.stringify({ ...JSON.parse(localStorage.getItem(${opts}) || '{}'), rings: true }))`);
+  try {
+    await page.goto(`${url}?semilla=e2e&sala=sala-pruebas`);
+    await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+    await page.evaluate(`${G}.world.noDamage = true`);
+    const ringed = `(() => { const s = ${G}; const n = s.world.bullets.filter((b) => b.owner === 'enemy' && !b.stuck).length;
+      return n >= 3 && s.rings.pool.filter((r) => r.visible).length === n; })()`;
+    await page.waitForFunction(ringed, undefined, { timeout: 20000, polling: 16 }).catch(() => { throw new Error('Las balas enemigas no llevan su aro'); });
+    await shot('35mg-balas-con-aro.png');
+  } finally {
+    await page.evaluate(before === null ? `localStorage.removeItem(${opts})` : `localStorage.setItem(${opts}, ${JSON.stringify(before)})`);
+  }
+  console.log('Flechas en el borde: señalan al que va a atacar fuera de cuadro y a los últimos. Y las balas enemigas, con su aro.');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

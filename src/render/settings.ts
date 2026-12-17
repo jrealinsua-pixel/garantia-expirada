@@ -21,13 +21,15 @@ export interface Settings {
   /** The gamepad shakes with the camera's shakes, and its stick leans towards whoever is almost in line (M14d (c2)). */
   rumble: boolean;
   aimAssist: boolean;
+  /** «Aro en las balas enemigas»: a white ring round each, for those who cannot tell red from orange (M14f (f3)). */
+  rings: boolean;
   /** Which key does what (see keymap.ts). */
   keys: KeyMap;
   /** What the layout-dependent keys typed when they were chosen (code → character), for their names. */
   keyLabels: Record<string, string>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { volume: 7, music: 6, shake: true, flashes: true, bigText: false, rumble: true, aimAssist: true, keys: DEFAULT_KEYMAP, keyLabels: {} };
+export const DEFAULT_SETTINGS: Settings = { volume: 7, music: 6, shake: true, flashes: true, bigText: false, rumble: true, aimAssist: true, rings: false, keys: DEFAULT_KEYMAP, keyLabels: {} };
 
 /** How many times its own size the reading text is drawn (1, or 2 with «Texto grande»). */
 export function readScale(s: Pick<Settings, 'bigText'>): number {
@@ -58,6 +60,7 @@ export function parseSettings(raw: string | null): Settings {
     if (typeof o.bigText === 'boolean') s.bigText = o.bigText;
     if (typeof o.rumble === 'boolean') s.rumble = o.rumble;
     if (typeof o.aimAssist === 'boolean') s.aimAssist = o.aimAssist;
+    if (typeof o.rings === 'boolean') s.rings = o.rings;
     if (o.keys !== undefined) s.keys = parseKeymap(o.keys);
     if (o.keyLabels && typeof o.keyLabels === 'object') {
       for (const [k, v] of Object.entries(o.keyLabels as Record<string, unknown>)) {

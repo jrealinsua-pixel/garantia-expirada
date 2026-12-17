@@ -1006,6 +1006,8 @@ que están escondidos (disfrazados, por salir) no se chivan. Las flechas no se m
 El parte de baja dice además quién te ha dado en esa planta y cuántas veces, el peor primero (`World.hurtsBy`, `hurtLine`
 en `src/data/texts.ts`). La causa sigue siendo el chiste; esta línea es la que ayuda.
 
+Y una opción, apagada de serie: «Aro en las balas enemigas», un aro blanco alrededor de cada una (`src/render/aros.ts`).
+
 ### Balas enemigas
 
 - Grandes, de colores saturados y con borde claro, para que se lean sobre cualquier suelo.

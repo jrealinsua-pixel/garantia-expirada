@@ -29,6 +29,7 @@ muestra junto a cada hito; si un hito se desvía mucho, se corrige aquí y allí
 | M14b · Notas del 13 de noviembre | 22 | Vida, economía, cofres, corazones, bidones, mesas, saltar, hitboxes; enemigos (5) y jefes (2) únicos; escenarios (3) |
 | M14c · Arte nuevo | 26 | Guía nueva, herramientas, entrada de arte de fuera, personajes, enemigos, jefes, suelos, props, efectos, interfaz, luz |
 | M14e · La banda sonora | hecho | Terminado el 17 de diciembre, en una sesión |
+| M14f · Difícil, pero justo | hecho | Terminado el 17 de diciembre, en la misma sesión |
 | M15 · Escritorio | 6 | Empaquetado, guardado en disco y flujo de instaladores |
 | **Quedan** (13 de noviembre) | **~100** | **~130 con un 30 % de margen**. M14b y M14c suman 48 sesiones, un 77 % más que las 62 que quedaban (el humano pidió al menos un 50 % más) |
 
@@ -1209,7 +1210,7 @@ almacén suena igual en la Juguetería que en Atención al Cliente, en el Mostra
 **Criterios de aceptación:** ninguna planta suena como otra; al entrar en pelea la música lo nota y al limpiar la sala
 se calma, sin cortes ni tirones; y preparar las canciones no frena el juego.
 
-## M14f · Difícil, pero justo
+## M14f · Difícil, pero justo (hecho)
 
 Hito nuevo (2026-12-17). El humano quiere un juego difícil de verdad; para que lo sea sin enfadar, cada golpe tiene que
 haberse podido ver venir.
@@ -1218,8 +1219,8 @@ haberse podido ver venir.
   cuando quedan tres enemigos o menos, una amarilla a los que no se ven (nadie tiene que ir a buscar al último).
 - [x] (f2) De qué has muerto: el parte de baja dice quién te ha dado en la planta y cuántas veces («Golpes: Webcam 3 ·
   Fotocopiadora 2 · Otros 1»), el peor primero.
-- [ ] (f3) Opciones para ver mejor: balas enemigas con contorno reforzado y colores que distinga quien no ve bien el
-  rojo y el verde.
+- [x] (f3) Balas más fáciles de distinguir: la opción «Aro en las balas enemigas» le pone a cada una un aro blanco con el
+  filo oscuro (una forma y no un color: sirve a quien no distingue el rojo del naranja). Las tuyas no lo llevan nunca.
 
 **Criterios de aceptación:** ningún ataque llega de alguien a quien no se haya podido ver o que no esté señalado, y el
 parte de baja dice qué hay que esquivar mejor la próxima vez.

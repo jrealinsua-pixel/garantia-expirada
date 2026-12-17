@@ -161,6 +161,7 @@ import { Rng } from '../sim/rng.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import type { BulletColor } from '../sim/patterns.ts';
 import { Sound } from './audio.ts';
+import { BulletRings } from './aros.ts';
 import { Banda } from './banda.ts';
 import { drawEdges, edgeMarks } from './bordes.ts';
 import { Controls } from './input.ts';
@@ -413,6 +414,7 @@ export class GameScene extends Phaser.Scene {
   sound2 = new Sound();
   private banda!: Banda;
   private edgeG!: Phaser.GameObjects.Graphics;
+  private rings!: BulletRings;
   private fx = new Rng('fx');
   private acc = 0;
   private hitstop = 0;
@@ -743,6 +745,7 @@ export class GameScene extends Phaser.Scene {
     this.dartViews = new Map();
     this.lobShadows = new Map();
     this.bulletSprites = new Map();
+    this.rings = new BulletRings(this);
     this.bulletPool = [];
     this.pickupSprites = new Map();
     this.chestSprites = new Map();
@@ -6286,6 +6289,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
+    this.rings.update(w.bullets, this.bulletSprites, settings().rings);
     this.updateParticles(dt);
     this.updateHud(dt);
     this.updateCamera(dt);

@@ -322,6 +322,7 @@ export class PauseScene extends Phaser.Scene {
         snd.setMusicVolume((r.value as number) / 10);
       } else if (r.id === 'shake') saveSettings({ shake: r.value as boolean });
       else if (r.id === 'flashes') saveSettings({ flashes: !(r.value as boolean) });
+      else if (r.id === 'rings') saveSettings({ rings: r.value as boolean });
       else if (r.id === 'bigText') saveSettings({ bigText: r.value as boolean });
       else if (r.id === 'rumble') {
         saveSettings({ rumble: r.value as boolean });
@@ -420,6 +421,7 @@ export class PauseScene extends Phaser.Scene {
         { kind: 'action', id: 'keys', label: OPTION_LABELS.keys },
         { kind: 'toggle', id: 'rumble', label: OPTION_LABELS.rumble, value: s.rumble },
         { kind: 'toggle', id: 'aimAssist', label: OPTION_LABELS.aimAssist, value: s.aimAssist },
+        { kind: 'toggle', id: 'rings', label: OPTION_LABELS.rings, value: s.rings },
         { kind: 'action', id: 'back', label: PAUSE_MENU.back },
       ]);
     } else if (screen === 'keys') {

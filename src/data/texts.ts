@@ -586,6 +586,7 @@ export const OPTION_LABELS = {
   fullscreen: 'Pantalla completa',
   rumble: 'Vibración del mando',
   aimAssist: 'Ayuda de puntería (mando)',
+  rings: 'Aro en las balas enemigas',
   shake: 'Temblor de cámara',
   flashes: 'Destellos suaves',
   bigText: 'Texto grande',

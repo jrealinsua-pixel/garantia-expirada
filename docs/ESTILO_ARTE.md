@@ -727,6 +727,7 @@ La resolución interna del juego es 480 × 270 (16:9) y se escala con números e
 | Marrón Cartón | `#a98258` | Cajas, maletines |
 | Suelo | `#3a4060` / `#353b58` | Baldosas del almacén |
 
+El aro blanco de la opción «Aro en las balas enemigas» es solo suyo: nada más del juego lleva un aro blanco entero.
 Las balas enemigas siempre en colores saturados (rojo, cian) con núcleo blanco. Las del
 jugador, en naranja y amarillo. Nunca se confunden.
 
