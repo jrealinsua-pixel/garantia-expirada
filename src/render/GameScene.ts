@@ -165,7 +165,7 @@ import { dailyGift, startDaily } from '../sim/daily.ts';
 import { chatarreroHere, stationPages } from '../sim/dialogue.ts';
 import { carrying, errandBoxes, termLeft, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
 import { visitorDef, visitorLocked, VISITORS } from '../data/visitors.ts';
-import { ERRAND_LOST, ERRAND_MISSED, depositLate, depositLine, errandCount, hasPanel, PARCEL_DENTED, PARCEL_LOST, type WaitingId } from '../data/texts.ts';
+import { ERRAND_LOST, ERRAND_MISSED, depositLate, errandCount, hasPanel, PARCEL_DENTED, PARCEL_LOST, type WaitingId } from '../data/texts.ts';
 import type { FallSide, PropInstance, Puddle, StationKind, TipSide } from '../sim/room.ts';
 import { departmentOf, departmentRect, isSpinning, MENU_ZONE_H, MENU_ZONE_W } from '../sim/enemies.ts';
 import { exhibited, nextExhibited, playableNow, rosterBoard, serviceBoard } from '../sim/unlocks.ts';
@@ -2263,11 +2263,10 @@ export class GameScene extends Phaser.Scene {
     }
     const p = this.world.player;
     if (e.step === 'ingreso') {
-      // The notes go in one by one, and the till rings.
+      // The coupons go in one by one, and the till rings (the visitor itself is saying the rest).
       this.sound2.play('cajaError', { detune: 500, volume: 0.5 });
       this.time.delayedCall(160, () => this.sound2.play('timbre', { detune: 300, volume: 0.6 }));
       for (let i = 0; i < Math.min(14, e.coupons ?? 0); i++) this.spark(p.x, p.y - 14, Math.atan2(e.y - 30 - p.y, e.x - p.x) + this.fx.range(-0.25, 0.25), this.fx.range(60, 130), 1, 0xf6c431);
-      this.floatText(p.x, p.y - 44, fontText(depositLine(e.coupons ?? 0)), 0xffd95a, 'encargo', -12, 1.6);
       return;
     }
     if (e.step === 'tarde') {

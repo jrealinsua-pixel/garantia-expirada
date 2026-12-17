@@ -694,7 +694,7 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
       «Toda la gama» (ganar con los cinco productos): diseño, sprite, bala y sonido. Hecho el
       2026-11-13: el Soldador de Estaño y el Mando Universal (`tools/sprites/premios.ts`), dos
       pedestales más en la Sala de Pruebas, `tests/armas-premio.test.ts`, e2e `19i`–`19j`.
-- [ ] PNJs que aparecen a veces en las plantas, piden cosas o proponen desafíos y, encontrados
+- [x] PNJs que aparecen a veces en las plantas, piden cosas o proponen desafíos y, encontrados
   (según lo que se haya hecho antes), se quedan en el Mostrador: cuentan historia y desbloquean
   cosas. El Mostrador, más grande y con más cosas. (Diseño: «Las visitas» en `docs/DISENO.md`.)
   - [x] (p1) Las visitas: el motor (quién espera en la entrada de una planta, su encargo, el premio

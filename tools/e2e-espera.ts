@@ -19,7 +19,7 @@ interface Page {
 }
 
 const PROFILE = {
-  runs: 7, downs: 5, bosses: { 'nevera-suprema': 2, 'router-wifi': 1 }, visitors: ['buzon', 'regalo', 'fichador', 'mochila'],
+  runs: 7, downs: 5, bosses: { 'nevera-suprema': 2, 'router-wifi': 1 }, visitors: ['buzon', 'regalo', 'fichador', 'mochila', 'cajero'],
   times: { 1: 201, 2: 318, 3: 402 }, suggestions: ['limpieza'], found: { items: ['pila', 'manual', 'regleta', 'tarjeta', 'cinta'], actives: [], weapons: [] },
 };
 
@@ -63,6 +63,11 @@ export async function waitingRoom(
   await tapKeys('KeyF');
   await page.waitForTimeout(600);
   await shot('69g-espera-mochila.png');
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'cajero'); w.player.x = c.x + 30; w.player.y = c.y + 10; })()");
+  await page.waitForTimeout(500);
+  await tapKeys('KeyF');
+  await page.waitForTimeout(600);
+  await shot('69h-espera-cajero.png');
   await throughHub();
   await page.waitForTimeout(900);
   await shot('69f-espera-en-la-partida.png');
