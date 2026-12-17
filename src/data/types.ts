@@ -293,6 +293,16 @@ export interface Perks {
    * blow costs `fee` coupons (the highest max wins).
    */
   wallet?: { step: number; max: number; fee: number };
+  /** Satélite Fuera de Servicio (M14 (v6)): it goes round the toaster and stops an enemy bullet, then `rest` s without stopping another (the quickest wins). */
+  orbit?: { rest: number };
+  /** Dron de Reparto: every `every` s it drops a parcel of `damage` on the nearest enemy in sight (the quickest wins). */
+  drone?: { every: number; damage: number };
+  /** Bombona de Camping: whoever falls goes off like gas and does `damage` to the enemies within `radius` px (the widest wins). */
+  gas?: { radius: number; damage: number };
+  /** Piloto de Avería: `step` more damage for each heart missing, up to `max`; with none missing, `full` times the damage (the highest max wins). */
+  fault?: { step: number; max: number; full: number };
+  /** Patas Antideslizantes: after `time` s standing still the weapon fires `mul` times faster, until the toaster moves (the strongest wins). */
+  plant?: { time: number; mul: number };
 }
 
 /** A number a modifier can change: the weapon's and the character's. */
@@ -387,7 +397,9 @@ export type ActiveEffect =
    * Every weapon, item and active item lying in the room is swapped for another of its kind and
    * quality from the decks (on sale, at the same price). Not usable with nothing to swap.
    */
-  | { type: 'swapGoods' };
+  | { type: 'swapGoods' }
+  /** Every weapon, item and active item lying in the room, not on sale, is sold for coupons (SELL_PRICES). Not usable with nothing to sell. */
+  | { type: 'sellGoods' };
 
 /**
  * An active item: the toaster carries one at a time and uses it with Q once it has `charges`

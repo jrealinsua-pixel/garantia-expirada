@@ -115,7 +115,8 @@ export function perksOf(mods: readonly Modifier[]): Required<Perks> {
     queue: { start: 1, step: 0, every: 1, max: 1 }, echo: { every: 0, delay: 0, mul: 0 }, recorded: { time: 0, mul: 1 },
     complaint: { shots: 0, turnDeg: 0 }, escalate: false, echoPierce: 0, stars: { need: 0, hp: 0 },
     standby: { time: 0, mul: 1 }, tacks: { count: 0, damage: 0, time: 0 }, airbag: { radius: 0, push: 0, slow: { mul: 1, time: 0 } },
-    wallet: { step: 0, max: 0, fee: 0 },
+    wallet: { step: 0, max: 0, fee: 0 }, orbit: { rest: 0 }, drone: { every: 0, damage: 0 }, gas: { radius: 0, damage: 0 },
+    fault: { step: 0, max: 0, full: 1 }, plant: { time: 0, mul: 1 },
   };
   for (const m of mods) {
     out.charge += m.perks?.charge ?? 0;
@@ -144,6 +145,16 @@ export function perksOf(mods: readonly Modifier[]): Required<Perks> {
     if (ab && ab.radius > out.airbag.radius) out.airbag = { ...ab };
     const wa = m.perks?.wallet;
     if (wa && wa.max > out.wallet.max) out.wallet = { ...wa };
+    const or = m.perks?.orbit;
+    if (or && (out.orbit.rest === 0 || or.rest < out.orbit.rest)) out.orbit = { ...or };
+    const dr = m.perks?.drone;
+    if (dr && (out.drone.every === 0 || dr.every < out.drone.every)) out.drone = { ...dr };
+    const ga = m.perks?.gas;
+    if (ga && ga.radius > out.gas.radius) out.gas = { ...ga };
+    const fa = m.perks?.fault;
+    if (fa && fa.max > out.fault.max) out.fault = { ...fa };
+    const pl = m.perks?.plant;
+    if (pl && pl.mul > out.plant.mul) out.plant = { ...pl };
     const ra = m.perks?.replyAll;
     if (ra && ra.chance > out.replyAll.chance) out.replyAll = { ...ra };
     out.chain ||= !!m.perks?.chain;

@@ -470,6 +470,8 @@ export class Bot {
     if (p.active.id === 'pegamento') return p.hp <= p.def.maxHp - 2;
     // Cambio sin Ticket: in peace, once, on what is on sale or on the floor (useActive says if there is anything to swap).
     if (p.active.id === 'cambio') return !w.doorsShut && w.pickups.some((k) => (k.kind === 'arma' || k.kind === 'objeto') && Math.hypot(k.x - p.x, k.y - p.y) < 60);
+    // Vendo por No Usar: in peace, the weapons it has left lying.
+    if (p.active.id === 'vendo') return !w.doorsShut && w.pickups.some((k) => k.kind === 'arma' && k.price === undefined && k.age > 2);
     let near = 0;
     for (const b of w.bullets) if (b.owner === 'enemy' && Math.hypot(b.x - p.x, b.y - p.y) < 90) near++;
     return near >= 6;

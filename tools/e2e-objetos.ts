@@ -1,4 +1,4 @@
-// M14 (v5b), part of npm run e2e: the two active items and the three passive ones of that batch, seen
+// M14 (v5b) and (v6), part of npm run e2e: the active items and the passive ones of those batches, seen
 // at work. On its own, with its pictures in capturas/: node tools/e2e-objetos.ts
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -79,6 +79,54 @@ export async function itemsV5b(page: Page, url: string, shot: (name: string) => 
   console.log(`Objetos (v5b): chinchetas, airbag, balas devueltas y cambio en la tienda (${before} → ${after}).`);
 }
 
+/** M14 (v6): the satellite, the drone, the gas of whoever falls, the fault light with the rubber feet, and the small ad. */
+export async function itemsV6(page: Page, url: string, shot: (name: string) => Promise<unknown>, tapKeys: (...keys: string[]) => Promise<void>): Promise<void> {
+  const open = async (query: string, setup: string): Promise<void> => {
+    await page.goto(`${url}?${query}`);
+    await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+    await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.enemies.length = 0; ${setup} })()`);
+  };
+  const until = async (cond: string, what: string, ms = 0): Promise<void> => {
+    await page.waitForFunction(cond, undefined, { timeout: 8000 }).catch(() => { throw new Error(what); });
+    if (ms) await page.waitForTimeout(ms);
+  };
+  const W = 'window.__GE__.scene.world';
+  const solo = 'w.dummies.length = 0; w.pickups.length = 0; w.player.x = 300; w.player.y = 300;';
+  // Feet down and the light on: two hearts short, standing still.
+  await open('semilla=e2e-v6&sala=sala-pruebas', `${solo} for (const id of ['piloto-averia', 'patas-antideslizantes']) g.giveItem(id);`);
+  await page.waitForTimeout(300);
+  await page.evaluate(`${W}.player.hp -= 4`);
+  await until(`(${W}.player.plantT || 0) > 0.4`, 'Las patas no se apoyan', 250);
+  await shot('20o-piloto-y-patas.png');
+  // The drone delivers with nobody aiming, and the satellite goes round.
+  await open('semilla=e2e-v6&sala=sala-pruebas', `${solo} for (const id of ['dron-reparto', 'satelite-averiado']) g.giveItem(id); g.spawnIdle('microondas', 420, 280);`);
+  await until(`${W}.bullets.some((b) => b.look === 'parcel' && b.age > 0.12)`, 'El dron no reparte');
+  await shot('20p-dron-y-satelite.png');
+  // A ring of bullets: the satellite stops one and goes dark.
+  await page.evaluate(ringOf(14, 60));
+  await until(`${W}.player.orbit.rest > 0`, 'El satélite no para ninguna', 50);
+  await shot('20q-satelite-para.png');
+  // One falls among others: the gas.
+  await open('semilla=e2e-v6&sala=sala-pruebas', `${solo} g.giveItem('bombona-camping');
+    for (const [id, x, y] of [['aspirador', 400, 290], ['bombilla', 425, 310], ['batidora', 385, 315]]) g.spawnIdle(id, x, y);`);
+  await page.waitForTimeout(300);
+  await page.evaluate(`(() => { const en = ${W}.enemies[0]; en.damageTaken = en.def.hp; })()`);
+  await until(`!(${W}.gas || []).length && ${W}.enemies.some((e) => e.damageTaken > 0)`, 'La bombona no explota', 90);
+  await shot('20r-bombona.png');
+  // What lies on the floor, sold.
+  await open('semilla=e2e-v6&planta=1', `g.giveActive('vendo'); const p = w.player;
+    for (const [kind, id, dx] of [['objeto', 'garantia', -30], ['arma', 'grapadora', 30]]) w.pickups.push({ id: w.nextId++, kind, value: 1,
+      x: p.x + dx, y: p.y - 12, vx: 0, vy: 0, age: 1, ...(kind === 'arma' ? { weapon: id } : { item: id }) });`);
+  await page.waitForTimeout(400);
+  await shot('20s-vendo-antes.png');
+  const before = await page.evaluate<number>(`${W}.player.coupons`);
+  await tapKeys('KeyQ');
+  await until(`${W}.pickups.some((k) => k.kind === 'cupon')`, 'Vendo por No Usar no vende', 120);
+  await shot('20t-vendo.png');
+  await until(`${W}.player.coupons > ${before} + 10`, 'Los cupones no llegan');
+  console.log('Objetos (v6): piloto, patas, dron, satélite, bombona y venta de lo que sobra.');
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   execSync('node tools/build.ts', { cwd: ROOT, stdio: 'inherit' });
   const out = join(ROOT, 'capturas');
@@ -95,7 +143,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         await page.waitForTimeout(60);
       }
     };
-    await itemsV5b(page, url, (name) => page.screenshot({ path: join(out, name) }), tapKeys);
+    for (const part of [itemsV5b, itemsV6]) await part(page, url, (name) => page.screenshot({ path: join(out, name) }), tapKeys);
   } finally {
     await browser.close();
     server.close();

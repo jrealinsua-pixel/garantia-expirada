@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T13:50:00+01:00",
+  "actualizado": "2026-12-17T14:05:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -142,15 +142,20 @@
     "enemigos": 29,
     "jefes": 11,
     "armas": 25,
-    "objetos": 74,
+    "objetos": 80,
     "plantillas_sala": 109,
-    "tests": 1418,
-    "tests_ok": 1418,
-    "partidas_bot": 100,
+    "tests": 1433,
+    "tests_ok": 1433,
+    "partidas_bot": 200,
     "fallos_bot": 0,
     "lineas_codigo": 46269
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T14:05:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v6): los seis objetos que faltaban, ya son 80. Un piloto de avería que pega más cuanto peor estás, patas de goma para disparar más deprisa sin moverte, una bombona que hace explotar a quien cae, un dron que dispara solo, un satélite que para balas y un anuncio para vender lo que sobra. 1433 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T13:50:00+01:00",
       "hito": "M14",
@@ -1740,16 +1745,20 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/dron.png",
+      "pie": "M14 (v6): el Dron de Reparto dispara solo y el Satélite da vueltas parando balas"
+    },
+    {
+      "archivo": "capturas/bombona.png",
+      "pie": "M14 (v6): con la Bombona de Camping, quien cae explota"
+    },
+    {
+      "archivo": "capturas/vendo.png",
+      "pie": "M14 (v6): Vendo por No Usar convierte lo que sobra en cupones"
+    },
+    {
       "archivo": "capturas/tendedero.png",
       "pie": "M14 (v3): el Tendedero Extensible: la cuerda, con la colada puesta, barre a los tres de una pasada"
-    },
-    {
-      "archivo": "capturas/lector.png",
-      "pie": "M14 (v3): el Lector de Códigos: el precio sube con cada golpe seguido al mismo"
-    },
-    {
-      "archivo": "capturas/dardos.png",
-      "pie": "M14 (v3): los Dardos de Ventosa, esperando en el suelo a que los recojas"
     },
     {
       "archivo": "capturas/tubo.png",
@@ -1758,13 +1767,9 @@
     {
       "archivo": "capturas/tragaperras.png",
       "pie": "M14 (v3): la Tragaperras de Bar: tres sietes, catorce monedas en corro"
-    },
-    {
-      "archivo": "capturas/ficha-lector.png",
-      "pie": "M14 (v3): la ficha del Lector y los pedestales nuevos de la Sala de Pruebas"
     }
   ],
-  "proximo": "Libre: M14 (v4), las cinco armas que faltan hasta 30; (p5), el Cajero Automático con un arma de premio; o (v7), el enemigo que falta y que el bot use las armas nuevas.",
+  "proximo": "Libre: M14 (v4), las cinco armas que faltan hasta 30; (p5), el Cajero Automático con un arma de premio; o (v7), el enemigo que falta hasta 30.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1793,11 +1798,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17 13:24 (hora peninsular)",
-      "tarea": "M14 (v6): los seis objetos que faltan hasta 80. Toca src/data/items.ts, tools/sprites/items.ts y en src/sim lo que pidan; nada de armas",
-      "desde": "2026-12-17T13:26:00+01:00"
-    },
     {
       "sesion": "2026-12-17 13:24 (hora peninsular)",
       "tarea": "M14 (v7a): que el bot elija entre todas las armas. Toca src/sim/bot.ts y tools/bot.ts; nada de src/data/weapons.ts",

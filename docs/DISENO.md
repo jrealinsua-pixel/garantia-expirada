@@ -790,6 +790,19 @@ Y tres que juegan con lo que los demás no tocan: la voltereta, el golpe y el mo
 | Airbag de Segunda Mano | 3 | Al recibir un golpe, aparta a los enemigos a menos de 100 px, los frena a la mitad 2,5 s y borra las balas del corro | Velocidad −5 % |
 | Monedero Electrónico | 4 | Cada cupón que lleves, daño +1 % (hasta +25 %): gastar o pegar | Cada golpe cobra dos cupones de comisión |
 
+Y los cinco últimos, uno por planta, que son cacharros que la acompañan (M14 (v6), `src/sim/gadgets.ts`):
+
+| Objeto | Planta | Da | Quita |
+| --- | --- | --- | --- |
+| Piloto de Avería | 1 | Cada corazón que te falte, daño +12 % (hasta +36 %). Parpadea sobre la cabeza | Con la vida llena, daño −5 % |
+| Patas Antideslizantes | 2 | Tras 0,4 s sin moverte, cadencia +35 % hasta que andes o ruedes | Velocidad −6 % |
+| Bombona de Camping | 3 | Quien cae explota 0,18 s después: 2,5 de daño a los enemigos a menos de 46 px, en cadena. A ti no te hace nada | Volteretas un 15 % más espaciadas |
+| Dron de Reparto | 4 | Vuela contigo y cada 1,5 s suelta un paquete (1 de daño) al enemigo más cercano que tengas a la vista | Daño −8 % |
+| Satélite Fuera de Servicio | 5 | Da vueltas a tu alrededor; la bala enemiga que toca se queda ahí, y descansa 1,5 s | Velocidad −5 % |
+
+Lo que sueltan la bombona y el dron no son disparos: solo los cambia lo que multiplica tu daño. Pareja nueva:
+el Piloto con la Copia de Seguridad, que te devuelve con un solo corazón.
+
 Reglas con los objetos: lo que da más balas por disparo no regala discos (vuelve una por cada una
 gastada); los discos no se quedan pegados con la Plastilina; los trozos de Responder a Todos no
 revientan, ni saltan, ni vuelven; más cadencia llena antes la presión; el corro del Mando con Vibración
@@ -855,6 +868,7 @@ el suelo con sus pilas. Cada sala de combate limpia mete una pila; se usa cuando
 | Pegamento Exprés | Pega cualquier cosa a cualquier cosa. Sobre todo los dedos. Un solo tubo: después se seca. | — | Devuelve un corazón y se acaba: **un solo uso** (M9b 7; antes se recargaba en dos salas). Con la vida llena no se gasta |
 | Devuélvase al Remitente | Destinatario desconocido, ausente o harto. Marque la casilla que corresponda. | 3 | Las balas enemigas a menos de 130 px se vuelven sobres y van a quien las disparó (o al más cercano), a 1,2 de daño cada una (M14 (v5b)). Sin balas cerca no se gasta |
 | Cambio sin Ticket | Por otro artículo de igual valor. El valor lo decidimos nosotros. | 4 | Cambia cada arma, objeto o activo que haya en la sala (también en la tienda, al mismo precio) por otro de su clase y calidad; lo que se va, al fondo de la baraja (M14 (v5b)). Sin nada que cambiar no se gasta |
+| Vendo por No Usar | Como nuevo. Solo se ha sacado para la foto. Sigue disponible. | 2 | Vende las armas, objetos y activos que haya en el suelo de la sala (nunca los de la tienda): 5 cupones un objeto, 4 un activo, 6 un arma, y 4 más si es de los buenos. Lo vendido, al fondo de la baraja (M14 (v6)). Nunca paga el ticket del cofre |
 
 La sala del tesoro tiene tres pedestales (un arma, un objeto pasivo y uno activo) y la secreta
 uno (lo siguiente que quede). Los cofres sacan de las mismas barajas, así que una planta no

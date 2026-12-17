@@ -1165,6 +1165,9 @@ silueta propia (lo mide `estilo-a13`).
 - **Lo que no es un disparo** (M14 (v5b)): `bala-devuelta` (un sobre naranja y crema que da la vuelta: lo que vuelve es
   tuyo, así que deja de ser rojo o cian) y `chincheta` (cabeza de latón, punta arriba; parpadea en su último segundo).
   Van por `Bullet.look`, no por un arma.
+- **Los cacharros que la acompañan** (M14 (v6), `tools/sprites/cacharros.ts`): `dron` (amarillo de mensajería, con el
+  paquete o sin él) y `satelite` (cuerpo forrado de papel dorado, paneles azules; a oscuras mientras descansa). Nunca
+  grises: al lado de la carcasa no se veían. Su bala es `bala-paquete`. Los dibuja `src/render/cacharros.ts`, con sombra.
 - **El salto de la corriente** es un rayo naranja con el centro blanco: el cian es de lo que te hace daño.
 - **La presión** se ve encima de la cabeza: una barra de 20×5 que pasa de amarilla a roja; llena, parpadea, el
   arma tiembla y echa vapor.

@@ -7,6 +7,7 @@ import { ENEMIES } from '../data/enemies.ts';
 import { VISITOR_TICKETS, visitorDef, VISITORS, type VisitorId } from '../data/visitors.ts';
 import { suggestionDef } from '../data/suggestions.ts';
 import { reviewSuggestion, type RunPrep, type Suggested } from './favors.ts';
+import { faultScale, leaveGas, plantScale, sellPrice, standStill, updateGadgets } from './gadgets.ts';
 import { deliver, hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
 import type { ActiveEffect, BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, ReelPrize, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
@@ -158,6 +159,13 @@ export interface Player {
   petHurt?: boolean;
   /** Caja de Chinchetas (Perks.tacks): tacks left so far by the roll under way. */
   tacksOut?: number;
+  /** M14 (v6), src/sim/gadgets.ts. The satellite's angle and the seconds it still rests (Perks.orbit). */
+  orbit?: { a: number; rest: number };
+  /** The drone: where it is and seconds to its next parcel (Perks.drone). */
+  drone?: { x: number; y: number; cd: number };
+  /** Seconds standing still (Perks.plant), and the hearts missing last tick (Perks.fault). */
+  plantT?: number;
+  faultOn?: number;
   /** Pósit de Urgente: a roll has charged the next shot (it does Perks.urgent times the damage). */
   urgent?: boolean;
   /** The character as its modifiers leave it (see refreshPlayer); `base` is the untouched one. */
@@ -369,7 +377,9 @@ export interface Bullet {
   /** Player bullets: the first after a rest with Modo Reposo (its damage is already multiplied). */
   rested?: boolean;
   /** Not a shot but an enemy bullet sent back (Devuélvase al Remitente), or a tack on the floor (Caja de Chinchetas). */
-  look?: 'returned' | 'tack';
+  look?: 'returned' | 'tack' | 'parcel';
+  /** It comes down as it flies: px/s off its height over the floor (a parcel from the drone), down to a hand's. */
+  sink?: number;
   /** Player bullets fired with pressure (WeaponDef.pressure): how full it was (0–1). */
   power?: number;
   /** Id of the enemy (or 'maniqui') that fired it, for the cause in the sick-leave report. */
@@ -1088,6 +1098,14 @@ export type SimEvent =
   | { type: 'tack'; x: number; y: number }
   | { type: 'airbag'; x: number; y: number; radius: number }
   | { type: 'walletFee'; x: number; y: number; paid: number; left: number }
+  /** Vendo por No Usar: what lay here was sold. Satélite: it stopped a bullet. Dron: a parcel on its way. Bombona: bang. */
+  | { type: 'sold'; points: Array<{ x: number; y: number }>; coupons: number }
+  | { type: 'orbitHit'; x: number; y: number }
+  | { type: 'parcel'; x: number; y: number; angle: number }
+  | { type: 'gas'; x: number; y: number; radius: number }
+  /** Piloto de Avería: a heart less, and the damage it adds now. Patas Antideslizantes: feet down, or up again. */
+  | { type: 'fault'; x: number; y: number; bonus: number }
+  | { type: 'planted'; on: boolean; x: number; y: number }
   /** A battery went into the active item (a combat room was cleared): `charge` of `needs`. */
   /** A battery into the active item: a room cleared, or (`walked`) the Móvil's «Carga en movimiento». */
   | { type: 'battery'; item: string; charge: number; needs: number; walked?: boolean }
@@ -1177,6 +1195,8 @@ export interface World {
   steam: Steam[];
   /** Dardos de Ventosa (M14 (v3)): the rounds waiting on the floor to be picked up. */
   darts: FloorDart[];
+  /** Bombona de Camping: where somebody fell, and seconds to the bang (src/sim/gadgets.ts). */
+  gas?: Array<{ x: number; y: number; t: number }>;
   events: SimEvent[];
   nextId: number;
   /** Enemies taken apart so far. */
@@ -1911,6 +1931,7 @@ export function enterRoom(w: World, id: number, via: Dir): void {
   w.clauses = [];
   w.steam = [];
   w.darts = [];
+  delete w.gas;
   layRoomBelts(w);
   w.enemies = [];
   w.dummies = [];
@@ -2121,6 +2142,7 @@ export function useActive(w: World): boolean {
   else if (effect.type === 'hold') w.holdT = Math.max(w.holdT, effect.seconds);
   else if (effect.type === 'returnFire') returnFire(w, effect);
   else if (effect.type === 'swapGoods') swapGoods(w);
+  else if (effect.type === 'sellGoods') sellGoods(w);
   else p.hp = Math.min(p.def.maxHp, p.hp + effect.amount);
   w.events.push({ type: 'active', item: a.id, effect: effect.type, x: p.x, y: p.y });
   return true;
@@ -2132,6 +2154,7 @@ function isPointless(w: World, effect: ActiveEffect): boolean {
   if (effect.type === 'heal') return p.hp >= p.def.maxHp;
   if (effect.type === 'returnFire') return !w.bullets.some((b) => returnable(w, b, effect.radius));
   if (effect.type === 'swapGoods') return swaps(w).length === 0;
+  if (effect.type === 'sellGoods') return !w.pickups.some(sellable);
   return false;
 }
 
@@ -2214,6 +2237,31 @@ function swapGoods(w: World): void {
     points.push({ x: k.x, y: k.y });
   }
   w.events.push({ type: 'swapped', points });
+}
+
+/** What Vendo por No Usar can sell: a weapon, an item or an active item lying there (the shop's are not the toaster's to sell). */
+const sellable = (k: Pickup): boolean => (k.kind === 'arma' || k.kind === 'objeto' || k.kind === 'activo') && k.price === undefined;
+
+/** Vendo por No Usar: all of it, for coupons that burst out where it lay; the goods go to the bottom of their decks. */
+function sellGoods(w: World): void {
+  const decks = decksOf(w);
+  const goods = w.pickups.filter(sellable);
+  w.pickups = w.pickups.filter((k) => !sellable(k));
+  let coupons = 0;
+  for (const k of goods) {
+    const id = k.kind === 'arma' ? k.weapon! : k.item!;
+    const [def, deck] = k.kind === 'arma' ? [WEAPONS[id]!, decks.weapons] : k.kind === 'objeto' ? [ITEMS[id]!, decks.items] : [ACTIVE_ITEMS[id]!, decks.actives];
+    deck.push(id);
+    const n = sellPrice(k.kind as 'arma' | 'objeto' | 'activo', def);
+    coupons += n;
+    const at = freeSpot(w, k.x, k.y, PICKUP_RADIUS);
+    for (let i = 0; i < n; i++) {
+      const a = ((i + w.rng.range(0.2, 0.8)) / n) * Math.PI * 2;
+      const sp = w.rng.range(60, 110);
+      w.pickups.push({ id: w.nextId++, kind: 'cupon', value: 1, x: at.x, y: at.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0 });
+    }
+  }
+  w.events.push({ type: 'sold', points: goods.map((k) => ({ x: k.x, y: k.y })), coupons });
 }
 
 /** One battery into the active item (a combat room has been cleared). */
@@ -2778,6 +2826,7 @@ function updatePlayer(w: World, input: Input): void {
     }
   }
 
+  standStill(w, ml > 0.1 || isRolling(p));
   updateWeapon(w, input);
 
   const ox = p.x;
@@ -3100,9 +3149,9 @@ export function removeModifier(w: World, id: string): boolean {
 }
 
 /** What every bullet the toaster fires does on top of its weapon's damage: turbo, pet, mug and queue. */
-function shotScale(w: World): number {
+export function shotScale(w: World): number {
   const p = w.player;
-  return (p.turbo ? TURBO_DAMAGE : 1) * petScale(p) * fullHpScale(p) * queueScale(w) * meritScale(p) * walletScale(p);
+  return (p.turbo ? TURBO_DAMAGE : 1) * petScale(p) * fullHpScale(p) * queueScale(w) * meritScale(p) * walletScale(p) * faultScale(p);
 }
 
 /** Monedero Electrónico: the damage multiplier of the coupons it carries (1 without it, or broke). */
@@ -3334,7 +3383,7 @@ function updateWeapon(w: World, input: Input): void {
   const lastOne = ws.ammo === 1 && def.bullets?.last ? def.bullets.last : undefined;
   ws.ammo--;
   const spin = def.spin ? def.spin.from + (1 - def.spin.from) * (ws.spin ?? 0) : 1;
-  ws.cooldown = 1 / (def.fireRate * spin * ((p.rushT ?? 0) > 0 ? playerPerks(p).rush.mul : 1));
+  ws.cooldown = 1 / (def.fireRate * spin * ((p.rushT ?? 0) > 0 ? playerPerks(p).rush.mul : 1) * plantScale(p));
   // Bursts (the Etiquetadora): the last shot of one waits the pause on top.
   if (def.burst && (ws.burstN = (ws.burstN ?? 0) + 1) >= def.burst.shots) {
     ws.burstN = 0;
@@ -3512,6 +3561,7 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     }
     b.age += dt;
     if (b.far && !b.stuck) growFar(b, dt);
+    if (b.sink) b.h = Math.max(HAND_HEIGHT, b.h - b.sink * dt);
     if (b.accel) b.speed = Math.min(b.maxSpeed ?? Infinity, Math.max(10, b.speed + b.accel * dt));
     // Curving in the air, or going up and coming back down (its speed goes through nought and below).
     if (b.curl) b.dir += b.curl * dt;
@@ -5444,6 +5494,7 @@ function reapEnemies(w: World): void {
     w.emitters = w.emitters.filter((e) => e.source !== en.id);
     const alt = enemyAltitude(en);
     w.events.push({ type: 'death', x: en.x, y: en.y, alt, angle: en.lastHit, enemy: en.def.id, source: en.id });
+    if (!en.def.boss && en.copyOf === undefined) leaveGas(w, en.x, en.y - alt - 8);
     // A virtual assistant asks for its rating on the way out: two slow buttons, SÍ and NO, at the player.
     const fb = en.def.brain;
     if (fb.kind === 'chatbot' && en.copyOf === undefined && !w.over) {
@@ -6243,6 +6294,7 @@ export function step(w: World, input: Input): void {
   if (isRolling(w.player) && !w.over) rollCut(w);
   if (isRolling(w.player) && !w.over) rollBlades(w);
   updateSole(w, ox, oy);
+  updateGadgets(w);
   updateBullets(w, held, slowed ? HOLD_BOSS_SCALE : 1);
   if (w.pendingBullets?.length) {
     w.bullets.push(...w.pendingBullets);

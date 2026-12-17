@@ -11,11 +11,12 @@ import { CHEST_NAME_PREMIUM } from '../data/texts.ts';
 import { CHEST_LOCKED_LINES, CHEST_NAME, CHEST_OPEN_LINES, controlsHint, RELOADING, swapHint, TEST_ROOM_HINT, SYNERGY_LINE, TICKET_LINE, WEAPON_FOUND_LINES } from '../data/texts.ts';
 import { SYNERGIES } from '../data/synergies.ts';
 import { FINANCE, financeHearts, GOOD_NAMES, RAFFLE, RAFFLE_PRIZES, SHOPKEEPER } from '../data/shop.ts';
+import { GadgetView } from './cacharros.ts';
 import { activeLines, modifierLines, weaponLines, type EffectLine } from '../data/describe.ts';
 import { WEAPONS } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, ITEMS } from '../data/items.ts';
 import { INTERACT_VERBS, interactPrompt, REPORT_MENU_HINT } from '../data/texts.ts';
-import { ACTIVE_LINES, DAILY_GIFT_KIND, dailyReportLine, itemKindActive, ITEM_KIND_PASSIVE, itemKindWeapon, NO_CHARGE_LINE, POINTLESS_LINES, walletFeeLine } from '../data/texts.ts';
+import { ACTIVE_LINES, DAILY_GIFT_KIND, dailyReportLine, itemKindActive, ITEM_KIND_PASSIVE, itemKindWeapon, NO_CHARGE_LINE, POINTLESS_LINES, walletFeeLine, faultLine } from '../data/texts.ts';
 import { BOSS_CARD_SKIP, BOSS_CARD_SUBTITLE, BOSS_DOWN_LINE, BOSS_DOWN_STAMP, bossPhaseLabel, HEART_LINE, LIFT_LINE, SERVICE_LIFT_LINE, SERVICE_WON_LINE } from '../data/texts.ts';
 import { SPECIAL_HEARTS } from '../data/hearts.ts';
 import { SURGE_HIT_LINE, SURGE_LINE, TURBO_END_LINE } from '../data/texts.ts';
@@ -406,6 +407,8 @@ export class GameScene extends Phaser.Scene {
   private gun!: Phaser.GameObjects.Image;
   private hand!: Phaser.GameObjects.Image;
   private gunKick = 0;
+  /** The satellite, the drone, the fault light and the rubber feet (M14 (v6)). */
+  private gadgets!: GadgetView;
   /** The Cafetera's pressure gauge, over the head while the trigger is held. */
   private gauge: Phaser.GameObjects.Graphics | null = null;
   /** M14 (v3): the Tendedero's lines and the washing on them (by peg), the darts on the floor, and the Tragaperras' reels. */
@@ -908,6 +911,7 @@ export class GameScene extends Phaser.Scene {
     this.cordLines = this.add.graphics();
     this.reelView = this.add.image(0, 0, 'rodillos').setOrigin(0.5, 1).setVisible(false);
     this.reel = null;
+    this.gadgets = new GadgetView(this);
     this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(2.5 / 18, 0.5).setVisible(false);
 
     // HUD, fixed to the screen.
@@ -3044,6 +3048,45 @@ export class GameScene extends Phaser.Scene {
           this.sound2.play('plazo', { detune: 250 * e.left });
           for (let i = 0; i < 4; i++) this.spark(e.x, e.y, -Math.PI / 2 + this.fx.range(-1.2, 1.2), this.fx.range(30, 70), i % 2, i % 2 ? 0xfffbea : 0xffd95a);
           if (e.last) this.floatText(e.x, e.y - 20, fontText(this.fx.pick(REPOSSESSED_LINES)), 0xffd95a, `plazo:${e.target}`, -14, 1);
+          break;
+        case 'sold':
+          // Vendo por No Usar: the till, and where each thing lay, a puff (its coupons burst out by themselves).
+          this.sound2.play('escaner');
+          this.time.delayedCall(80, () => this.sound2.play('timbre', { detune: 900, volume: 0.6 }));
+          for (const q of e.points) {
+            for (let i = 0; i < 5; i++) this.puff(q.x + this.fx.range(-7, 7), q.y - this.fx.range(0, 10), 0.5);
+            for (let i = 0; i < 7; i++) this.spark(q.x, q.y - 6, this.fx.range(0, Math.PI * 2), this.fx.range(40, 90), 1, 0xf6c431);
+          }
+          break;
+        case 'orbitHit':
+          this.sound2.play('clinc', { detune: -700, volume: 0.6 });
+          for (let i = 0; i < 6; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(30, 90), this.fx.int(1, 2), 0x9ed0f7);
+          break;
+        case 'parcel':
+          this.sound2.play('paquete');
+          this.puff(e.x, e.y + 6, 0.25);
+          break;
+        case 'gas':
+          // Bombona de Camping: a small bang, blue at first; the ring says how far it reached.
+          this.sound2.play('estallido', { volume: 0.45, detune: 500 });
+          this.shake(110, 0.005);
+          this.hitstop = Math.max(this.hitstop, 0.03);
+          this.burst('explosion', e.x, e.y, 0.4, e.y + 30);
+          this.ambience.flash(e.x, e.y, e.radius * 1.6, [140, 190, 255], 0.5, 0.3);
+          {
+            const ring = this.add.circle(e.x, e.y, 6).setDepth(e.y + 31).setStrokeStyle(2, 0xffd95a, 1);
+            this.tweens.add({ targets: ring, radius: e.radius, alpha: 0, duration: 220, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+          }
+          for (let i = 0; i < 8; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(60, 130), this.fx.int(1, 2));
+          break;
+        case 'fault':
+          this.sound2.play('averia');
+          this.floatText(e.x, e.y - 30, fontText(faultLine(e.bonus)), 0xff7d5c, 'fault', -12, 1.1);
+          break;
+        case 'planted':
+          // Four little smacks of rubber on the floor; letting go, hardly a squeak.
+          this.sound2.play('ventosa', { volume: e.on ? 0.5 : 0.2, detune: e.on ? 0 : 600 });
+          if (e.on) for (const dx of [-11, 11]) this.puff(e.x + dx, e.y + 1, 0.25);
           break;
         case 'rested':
           // Modo Reposo: the little red light goes out, ready.
@@ -5915,6 +5958,7 @@ export class GameScene extends Phaser.Scene {
     this.drawFallingCrates();
     this.drawInk();
     this.drawSteam();
+    this.gadgets.update(this.world);
     this.drawConveyors();
     this.drawTurns();
     this.drawMenus(dt);
@@ -7609,7 +7653,7 @@ const VAULT_LIFT_SPEED = 90;
 const ENEMY_BULLET_DRAWN = 1.25;
 
 /** What is no weapon's shot (M14 (v5b)): a bullet sent back and a tack on the floor. */
-const BULLET_LOOKS = { returned: 'bala-devuelta', tack: 'chincheta' } as const;
+const BULLET_LOOKS = { returned: 'bala-devuelta', tack: 'chincheta', parcel: 'bala-paquete' } as const;
 
 const BULLET_TEXTURES: Record<BulletColor, string> = {
   red: 'bala-roja', cyan: 'bala-cian', ice: 'bala-cubito', card: 'bala-tarjeta', invoice: 'bala-factura', nut: 'bala-tuerca',

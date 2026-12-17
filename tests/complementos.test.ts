@@ -11,6 +11,7 @@ import { CHARACTERS } from '../src/data/characters.ts';
 import { weaponProfile } from '../src/data/describe.ts';
 import { moddedCharacter, moddedWeapon } from '../src/sim/mods.ts';
 import { createWorld, DT, giveItem, hurtPlayer, NO_INPUT, spawnEnemy, step, type World } from '../src/sim/world.ts';
+import { faultScale } from '../src/sim/gadgets.ts';
 import { Rng } from '../src/sim/rng.ts';
 import type { StatKey } from '../src/data/types.ts';
 
@@ -196,4 +197,21 @@ test('Bola Antiestrés y Batería Hinchada: con un corazón menos, juntas aguant
   assert.ok(swollen < none * 0.8, `la batería quita aguante (${swollen.toFixed(1)} s frente a ${none.toFixed(1)} s)`);
   assert.ok(ball > none * 1.5, `la bola lo da (${ball.toFixed(1)} s)`);
   assert.ok(pair >= none, `juntas, al menos lo de antes (${pair.toFixed(1)} s frente a ${none.toFixed(1)} s)`);
+});
+
+test('Piloto de Avería y Copia de Seguridad: la tostadora vuelve de la baja pegando más fuerte que nunca', () => {
+  // Damage of its shots before going down and after the backup, each item alone and the two together.
+  const after = (items: string[]): number => {
+    const w = createWorld({ seed: 'copia-piloto', noEnemies: true });
+    w.pickups = [];
+    for (const id of items) giveItem(w, id);
+    const first = faultScale(w.player);
+    for (let i = 0; i < ticks(60) && !w.over && w.player.items.includes('copia'); i++) {
+      hurtPlayer(w, 1, -1, 1, 0);
+      step(w, NO_INPUT);
+    }
+    return w.over || !items.includes('copia') ? 0 : faultScale(w.player) / first;
+  };
+  assert.equal(after(['copia']), 1);
+  assert.ok(after(['piloto-averia', 'copia']) > 1.2);
 });

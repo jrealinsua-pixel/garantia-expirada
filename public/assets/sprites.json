@@ -1253,6 +1253,24 @@
     "frameH": 6,
     "frames": 2
   },
+  "bala-paquete": {
+    "file": "bala-paquete.png",
+    "frameW": 9,
+    "frameH": 7,
+    "frames": 2
+  },
+  "dron": {
+    "file": "dron.png",
+    "frameW": 23,
+    "frameH": 15,
+    "frames": 4
+  },
+  "satelite": {
+    "file": "satelite.png",
+    "frameW": 23,
+    "frameH": 13,
+    "frames": 3
+  },
   "bala-pimienta": {
     "file": "bala-pimienta.png",
     "frameW": 9,
@@ -2293,6 +2311,42 @@
   },
   "objeto-cambio": {
     "file": "objeto-cambio.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-piloto-averia": {
+    "file": "objeto-piloto-averia.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-patas-antideslizantes": {
+    "file": "objeto-patas-antideslizantes.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-bombona-camping": {
+    "file": "objeto-bombona-camping.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-dron-reparto": {
+    "file": "objeto-dron-reparto.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-satelite-averiado": {
+    "file": "objeto-satelite-averiado.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-vendo": {
+    "file": "objeto-vendo.png",
     "frameW": 16,
     "frameH": 16,
     "frames": 1

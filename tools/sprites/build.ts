@@ -13,6 +13,7 @@ import * as V3 from './armas-v3.ts';
 import * as BL from './balas-nuevo.ts';
 import * as BE from './balas-enemigas-nuevo.ts';
 import * as FX from './efectos-nuevo.ts';
+import * as CA from './cacharros.ts';
 import { ITEM_GRIDS, makeItem } from './items.ts';
 import * as UI from './interfaz-nuevo.ts';
 import * as SH from './persianas-nuevo.ts';
@@ -283,6 +284,9 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'bala-cafe': two(BL.makeCoffee()),
     'bala-devuelta': two(BL.makeReturned()),
     chincheta: two(BL.makeTack()),
+    'bala-paquete': two(BL.makeParcel()),
+    dron: { canvas: CA.makeDrone(), frameW: CA.DRONE_W, frameH: CA.DRONE_H },
+    satelite: { canvas: CA.makeSatellite(), frameW: CA.SAT_W, frameH: CA.SAT_H },
     'bala-pimienta': two(BL.makePepper()),
     'bala-iman': two(BL.makeMagnet()),
     'bala-polvo': two(BL.makePowder()),

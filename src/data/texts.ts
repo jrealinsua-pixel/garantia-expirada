@@ -461,15 +461,19 @@ export const ACTIVE_LINES: Record<string, string> = {
   heal: 'Reparado. Sin garantía.',
   returnFire: 'Rehusado. Devuélvase.',
   swapGoods: 'Cambio aceptado. No se admiten cambios.',
+  sellGoods: 'Vendido. Han regateado.',
 };
 /** Q with the batteries in but nothing for it to do (full life, no bullets near, nothing to swap), by effect. */
 export const POINTLESS_LINES: Record<string, string> = {
   heal: 'No hay nada que pegar',
   returnFire: 'No hay nada que devolver',
   swapGoods: 'No hay nada que cambiar',
+  sellGoods: 'No hay nada que vender',
 };
 /** Monedero Electrónico: what a blow costs. */
 export const walletFeeLine = (n: number): string => `Comisión: -${n} ${n === 1 ? 'cupón' : 'cupones'}`;
+/** Piloto de Avería: a heart less, and how much more it hits now. */
+export const faultLine = (bonus: number): string => `Avería: daño +${Math.round(bonus * 100)} %`;
 /** Q without enough batteries. */
 export const NO_CHARGE_LINE = 'Sin batería';
 

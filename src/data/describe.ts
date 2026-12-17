@@ -28,6 +28,8 @@ const STATS: Record<StatKey, { name: string; more: boolean }> = {
   rollSpeed: { name: 'Largo de voltereta', more: true },
 };
 
+/** A number as it is written here: with a comma. */
+const num = (n: number): string => String(n).replace('.', ',');
 const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
 
 /** One line per stat change and per bullet behaviour, in the order the modifier lists them. */
@@ -73,6 +75,14 @@ export function modifierLines(m: Modifier): EffectLine[] {
     out.push({ text: `Cada cupón que lleves: daño +${Math.round(k.wallet.step * 100)} % (hasta +${Math.round(k.wallet.max * 100)} %)`, good: true });
     out.push({ text: `Cada golpe: ${k.wallet.fee} cupones de comisión`, good: false });
   }
+  if (k?.orbit) out.push({ text: `Gira a tu alrededor y para una bala cada ${num(k.orbit.rest)} s`, good: true });
+  if (k?.drone) out.push({ text: `Cada ${num(k.drone.every)} s, un paquete al más cercano`, good: true });
+  if (k?.gas) out.push({ text: 'Quien cae explota y daña a los que tenga cerca', good: true });
+  if (k?.fault) {
+    out.push({ text: `Cada corazón que te falte: daño +${Math.round(k.fault.step * 100)} % (hasta +${Math.round(k.fault.max * 100)} %)`, good: true });
+    out.push({ text: `Con la vida llena: daño ${Math.round((k.fault.full - 1) * 100)} %`, good: false });
+  }
+  if (k?.plant) out.push({ text: `Sin moverte ${num(k.plant.time)} s: cadencia +${Math.round((k.plant.mul - 1) * 100)} %`, good: true });
   if (k?.charge) out.push({ text: `+${k.charge} ${k.charge === 1 ? 'pila' : 'pilas'} por sala limpia`, good: true });
   if (k?.coupons) out.push({ text: `${Math.round(k.coupons * 100)} % de bajas con un cupón más`, good: true });
   if (k?.rollClear) out.push({ text: 'La voltereta corta balas', good: true });
@@ -124,6 +134,7 @@ export function activeLines(a: ActiveItemDef, keys: KeyWords = DEFAULT_KEY_WORDS
   else if (e.type === 'hold') what = `Congela la sala ${String(e.seconds).replace('.', ',')} s (a los jefes, los frena)`;
   else if (e.type === 'returnFire') what = 'Devuelve las balas cercanas a quien disparó';
   else if (e.type === 'swapGoods') what = 'Cambia lo que hay en la sala por algo parecido';
+  else if (e.type === 'sellGoods') what = 'Vende lo que haya en el suelo por cupones';
   else what = `Cura ${e.amount / 2} ${e.amount === 2 ? 'corazón' : 'corazones'}`;
   return [
     { text: what, good: true },

@@ -645,6 +645,51 @@ export const ITEMS: Record<string, PassiveItemDef> = {
     // The coupons not spent are damage; every blow is charged a fee.
     mod: { id: 'monedero-electronico', perks: { wallet: { step: 0.01, max: 0.25, fee: 2 } } },
   },
+  // ---- M14 (v6): what the toaster carries around it (src/sim/gadgets.ts), one per floor ----
+  'piloto-averia': {
+    id: 'piloto-averia',
+    name: 'Piloto de Avería',
+    description: 'Se encendió el primer día. Al tercero ya le habías cogido cariño.',
+    sprite: 'objeto-piloto-averia',
+    // The worse it gets, the harder it hits; in good health, a little less.
+    mod: { id: 'piloto-averia', perks: { fault: { step: 0.12, max: 0.36, full: 0.95 } } },
+  },
+  'patas-antideslizantes': {
+    id: 'patas-antideslizantes',
+    name: 'Patas Antideslizantes',
+    description: 'Cuatro tacos de goma. Van de maravilla si no te mueves.',
+    sprite: 'objeto-patas-antideslizantes',
+    level: 2,
+    // Feet down, it fires much faster; walking, they stick to the floor.
+    mod: { id: 'patas-antideslizantes', stats: [{ stat: 'speed', mul: 0.94 }], perks: { plant: { time: 0.4, mul: 1.35 } } },
+  },
+  'bombona-camping': {
+    id: 'bombona-camping',
+    name: 'Bombona de Camping',
+    description: 'Úsese en un lugar ventilado. El lugar, después, lo estará.',
+    sprite: 'objeto-bombona-camping',
+    level: 3,
+    // Whoever falls takes the ones next to them along; a gas cylinder is no good for rolling.
+    mod: { id: 'bombona-camping', stats: [{ stat: 'rollCooldown', mul: 1.15 }], perks: { gas: { radius: 46, damage: 2.5 } } },
+  },
+  'dron-reparto': {
+    id: 'dron-reparto',
+    name: 'Dron de Reparto',
+    description: 'Deja el paquete donde mejor le viene. Suele ser la frente de alguien.',
+    sprite: 'objeto-dron-reparto',
+    level: 4,
+    // Somebody else shoots too, without aiming; the toaster's own bullets do a little less.
+    mod: { id: 'dron-reparto', stats: [{ stat: 'damage', mul: 0.92 }], perks: { drone: { every: 1.5, damage: 1 } } },
+  },
+  'satelite-averiado': {
+    id: 'satelite-averiado',
+    name: 'Satélite Fuera de Servicio',
+    description: 'Da vueltas desde 1987. Nadie encuentra el mando para bajarlo.',
+    sprite: 'objeto-satelite-averiado',
+    level: 5,
+    // It stops a bullet now and then; everything orbiting weighs.
+    mod: { id: 'satelite-averiado', stats: [{ stat: 'speed', mul: 0.95 }], perks: { orbit: { rest: 1.5 } } },
+  },
 };
 
 /** Passive items a floor can hand out (seeded shuffle, see planFloor in src/sim/world.ts). */
@@ -702,6 +747,15 @@ export const ACTIVE_ITEMS: Record<string, ActiveItemDef> = {
     sprite: 'objeto-cambio',
     charges: 4,
     effect: { type: 'swapGoods' },
+  },
+  // M14 (v6).
+  vendo: {
+    id: 'vendo',
+    name: 'Vendo por No Usar',
+    description: 'Como nuevo. Solo se ha sacado para la foto. Sigue disponible.',
+    sprite: 'objeto-vendo',
+    charges: 2,
+    effect: { type: 'sellGoods' },
   },
 };
 

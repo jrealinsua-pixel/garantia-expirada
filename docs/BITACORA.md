@@ -2,6 +2,29 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 14:05 (hora peninsular) — Hito M14 — (v6) Los seis objetos que faltaban: ya son 80
+- Contexto: al llegar (13:24), la (v3) era de otra sesión, y la (v4) y la (p5) también tocan armas; cogí la (v6). Salud
+  al llegar: tests y build en verde (medidos en una copia aparte, con `git worktree`, para no pisarlos).
+- Hecho: M14 (v6). Cinco pasivos, uno por planta, que son cacharros que acompañan a la tostadora: Piloto de Avería (más
+  daño cuantos más corazones falten), Patas Antideslizantes (quieta dispara más deprisa), Bombona de Camping (quien cae
+  explota y se lleva a los de al lado), Dron de Reparto (dispara solo) y Satélite Fuera de Servicio (da vueltas y para
+  balas). Y un activo, Vendo por No Usar: lo que haya en el suelo, por cupones. `tests/objetos-v6.test.ts` (11 tests),
+  e2e `20o`–`20t`. Pareja nueva: el Piloto con la Copia de Seguridad.
+- Motor: todo en `src/sim/gadgets.ts` (ventajas `orbit`, `drone`, `gas`, `fault` y `plant`; efecto `sellGoods`) y
+  `src/render/cacharros.ts`, para no engordar `world.ts` y `GameScene.ts`; `Bullet.sink`, lo que cae al volar.
+- Decisiones: (1) La bombona avisa 0,18 s y no hace daño a la tostadora: el premio es juntar enemigos, no otro peligro.
+  (2) El paquete y la bombona no son disparos: no rebotan ni revientan en palomitas. (3) Vender da una cuarta parte del
+  precio: nunca paga el ticket del cofre. (4) El dron y el satélite iban en gris y no se veían junto a la carcasa:
+  amarillo de mensajería, papel dorado y más separados de ella.
+- Medidas (`npm run objetos -- --solo … --armas secador,grapadora`; 40 Neveras y 80 salas; con el Secador): sin nada, 90 %,
+  56,8 s de jefa y 17,7 s por sala; piloto 100 % y 17,8 s; patas 97,5 % y 17,3 s; bombona 87,5 % y 16,1 s; dron 97,5 %
+  (47,6 s de jefa) y 15,8 s; satélite 97,5 % y 18,3 s, con 0,33 golpes por sala en vez de 0,53. `bot`, 200 partidas, 0
+  fallos; la planta 1 se gana el 50 % (20 plantas), como antes. 1412 tests en verde; `npm run e2e` entero en verde.
+- Al integrar llegó la (v3): 1433 tests y el bot en verde con todo junto; del e2e, repetidos solo los tramos de armas y objetos.
+- Problemas conocidos: el bot no se para nunca, así que las Patas están medidas por lo bajo: verlas jugando. Las Patas no
+  aceleran la presión de la Cafetera, solo la pausa entre tiros (igual que las Pilas No Incluidas).
+- Siguiente paso: (v7), el enemigo que falta hasta 30 y que el bot use las armas nuevas; o la (v4) y la (p5), que tocan armas.
+
 ## 2026-12-17 13:50 (hora peninsular) — Hito M14 — (v3) Cinco armas más: ya son 25
 - Contexto: al llegar (12:24) no había nadie trabajando; salud en verde. El clon venía superficial y con `main` de
   noviembre: «divergencia» falsa; con `git fetch --unshallow` avanza sin mezclar nada.

@@ -593,7 +593,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
   - [x] (v5b) Cinco objetos más: dos activos (ya hay cinco), Devuélvase al Remitente y Cambio sin Ticket, y tres
     pasivos, Caja de Chinchetas (planta 2), Airbag de Segunda Mano (3) y Monedero Electrónico (4). Hecho el
     2026-12-17: `tests/objetos-v5b.test.ts`, e2e `20g`–`20n` (solos: `node tools/e2e-objetos.ts`).
-  - [ ] (v6) Los objetos que falten hasta 80 (hay 74).
+  - [x] (v6) Los seis objetos que faltaban: ya son 80. Cinco pasivos, uno por planta, que son cacharros que
+    acompañan a la tostadora: Piloto de Avería (1), Patas Antideslizantes (2), Bombona de Camping (3), Dron de
+    Reparto (4) y Satélite Fuera de Servicio (5); y un activo, Vendo por No Usar. Hecho el 2026-12-17:
+    `src/sim/gadgets.ts`, `src/render/cacharros.ts`, `tests/objetos-v6.test.ts`, e2e `20o`–`20t`.
   - [ ] (v7) Los enemigos que falten hasta 30, y que el bot use las armas nuevas (hoy, en la planta, solo
     cambia entre secador, grapadora y plancha).
 - [x] Salas especiales raras, retos diarios con semilla fija.

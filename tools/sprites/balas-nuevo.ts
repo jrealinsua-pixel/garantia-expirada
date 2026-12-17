@@ -118,6 +118,13 @@ export const makeTack = (): Canvas =>
     ['...5...', '...s...', '...S...', '.23332.', '2334332', '.11111.'],
   ], { ...HOT, s: M.acero[1]!, S: M.acero[2]! });
 
+/** A parcel from the Dron de Reparto (M14 (v6)): a hot little box with its tape crossed, tumbling. */
+export const makeParcel = (): Canvas =>
+  sheet([
+    ['.2222222.', '233c33cc2', '244c44442', '25555cc52', '24ccc4442', '233c33332', '.1111111.'],
+    ['..22222..', '.244c442.', '2444c4442', '2cccccc52', '2555c4442', '.233c332.', '..11111..'],
+  ], { ...HOT, c: M.carton[3]! });
+
 /** The Cafetera's: a jet of espresso, boiling, with its golden foam in front. */
 export const makeCoffee = (): Canvas =>
   sheet([

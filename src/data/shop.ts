@@ -17,6 +17,12 @@ export const SHOP_PRICES: Record<ShopGood, number> = {
 };
 
 /**
+ * What Vendo por No Usar (M14 (v6)) gets for what lies on the floor: about a quarter of its price,
+ * and `good` more if it is of the good kind. Selling a chest's item never pays for the ticket that opened it.
+ */
+export const SELL_PRICES = { objeto: 5, activo: 4, arma: 6, good: 4 } as const;
+
+/**
  * What the shelves hold, left to right: the next item of the floor's deck (a passive one; if
  * none is left, an active one; then a weapon), a spare heart and a ticket. More shelves go round.
  */
