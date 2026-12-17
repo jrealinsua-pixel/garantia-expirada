@@ -20,6 +20,8 @@
     "objetos": "node tools/objetos.ts",
     "enemigos": "node tools/enemigos.ts",
     "rendimiento": "node tools/rendimiento.ts",
-    "plantas": "node tools/medir-plantas.ts"
+    "plantas": "node tools/medir-plantas.ts",
+    "escritorio": "node tools/escritorio.ts",
+    "e2e:escritorio": "node tools/e2e-escritorio.ts"
   }
 }

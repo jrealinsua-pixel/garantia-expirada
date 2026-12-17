@@ -163,6 +163,7 @@ import { Sound } from './audio.ts';
 import { Controls } from './input.ts';
 import { keyWords, readScale, screenFlashAlpha, settings, SOFT_FLASH_TINT } from './settings.ts';
 import { keepRun, profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun, savedRun } from './save.ts';
+import { desktop } from './platform.ts';
 import { inSight, type Target } from './aim.ts';
 import { device, rumble, type Device } from './device.ts';
 import { checkpointOf, resumeRun } from '../sim/checkpoint.ts';
@@ -864,7 +865,12 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-P', () => this.openPause());
     const onHidden = (): void => this.openPause();
     this.game.events.on(Phaser.Core.Events.HIDDEN, onHidden);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(Phaser.Core.Events.HIDDEN, onHidden));
+    // A window with another one on top is not hidden like a tab: the desktop version also pauses when it loses the focus.
+    if (desktop()) this.game.events.on(Phaser.Core.Events.BLUR, onHidden);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(Phaser.Core.Events.HIDDEN, onHidden);
+      this.game.events.off(Phaser.Core.Events.BLUR, onHidden);
+    });
     this.sound2.setVolume(settings().volume / 10);
     this.sound2.setMusicVolume(settings().music / 10);
     // The warehouse muzak, or the boss's song while the boss is there (it carries on between rooms).

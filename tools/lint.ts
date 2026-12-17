@@ -33,15 +33,15 @@ const RULES: Rule[] = [
   { id: 'sim-sin-dom', scope: ['src/sim/', 'src/data/', 'src/art/', 'src/audio/'], test: /\b(window|document|navigator|localStorage|performance)\./, message: 'Código puro: nada de DOM aquí.' },
   { id: 'sim-determinista', scope: ['src/sim/', 'src/data/', 'src/art/', 'src/audio/'], test: /Math\.random|Date\.now|new Date\(/, message: 'Usa el Rng con semilla; nada de Math.random ni relojes.' },
   { id: 'sin-console-log', scope: ['src/'], test: /console\.log\(/, message: 'Nada de console.log en el juego (usa console.info o quítalo).' },
-  { id: 'sin-any', scope: ['src/', 'tools/', 'tests/'], test: /:\s*any\b|as any\b|<any>/, message: 'Evita any.' },
+  { id: 'sin-any', scope: ['src/', 'tools/', 'tests/', 'escritorio/'], test: /:\s*any\b|as any\b|<any>/, message: 'Evita any.' },
   { id: 'sin-only', scope: ['tests/'], test: /\b(test|it|describe)\.only\(/, message: 'No dejes .only en los tests.' },
-  { id: 'sin-red-externa', scope: ['src/'], test: /https?:\/\/(?!localhost)/, message: 'El juego no se conecta a servidores de terceros.' },
-  { id: 'imports-con-extension', scope: ['src/', 'tools/', 'tests/'], test: /from '\.\.?\/[^']*(?<!\.ts|\.json)'/, message: 'Los imports relativos llevan la extensión .ts.' },
+  { id: 'sin-red-externa', scope: ['src/', 'escritorio/'], test: /https?:\/\/(?!localhost)/, message: 'El juego no se conecta a servidores de terceros.' },
+  { id: 'imports-con-extension', scope: ['src/', 'tools/', 'tests/', 'escritorio/'], test: /from '\.\.?\/[^']*(?<!\.ts|\.json)'/, message: 'Los imports relativos llevan la extensión .ts.' },
 ];
 
 export function lint(): Problem[] {
   const problems: Problem[] = [];
-  const files = ['src', 'tools', 'tests'].flatMap((d) => walk(join(ROOT, d)));
+  const files = ['src', 'tools', 'tests', 'escritorio/src'].flatMap((d) => walk(join(ROOT, d)));
   for (const f of files) {
     const rel = relative(ROOT, f).replaceAll('\\', '/');
     const lines = readFileSync(f, 'utf8').split('\n');

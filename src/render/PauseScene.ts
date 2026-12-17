@@ -57,13 +57,14 @@ import {
 import { activeLines, characterStatRows, meritRows, modifierLines, weaponStatRows, type EffectLine, type StatRow } from '../data/describe.ts';
 import { ACTIVE_ITEMS, FINDABLE_ACTIVES, FINDABLE_ITEMS, ITEMS } from '../data/items.ts';
 import { FINDABLE_WEAPONS } from '../data/weapons.ts';
-import { downCause, GLOSSARY_MENU, glossaryMenuLabel, GLOSSARY_TITLE, HISTORY_EMPTY, HISTORY_MENU, HISTORY_SUB, HISTORY_TITLE, historyLines } from '../data/texts.ts';
+import { downCause, GLOSSARY_MENU, glossaryMenuLabel, GLOSSARY_TITLE, HISTORY_EMPTY, HISTORY_MENU, HISTORY_SUB, HISTORY_SUB_DISK, HISTORY_TITLE, historyLines } from '../data/texts.ts';
 import { glossary, glossaryProgress, GLOSSARY_TAB_ORDER, type GlossaryTab } from '../sim/glossary.ts';
 import { paintGlossary } from './glosario.ts';
 import { topCause } from '../sim/profile.ts';
 import { DAILY_CHARACTER, dailyKey, dayOfWeek, dailyNumber, dailyStreak, giftName } from '../sim/daily.ts';
 import { CHARACTERS, classicOrigin } from '../data/characters.ts';
 import { DAILY_FOOT, DAILY_MENU, DAILY_START, DAILY_SUB, DAILY_TITLE, dailyLines } from '../data/texts.ts';
+import { desktop, isFullscreen, setFullscreen } from './platform.ts';
 import { profile, savedRun, saveSeenAchievements } from './save.ts';
 import { SYNERGIES } from '../data/synergies.ts';
 import { Menu, type MenuItem, type MenuResult } from './menu.ts';
@@ -192,6 +193,10 @@ export class PauseScene extends Phaser.Scene {
       this.key(e.code, e.key);
     });
     this.input.on('pointerdown', useKeys);
+    // F11 with the options open: the line says what there is now.
+    desktop()?.onFullscreen(() => {
+      if (this.scene.isActive() && this.screen === 'options') this.show('options', this.menu.index);
+    });
     this.show('main');
   }
 
@@ -282,7 +287,12 @@ export class PauseScene extends Phaser.Scene {
   private mainItems(): MenuItem[] {
     if (this.mode !== 'title') return PAUSE_ITEMS;
     const kept = savedRun();
-    return kept ? [{ kind: 'action', id: 'resumeRun', label: resumeLabel(kept.level) }, ...TITLE_ITEMS] : TITLE_ITEMS;
+    return [
+      ...(kept ? [{ kind: 'action' as const, id: 'resumeRun', label: resumeLabel(kept.level) }] : []),
+      ...TITLE_ITEMS,
+      // Only in the desktop version: a browser tab closes by itself.
+      ...(desktop() ? [{ kind: 'action' as const, id: 'exit', label: TITLE_MENU.exit }] : []),
+    ];
   }
 
   /** What leaving the game loses: nothing in the Mostrador, this floor in a run that is kept, the whole run in the others. */
@@ -327,8 +337,7 @@ export class PauseScene extends Phaser.Scene {
       } else if (r.id === 'aimAssist') saveSettings({ aimAssist: r.value as boolean });
       else if (r.id === 'fullscreen') {
         try {
-          if (r.value) this.scale.startFullscreen();
-          else this.scale.stopFullscreen();
+          setFullscreen(this.scale, r.value as boolean);
         } catch {
           // The browser may refuse (no gesture, an iframe): the line shows what really happened.
         }
@@ -362,7 +371,8 @@ export class PauseScene extends Phaser.Scene {
     // A line of the inventory or the glossary: nothing to do but read it.
     if (id.includes(':')) return;
     snd.play('recargar');
-    if (id === 'resume' || (id === 'no' && this.screen !== 'confirmRestart') || id === 'back') this.back();
+    if (id === 'exit') desktop()?.quit();
+    else if (id === 'resume' || (id === 'no' && this.screen !== 'confirmRestart') || id === 'back') this.back();
     else if (id === 'options' || id === 'controls' || id === 'credits' || id === 'inventory' || id === 'history') this.show(id);
     else if (id === 'daily') {
       // Today, by the player's clock: fixed when the bulletin opens (past midnight it is still this one).
@@ -411,7 +421,7 @@ export class PauseScene extends Phaser.Scene {
       this.menu = new Menu([
         { kind: 'range', id: 'volume', label: OPTION_LABELS.volume, min: 0, max: 10, value: s.volume },
         { kind: 'range', id: 'music', label: OPTION_LABELS.music, min: 0, max: 10, value: s.music },
-        { kind: 'toggle', id: 'fullscreen', label: OPTION_LABELS.fullscreen, value: this.scale.isFullscreen },
+        { kind: 'toggle', id: 'fullscreen', label: OPTION_LABELS.fullscreen, value: isFullscreen(this.scale) },
         { kind: 'toggle', id: 'shake', label: OPTION_LABELS.shake, value: s.shake },
         { kind: 'toggle', id: 'flashes', label: OPTION_LABELS.flashes, value: !s.flashes },
         { kind: 'toggle', id: 'bigText', label: OPTION_LABELS.bigText, value: s.bigText },
@@ -518,7 +528,7 @@ export class PauseScene extends Phaser.Scene {
     const history = this.screen === 'history' ? this.historyRows() : this.screen === 'daily' ? this.dailyRows() : [];
     const keysSub = this.waiting ? keysWaiting(keyWords()) : this.keysNote || KEYS_SUB;
     const subs: Partial<Record<Screen, string>> = {
-      history: HISTORY_SUB, daily: DAILY_SUB, main: this.subtitle, confirmNew: CONFIRM_TEXT, keys: keysSub,
+      history: desktop() ? HISTORY_SUB_DISK : HISTORY_SUB, daily: DAILY_SUB, main: this.subtitle, confirmNew: CONFIRM_TEXT, keys: keysSub,
       confirmQuit: this.screen === 'confirmQuit' ? this.quitText() : '', confirmRestart: restartText(savedRun()?.level ?? 1),
     };
     const sub = titleMain ? '' : subs[this.screen] ?? '';

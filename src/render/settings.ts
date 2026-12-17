@@ -1,7 +1,8 @@
-// The player's options, kept in the browser between games (localStorage; if it is not there or
-// it fails, the defaults). The pause menu changes them; the game scene reads them.
+// The player's options, kept between games (platform.ts; if storage is not there or it fails,
+// the defaults). The pause menu changes them; the game scene reads them.
 import { copyKeymap, DEFAULT_KEYMAP, keyNames, parseKeymap, type KeyMap } from './keymap.ts';
 import { device, padWords } from './device.ts';
+import { loadText, saveText } from './platform.ts';
 import type { KeyWords } from '../data/texts.ts';
 
 export interface Settings {
@@ -74,24 +75,14 @@ let current: Settings | null = null;
 
 export function settings(): Settings {
   if (!current) {
-    let raw: string | null = null;
-    try {
-      raw = window.localStorage.getItem(KEY);
-    } catch {
-      raw = null;
-    }
-    current = parseSettings(raw);
+    current = parseSettings(loadText(KEY));
   }
   return current;
 }
 
 export function saveSettings(change: Partial<Settings>): Settings {
   const s = Object.assign(settings(), change);
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(s));
-  } catch {
-    // Private mode or blocked storage: the change lasts until the page is closed.
-  }
+  saveText(KEY, JSON.stringify(s));
   return s;
 }
 

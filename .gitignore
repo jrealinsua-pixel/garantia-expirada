@@ -11,3 +11,6 @@ STOP
 __pycache__/
 *.pyc
 .types/
+/escritorio/app/
+/escritorio/build/
+/escritorio/salida/
