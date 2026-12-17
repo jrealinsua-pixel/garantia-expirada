@@ -130,6 +130,13 @@
       "total": 14
     },
     {
+      "id": "M14d",
+      "nombre": "Lo que le falta a una partida larga",
+      "estado": "en_curso",
+      "hechas": 0,
+      "total": 3
+    },
+    {
       "id": "M15",
       "nombre": "Versión de escritorio (lo último)",
       "estado": "pendiente",
@@ -1817,6 +1824,11 @@
       "sesion": "2026-12-17 15:34 (hora peninsular)",
       "tarea": "M14 (v7b): el Altavoz Inteligente, enemigo 30. Toca src/data/enemies.ts, IA de enemigos, sprites de enemigos, glosario",
       "desde": "2026-12-17T15:34:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 16:24 (hora peninsular)",
+      "tarea": "M14d (c1): guardar la partida y retomarla desde la portada. Toca src/render/PauseScene.ts, save.ts, GameScene.ts (inicio y fin de planta) y src/sim/checkpoint.ts (nuevo)",
+      "desde": "2026-12-17T16:50:00+01:00"
     }
   ]
 }
