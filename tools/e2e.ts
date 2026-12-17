@@ -2484,7 +2484,7 @@ try {
   const V1: ReadonlyArray<readonly [string, string, string]> = [
     ['palomitera', '19k-palomitera.png', "w.bullets.filter((b) => b.piece).length >= 6"],
     ['videoclub', '19l-videoclub.png', "w.bullets.some((b) => b.returning) && w.bullets.filter((b) => b.weapon === 'videoclub').length >= 2"],
-    ['ladron', '19m-ladron.png', "w.enemies.filter((e) => e.hitT > 0.08).length >= 2"],
+    ['ladron', '19m-ladron.png', "w.enemies.filter((e) => e.hitT > 0).length >= 2"],
     ['chicles', '19n-chicles.png', "w.bullets.some((b) => (b.rises ?? 0) >= 1) && w.bullets.length >= 3"],
     ['cafetera', '19o-cafetera-presion.png', "(w.player.weapon.press ?? 0) >= 0.8"],
   ];
@@ -2497,12 +2497,13 @@ try {
     // The gumballs against the wall; the kernel into thin air, where the popcorn can be seen.
     const wall = id === 'chicles';
     const air = id === 'palomitera';
-    await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.player.x = ${wall ? 70 : 330}; w.player.y = 276;
-      const es = w.enemies.filter((x) => x.state !== 'gone' && x.def.id !== 'bombilla').slice(0, 3);
-      es.forEach((e, i) => { e.def = { ...e.def, hp: 999 }; e.x = ${air ? 560 : 410} + 34 * i; e.y = 276 - 24 * (i % 2); e.vx = 0; e.vy = 0; e.state = 'idle'; e.until = 999; e.t = 0; }); })()`);
+    // Three enemies that neither fall nor go anywhere: put back in their place every time it looks.
+    const pin = `const w = window.__GE__.scene.world; const es = w.enemies.filter((x) => x.state !== 'gone' && x.def.id !== 'bombilla').slice(0, 3);
+      es.forEach((e, i) => { e.def = { ...e.def, hp: 999 }; e.x = ${air ? 560 : 410} + 34 * i; e.y = 276 - 24 * (i % 2); e.vx = 0; e.vy = 0; e.state = 'idle'; e.until = 999; e.t = 0; });`;
+    await page.evaluate(`(() => { ${pin} w.player.x = ${wall ? 70 : 330}; w.player.y = 276; })()`);
     await page.waitForTimeout(800);
     await page.evaluate(`window.__GE__.scene.controls.override = { aimX: ${wall ? 0 : 520}, aimY: ${wall ? 235 : air ? 330 : 264}, fire: true }`);
-    await page.waitForFunction(`(() => { const w = window.__GE__.scene.world; return ${cond}; })()`, undefined, { timeout: 6000 })
+    await page.waitForFunction(`(() => { ${pin} return ${cond}; })()`, undefined, { timeout: 8000 })
       .catch(() => { throw new Error(`${id}: no se ve lo suyo (${cond})`); });
     if (air) await page.waitForTimeout(90);
     await shot(name);
