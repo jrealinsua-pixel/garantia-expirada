@@ -10,7 +10,8 @@ import type { BossBrain, LootboxBrain } from '../src/data/types.ts';
 import { DOWN_CAUSES } from '../src/data/texts.ts';
 import { bossesOfFloor, pickFloorBoss } from '../src/sim/bosses.ts';
 import { helpersOf, tossHelpers } from '../src/sim/enemies.ts';
-import { makeCajaBotinFrames, makeConsolaFrames, CONSOLA_PER_PHASE } from '../tools/sprites/consola.ts';
+import { makeConsolaFrames, CONSOLA_PER_PHASE } from '../tools/sprites/consola.ts';
+import { makeLootFrames } from '../tools/sprites/salas-jefe.ts';
 import { checkInvariants, createWorld, DT, NO_INPUT, step, type Enemy, type SimEvent, type World } from '../src/sim/world.ts';
 
 const def = ENEMIES['consola-coleccionista']!;
@@ -70,7 +71,7 @@ test('sus datos: dos fases, lema, causa de baja, la caja de botín y sus hojas',
   const frames = makeConsolaFrames();
   assert.equal(frames.length, 2 * CONSOLA_PER_PHASE);
   for (const f of frames) assert.deepEqual([f.w, f.h], [72, 76]);
-  assert.equal(makeCajaBotinFrames().length, 4);
+  assert.equal(makeLootFrames().length, 4);
 });
 
 test('«Cajas de botín»: salen hacia el jugador, se paran y nunca hay más de las que dice', () => {

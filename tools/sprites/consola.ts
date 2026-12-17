@@ -298,38 +298,3 @@ export function makeConsolaFrames(): Canvas[] {
 export const CAJA_W = 24;
 export const CAJA_H = 24;
 
-/**
- * A loot box (`caja-botin`): a little chest in three-quarters, purple with gold corners and a «?»
- * on its front, glowing from the crack of its lid. Frames: 0-1 glowing (the glow pulses, a sparkle),
- * 2-3 rattling just before it opens by itself (tilted one way and the other, the lid lifting). 24x24.
- */
-export function makeCajaBotinFrames(): Canvas[] {
-  return [0, 1, 2, 3].map((f) => {
-    const cv = new Canvas(CAJA_W, CAJA_H);
-    const dx = f === 2 ? -1 : f === 3 ? 1 : 0;
-    const lift = f >= 2 ? 1 : 0;
-    const x = 4 + dx;
-    // The body: a cube, dark side on the left.
-    cube(cv, x, 9, 16, 12, 4, 3, PASS, ramp('#7a44b8', '#5a2f8c', '#432070', '#2c1450'), PASS);
-    // The lid, a slab on top (lifted a px when it rattles), with the glow coming out of the crack.
-    cv.rect(x + 1, 6 - lift, 15, 4, PASS[1]!);
-    cv.rect(x + 2, 5 - lift, 13, 1, PASS[0]!);
-    cv.rect(x + 1, 6 - lift, 4, 4, PASS[3]!);
-    const glow = f === 1 || f >= 2 ? YEL[0]! : YEL[1]!;
-    cv.rect(x + 5, 10 - lift, 11, 1 + lift, glow);
-    // Gold corners and a gold band.
-    for (const cx of [x, x + 15]) cv.rect(cx, 12, 1, 9, GOLD[1]!);
-    cv.rect(x + 4, 6 - lift, 1, 4, GOLD[2]!);
-    cv.rect(x + 1, 20, 15, 1, GOLD[2]!);
-    // The «?» on the front.
-    digits(cv, x + 9, 13, '?', WHITE);
-    const o = outline(cv);
-    // Sparkles over it (not outlined): one on the glowing frame, two when it rattles.
-    if (f === 1) o.set(x + 15, 2, YEL[0]!);
-    if (f >= 2) {
-      o.set(x + 3, 2, YEL[0]!);
-      o.set(x + 16, 3, WHITE);
-    }
-    return o;
-  });
-}

@@ -1062,9 +1062,10 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     `tools/ver-props.ts`; `tests/estilo-a9b.test.ts`.
   - [ ] (a9c) El Mostrador y las máquinas: autocobro, montacargas, la cinta y sus cortinas, el tablón.
   - [ ] (a9d) Lo pequeño del suelo (recibos, tornillos, teclas, pintura, letras y líneas).
-  - [ ] (a9e) Los trastos de las salas de jefe: la carpeta de la Nube, la caja de botín de la Consola, las
+  - [x] (a9e) Los trastos de las salas de jefe: la carpeta de la Nube, la caja de botín de la Consola, las
     mamparas y la mesa de juntas del Director, los mostradores bajos y las zonas del menú de la
-    Centralita, la pila de cajas, la cinta y los rodillos de la Trituradora.
+    Centralita, la pila de cajas, la cinta, los rodillos y las etiquetas de la Trituradora. Hecho el
+    2026-12-17 en `tools/sprites/salas-jefe.ts`; `tests/estilo-a9e.test.ts`.
 - [x] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,
   partículas con color).
   Partida el 2026-12-16 en tres:

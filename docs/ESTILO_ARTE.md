@@ -566,6 +566,15 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
     iluminada, el **maniquí** (vinilo, peluca torcida, bigote de boli), la carpeta de los documentos y el
     rasca.
   - Se miran con `node tools/ver-props.ts salida.png [clave,prefijo*… [zoom]]`.
+- **Los trastos de las salas de jefe** (M14c (a9e), `tools/sprites/salas-jefe.ts`): mismas medidas y anclas
+  que antes (las constantes siguen con cada jefe). Lo que **va por debajo de las balas es oscuro o se
+  transparenta**: la cinta de la Trituradora (goma casi negra, el galón gastado pero legible: dice hacia dónde te lleva el suelo) y las zonas del menú
+  de voz (tecla de teléfono a rayas; más de tres cuartas partes dejan ver el suelo). Lo que **tapa un hueco
+  llena su casilla entera**: las mamparas de cristal esmerilado con su punto rojo a la altura de la frente
+  y los mostradores bajos de `servicio`, con la placa del departamento y lo que queda de él encima (el
+  timbre, los impresos por triplicado, un teléfono de averías averiado, la planta del último de Bajas).
+  La **mesa de juntas**, de `teca` barnizada con el reflejo de las lámparas, cinco sillas vacías y uno de
+  cada cosa. La **caja de botín** es un cofre lacado cuya cerradura admite monedas.
 
 ### La interfaz (M14c (a11), `src/render/ventana.ts` y `tools/sprites/interfaz-nuevo.ts`)
 

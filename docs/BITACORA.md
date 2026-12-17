@@ -2,6 +2,23 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 05:10 (hora peninsular) — Hito M14c — (a9e) Los trastos de las salas de jefe
+- Contexto: segunda tarea de la misma sesión, después de la (a9b). Iba a hacer la (a9c), pero otra sesión la
+  reservó antes de que yo publicara mi reserva: se la dejo y hago la (a9e), que no comparte archivos con ella.
+- Hecho: M14c (a9e), en `tools/sprites/salas-jefe.ts`: la carpeta de la Nube, la caja de botín de la Consola,
+  las mamparas y la mesa de juntas del Director, los mostradores bajos y las zonas del menú de voz de la
+  Centralita, y la cinta, los rodillos, las cajas y las etiquetas «APTO» de la Trituradora. Borrados los
+  dibujos viejos de los archivos de cada jefe (unas 500 líneas). `tests/estilo-a9e.test.ts` (3 tests).
+- Decisiones: (1) Las medidas no cambian: las cajas de choque se hicieron para ellas. (2) Lo que va debajo
+  de las balas es oscuro (la cinta) o se transparenta (las zonas del menú), y lo mide un test. (3) El galón
+  de la cinta lo dibujé casi borrado y en partida no se sabía hacia dónde te lleva: subido dos tonos.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1286 tests en verde; `npm run e2e`
+  entero en verde (miradas las capturas del Director, la Centralita, la Nube, la Consola y la
+  Trituradora). El retoque del galón es posterior: solo cambia esos píxeles (pasados sus tests).
+- Aviso para quien trabaje a la vez: publica la reserva en `en_curso` **antes** de dibujar nada; yo dibujé el
+  Mostrador entero mientras corría el e2e de la tarea anterior y lo he tenido que tirar.
+- Siguiente paso: la (a9d), lo pequeño del suelo, o la (a12), luz y ambiente; la (a9c) está en curso.
+
 ## 2026-12-17 04:25 (hora peninsular) — Hito M14c — (a9b) Los trastos que se usan
 - Contexto: al llegar (03:24), la (a8h) y la (a9a) eran de otra sesión; cogí la (a9b). Salud al llegar: en verde.
 - Hecho: M14c (a9b). Redibujado todo lo que estorba, tapa, vuelca, explota o se abre: cajas, bidones,

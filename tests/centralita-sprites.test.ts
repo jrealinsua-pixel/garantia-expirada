@@ -4,13 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Canvas } from '../src/art/canvas.ts';
-import { C as ATT } from '../src/art/atencion.ts';
 import { TILE } from '../src/sim/room.ts';
 import {
   BAKELITE, BRASS, CENTRALITA_FLOOR, CENTRALITA_FRAMES, CENTRALITA_H, CENTRALITA_W, CLOTH, DEPARTMENTS, LAMP, LOW_COUNTER_BOX, LOW_COUNTER_H, LOW_COUNTER_V_BOX,
-  LOW_COUNTER_V_H, LOW_COUNTER_V_W, LOW_COUNTER_W, TEAK, ZONE_H, ZONE_W, centralitaLook, makeCentralitaFrames, makeLowCounterFrames, makeLowCounterV,
-  makeMenuZoneFrames,
+  LOW_COUNTER_V_H, LOW_COUNTER_V_W, LOW_COUNTER_W, TEAK, ZONE_H, ZONE_W, centralitaLook, makeCentralitaFrames,
 } from '../tools/sprites/centralita.ts';
+import { MATERIALS } from '../src/art/paleta.ts';
+import { makeDeptCounters, makeDeptDivider, makeZoneFrames } from '../tools/sprites/salas-jefe.ts';
 import { allSheets } from '../tools/sprites/build.ts';
 
 const same = (a: readonly number[], b: readonly number[]): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
@@ -78,18 +78,18 @@ test('las clavijas del pupitre se arrancan en la fase 3 y el altavoz habla en do
 });
 
 test('los mostradores bajos: tres casillas, uno por departamento, y su caja dentro del dibujo', () => {
-  const hs = makeLowCounterFrames();
+  const hs = makeDeptCounters();
   assert.equal(hs.length, DEPARTMENTS.length);
   assert.equal(new Set(hs.map((h) => JSON.stringify(h.p))).size, 4, 'cada departamento, el suyo');
   for (const [i, h] of hs.entries()) {
     assert.deepEqual([h.w, h.h], [LOW_COUNTER_W, LOW_COUNTER_H]);
-    assert.ok(count(h, ATT.counter) > 500, 'la misma encimera que las ventanillas de la planta');
-    assert.ok(count(h, DEPARTMENTS[i]!.color) >= 20, `la franja de ${DEPARTMENTS[i]!.name}`);
+    assert.ok(count(h, MATERIALS.servicio[1]!) > 400, 'la misma encimera que las ventanillas de la planta');
+    assert.ok(count(h, [MATERIALS.rojo[2]!, MATERIALS.azul[2]!, MATERIALS.amarillo[2]!, MATERIALS.abs[3]!][i]!) >= 20, `la franja de ${DEPARTMENTS[i]!.name}`);
   }
   assert.equal(LOW_COUNTER_W, 3 * TILE);
   // Bajo: menos alto que una casilla y media (los de ventanilla, con mampara, ocupan más).
   assert.ok(LOW_COUNTER_H < 1.5 * TILE);
-  const v = makeLowCounterV();
+  const v = makeDeptDivider();
   assert.deepEqual([v.w, v.h], [LOW_COUNTER_V_W, LOW_COUNTER_V_H]);
   assert.equal(LOW_COUNTER_V_W, TILE);
   for (const [b, w, hgt] of [[LOW_COUNTER_BOX, LOW_COUNTER_W, LOW_COUNTER_H], [LOW_COUNTER_V_BOX, LOW_COUNTER_V_W, LOW_COUNTER_V_H]] as const) {
@@ -99,7 +99,7 @@ test('los mostradores bajos: tres casillas, uno por departamento, y su caja dent
 });
 
 test('las zonas del menú de voz: «Pulse 1, 2, 3», en espera y con las balas encima, translúcidas', () => {
-  const z = makeMenuZoneFrames();
+  const z = makeZoneFrames();
   assert.equal(z.length, 6);
   assert.equal(new Set(z.map((f) => JSON.stringify(f.p))).size, 6);
   for (const f of z) {

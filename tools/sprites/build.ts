@@ -15,15 +15,14 @@ import * as UI from './interfaz-nuevo.ts';
 import * as SH from './persianas-nuevo.ts';
 import * as P from './props.ts';
 import * as PN from './props-nuevo.ts';
+import * as SJ from './salas-jefe.ts';
 import * as BT from './botin-nuevo.ts';
-import * as NB from './nube.ts';
 import * as CO from './consola.ts';
 import * as MN from './muneco-nuevo.ts';
 import * as DR from './director.ts';
 import * as DN from './director-nuevo.ts';
 import * as CT from './centralita.ts';
 import * as CL from './clientela.ts';
-import * as TR from './trituradora.ts';
 import * as TRN from './trituradora-nuevo.ts';
 import * as FN from './final.ts';
 import { makeMeritSeal } from './meritos.ts';
@@ -152,12 +151,12 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'nube-almacenamiento': { canvas: strip(NN.makeNubeNuevaFrames()), frameW: NN.NUBE_W, frameH: NN.NUBE_H },
     // M14c (a7d): the new Nube (tools/sprites/nube-nuevo.ts, NUBE_FRAMES) and its debris.
     'despiece-nube-almacenamiento': { canvas: strip(NN.makeNubeBits()), frameW: NN.NUBE_BIT, frameH: NN.NUBE_BIT },
-    'carpeta-nube': one(NB.makeCarpeta()),
+    'carpeta-nube': one(SJ.makeFolder()),
     // M14 (j4): La Consola Edición Coleccionista, its loot boxes, cartridges and fake coupons.
     'consola-coleccionista': { canvas: strip(CN.makeConsolaNuevaFrames()), frameW: CN.CONSOLA_W, frameH: CN.CONSOLA_H },
     // M14c (a7f): the new Consola (tools/sprites/consola-nuevo.ts, CONSOLA_FRAMES) and its debris.
     'despiece-consola-coleccionista': { canvas: strip(CN.makeConsolaBits()), frameW: CN.CONSOLA_BIT, frameH: CN.CONSOLA_BIT },
-    'caja-botin': { canvas: strip(CO.makeCajaBotinFrames()), frameW: CO.CAJA_W, frameH: CO.CAJA_H },
+    'caja-botin': { canvas: strip(SJ.makeLootFrames()), frameW: CO.CAJA_W, frameH: CO.CAJA_H },
     // M14c (a7c): Floor 2's boss in the new style (tools/sprites/router-nuevo.ts, ROUTER_FRAMES), its
     // debris, and its repeater (0-1 on, the LED blinks; 2 unplugged).
     'router-wifi': { canvas: strip(RT.makeRouterNuevoFrames()), frameW: RT.ROUTER_W, frameH: RT.ROUTER_H },
@@ -178,8 +177,8 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     // His chair on its own in phase 3: 0 still, 1-2 rolling, 3 about to ram, 4 still (tag stirring), 5-6 rolling.
     'silla-director': { canvas: strip(DN.makeChairNuevoFrames()), frameW: DN.CHAIR_W, frameH: DN.CHAIR_H },
     // The Sala de Juntas: a partition that slides (0) and where it is going (1); the long table.
-    'mampara-movil': { canvas: strip(DR.makePartitionFrames()), frameW: DR.PARTITION_W, frameH: DR.PARTITION_H },
-    'mesa-juntas': one(DR.makeBoardTable()),
+    'mampara-movil': { canvas: strip(SJ.makeGlassFrames()), frameW: DR.PARTITION_W, frameH: DR.PARTITION_H },
+    'mesa-juntas': one(SJ.makeJuntaTable()),
     // Floor 5's boss (M11 5a): centralita.ts CENTRALITA_FRAMES names each frame.
     // M14c (a7h): the new Centralita (tools/sprites/centralita-nuevo.ts, CENTRALITA_FRAMES) and her debris.
     centralita: { canvas: strip(CTN.makeCentralitaNuevaFrames()), frameW: CTN.CENTRALITA_W, frameH: CTN.CENTRALITA_H },
@@ -190,19 +189,19 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'despiece-trituradora': { canvas: strip(TRN.makeTrituradoraBits()), frameW: TRN.TRITURADORA_BIT, frameH: TRN.TRITURADORA_BIT },
     // Its phase 2, «Despiece» (M12 (4b)): the belt over the
     // floor and the intake rollers at its end.
-    'cinta-despiece': one(TR.makeBeltTile()),
-    'rodillos-despiece': { canvas: TR.makeIntakeTiles(), frameW: 16, frameH: 24 },
+    'cinta-despiece': one(SJ.makeDespieceBelt()),
+    'rodillos-despiece': { canvas: SJ.makeIntakeSheet(), frameW: 16, frameH: 24 },
     // «Control de calidad» (M12 (4c)): the «APTO» label on the floor and the stacks of crates.
-    'etiqueta-apto': one(TR.makeAptoLabel()),
+    'etiqueta-apto': one(SJ.makeAptoSticker()),
     // Her «EN SERVICIO» plate, drawn unflipped over the body so it reads both ways (EnemyAnim.badge).
     'placa-servicio': one(TRN.makeServicePlate()),
-    'etiqueta-apto-vuelo': { canvas: TR.makeAptoLabelFlying(), frameW: 14, frameH: 9 },
-    'pila-cajas': one(TR.makeCrateStack()),
+    'etiqueta-apto-vuelo': { canvas: SJ.makeAptoFlying(), frameW: 14, frameH: 9 },
+    'pila-cajas': one(SJ.makeCrates()),
     // Her room's low counters: one frame per department (CT.DEPARTMENTS), and the vertical one.
-    'mostrador-bajo': { canvas: strip(CT.makeLowCounterFrames()), frameW: CT.LOW_COUNTER_W, frameH: CT.LOW_COUNTER_H },
-    'mostrador-bajo-v': one(CT.makeLowCounterV()),
+    'mostrador-bajo': { canvas: strip(SJ.makeDeptCounters()), frameW: CT.LOW_COUNTER_W, frameH: CT.LOW_COUNTER_H },
+    'mostrador-bajo-v': one(SJ.makeDeptDivider()),
     // The voice menu's zones on the floor: 0-2 «Pulse 1-3» waiting, 3-5 the same with bullets coming.
-    'zona-menu': { canvas: strip(CT.makeMenuZoneFrames()), frameW: CT.ZONE_W, frameH: CT.ZONE_H },
+    'zona-menu': { canvas: strip(SJ.makeZoneFrames()), frameW: CT.ZONE_W, frameH: CT.ZONE_H },
     // Floor 5's enemies (M11 4s): clientela.ts names each sheet's frames (DISP_FRAMES, POST_FRAMES, AV_FRAMES, PHONE_FRAMES).
     // M14c (a6e): the dispenser, the posts and their belt in the new style (planta5-nuevo.ts).
     'dispensador-turnos': { canvas: strip(P5.makeDispensadorNuevoFrames()), frameW: P5.DISP_W, frameH: P5.DISP_H },

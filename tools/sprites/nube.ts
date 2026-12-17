@@ -253,27 +253,3 @@ export function makeNubeFrames(): Canvas[] {
   ]);
 }
 
-/** One of its folders, standing on the floor as an obstacle: a fat lever-arch box file. 20x18. */
-export function makeCarpeta(): Canvas {
-  const cv = new Canvas(20, 18);
-  // A box file in three-quarters: the spine (dark side) on the left, the front with its label.
-  cv.rect(2, 3, 4, 14, MANILA[3]!);
-  cv.rect(6, 3, 12, 14, MANILA[1]!);
-  cv.rect(6, 3, 12, 1, MANILA[0]!);
-  cv.rect(17, 3, 1, 14, MANILA[2]!);
-  cv.rect(6, 16, 12, 1, MANILA[2]!);
-  cv.rect(3, 1, 14, 2, MANILA[0]!);
-  // The ring hole on the spine.
-  cv.rect(3, 6, 2, 2, K);
-  // Its label: «Sin título (37)», a white card with scribbles.
-  cv.rect(8, 6, 8, 5, WHITE);
-  cv.rect(9, 7, 5, 1, hx('#858ea8'));
-  cv.rect(9, 9, 3, 1, hx('#858ea8'));
-  // Sheets poking out of the top.
-  cv.rect(7, 0, 5, 2, WHITE);
-  cv.rect(12, 1, 4, 1, hx('#e2e7f0'));
-  // A cloud icon in the corner (it is still «in the cloud»).
-  cv.rect(9, 13, 4, 2, CLOUD[1]!);
-  cv.set(10, 12, CLOUD[1]!);
-  return outline(cv);
-}

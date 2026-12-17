@@ -9,9 +9,10 @@ import { ROOMS } from '../src/data/rooms.ts';
 import { buildRoom, TILE } from '../src/sim/room.ts';
 import { createWorld, isClear } from '../src/sim/world.ts';
 import {
-  CHAIR_H, CHAIR_W, DIRECTOR_FRAMES, DIRECTOR_H, DIRECTOR_W, DSKIN, LEATHER, makeBoardTable, makeChairFrames,
-  makeDirectorFrames, makePartitionFrames, PARTITION_H, PARTITION_W, SHEET, SUIT, TABLE_BOX, TABLE_H, TABLE_W,
+  CHAIR_H, CHAIR_W, DIRECTOR_FRAMES, DIRECTOR_H, DIRECTOR_W, DSKIN, LEATHER, makeChairFrames,
+  makeDirectorFrames, PARTITION_H, PARTITION_W, SHEET, SUIT, TABLE_BOX, TABLE_H, TABLE_W,
 } from '../tools/sprites/director.ts';
+import { makeGlassFrames, makeJuntaTable } from '../tools/sprites/salas-jefe.ts';
 
 const same = (a: readonly number[], b: readonly number[]): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 const count = (cv: Canvas, c: readonly number[]): number => cv.p.flat().filter((p) => p[3] === 255 && same(p, c)).length;
@@ -59,7 +60,7 @@ test('la silla sola', () => {
 });
 
 test('la mampara que se mueve: del tamaño de tres casillas de pared, y su silueta discontinua', () => {
-  const [solid, ghost] = makePartitionFrames();
+  const [solid, ghost] = makeGlassFrames();
   assert.deepEqual([solid!.w, solid!.h], [PARTITION_W, PARTITION_H]);
   assert.equal(PARTITION_W, 3 * TILE);
   assert.equal(PARTITION_H, TILE);
@@ -74,7 +75,7 @@ test('la mesa larga está en la Sala de Juntas, para balas, no se vuelca y se ro
   assert.ok(def.blocksBullets);
   assert.equal(def.tip, undefined, 'no es una mesa de las que se vuelcan');
   // The box falls inside the sprite (drawn from its bottom-centre).
-  const t = makeBoardTable();
+  const t = makeJuntaTable();
   assert.deepEqual([t.w, t.h], [TABLE_W, TABLE_H]);
   assert.ok(-def.box.x <= TABLE_W / 2 && def.box.x + def.box.w <= TABLE_W / 2 && -def.box.y <= TABLE_H && def.box.y + def.box.h <= 0);
   const room = buildRoom(ROOMS['jefe-oficinas']!);

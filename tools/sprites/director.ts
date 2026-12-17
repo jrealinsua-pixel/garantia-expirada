@@ -479,61 +479,10 @@ export function makeChairFrames(): Canvas[] {
   });
 }
 
-/** Frosted glass: pale, cold, a little see-through-looking (opaque: it stops bullets). */
-const FROST = ramp('#e2ecf0', '#bfd0d8', '#93a8b4', '#667a88');
 
 export const PARTITION_W = 72;
 export const PARTITION_H = 24;
 
-/**
- * A frosted glass partition of the Sala de Juntas, the size of three wall tiles (72x24, the top
- * rail 7 px like the cubicle partitions): aluminium frame, frosted glass with the band of film
- * that says nothing, and the company sticker. Frame 1: where it is about to slide to, a dashed
- * outline (phase 2's restructuring).
- */
-export function makePartitionFrames(): Canvas[] {
-  const W = PARTITION_W;
-  const H = PARTITION_H;
-  const cv = new Canvas(W, H);
-  // The top: an aluminium rail.
-  cv.rect(0, 0, W, 7, STEEL[2]!);
-  cv.rect(0, 0, W, 1, STEEL[1]!);
-  cv.rect(0, 3, W, 1, STEEL[3]!);
-  // The glass, frosted, with a few streaks of light from the top left.
-  cv.rect(0, 7, W, H - 7, FROST[1]!);
-  cv.rect(0, 7, W, 1, K);
-  for (let i = 0; i < 9; i++) cv.set(3 + i, 18 - i, FROST[0]!);
-  for (let i = 0; i < 6; i++) cv.set(42 + i, 17 - i, FROST[0]!);
-  // The band of film across the middle (the one meant to stop people looking in), and the frame
-  // posts every 24 px.
-  cv.rect(0, 13, W, 3, FROST[2]!);
-  for (let x = 2; x < W; x += 4) cv.set(x, 14, FROST[0]!);
-  for (const x of [0, 23, 24, 47, 48, W - 1]) cv.rect(x, 7, 1, H - 7, STEEL[3]!);
-  // The company sticker: a red circle (somebody walked into it, now there's a sticker).
-  cv.rect(33, 9, 5, 3, RED[1]!);
-  cv.set(34, 9, RED[0]!);
-  cv.rect(0, H - 2, W, 2, STEEL[3]!);
-  cv.rect(0, H - 1, W, 1, K);
-  const solid = outline(cv);
-  // The outline of where it will be: dashes of white, 3 on and 2 off, round the footprint.
-  const ghost = new Canvas(W, H);
-  const dash = (i: number): boolean => i % 5 < 3;
-  for (let x = 0; x < W; x++) {
-    if (dash(x)) {
-      ghost.set(x, 0, WHITE);
-      ghost.set(x, H - 1, WHITE);
-      ghost.set(x, 7, hx('#f4f1e8', 140));
-    }
-  }
-  for (let y = 0; y < H; y++) if (dash(y)) {
-    ghost.set(0, y, WHITE);
-    ghost.set(W - 1, y, WHITE);
-  }
-  return [solid, ghost];
-}
-
-/** The table's wood: dark walnut veneer, polished to show off. */
-const WALNUT = ramp('#8a5a3a', '#6a4028', '#4e2e1c', '#341e12');
 
 export const TABLE_W = 168;
 export const TABLE_H = 52;
@@ -543,81 +492,3 @@ export const TABLE_H = 52;
  */
 export const TABLE_BOX = { x: -82, y: -40, w: 164, h: 36 } as const;
 
-/**
- * The long table of the Sala de Juntas: walnut veneer, seven tiles long, the top seen in three
- * quarters and the front panel to the floor (bullets stop, you go round). On it: one chair's worth
- * of everything (the room's capacity is one): his leather pad, the jug and a single glass, the
- * remote of the projector, a stack of folders «Plan de Reestructuración», the name plate with his
- * title and a laptop with a chart going down; down the far side, chairs pushed in with nobody in
- * them. 168x52.
- */
-export function makeBoardTable(): Canvas {
-  const W = TABLE_W;
-  const cv = new Canvas(W, TABLE_H);
-  // The chairs on the far side, only their backs showing over the top.
-  for (const x of [18, 50, 82, 114, 146]) {
-    cv.rect(x - 6, 0, 12, 10, LEATHER[1]!);
-    cv.rect(x - 6, 0, 12, 1, LEATHER[0]!);
-    cv.rect(x - 6, 0, 2, 10, LEATHER[2]!);
-    clear(cv, [[x - 6, 0], [x + 5, 0]]);
-  }
-  // The top: rounded ends, the light along the far edge, the reflection of the fluorescents.
-  const top = 6;
-  const depth = 28;
-  cv.rect(2, top, W - 4, depth, WALNUT[1]!);
-  cv.rect(0, top + 2, W, depth - 4, WALNUT[1]!);
-  cv.rect(1, top + 1, W - 2, depth - 2, WALNUT[1]!);
-  cv.rect(2, top, W - 4, 1, WALNUT[0]!);
-  for (let x = 6; x < W - 6; x += 5) cv.set(x, top + 6 + (x % 3), WALNUT[2]!);
-  for (const [x, len] of [[24, 30], [100, 22]] as const) {
-    cv.rect(x, top + 4, len, 1, hx('#c8a078', 120));
-    cv.rect(x + 3, top + 5, len - 6, 1, hx('#c8a078', 70));
-  }
-  // The front panel down to the floor, and the edge banding.
-  const fy = top + depth;
-  cv.rect(0, fy - 1, W, 1, WALNUT[0]!);
-  cv.rect(2, fy, W - 4, TABLE_H - fy - 2, WALNUT[2]!);
-  cv.rect(2, fy, W - 4, 1, WALNUT[3]!);
-  for (const x of [2, 56, 110, W - 4]) cv.rect(x, fy, 2, TABLE_H - fy - 2, WALNUT[3]!);
-  cv.rect(2, TABLE_H - 3, W - 4, 1, WALNUT[3]!);
-  // The cable tray hanging under the front, a cable escaping it.
-  cv.rect(64, fy + 4, 40, 2, OFFICE[1]!);
-  for (let i = 0; i < 6; i++) cv.set(98 + i, fy + 6 + (i >> 1), OFFICE[0]!);
-  // His end, on the right: the leather blotter, the name plate, the remote.
-  cv.rect(124, top + 9, 30, 14, LEATHER[1]!);
-  cv.rect(124, top + 9, 30, 1, LEATHER[0]!);
-  cv.rect(128, top + 12, 18, 9, WHITE);
-  for (let j = top + 14; j < top + 20; j += 2) cv.rect(130, j, 12, 1, CREAM[2]!);
-  cv.rect(138, top + 19, 6, 1, RED[1]!);
-  // Name plate: «DIRECTOR», a black bar of illegible letters on gold.
-  cv.rect(116, top + 22, 22, 5, YEL[1]!);
-  cv.rect(116, top + 22, 22, 1, YEL[0]!);
-  cv.rect(116, top + 26, 22, 1, YEL[2]!);
-  for (let x = 118; x < 136; x += 2) cv.set(x, top + 24, K);
-  // The jug of water and the one glass.
-  cv.rect(100, top + 6, 6, 9, ramp('#e8f6fa', '#b6dce8', '#7fb0c4', '#4e7a8c')[1]!);
-  cv.rect(100, top + 6, 6, 1, WHITE);
-  cv.set(101, top + 8, WHITE);
-  cv.rect(108, top + 10, 3, 5, hx('#d4eef4'));
-  cv.set(108, top + 10, WHITE);
-  // The projector's remote, alone.
-  cv.rect(84, top + 18, 8, 3, OFFICE[1]!);
-  cv.set(90, top + 19, RED[1]!);
-  // The stack of folders: «Plan de Reestructuración», each one a little skew.
-  for (const [i, c] of [[0, '#3f66a6'], [1, '#a42f37'], [2, '#3f66a6'], [3, '#d6cdb2']] as const) {
-    cv.rect(50 + (i % 2), top + 14 - i * 2, 20, 3, hx(c));
-    cv.rect(50 + (i % 2), top + 14 - i * 2, 20, 1, hx(c, 255));
-  }
-  cv.rect(54, top + 9, 12, 2, WHITE);
-  cv.rect(56, top + 9, 8, 1, RED[1]!);
-  // The laptop: lid up, the screen with a chart going down (a red line), the light of a Monday.
-  cv.rect(18, top + 3, 22, 14, OFFICE[1]!);
-  cv.rect(20, top + 5, 18, 10, hx('#dff0f4'));
-  for (let i = 0; i < 16; i++) cv.set(21 + i, top + 6 + Math.floor(i / 2) + (i % 3 === 0 ? -1 : 0), SHEET_RED);
-  cv.rect(15, top + 17, 28, 4, STEEL[2]!);
-  cv.rect(15, top + 17, 28, 1, STEEL[1]!);
-  cv.rect(25, top + 19, 8, 1, STEEL[3]!);
-  // A coffee ring on the veneer, somebody else's.
-  for (const [dx, dy] of [[0, -2], [1, -2], [2, -1], [2, 0], [1, 1], [0, 1], [-1, 0], [-1, -1]] as Pt[]) cv.set(76 + dx, top + 24 + dy, WALNUT[3]!);
-  return outline(cv);
-}

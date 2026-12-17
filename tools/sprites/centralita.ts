@@ -5,10 +5,8 @@
 // legs: nobody ever needed it to come to them). Also here: the plugs it throws, the notes of the
 // hold music, the low counters that split its room into four departments and the zones of the
 // voice menu («Pulse 1», «Pulse 2», «Pulse 3»).
-import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
-import { C as ATT } from '../../src/art/atencion.ts';
+import { Canvas, hx } from '../../src/art/canvas.ts';
 import { CREAM, CYAN, K, OFFICE, RED, STEEL, WHITE, YEL, cube, outline, ramp, type Ramp } from '../../src/art/lib.ts';
-import { stencil, stencilWidth } from '../../src/art/warehouse.ts';
 
 type Pt = readonly [number, number];
 
@@ -497,155 +495,7 @@ export const LOW_COUNTER_V_H = 82;
 /** Collision box of the vertical one (three tiles tall), relative to its bottom-centre. */
 export const LOW_COUNTER_V_BOX = { x: -12, y: -76, w: 24, h: 72 } as const;
 
-/** The department's plate on the front: its colour stripe and its number. */
-function deptPlate(cv: Canvas, x: number, y: number, d: (typeof DEPARTMENTS)[number]): void {
-  cv.rect(x, y, 13, 9, hx('#d8dee6'));
-  cv.rect(x, y, 13, 1, WHITE);
-  cv.rect(x, y, 3, 9, d.color);
-  stencil(cv, x + 5, y + 1, String(d.n), hx('#2f4a6a'));
-}
-
-/**
- * A low counter, three tiles long (the counters of the Centralita's room, M11 2c2): the same
- * laminate and front as the windows of this floor (src/art/atencion.ts) but waist high and with no
- * screen, so bullets stop on it and the toaster rolls over it. On the front, the department's
- * plate; on top, a pen on a chain, the bell nobody answers and a stack of forms. One frame per
- * department. 72x30.
- */
-export function makeLowCounterFrames(): Canvas[] {
-  return DEPARTMENTS.map((d, i) => {
-    const W = LOW_COUNTER_W;
-    const cv = new Canvas(W, LOW_COUNTER_H);
-    const top = 0;
-    const depth = 12;
-    cv.rect(0, top, W, depth, ATT.counter);
-    cv.rect(0, top, W, 1, ATT.counterHi);
-    cv.rect(0, top + 1, W, 1, ATT.counterHi);
-    for (let gx = 5; gx < W; gx += 9) cv.set(gx, top + 4 + (gx % 4), hx('#6a8092'));
-    // The front, down to the floor, the kick panel scuffed.
-    const fy = top + depth;
-    cv.rect(0, fy, W, LOW_COUNTER_H - fy, ATT.counterFront);
-    cv.rect(0, fy, W, 1, K);
-    cv.rect(0, fy + 1, W, 1, hx('#41566a'));
-    cv.rect(0, LOW_COUNTER_H - 4, W, 3, hx('#25384a'));
-    for (const sx of [9, 30, 51, 64]) cv.set(sx, LOW_COUNTER_H - 3, hx('#4a6276'));
-    deptPlate(cv, 29, fy + 3, d);
-    // On top: what each department has. All of them, a pen on a chain.
-    cv.rect(8, top + 5, 6, 1, BLUE_PEN);
-    for (const [ax, ay] of [[14, 6], [15, 7], [16, 7], [17, 8]] as Pt[]) cv.set(ax, top + ay, STEEL[2]!);
-    if (i === 0) {
-      // Reclamaciones: the bell («Toque para ser atendido»), polished by hands that gave up.
-      cv.rect(50, top + 4, 7, 3, STEEL[1]!);
-      cv.rect(51, top + 3, 5, 1, STEEL[0]!);
-      cv.set(53, top + 2, STEEL[2]!);
-      cv.rect(49, top + 7, 9, 1, STEEL[3]!);
-    } else if (i === 1) {
-      // Facturación: a stack of forms, each one a little skew.
-      for (let k = 0; k < 3; k++) cv.rect(48 + (k % 2), top + 7 - k * 2, 12, 3, k % 2 ? CREAM[1]! : WHITE);
-    } else if (i === 2) {
-      // Averías: a broken phone handset nobody has come to pick up.
-      cv.rect(48, top + 5, 10, 3, CREAM[2]!);
-      cv.rect(48, top + 4, 3, 2, CREAM[1]!);
-      cv.rect(55, top + 4, 3, 2, CREAM[1]!);
-      cv.set(52, top + 6, RED[1]!);
-    } else {
-      // Bajas: the «cerrado» card, standing. There is always one here.
-      cv.rect(49, top + 2, 10, 6, WHITE);
-      cv.rect(50, top + 4, 8, 1, RED[1]!);
-      cv.rect(50, top + 6, 6, 1, CREAM[2]!);
-    }
-    cv.rect(0, 0, 1, LOW_COUNTER_H, K);
-    cv.rect(W - 1, 0, 1, LOW_COUNTER_H, K);
-    return outline(cv);
-  });
-}
-
-const BLUE_PEN = hx('#3f66a6');
-
-/**
- * The vertical low counter (the north-south walls of the departments): three tiles of laminate
- * seen from above, the front at the bottom end. 24x82.
- */
-export function makeLowCounterV(): Canvas {
-  const W = LOW_COUNTER_V_W;
-  const H = LOW_COUNTER_V_H;
-  const cv = new Canvas(W, H);
-  const len = H - 12;
-  cv.rect(0, 0, W, len, ATT.counter);
-  cv.rect(0, 0, W, 2, ATT.counterHi);
-  cv.rect(0, 0, 2, len, ATT.counterHi);
-  cv.rect(W - 2, 2, 2, len - 2, hx('#4e6274'));
-  for (let gy = 6; gy < len; gy += 8) cv.set(6 + (gy % 11), gy, hx('#6a8092'));
-  // A queue ticket left on it and the pen on its chain.
-  cv.rect(8, 22, 5, 7, WHITE);
-  cv.rect(9, 24, 3, 1, K);
-  cv.rect(9, 26, 2, 1, CREAM[2]!);
-  cv.rect(10, 48, 1, 6, BLUE_PEN);
-  cv.set(11, 54, STEEL[2]!);
-  cv.set(12, 55, STEEL[2]!);
-  const fy = len;
-  cv.rect(0, fy, W, H - fy, ATT.counterFront);
-  cv.rect(0, fy, W, 1, K);
-  cv.rect(0, fy + 1, W, 1, hx('#41566a'));
-  cv.rect(0, H - 4, W, 3, hx('#25384a'));
-  return outline(cv);
-}
 
 export const ZONE_W = 72;
 export const ZONE_H = 48;
 
-/** Text drawn at k times its size (the menu numbers are read from across the room). */
-function bigStencil(cv: Canvas, x: number, y: number, text: string, c: RGBA, k: number): void {
-  const w = stencilWidth(text);
-  const tmp = new Canvas(w + 2, 12);
-  stencil(tmp, 0, 2, text, c);
-  for (let j = 0; j < tmp.h; j++) for (let i = 0; i < tmp.w; i++) {
-    const p = tmp.p[j]![i]!;
-    if (p[3] > 0) cv.rect(x + i * k, y + (j - 2) * k, k, k, p);
-  }
-}
-
-/**
- * The zones of the voice menu painted on the floor (phase 1): a rounded rectangle with the option's
- * number and «PULSE» above it. Frames 0-2: zones 1-3 lit and waiting (pale blue, a dashed edge);
- * 3-5: the same zones when the bullets are coming (red, hatched, a solid edge). 72x48, drawn
- * semi-transparent so the floor shows through.
- */
-export function makeMenuZoneFrames(): Canvas[] {
-  const out: Canvas[] = [];
-  for (const danger of [false, true]) {
-    for (const n of [1, 2, 3]) {
-      const W = ZONE_W;
-      const H = ZONE_H;
-      const cv = new Canvas(W, H);
-      const fill: RGBA = danger ? [224, 69, 59, 70] : [150, 200, 240, 44];
-      const edge: RGBA = danger ? [255, 110, 90, 230] : [214, 236, 255, 210];
-      for (let j = 1; j < H - 1; j++) cv.rect(j < 3 || j > H - 4 ? 3 : 1, j, j < 3 || j > H - 4 ? W - 6 : W - 2, 1, fill);
-      if (danger) {
-        // Hatching: diagonal stripes, every 6 px.
-        for (let j = 2; j < H - 2; j++) for (let i = 2; i < W - 2; i++) if ((i + j) % 6 === 0) cv.set(i, j, [255, 120, 100, 80]);
-      }
-      // The edge: rounded corners; dashed while waiting, solid when the bullets come.
-      const on = (i: number): boolean => danger || i % 6 < 4;
-      for (let i = 3; i < W - 3; i++) if (on(i)) {
-        cv.put(i, 0, edge);
-        cv.put(i, H - 1, edge);
-      }
-      for (let j = 3; j < H - 3; j++) if (on(j)) {
-        cv.put(0, j, edge);
-        cv.put(W - 1, j, edge);
-      }
-      const corners: Pt[] = [[1, 1], [2, 1], [1, 2], [W - 2, 1], [W - 3, 1], [W - 2, 2]];
-      corners.push(...corners.map(([cx, cy]): Pt => [cx, H - 1 - cy]));
-      for (const [cx, cy] of corners) cv.put(cx, cy, edge);
-      // «PULSE» and the number, big.
-      const label = danger ? hx('#ffd0c0') : hx('#e6f2fa');
-      const pw = stencilWidth('PULSE');
-      stencil(cv, Math.floor((W - pw) / 2), 6, 'PULSE', label);
-      const nw = stencilWidth(String(n)) * 3;
-      bigStencil(cv, Math.floor((W - nw) / 2), 17, String(n), danger ? WHITE : label, 3);
-      out.push(cv);
-    }
-  }
-  return out;
-}
