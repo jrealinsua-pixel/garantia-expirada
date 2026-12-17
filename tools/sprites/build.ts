@@ -25,7 +25,7 @@ import * as DN from './director-nuevo.ts';
 import * as CT from './centralita.ts';
 import * as CL from './clientela.ts';
 import * as TRN from './trituradora-nuevo.ts';
-import * as FN from './final.ts';
+import * as FN from './final-nuevo.ts';
 import { makeMeritSeal } from './meritos.ts';
 import { makeStuckLabels } from './etiquetadora.ts';
 import * as H from './mostrador-nuevo.ts';

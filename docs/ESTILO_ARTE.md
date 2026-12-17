@@ -624,6 +624,15 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
 - **Sombra** de cada uno: violeta, en dos tonos (donde pisa y el borde), tan ancha como su cuerpo
   (`shadowSize`, de la caja de impacto). Los que vuelan, pequeña.
 
+### El final verdadero (M14c (a14), `tools/sprites/final-nuevo.ts`)
+
+La caja de reacondicionado se ve a 3×: cada píxel cuenta. Cartón `carton` (frente claro, costado en
+sombra, canto con luz), franja `granate`, precinto `haya`, y los chistes de los cartones del almacén (las
+flechas hacia abajo, la copa rota, el código de barras tachado). En la estantería, montantes `azul`
+perforados y vigas `mostaza`; dentro de cada caja vecina, un producto de los sueltos del almacén (`LOOSE`).
+El primer plano lleva detrás el mismo almacén ampliado, no un fondo liso; y en el taller, un foco sobre
+quien está en la mesa.
+
 ### La interfaz (M14c (a11), `src/render/ventana.ts` y `tools/sprites/interfaz-nuevo.ts`)
 
 Todo lo que no es el mundo es el **panel de mandos de un electrodoméstico viejo**: cristal ahumado
