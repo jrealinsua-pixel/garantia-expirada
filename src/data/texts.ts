@@ -281,6 +281,31 @@ export interface DownReportInfo {
   seconds: number;
   kills: number;
   coupons: number;
+  /** Who hit it on this floor (hurtLine), if it is to be told. */
+  hurts?: string;
+}
+
+/** Label of the line with who hit it (M14f (f2)), and what there is no name for. */
+export const REPORT_HURTS = 'Golpes';
+const HURTS_REST = 'Otros';
+/** What hits without being an enemy. */
+const HURT_NAMES: Record<string, string> = { regleta: 'Regleta', cinta: 'Cinta', clausula: 'Cláusula', maniqui: 'Maniquí' };
+
+/**
+ * «Bombilla de Bajo Consumo 3 · Polilla Fiel 1 · Otros 2»: who hit it and how many times, the worst first, as
+ * many as `fits` says there is room for. `name` gives an enemy's name, if it is one.
+ */
+export function hurtLine(hurts: Readonly<Record<string, number>>, name: (id: string) => string | undefined, fits: (text: string) => boolean): string {
+  const known = Object.entries(hurts).map(([id, n]) => ({ who: name(id) ?? HURT_NAMES[id], n })).filter((h) => h.n > 0);
+  const named = known.filter((h): h is { who: string; n: number } => h.who !== undefined).sort((a, b) => b.n - a.n);
+  const total = known.reduce((sum, h) => sum + h.n, 0);
+  for (let k = named.length; k >= 0; k--) {
+    const rest = total - named.slice(0, k).reduce((sum, h) => sum + h.n, 0);
+    const parts = [...named.slice(0, k).map((h) => `${h.who} ${h.n}`), ...(rest > 0 ? [`${HURTS_REST} ${rest}`] : [])];
+    const line = parts.join(' · ');
+    if (k === 0 || fits(line)) return line;
+  }
+  return '';
 }
 
 /**
@@ -292,6 +317,7 @@ export function downReport(info: DownReportInfo, pick: (n: number) => number, wh
     { label: 'Unidad', text: who.unit },
     { label: 'Causa', text: downCause(info.by, info.how) },
     { label: '', text: who.coverage[pick(who.coverage.length)]! },
+    ...(info.hurts ? [{ label: REPORT_HURTS, text: info.hurts }] : []),
     { label: 'Sala', text: info.room },
     { label: who.lifeLabel, text: `${clock(info.seconds)} · Bajas: ${info.kills} · Cupones: ${info.coupons}` },
     { label: 'Recomendación del fabricante', text: who.advice[pick(who.advice.length)]! },

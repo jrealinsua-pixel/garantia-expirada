@@ -986,6 +986,13 @@ con la frase de cada una (el campo `why`), una vez que el jugador haya llevado l
   charcos a los que va a llegar brillan en azul y parpadean. Romper la garrafa junto a una regleta
   con enemigos alrededor es la jugada; pisar el charco cuando chisporrotea, el error.
 
+### Lo que pasa fuera de la pantalla (M14f (f1))
+
+Las salas son más grandes que la pantalla. A quien está cargando un ataque fuera de ella lo señala una flecha roja que late
+en el borde, por donde está. Cuando quedan tres enemigos o menos, a los que no se ven los señala una amarilla, quieta. Los
+que están escondidos (disfrazados, por salir) no se chivan. Las flechas no se meten debajo del marcador
+(`src/render/bordes.ts`; `node tools/medir-bordes.ts` mide cuántos avisos quedan fuera de cuadro).
+
 ### Balas enemigas
 
 - Grandes, de colores saturados y con borde claro, para que se lean sobre cualquier suelo.
@@ -1273,6 +1280,33 @@ no al acercarse (nota del humano del 2026-10-30).
 - **La cinta de entrada al almacén**: una cinta transportadora con cortinas de tiras de
   plástico en una pared, bajo el cartel «Mercancía devuelta». Pisarla empieza la partida en la
   planta 1 (como un producto más que vuelve al almacén).
+
+### La música (hito M14e)
+
+Todas las canciones esconden las mismas cinco notas: **la sintonía de la empresa** (baja, baja, sube y vuelve a la
+segunda nota). En el Mostrador es la música de espera del Servicio Técnico, en do mayor y desafinada; cada planta la pasa
+por su máquina; y solo en los créditos del final verdadero suena entera, afinada y en serio. La del parte de baja se
+corta una nota antes de acabar.
+
+| Dónde | Canción | Cómo suena |
+| --- | --- | --- |
+| Mostrador | `mostrador` | Bossa de caja de música, agria: la espera misma |
+| 1 · Almacén | `planta` | El hilo musical de siempre, un poco pasado |
+| 2 · Informática | `informatica` | Semicorcheas sin respirar, con eco de pasillo de servidores |
+| 3 · Juguetería | `jugueteria` | Vals de caja de música en menor |
+| 4 · Oficinas | `oficinas` | Jazz de ascensor con las máquinas de escribir de batería |
+| 5 · Atención al Cliente | `atencion` | La espera por la línea del teléfono; a los ocho compases se corta y comunica |
+| Servicio Técnico | `taller` | Lenta, con chatarra: aquí nadie ha puesto música en años |
+| Tienda | `tienda` | Demasiado alegre para lo que cobra |
+| Jefes | `jefa`, `jefe-…` | Una por planta, más deprisa que la suya; la del Servicio Técnico lleva en medio la música de espera |
+| Sintonías | `superada`, `baja` | Planta superada y parte de baja |
+
+**Dos capas.** Cada canción de planta y de jefe tiene dos, que suenan a la vez: en calma, la melodía; en pelea entran más
+batería y un bajo más nervioso, y se van poco a poco al limpiar la sala. Con los jefes, la segunda entra cuando cambian
+de fase o les queda media vida. Al salir de la tienda o del jefe, la canción de la planta sigue por donde iba.
+
+Se escriben en `src/audio/songs.ts` (datos) y `node tools/medir-musica.ts` mide su volumen, sus picos y cuántas notas
+caen en el acorde; con `--wav <carpeta>` las guarda para oírlas fuera del juego.
 
 ## Pautas del humano (2026-10-29)
 

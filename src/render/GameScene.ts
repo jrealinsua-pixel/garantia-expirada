@@ -29,6 +29,7 @@ import {
   DOWN_STAMP,
   DOWN_TITLE,
   downReport,
+  hurtLine,
   RESTOCK_LINE,
   CRIT_LINE,
   JAM_LINE,
@@ -160,6 +161,8 @@ import { Rng } from '../sim/rng.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import type { BulletColor } from '../sim/patterns.ts';
 import { Sound } from './audio.ts';
+import { Banda } from './banda.ts';
+import { drawEdges, edgeMarks } from './bordes.ts';
 import { Controls } from './input.ts';
 import { keyWords, readScale, screenFlashAlpha, settings, SOFT_FLASH_TINT } from './settings.ts';
 import { profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun } from './save.ts';
@@ -214,7 +217,7 @@ import { Ambience } from './ambiente.ts';
 import { shadowSize } from '../art/luz.ts';
 import { addCanvasTexture, face, FONT, shadowTexture, sized } from './textures.ts';
 import { frameAxis, hubScroll, scrollRange } from './camera.ts';
-import { formLayout, STAMP_SCALE, type FormRole } from './form.ts';
+import { fitLines, formLayout, STAMP_SCALE, valueWidth, type FormRole } from './form.ts';
 import { slipLayout, type SlipRole } from './ficha.ts';
 import { returnSlip, slipHint, slipNumber, STORIES } from '../data/stories.ts';
 import { BOSS_BAR, bossBarVeiled, cardLayout, departmentLabelBox, GUN_GRIP, GUN_H, GUN_W, hudLayout, splitTitle, titleLines, stackFloat, TITLE_TOP, titleX, type Box, type HudLayout } from './hud.ts';
@@ -400,6 +403,8 @@ export class GameScene extends Phaser.Scene {
   world!: World;
   controls!: Controls;
   sound2 = new Sound();
+  private banda!: Banda;
+  private edgeG!: Phaser.GameObjects.Graphics;
   private fx = new Rng('fx');
   private acc = 0;
   private hitstop = 0;
@@ -837,9 +842,8 @@ export class GameScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(Phaser.Core.Events.HIDDEN, onHidden));
     this.sound2.setVolume(settings().volume / 10);
     this.sound2.setMusicVolume(settings().music / 10);
-    // The warehouse muzak, or the boss's song while the boss is there (it carries on between rooms).
-    const w0 = this.world;
-    this.sound2.playMusic(w0.over || w0.won ? null : w0.room.kind === 'boss' && w0.enemies.length > 0 ? 'jefa' : 'planta');
+    // The music follows what happens in the room (src/render/banda.ts), and carries on between rooms.
+    this.banda = new Banda(this.sound2, this.world);
     this.input.on('pointerdown', () => this.newUnit());
     // A click on the return slip counts even if it was over between two frames (a slow first one).
     this.input.on('pointerdown', () => {
@@ -1008,6 +1012,8 @@ export class GameScene extends Phaser.Scene {
     this.listenG = { floor: this.add.graphics().setDepth(-48000), air: this.add.graphics().setDepth(83900) };
     this.transferG = this.add.graphics().setDepth(83800);
     this.windG = this.add.graphics().setDepth(-60100);
+    // Under the HUD, over everything in the room.
+    this.edgeG = this.hud(this.add.graphics()).setDepth(93900);
     this.crosshair = this.hud(this.add.image(0, 0, 'mira')).setDepth(100000);
     this.whiteFlash = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0xffffff, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(97000).setAlpha(0);
     const boss = this.world.enemies.find((en) => en.def.boss);
@@ -1522,8 +1528,10 @@ export class GameScene extends Phaser.Scene {
   private showDownPanel(): void {
     const w = this.world;
     const cause = this.downCause ?? { by: 'desconocido', how: 'contact' as const };
+    const room = valueWidth(readScale(settings()));
+    const hurts = hurtLine(w.hurtsBy, (id) => ENEMIES[id]?.name, (t) => textWidth(fontText(t)) <= room);
     const lines = downReport(
-      { by: cause.by, how: cause.how, room: w.room.name, seconds: Math.round(w.tick / 60), kills: w.kills, coupons: w.player.coupons },
+      { by: cause.by, how: cause.how, room: w.room.name, seconds: Math.round(w.tick / 60), kills: w.kills, coupons: w.player.coupons, hurts },
       (n) => this.fx.int(0, n - 1),
       characterDown(w.player.base.def.id),
     );
@@ -1554,10 +1562,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** A report form that drops in, with its lines, a reference number, a hint and a stamp slammed on it. */
-  private showForm(lines: { label: string; text: string }[], look: { title: string; color: number; light: number; stamp: string; hint: string }): void {
+  private showForm(all: { label: string; text: string }[], look: { title: string; color: number; light: number; stamp: string; hint: string }): void {
     const w = this.world;
     const ref = `Exp. ${String(1000 + ((w.tick * 7919) % 9000)).padStart(4, '0')}`;
     const hintText = `${look.hint} · ${REPORT_MENU_HINT}`;
+    const lines = fitLines(all, look.title, ref, hintText, readScale(settings()));
     const F = formLayout(lines, look.title, ref, hintText, readScale(settings()), look.stamp);
     // A description window still up (something picked up a moment before) would show through the form.
     const c = this.card;
@@ -2394,7 +2403,7 @@ export class GameScene extends Phaser.Scene {
     const e = this.ending;
     if (!e || e.started) return;
     e.started = true;
-    this.sound2.playMusic(null, 0.6);
+    this.banda.hush(0.6);
     this.cameras.main.fadeOut(900, 14, 12, 22);
     const character = this.world.player.base.def.id;
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('final', { character, times: e.times }));
@@ -4302,7 +4311,8 @@ export class GameScene extends Phaser.Scene {
           this.downT = 0;
           this.downCause = e.cause;
           this.recordRun('down');
-          this.sound2.playMusic(null, 1.2);
+          this.banda.hush(0.8);
+          this.time.delayedCall(1100, () => this.sound2.jingle('baja'));
           this.hitstop = 0.3;
           this.shake(400, 0.016, true);
           this.sound2.play('baja');
@@ -4527,7 +4537,6 @@ export class GameScene extends Phaser.Scene {
         }
         case 'bossDying': {
           this.runBosses.push(e.enemy);
-          this.sound2.playMusic(null, 1.5);
           // Her life runs out: a long freeze, a flash, and the camera goes to her while she comes apart.
           this.hitstop = 0.35;
           this.shake(500, 0.018, true);
@@ -5689,6 +5698,7 @@ export class GameScene extends Phaser.Scene {
 
   private syncView(dt: number): void {
     const w = this.world;
+    this.banda.follow(w);
     this.drawPrompt();
     this.drawBossBar(dt);
     this.drawLift(dt);
@@ -6202,6 +6212,7 @@ export class GameScene extends Phaser.Scene {
     this.updateParticles(dt);
     this.updateHud(dt);
     this.updateCamera(dt);
+    this.drawEdgeMarks();
     this.ambience.update(dt, this.time.now, w);
   }
 
@@ -7661,6 +7672,17 @@ export class GameScene extends Phaser.Scene {
       const cam = this.cameras.main;
       this.crosshair.setPosition(Math.round(p.x + Math.cos(p.aim) * 60 - cam.scrollX), Math.round(p.y - BODY_HEIGHT + Math.sin(p.aim) * 60 - cam.scrollY));
     }
+  }
+
+  /** Arrows on the edge of the screen for who is about to attack out of sight, and for the last ones left. */
+  private drawEdgeMarks(): void {
+    const w = this.world;
+    const l = this.layout;
+    const quiet = w.over || w.won || !!w.intro || !!this.camFocus;
+    const seen = quiet ? [] : w.enemies.map((en) => ({ x: en.x, y: en.y, state: en.state, mid: -(en.def.hurt.y + en.def.hurt.h / 2) }));
+    const view = { x: Math.round(this.camX), y: Math.round(this.camY), w: VIEW_W, h: VIEW_H };
+    const hud = l ? [l.status, l.weapon, l.map, l.itemsBox, this.hintT > 0 ? l.hintBox : null].filter((b) => b !== null) : [];
+    drawEdges(this.edgeG, edgeMarks(seen, view, hud), this.time.now / 1000);
   }
 
   private updateCamera(dt: number): void {

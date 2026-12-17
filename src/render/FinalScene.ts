@@ -105,6 +105,7 @@ export class FinalScene extends Phaser.Scene {
     this.backdrop('final-taller', 6);
     this.backdrop('final-planta1', 1);
     this.snd.playMusic(null, 0.5);
+    this.snd.prepareSongs(['final']);
     this.cameras.main.fadeIn(600, 14, 12, 22);
     this.input.on('pointerdown', () => this.skip());
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
@@ -507,7 +508,7 @@ export class FinalScene extends Phaser.Scene {
     this.armed = ARM;
     this.cameras.main.resetFX();
     this.cameras.main.fadeIn(500, 14, 12, 22);
-    this.snd.playMusic('planta', 1.5);
+    this.snd.playMusic('final', 1.5);
     const lines: CreditLine[] = endingCredits('Phaser 3 (licencia MIT)');
     let y = 0;
     for (const l of lines) {

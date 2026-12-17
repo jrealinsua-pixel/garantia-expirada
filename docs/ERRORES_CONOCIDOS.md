@@ -18,8 +18,8 @@ Ninguna conocida.
 
 ## No son errores (decidido, con su motivo)
 
-- La portada usa la música de la planta y no hay música de victoria ni de parte de baja:
-  silencio a propósito, de momento (M6).
+- La portada usa la música de la planta 1 a propósito: es la sintonía del juego (la victoria y el parte de
+  baja ya tienen la suya, M14e).
 - «Armas descubiertas: 0 de 2» al empezar: la de salida no se «descubre», viene con la caja.
 - Los cupones no caducan en el suelo, y a la caja de la tienda no se le puede disparar ni robar.
 - Con **Texto grande**, la ventana de descripción (3–7 s) puede tapar a la tostadora y el

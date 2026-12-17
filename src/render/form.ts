@@ -130,6 +130,18 @@ export function formLayout(lines: { label: string; text: string }[], title: stri
   };
 }
 
+/** Px a value has on one line of the form, in the font's own pixels. */
+export const valueWidth = (scale: number): number => (scale > 1 ? 140 : SMALL.w - 76 - 12);
+
+/**
+ * The report's lines that fit on the form: at double size there is not always room for all of it,
+ * and the excuse under the cause (the one with no label) is the first thing to go.
+ */
+export function fitLines<T extends { label: string; text: string }>(lines: T[], title: string, ref: string, hint: string, scale: number): T[] {
+  const f = formLayout(lines, title, ref, hint, scale);
+  return formContentBottom(f) <= f.rule - 2 ? lines : lines.filter((l) => l.label);
+}
+
 /** The stamp's scale on the form (it slams down from bigger). */
 export const STAMP_SCALE = 2;
 const STAMP_TILT = 0.22;
