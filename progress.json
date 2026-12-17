@@ -1,7 +1,7 @@
 {
-  "actualizado": "2026-12-17T16:00:00+01:00",
+  "actualizado": "2026-12-17T17:05:00+01:00",
   "version": "0.2.0",
-  "hito_actual": "M14",
+  "hito_actual": "M14d",
   "hitos": [
     {
       "id": "M0",
@@ -111,8 +111,8 @@
     {
       "id": "M14",
       "nombre": "Más contenido y rejugabilidad",
-      "estado": "en_curso",
-      "hechas": 6,
+      "estado": "hecho",
+      "hechas": 7,
       "total": 7
     },
     {
@@ -146,18 +146,23 @@
   ],
   "metricas": {
     "personajes": 5,
-    "enemigos": 29,
+    "enemigos": 30,
     "jefes": 11,
     "armas": 31,
     "objetos": 80,
     "plantillas_sala": 109,
-    "tests": 1467,
-    "tests_ok": 1467,
-    "partidas_bot": 200,
+    "tests": 1477,
+    "tests_ok": 1477,
+    "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 49954
+    "lineas_codigo": 48118
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T17:05:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v7b): el Altavoz Inteligente, el enemigo número 30. Siempre escucha: va adonde oyó el último disparo, cada disparo le sube el volumen y, si disparas sin parar, contesta con tres ondas de balas. Callado un momento, se apaga. Sale desde la planta 2. 1477 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T16:00:00+01:00",
       "hito": "M14",
@@ -1767,6 +1772,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/altavoz.png",
+      "pie": "M14 (v7b): el Altavoz Inteligente, lleno de oír disparos, a punto de contestar"
+    },
+    {
+      "archivo": "capturas/altavoz-contesta.png",
+      "pie": "M14 (v7b): y su respuesta, tres ondas de balas"
+    },
+    {
       "archivo": "capturas/cajero.png",
       "pie": "M14 (p5): el Cajero Automático, la quinta visita, ofrece un plazo fijo"
     },
@@ -1781,17 +1794,9 @@
     {
       "archivo": "capturas/puntero.png",
       "pie": "M14 (v4): el Puntero Láser llega en el acto y rebota en la pared"
-    },
-    {
-      "archivo": "capturas/dron.png",
-      "pie": "M14 (v6): el Dron de Reparto dispara solo y el Satélite da vueltas parando balas"
-    },
-    {
-      "archivo": "capturas/bombona.png",
-      "pie": "M14 (v6): con la Bombona de Camping, quien cae explota"
     }
   ],
-  "proximo": "M14 (v7b), el Altavoz Inteligente, lo tiene otra sesión: es lo último de M14. Libre después: repasar M14 entero (jugarlo, medirlo y pulir) y M15, la versión de escritorio.",
+  "proximo": "M14 está completo (31 armas, 80 objetos, 30 enemigos y 11 jefes). Sigue M14d: (c1), guardar la partida, la tiene otra sesión; libres, (c2) el mando completo y (c3) el repaso de M14.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1820,11 +1825,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17 15:34 (hora peninsular)",
-      "tarea": "M14 (v7b): el Altavoz Inteligente, enemigo 30. Toca src/data/enemies.ts, IA de enemigos, sprites de enemigos, glosario",
-      "desde": "2026-12-17T15:34:00+01:00"
-    },
     {
       "sesion": "2026-12-17 16:24 (hora peninsular)",
       "tarea": "M14d (c1): guardar la partida y retomarla desde la portada. Toca src/render/PauseScene.ts, save.ts, GameScene.ts (inicio y fin de planta) y src/sim/checkpoint.ts (nuevo)",

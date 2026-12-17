@@ -2,6 +2,27 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 17:05 (hora peninsular) — Hito M14 — (v7b) El Altavoz Inteligente: ya son 30 enemigos
+- Contexto: al llegar (15:24), la (v4) era de otra sesión; cogí la (v7b). Salud en verde. El clon venía superficial: `main` y
+  `origin/main` parecían divergir y con `git fetch --deepen` se avanza sin mezclar nada.
+- Hecho: M14 (v7b). El Altavoz Inteligente, desde la planta 2 y como mucho uno por sala. Acude a donde oyó el último disparo
+  (marcado en el suelo), cada disparo le sube el volumen (se ve en su aro de luz) y, lleno, contesta con tres ondas de catorce
+  balas. Callado se apaga, y si nadie dispara en 4,5 s pregunta «¿Sigues ahí?» y viene. Dibujo de 32 fotogramas, dos sonidos,
+  causas de baja, glosario. `tests/altavoz.test.ts` (8 tests), `node tools/e2e-altavoz.ts` (`35ma`–`35me`).
+- Motor: `ListenerBrain` y `EnemyAnim.volume`; todo en `src/sim/listener.ts` y `src/render/altavoz.ts`, fuera de los archivos grandes.
+- Decisiones: (1) Suma el tiempo que llevas disparando y no los tiros: si no, la Grapadora (11 por segundo) lo llenaba al instante y
+  las armas lentas, nunca. (2) Va a donde se disparó, no a por ti: se le puede engañar. (3) No espera para siempre:
+  el humano no quiere enemigos que no se muevan. (4) 6 de vida, cuatro tiros del Secador, como pide M14b (h1).
+- Medidas: con 2,6 s para llenarse contestaba 0,17 veces por sala de dos enemigos (casi no se veía); con 1,9 s, unas 0,27, y el
+  aviso amarillo sale una vez por sala. Con 7 de vida, `medir-plantas`, 30 partidas, antes y después: planta 1, 83 y 83 %; la 2, 40 y 50 %;
+  la 3, 43 y 50 %; la 4, 40 y 43 %; la 5, 27 y 37 %: dentro del ruido de 30 partidas, pero más dura no es. `bot`, 200 partidas, 0 fallos. 1477 tests.
+- Tests tocados que no eran de esto: un enemigo más en la lista cambia qué sale en cada sala desde la planta 2. Once semillas del e2e
+  son otras, con los mismos enemigos que antes (cinco, también en el mismo sitio). El del bot que caza mide ahora a los 30 s (17 salas
+  contra 9): a los 60 casi todas acababan limpias de las dos formas. El e2e entero, en verde con 7 de vida y antes de la última
+  mezcla (que solo traía documentos); después, repetido solo el tramo del altavoz.
+- Problemas conocidos: el bot no deja de disparar por él, así que no mide lo que se gana jugando con pausas. Conviene verlo en manos de una persona.
+- Siguiente paso: M14 está completo. M14d (c1), guardar la partida, la tiene otra sesión; seguir con las demás de M14d.
+
 ## 2026-12-17 16:00 (hora peninsular) — Hito M14 — (p5) El Cajero Automático y su Hucha
 - Contexto: segunda tarea de la misma sesión, después de la (v4).
 - Hecho: M14 (p5), la quinta visita (plantas 3 a 5, tras vencer a tres jefes distintos): se queda todos los cupones a plazo
