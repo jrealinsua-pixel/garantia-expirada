@@ -2,6 +2,25 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 07:30 (hora peninsular) — Hito M14 — (j5) La Fuente de Agua de Oficina
+- Contexto: al llegar (06:24), la (a14) era de otra sesión; cogí la (j5). Salud al llegar: todo en verde.
+- Hecho: M14 (j5), el segundo jefe de la planta 4 (`fuente-agua`, letra `Ò`, `?sala=jefe-oficinas&planta=4&jefe=Ò`).
+  Tres fases, su garrafa vacía rodando suelta, 30 fotogramas ya con el estilo nuevo (`tools/sprites/fuente.ts`),
+  glosario, créditos, causas de baja y bot. Diseño entero en `docs/DISENO.md`. `tests/fuente.test.ts`
+  (9 tests), e2e `66a`–`66h`. `tools/ver-hoja.ts` enseña cualquier hoja fotograma a fotograma.
+- Motor, reutilizable desde los datos: balas que suben y vuelven a caer (`ebb`) y balas en curva (`curl`) en
+  los patrones, andar a oleadas (`BossBrain.slosh`), salpicones que mojan (`BossSpitAttack.puddle`) y
+  charcos que se secan (`Puddle.dry`).
+- Decisiones: (1) **Todos los charcos resbalan**, también los de las garrafas rotas: la misma agua no puede
+  portarse distinto según quién la tire. A los enemigos no les afecta. (2) La boca es el hueco del vaso y los
+  grifos los colmillos: la cara sale de lo que el trasto ya tiene. (3) Sin sala propia: pelea en la Sala
+  de Juntas, con las mamparas quietas. (4) La garrafa usa el cerebro del Robot de Cuerda con otros ruidos.
+- Medidas: `bot`, 200 partidas, 0 fallos. La Fuente: gana el 53 % en 102 s, 4,8 heridas (el Director, 40 % en
+  117 s y 5,1; con 60 combates, 43 % y 40 %). Las plantas 1–3 salen igual que antes de que los charcos
+  resbalaran. 1315 tests en verde; `npm run e2e` entero en verde.
+- Problemas conocidos: el bot no sabe que el suelo mojado resbala (lo sufre, como un jugador nuevo).
+- Siguiente paso: la (j6), la Política de Devoluciones (planta 5), o los PNJs de las plantas.
+
 ## 2026-12-17 06:50 (hora peninsular) — Hito M14c — (a14) El final verdadero; M14c terminado
 - Contexto: segunda tarea de la misma sesión, después de la (a12).
 - Hecho: M14c (a14), en `tools/sprites/final-nuevo.ts` (sustituye a `final.ts`): la caja, la pegatina, el
