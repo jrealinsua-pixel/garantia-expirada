@@ -1692,6 +1692,11 @@
       "sesion": "2026-12-17 00:24 (hora peninsular)",
       "tarea": "M14c (a8f): Atención al Cliente (planta 5) con el estilo nuevo (src/art/atencion-nuevo.ts, src/art/room.ts, src/art/paleta.ts)",
       "desde": "2026-12-17T01:20:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 01:24 (hora peninsular)",
+      "tarea": "M14c (a10c): las demás balas de enemigos y jefes, los charcos y la escarcha (tools/sprites/balas-nuevo.ts, charcos)",
+      "desde": "2026-12-17T01:30:00+01:00"
     }
   ]
 }
