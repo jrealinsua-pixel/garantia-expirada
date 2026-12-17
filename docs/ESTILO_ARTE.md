@@ -454,6 +454,21 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   (`LOW`). En el **tablero** siempre falta alguna herramienta, con la nota de quién la tiene. **Jaulas**
   de dentro: tapa y frente de malla, las piezas apagadas detrás (a pleno color competían con los
   enemigos), etiqueta verde o candado por su sitio en la fila. Las cintas, con bastidor verde.
+- **Las puertas** (M14c (a8h), `src/art/puertas.ts` y `tools/sprites/persianas-nuevo.ts`): por el hueco
+  se ve el **paso** a la sala siguiente: de frente, un pasillo con sus paredes cerrándose; a los lados y
+  abajo, el suelo de la planta desde arriba, apagándose en cinco escalones. Nunca es más claro que el suelo
+  de la sala. Umbral de acero gastado y **marco** de 4 px, uno por planta: franjas de peligro, chapa con
+  tira de LED (uno fundido), bloques de construcción, chapa de madera, acero con la línea azul y verde
+  martillado con pernos. **Persianas**: los 9 px de arriba son la caja del rollo con el piloto (rojo o
+  verde), lo único que queda a la vista al subir; debajo, lamas de 4 px entre guías, y el cartel: «CERRADO»
+  pintado a plantilla, una pantallita con «ERROR», las luces de feria (una encendida), «REUNIÓN»,
+  «CERRADA» con la flecha a la de al lado y «AVERIADA» con cinta. Para verlas todas: `node
+  tools/ver-puertas.ts`.
+- **Los trastos** (M14c (a9a), `src/art/decor.ts`): decoración que no se toca, seis por planta. Son datos
+  (`JUNK`): filas de letras, las cifras son tonos del material del trasto y las letras, colores fijos.
+  Contorno de tinta cerrado y todo el color **hundido un 27 % hacia la tinta**, para que no parezcan cosas
+  que recoger ni que usar. Al dibujar uno nuevo, cuidado con **dos manchas claras simétricas**: a este
+  tamaño son unos ojos. Para mirarlos todos sobre su suelo: `node tools/ver-trastos.ts`.
 - **En las salas con forma**, lo que va de pie en la pared del fondo se reparte por tramos de la misma
   cara (`stretches` en `src/art/room.ts`, plantas 5 y 6), para que nada quede partido en la esquina.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas

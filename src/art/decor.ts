@@ -11,20 +11,14 @@
 // the props you can use (src/data/props.ts: boxes, barrels, tables), and never in the bullets'
 // colours (bright red, cyan), so it is never mistaken for something that blocks or hurts.
 //
-// Floor 1, the warehouse: flattened boxes, pallets, packing peanuts, rolls of stretch film.
-// Floor 2, Informática: tangles of cable, stacks of circuit boards, mice, a crate of keyboards.
-// Floor 3, Juguetería: spilled building blocks, a deflated ball, a toy car on its back, a lost puzzle.
-// Floor 4, Oficinas: reams of paper, a binder that fell, a dead plant, the box of personal effects.
-// Floor 5, Atención al Cliente: stacks of complaint forms, the wet-floor sign, a bin of queue tickets.
-// Floor 6, the workshop: a crate of spare parts, oily rags, a fan with no blades, a toolbox.
+// M14c (a9a): redrawn in the new style (docs/ESTILO_ARTE.md), six pieces per floor, each drawn as
+// rows of letters over the palette's ramps (digits: tones of the piece's own material).
 import { Rng } from '../sim/rng.ts';
-import { Canvas, hx } from './canvas.ts';
-import { BROWN, CARD, CREAM, DSTEEL, K, outline, ramp, STEEL, type Ramp } from './lib.ts';
+import { Canvas, type RGBA } from './canvas.ts';
+import { INK, MATERIALS, mix, type Material } from './paleta.ts';
 
-/** How much darker than full colour a decoration piece is drawn (props are drawn at 1). */
-export const DECOR_DIM = 0.86;
-/** Saturation kept (the rest goes to grey). */
-export const DECOR_SAT = 0.9;
+/** How far a piece sinks towards the ink (the props you can use are drawn at full colour). */
+export const DECOR_DIM = 0.27;
 
 export interface Piece {
   canvas: Canvas;
@@ -32,393 +26,635 @@ export interface Piece {
   name: string;
 }
 
-/** Dims and greys a finished (outlined) piece so it sits in the background. */
-function settle(cv: Canvas): Canvas {
-  for (let y = 0; y < cv.h; y++) {
-    for (let x = 0; x < cv.w; x++) {
-      const c = cv.get(x, y);
-      if (c[3] === 0) continue;
-      const g = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-      const f = (v: number): number => Math.max(0, Math.min(255, Math.round((g + (v - g) * DECOR_SAT) * DECOR_DIM)));
-      cv.p[y]![x] = [f(c[0]), f(c[1]), f(c[2]), c[3]];
-    }
-  }
-  return cv;
+/** A piece: its materials (one is picked), its drawings (one is picked; short rows are padded) and whether it can lie the other way round. */
+interface Junk {
+  name: string;
+  ramps: readonly Material[];
+  art: ReadonlyArray<readonly string[]>;
+  flip?: boolean;
 }
 
-/** Draws a piece on a canvas with a 1 px margin, outlines and settles it. */
-function piece(name: string, w: number, h: number, draw: (c: Canvas) => void): Piece {
-  const c = new Canvas(w + 2, h + 2);
-  const inner = new Canvas(w, h);
-  draw(inner);
-  c.blit(inner, 1, 1);
-  return { name, canvas: settle(outline(c)) };
-}
+const M = MATERIALS;
+/** The fixed colours. Capital: the same thing in shade. */
+const LETTERS: Readonly<Record<string, RGBA>> = {
+  k: INK,
+  w: M.crema[2]!, W: M.crema[3]!, e: M.crema[4]!,
+  a: M.acero[2]!, A: M.acero[3]!, S: M.acero[4]!, D: M.acero[5]!,
+  g: M.goma[2]!, G: M.goma[4]!,
+  r: M.granate[2]!, R: M.granate[3]!, Q: M.granate[4]!,
+  y: M.mostaza[2]!, Y: M.mostaza[3]!,
+  b: M.azul[3]!, B: M.azul[4]!, N: M.azul[5]!,
+  v: M.verde[3]!, V: M.verde[4]!,
+  c: M.carton[2]!, C: M.carton[3]!, X: M.carton[4]!,
+  o: M.oxido[1]!, O: M.oxido[2]!,
+  h: M.haya[2]!, H: M.haya[3]!, J: M.haya[4]!,
+  p: M.rosa[2]!, P: M.rosa[3]!,
+  l: M.laton[1]!, L: M.laton[2]!,
+};
 
-// ---- Floor 1: the warehouse -------------------------------------------------------------------
-
-/** A cardboard box somebody flattened and left there, with its strip of tape. */
-function flatBox(rng: Rng): Piece {
-  const w = rng.int(12, 16);
-  const h = rng.int(7, 9);
-  return piece('carton-plano', w, h, (c) => {
-    c.rect(0, 0, w, h, CARD[1]!);
-    c.rect(0, 0, w, 1, CARD[0]!);
-    c.rect(0, h - 1, w, 1, CARD[2]!);
-    // The fold lines of the flaps.
-    const f = rng.int(3, w - 4);
-    c.rect(f, 0, 1, h, CARD[2]!);
-    c.rect(0, Math.floor(h / 2), w, 1, CARD[2]!);
-    // Brown tape across, a printed arrow «this side up» that no longer means anything.
-    c.rect(0, 2, w, 2, hx('#a07a44'));
-    c.set(rng.int(1, f - 1 > 1 ? f - 1 : 1), h - 3, CARD[3]!);
-  });
-}
-
-/** A wooden pallet seen from above: slats with gaps, sometimes with a box nobody took off it. */
-function pallet(rng: Rng): Piece {
-  const w = 20;
-  const h = 12;
-  const loaded = rng.chance(0.5);
-  return piece(loaded ? 'palet-caja' : 'palet', w, h, (c) => {
-    for (let x = 0; x < w; x += 4) {
-      c.rect(x, 0, 3, h, BROWN[1]!);
-      c.rect(x, 0, 3, 1, BROWN[0]!);
-      c.rect(x + 2, 0, 1, h, BROWN[2]!);
-    }
-    // The three cross boards underneath show between the slats.
-    for (const y of [1, 5, 10]) for (let x = 3; x < w; x += 4) c.set(x, y, BROWN[3]!);
-    if (loaded) {
-      // A low box on it, seen from above: lid flaps and the tape.
-      const bx = rng.int(2, 6);
-      c.rect(bx, 2, 11, 8, CARD[1]!);
-      c.rect(bx, 2, 11, 1, CARD[0]!);
-      c.rect(bx + 10, 3, 1, 7, CARD[2]!);
-      c.rect(bx, 9, 11, 1, CARD[3]!);
-      c.rect(bx + 5, 2, 1, 7, hx('#a07a44'));
-    } else if (rng.chance(0.5)) c.rect(rng.int(0, 2) * 4, h - 4, 3, 4, [0, 0, 0, 0]); // a broken slat
-  });
-}
-
-/** A heap of packing peanuts, the ones that stick to everything. */
-function peanuts(rng: Rng): Piece {
-  const w = 12;
-  const h = 6;
-  return piece('bolitas', w, h, (c) => {
-    for (let i = 0; i < 22; i++) {
-      const x = rng.int(0, w - 2);
-      const y = rng.int(Math.abs(x - w / 2) > 4 ? 3 : 1, h - 1);
-      c.rect(x, y, 2, 1, i % 3 === 0 ? CREAM[2]! : CREAM[1]!);
-    }
-  });
-}
-
-/** A roll of stretch film lying on its side. */
-function filmRoll(): Piece {
-  return piece('film', 13, 6, (c) => {
-    c.rect(0, 0, 13, 6, hx('#9aa6b4'));
-    c.rect(0, 0, 13, 1, hx('#cfd8e2'));
-    c.rect(0, 5, 13, 1, hx('#6a7484'));
-    c.rect(1, 2, 11, 1, hx('#b4c0cc'));
-    // The cardboard core at the end.
-    c.rect(12, 1, 1, 4, CARD[1]!);
-    c.set(12, 2, CARD[3]!);
-  });
-}
-
-// ---- Floor 2: Informática -----------------------------------------------------------------------
-
-/** Cables nobody will ever untangle. */
-function tangle(rng: Rng): Piece {
-  const w = 14;
-  const h = 8;
-  const cols = [hx('#2a2a34'), hx('#4a4e5a'), hx('#c9c3b0')];
-  return piece('maraña', w, h, (c) => {
-    for (const col of cols) {
-      let x = rng.int(1, w - 2);
-      let y = rng.int(1, h - 2);
-      for (let i = 0; i < 26; i++) {
-        c.set(x, y, col);
-        x = Math.max(0, Math.min(w - 1, x + rng.int(-1, 1)));
-        y = Math.max(0, Math.min(h - 1, y + rng.int(-1, 1)));
-      }
-    }
-    // A plug at one end.
-    c.rect(w - 3, 1, 2, 2, hx('#d6cdb2'));
-  });
-}
-
-/** Circuit boards stacked any old way. */
-function boards(rng: Rng): Piece {
-  return piece('placas', 14, 8, (c) => {
-    for (let k = 0; k < 3; k++) {
-      const x = rng.int(0, 3);
-      const y = k * 2;
-      c.rect(x, y, 10, 3, hx(k % 2 ? '#2f6b4a' : '#3a7a52'));
-      c.rect(x, y, 10, 1, hx('#5a9a6a'));
-      c.set(x + rng.int(1, 8), y + 1, hx('#c9a23a'));
-      c.set(x + rng.int(1, 8), y + 2, hx('#1c1f2a'));
-    }
-  });
-}
-
-/** A mouse with its cord, belly up. */
-function mouse(rng: Rng): Piece {
-  return piece('raton', 11, 5, (c) => {
-    c.rect(0, 1, 5, 4, hx('#b7bed0'));
-    c.rect(0, 1, 5, 1, hx('#e4e8f0'));
-    c.set(4, 4, hx('#5a627c'));
-    c.set(2, 3, hx('#3a4058'));
-    for (let x = 5; x < 11; x++) c.set(x, 2 + Math.round(Math.sin(x + rng.next()) * 1.2), hx('#2a2a34'));
-  });
-}
-
-/** A plastic crate of keyboards nobody wanted. */
-function keyboardCrate(): Piece {
-  return piece('teclados', 15, 9, (c) => {
-    c.rect(0, 2, 15, 7, hx('#3a4a6a'));
-    c.rect(0, 2, 15, 1, hx('#5a6a8a'));
-    for (let x = 2; x < 14; x += 3) c.rect(x, 5, 1, 3, hx('#27344e'));
-    // The keyboards sticking out of the top.
-    c.rect(1, 0, 13, 2, hx('#d6cdb2'));
-    for (let x = 2; x < 13; x += 2) c.set(x, 0, hx('#a89f86'));
-  });
-}
-
-// ---- Floor 3: Juguetería ------------------------------------------------------------------------
-
-const BLOCK_COLS = ['#c9a23a', '#3f66a6', '#4b9a4e', '#a9566a', '#d9782a'];
-
-/** Building blocks that came out of their box and will never go back in. */
-function blocks(rng: Rng): Piece {
-  return piece('bloques', 14, 8, (c) => {
-    for (let i = 0; i < 6; i++) {
-      const col = hx(rng.pick(BLOCK_COLS));
-      const x = rng.int(0, 10);
-      const y = rng.int(1, 5);
-      const w = rng.chance(0.5) ? 4 : 3;
-      c.rect(x, y, w, 3, col);
-      c.rect(x, y, w, 1, [Math.min(255, col[0] + 40), Math.min(255, col[1] + 40), Math.min(255, col[2] + 40), 255]);
-      c.set(x + 1, y, [255, 255, 255, 90]);
-    }
-  });
-}
-
-/** A ball that lost its air, flat on one side. */
-function flatBall(): Piece {
-  return piece('pelota', 11, 7, (c) => {
-    for (let y = 0; y < 7; y++) for (let x = 0; x < 11; x++) if (((x - 5) / 5.5) ** 2 + ((y - 4) / 3.5) ** 2 <= 1) c.set(x, y, (x + (y >> 1)) % 6 < 3 ? hx('#b8564a') : hx('#e2dcc8'));
-    c.rect(2, 1, 2, 1, [255, 255, 255, 120]);
-    c.rect(0, 6, 11, 1, [0, 0, 0, 0]);
-  });
-}
-
-/** A toy car on its back, wheels up. */
-function toyCar(): Piece {
-  return piece('cochecito', 12, 6, (c) => {
-    c.rect(0, 2, 12, 4, hx('#3f66a6'));
-    c.rect(0, 2, 12, 1, hx('#5f93d4'));
-    c.rect(3, 4, 6, 1, hx('#27447a'));
-    for (const x of [1, 8]) {
-      c.rect(x, 0, 3, 2, hx('#1c1f2a'));
-      c.set(x + 1, 0, hx('#858ea8'));
-    }
-  });
-}
-
-/** A puzzle box with the lid off and two pieces outside (of the 1000, 998 are left). */
-function puzzleBox(rng: Rng): Piece {
-  return piece('puzle', 14, 8, (c) => {
-    c.rect(0, 1, 10, 7, hx('#c9b48a'));
-    c.rect(0, 1, 10, 1, hx('#e2d2a8'));
-    c.rect(1, 3, 8, 4, hx('#5a8aa8'));
-    c.rect(1, 5, 8, 2, hx('#4b9a4e'));
-    for (const [x, y] of [[11, rng.int(1, 3)], [12, rng.int(5, 6)]] as const) c.rect(x, y, 2, 2, hx('#5a8aa8'));
-  });
-}
-
-// ---- Floor 4: Oficinas --------------------------------------------------------------------------
-
-/** Reams of paper, still in their wrapping, for a printer that has no toner. */
-function reams(rng: Rng): Piece {
-  const n = rng.int(2, 3);
-  return piece('folios', 12, 3 * n + 1, (c) => {
-    for (let k = 0; k < n; k++) {
-      const x = rng.int(0, 2);
-      const y = k * 3;
-      c.rect(x, y, 10, 3, CREAM[0]!);
-      c.rect(x, y + 2, 10, 1, CREAM[2]!);
-      c.rect(x + 3, y, 3, 3, hx('#7a8aa8'));
-    }
-  });
-}
-
-/** A lever-arch binder that fell open: «ACTAS 2009». */
-function binder(): Piece {
-  return piece('archivador', 13, 7, (c) => {
-    c.rect(0, 0, 6, 7, hx('#3f4f7a'));
-    c.rect(7, 0, 6, 7, hx('#3f4f7a'));
-    c.rect(6, 0, 1, 7, hx('#2a3450'));
-    c.rect(1, 1, 4, 5, CREAM[1]!);
-    c.rect(8, 1, 4, 5, CREAM[1]!);
-    for (const y of [2, 4]) {
-      c.rect(2, y, 2, 1, CREAM[3]!);
-      c.rect(9, y, 2, 1, CREAM[3]!);
-    }
-    c.set(6, 3, STEEL[1]!);
-  });
-}
-
-/** The office plant, dead since the last restructuring, still in its pot. */
-function deadPlant(rng: Rng): Piece {
-  return piece('planta-seca', 10, 11, (c) => {
-    // The pot.
-    c.rect(2, 6, 6, 5, hx('#6a6872'));
-    c.rect(2, 6, 6, 1, hx('#8c8a94'));
-    c.rect(7, 7, 1, 4, hx('#45434c'));
-    // Brown leaves, drooping.
-    const leaf = hx('#8a7a4a');
-    const dry = hx('#6a5a34');
-    c.rect(4, 2, 1, 4, dry);
-    for (const [x, y] of [[1, 3], [2, 2], [6, 1], [7, 2], [8, 4], [0, 5], [3, 0]] as const) c.set(x, y, rng.chance(0.5) ? leaf : dry);
-    c.rect(5, 3, 2, 1, leaf);
-    c.rect(2, 4, 2, 1, leaf);
-  });
-}
-
-/** The grey archive box of personal effects (the office's boxes are grey too): a mug and a photo frame. */
-function effectsBox(): Piece {
-  return piece('efectos-personales', 13, 10, (c) => {
-    c.rect(0, 3, 13, 7, hx('#a4a2aa'));
-    c.rect(0, 3, 13, 1, hx('#c4c2ca'));
-    c.rect(0, 9, 13, 1, hx('#7a7882'));
-    c.rect(4, 6, 5, 1, hx('#4a4852')); // the handle hole
-    // The mug, the frame.
-    c.rect(1, 0, 4, 3, hx('#d6cdb2'));
-    c.set(5, 1, hx('#d6cdb2'));
-    c.rect(7, 0, 4, 3, hx('#4a4e5a'));
-    c.rect(8, 1, 2, 1, hx('#a89f86'));
-  });
-}
-
-// ---- Floor 5: Atención al Cliente ---------------------------------------------------------------
-
-/** A stack of complaint forms (in triplicate), weighed down with a stapler. */
-function forms(rng: Rng): Piece {
-  return piece('hojas-reclamacion', 12, 8, (c) => {
-    for (let k = 0; k < 3; k++) {
-      const x = rng.int(0, 3);
-      c.rect(x, 2 + k * 2, 9, 2, k === 1 ? hx('#e2c86a') : hx('#e8e2d2'));
-      c.set(x + 2, 3 + k * 2, hx('#8a8478'));
-    }
-    c.rect(3, 0, 6, 3, hx('#3a4058'));
-    c.rect(3, 0, 6, 1, hx('#5d658a'));
-  });
-}
-
-/** The «Suelo mojado» sign, folded and lying where it fell. The floor has been dry since 2015. */
-function wetFloorSign(): Piece {
-  return piece('suelo-mojado', 13, 7, (c) => {
-    c.rect(0, 0, 13, 7, hx('#d9b02a'));
-    c.rect(0, 0, 13, 1, hx('#f0d060'));
-    c.rect(0, 6, 13, 1, hx('#a07a1c'));
-    c.rect(6, 0, 1, 7, hx('#a07a1c'));
-    // The little falling man, a dark triangle on each half.
-    for (const x0 of [2, 9]) {
-      c.set(x0, 2, K);
-      c.rect(x0 - 1, 3, 2, 1, K);
-      c.set(x0 + 1, 4, K);
-    }
-  });
-}
-
-/** A bin that overflows with queue tickets nobody's number was called for. */
-function ticketBin(rng: Rng): Piece {
-  return piece('papelera-turnos', 12, 10, (c) => {
-    c.rect(2, 3, 8, 7, hx('#4a5468'));
-    c.rect(2, 3, 8, 1, hx('#6a7488'));
-    c.rect(9, 4, 1, 6, hx('#2e3446'));
-    for (let i = 0; i < 9; i++) c.rect(rng.int(0, 10), rng.int(0, 3) + (i > 6 ? 6 : 0), 2, 1, i % 2 ? hx('#e8e2d2') : hx('#d6c88a'));
-  });
-}
-
-// ---- Floor 6: the workshop ----------------------------------------------------------------------
-
-/** A crate of spare parts, none of them the one you need. */
-function partsCrate(rng: Rng): Piece {
-  return piece('piezas', 14, 9, (c) => {
-    c.rect(0, 3, 14, 6, hx('#4a5a3a'));
-    c.rect(0, 3, 14, 1, hx('#6a7a52'));
-    c.rect(13, 4, 1, 5, hx('#2e3a24'));
-    for (let i = 0; i < 7; i++) {
-      const col = rng.pick(STEEL.slice(1, 4));
-      c.rect(rng.int(1, 11), rng.int(0, 3), rng.int(1, 3), 1, col);
-    }
-  });
-}
-
-/** Rags soaked in oil, in a heap. */
-function rags(rng: Rng): Piece {
-  return piece('trapos', 12, 6, (c) => {
-    for (let i = 0; i < 5; i++) {
-      const x = rng.int(0, 7);
-      const y = rng.int(0, 3);
-      c.rect(x, y, rng.int(3, 5), 3, i % 2 ? hx('#7a6a5a') : hx('#9a8a72'));
-    }
-    c.rect(rng.int(2, 7), 2, 2, 2, hx('#2a2622'));
-  });
-}
-
-/** A fan with no blades: just the grille and the motor. */
-function bladelessFan(): Piece {
-  return piece('ventilador', 11, 10, (c) => {
-    for (let y = 0; y < 9; y++) for (let x = 0; x < 11; x++) {
-      const d = ((x - 5) / 5) ** 2 + ((y - 4) / 4) ** 2;
-      if (d <= 1 && d > 0.55) c.set(x, y, (x + y) % 2 ? DSTEEL[0]! : DSTEEL[1]!);
-    }
-    c.rect(4, 3, 3, 3, DSTEEL[2]!);
-    c.set(4, 3, DSTEEL[0]!);
-    c.rect(5, 8, 1, 2, DSTEEL[2]!);
-  });
-}
-
-/** A toolbox with the lid open and nothing useful inside. */
-function toolbox(): Piece {
-  const R: Ramp = ramp('#8aa080', '#5a7a52', '#3e5a3a', '#2a3e28');
-  return piece('caja-herramientas', 14, 8, (c) => {
-    c.rect(0, 2, 14, 6, R[1]!);
-    c.rect(0, 2, 14, 1, R[0]!);
-    c.rect(0, 7, 14, 1, R[2]!);
-    c.rect(4, 0, 6, 2, R[2]!);
-    c.rect(5, 1, 4, 1, [0, 0, 0, 0]);
-    c.rect(2, 4, 10, 1, R[3]!);
-  });
-}
-
-type Maker = (rng: Rng) => Piece;
-
-/** The junk of each floor (index: level - 1; level 6 and up share the workshop's). */
-const JUNK: readonly (readonly Maker[])[] = [
-  [flatBox, pallet, peanuts, filmRoll],
-  [tangle, boards, mouse, keyboardCrate],
-  [blocks, flatBall, toyCar, puzzleBox],
-  [reams, binder, deadPlant, effectsBox],
-  [forms, wetFloorSign, ticketBin],
-  [partsCrate, rags, bladelessFan, toolbox],
+export const JUNK: readonly (readonly Junk[])[] = [
+  [
+    {
+      // A box somebody flattened and left there, its tape still on.
+      name: 'carton-plano', ramps: ['carton'], flip: true,
+      art: [[
+        '...1111111111111',
+        '..122222232222223',
+        '.1222222232222233',
+        '1222222223222223',
+        'hhhhhhhhhhhhhhh3',
+        'HHHHHHHHHHHHHHH4',
+        '1222222232222233',
+        '.22XX2223222233',
+        '..3333334333334',
+      ]],
+    },
+    {
+      // A pallet; on one, the box nobody took off it.
+      name: 'palet', ramps: ['haya'],
+      art: [[
+        '222.222.222.222.2223',
+        '333.333.333.333.3334',
+        '4444444444444444444',
+        '222.222.22..222.2223',
+        '333.333.3...333.3334',
+        '4444444444444444444',
+        '222.222.222.222.2223',
+        '333.333.333.333.3334',
+        '555.kkk.555.kkk.5555',
+      ], [
+        '222.222.222.222.2223',
+        '33cccccccccccc3.3334',
+        '44ccccchhcccCC44444',
+        '22ccccchhcccCC2.2223',
+        '33CCCCCHHCCCCC3.3334',
+        '44CCCCCHHCCCXX44444',
+        '22CwwwCHHCCCXX2.2223',
+        '33XXXXXXXXXXXX3.3334',
+        '555.kkk.555.kkk.5555',
+      ]],
+    },
+    {
+      // Packing peanuts, the ones that stick to everything.
+      name: 'bolitas', ramps: ['crema'], flip: true,
+      art: [[
+        '.......22',
+        '....22.33',
+        '....33.22..22',
+        '.22.22.33..33.22',
+        '.33.33.22.22..33',
+        '22.22.2233.33.22',
+        '33.33.33.22.2233',
+        '.........33.33',
+      ]],
+    },
+    {
+      // A roll of stretch film on its side, the end come loose.
+      name: 'film', ramps: ['vidrio'], flip: true,
+      art: [[
+        '.3333333333333c',
+        '322222222222Scc',
+        '3444444444444Ckc',
+        '3433333333334Ckc',
+        '3444444444444Ccc',
+        '3555555555555cc',
+        '.55555555555.c',
+        '..44444444',
+      ]],
+    },
+    {
+      // The tape gun, out of tape.
+      name: 'precintadora', ramps: ['granate', 'azul'], flip: true,
+      art: [[
+        '...cccc',
+        '..cCkkCc',
+        '..ck..kcSaa',
+        '..cCkkCCSSSa',
+        '.233ccc3..a',
+        '2333',
+        '.334',
+        '.3344',
+        '..334',
+      ]],
+    },
+    {
+      // Delivery notes on a clipboard: signed by someone who does not work here.
+      name: 'albaran', ramps: ['carton'], flip: true,
+      art: [[
+        '...SaaS',
+        '22wSSSSww2',
+        '2wwwwwwwwW3',
+        '2weeeeewwW3',
+        '2wwwwwwwwW3',
+        '2weeeweewW3',
+        '2wwwwwwwwW3',
+        '2wwwwbbbwW3',
+        '2WWWWWbWWW3',
+        '33333333333',
+      ]],
+    },
+  ],
+  [
+    {
+      // Cables nobody will ever untangle.
+      name: 'maraña', ramps: ['goma'], flip: true,
+      art: [[
+        '....2222',
+        '..22....2.bbbbb',
+        '.2..bbb..2b....b',
+        '2..b...b.b2....b',
+        '2.bb...2bb.2..b',
+        '.b2...2..b.2bb',
+        '.b.222..b.22.22',
+        '..bb..bb....2.ee',
+        '....bb.......2eW',
+      ]],
+    },
+    {
+      // Circuit boards stacked any old way.
+      name: 'placas', ramps: ['verde'], flip: true,
+      art: [[
+        '..33333333333',
+        '..3kk3l3aa3l4',
+        '..3kk3333334455',
+        '.333333333345',
+        '.3l3kkk3l3345',
+        '3333333333345',
+        '3aa3l3kk3l345',
+        '3aa333kk33345',
+        '4444444444445',
+      ]],
+    },
+    {
+      // A mouse, belly up, its light out.
+      name: 'raton', ramps: ['beige', 'goma'], flip: true,
+      art: [[
+        '.22222',
+        '2333334.....gg',
+        '23kk3334gg.g..g',
+        '23kk3334..g...g',
+        '2333334.......g',
+        '.44444......gg',
+      ]],
+    },
+    {
+      // A crate of keyboards: all of them without the Ñ.
+      name: 'teclados', ramps: ['azul'],
+      art: [[
+        '.wwwwwwwwwwwwww',
+        '.wewewewewewewW',
+        'wwwwwwwwwwwwwwWW',
+        'wewewewewewewewW',
+        '3333333333333334',
+        '3444444444444445',
+        '34kk4kk4kk4kk445',
+        '34kk4kk4kk4kk445',
+        '3444444444444445',
+        '5555555555555555',
+      ]],
+    },
+    {
+      // A laptop that opens all the way now.
+      name: 'portatil', ramps: ['lacado'], flip: true,
+      art: [[
+        '..222222222222',
+        '..2NNNaNNNNNN3',
+        '..2NNaNaNNNNN3',
+        '..2NaNNNaaNNN3',
+        '..2NNNNNNNaNN3',
+        '..333333333333',
+        '.2wkwkwkwkwkw3',
+        '2wkwkwkwkwkwk3',
+        '22222SSSS22223',
+        '4444444444444',
+      ]],
+    },
+    {
+      // A driver CD: for a printer that was recalled.
+      name: 'disco', ramps: ['vidrio'], flip: true,
+      art: [[
+        '....333333',
+        '..33222p2233',
+        '.3222222pp223',
+        '32222444222223',
+        '3222444444p223',
+        '32224kkkk4p223',
+        '32224444442222',
+        '.4222244422224',
+        '..44222222244',
+        '....4444444',
+      ]],
+    },
+  ],
+  [
+    {
+      // Building blocks that will never go back in their box.
+      name: 'bloques', ramps: ['mostaza'], flip: true,
+      art: [[
+        '.....bb.bb',
+        '.....bbbbbb',
+        '.2.2.BBBBBB',
+        '2222.BBBBBB.r.r',
+        '2222v.v....rrrrr',
+        '3333vvvv...RRRRR',
+        '3333VVVV.2.2.2',
+        '....VVVV222222',
+        '........333333',
+      ]],
+    },
+    {
+      // A ball that lost its air.
+      name: 'pelota', ramps: ['granate'], flip: true,
+      art: [[
+        '....22ww',
+        '..222wwww33',
+        '.2222wwwWW33',
+        '22233wwkWW333',
+        '2333.wwWW.3334',
+        '33333wWWW33344',
+        '.3344WWWe4444',
+      ]],
+    },
+    {
+      // A toy car on its back, wheels up.
+      name: 'cochecito', ramps: ['azul', 'menta'], flip: true,
+      art: [[
+        '..GGG......GGG',
+        '..GGG......GGG',
+        '3333333333333333',
+        '3333333333333334',
+        'y44444444444444r',
+        '....4aaakaa4',
+        '....4AAAkAA4',
+        '.....444444',
+      ]],
+    },
+    {
+      // A puzzle with the lid off: 998 of 1000.
+      name: 'puzle', ramps: ['carton'],
+      art: [[
+        '11111111111',
+        '1bbbbbbbbb2..v',
+        '1bbwwbbbbb2.vvv',
+        '1bwwwwbbyb2..v',
+        '1vbbbbbvvv2',
+        '1vvvbbvvvV2.bb',
+        '1vVVvvvVVV2bbb',
+        '22222222222.bb',
+        '33333333333',
+      ]],
+    },
+    {
+      // A teddy bear, face down. Its tag says it can do things.
+      name: 'oso', ramps: ['haya'], flip: true,
+      art: [[
+        '.22....',
+        '2332...22222..23',
+        '.33322333333322333',
+        '2333333333333333334',
+        '233333333333333333',
+        '.3333344333333443344',
+        '23344.444444444.344',
+        '.44ww.........444',
+        '...wr',
+      ]],
+    },
+    {
+      // A toy xylophone with a bar missing, and the stick.
+      name: 'xilofono', ramps: ['haya'], flip: true,
+      art: [[
+        'rr............ww',
+        'rr.yy........hww',
+        'rr.yy....bb.h',
+        '2r2yy2222bb2h2',
+        'rr.yy....bbh.pp',
+        'rr.yy....bh..pp',
+        '2r2yy2222bb222p2',
+        'rr.YY....BB..PP',
+        'RR.YY....BB',
+        'RR',
+      ]],
+    },
+  ],
+  [
+    {
+      // Reams of paper for a printer with no toner.
+      name: 'folios', ramps: ['azul', 'granate'],
+      art: [[
+        '.wwwwwwwwwwwwW',
+        '.ww333333333wW',
+        'wWW444444444WWe',
+        'wwwwwwwwwwwwwW',
+        'ww333333333wwW',
+        'WW444444444WWe',
+        '.wwwwwwwwwwwwwW',
+        '.ww333333333wwW',
+        '.WW444444444WWe',
+      ]],
+    },
+    {
+      // «Actas 2009», fallen open at the page nobody signed.
+      name: 'archivador', ramps: ['fieltro', 'granate'], flip: true,
+      art: [[
+        '22222222222222222',
+        '2wwwwwww3wwwwwww3',
+        '2weeeeewawwwwwww3',
+        '2wwwwwww3weeeeew3',
+        '2weeeewwawwwwwww3',
+        '2wwwwwww3weeewww3',
+        '2weeeeewawwwwwww3',
+        '2WWWWWWW3WWWWWWW3',
+        '44444444444444444',
+      ]],
+    },
+    {
+      // The office plant, dead since the last restructuring.
+      name: 'planta-seca', ramps: ['pladur'],
+      art: [[
+        '..O....YO',
+        '.OoO.O..oO.Y',
+        'Y..OoO.oO..oO',
+        '.O..OoOoO.oO',
+        'oO...OoO.OO.O',
+        '.....OO..Y',
+        '..111111111',
+        '..222222233',
+        '...2222233',
+        '...2222334.O',
+        '...2223334..Y',
+        '....333344',
+      ]],
+    },
+    {
+      // Somebody's personal effects, in the box they give you for it.
+      name: 'efectos-personales', ramps: ['carton'],
+      art: [[
+        '....kkkk.....g',
+        '.ww.kppk..vv.g',
+        'wwwwkppk.vVvvg',
+        'wWw.kkkk..Vv.g',
+        '222222222222222',
+        '233333333333334',
+        '2333kkkkkk33334',
+        '233333333333334',
+        '23wwwwww3333334',
+        '444444444444445',
+      ]],
+    },
+    {
+      // «El mejor jefe del mundo», and what was in it.
+      name: 'taza', ramps: ['crema'], flip: true,
+      art: [[
+        '.222222222',
+        '2OOOOOOOOO3',
+        '22XXXXXXX23.33',
+        '22222222233.3',
+        '22r22r22233..3',
+        '2rrrrr22233..3',
+        '22rrr22233..3',
+        '222r22223333',
+        '.333333334',
+        '.XXX4444..XXX',
+        '..XXXXXXXXX',
+      ]],
+    },
+    {
+      // A briefcase with nothing in it, which was the problem.
+      name: 'maletin', ramps: ['polipiel', 'goma'], flip: true,
+      art: [[
+        '.....GGGGG',
+        '....G.....G',
+        '.222222222222222',
+        '23333333333333334',
+        '233l3333333l33334',
+        '34L44444444L44445',
+        '33333333333333334',
+        '33333333333333334',
+        '33333333333333345',
+        '.555555555555555',
+      ]],
+    },
+  ],
+  [
+    {
+      // Complaint forms, in triplicate, weighed down with the stamp.
+      name: 'hojas-reclamacion', ramps: ['granate'], flip: true,
+      art: [[
+        '.....HH',
+        '.....hH',
+        '....3333',
+        '.ww.3444wwww',
+        'wwwwwwwwwwwW',
+        'weeeeeewwwwW.ww',
+        'wwwwwwwrrrwWwww',
+        'weeeewwrwrwWeww',
+        'wwwwwwwrrrwWwwW',
+        'WWWWWWWWWWWWWW',
+      ]],
+    },
+    {
+      // «Suelo mojado», lying where it fell. Dry since 2015.
+      name: 'suelo-mojado', ramps: ['mostaza'], flip: true,
+      art: [[
+        '..2222222222222',
+        '.222222222222223',
+        '.22b2222b22b2223',
+        '22bBb22bBbbBb23',
+        '22bBb22bBbbBb23',
+        '222B2222B22B223',
+        '3333333333333G',
+        '.444444444444GG',
+      ]],
+    },
+    {
+      // A bin overflowing with numbers that were never called.
+      name: 'papelera-turnos', ramps: ['servicio'],
+      art: [[
+        '....ww..pp',
+        '..pp.wwww.ww',
+        '.wwwppwwppwwp',
+        '.1111111111112',
+        '.2kk2kk2kk2kk3',
+        '.2kk2kk2kk2kk3',
+        '..23333333334',
+        '..2k2kk2kk2k4',
+        'w.2k2kk2kk2k4',
+        'ww.333333334.pp',
+        '...444444444..p',
+      ]],
+    },
+    {
+      // A receiver off the hook, still on a call.
+      name: 'auricular', ramps: ['goma'], flip: true,
+      art: [[
+        '..2222......2222',
+        '.222233222222223',
+        '22333333333333334',
+        '23333333333333334',
+        '23344444444444345.g',
+        '.3445......53445.gg',
+        '..55........555gg.g',
+      ]],
+    },
+    {
+      // An umbrella. Its owner is still in the queue, or was.
+      name: 'paraguas', ramps: ['violeta', 'granate', 'linoleo'], flip: true,
+      art: [[
+        '...............HHH',
+        '............l..H..H',
+        'S.2222222222lSSS..H',
+        'SS3333333333l.....H',
+        '..444444444.l',
+      ]],
+    },
+    {
+      // A file: «Expediente 1 de 1». There are four more under it.
+      name: 'expediente', ramps: ['carton'], flip: true,
+      art: [[
+        '....wwwwwwwwwww',
+        '.222wwwwwwwwwwwW',
+        '222222wwwwwwwwwW2',
+        '23333333333333333',
+        '23wwwwwww33333334',
+        '23weeeeew33rrr334',
+        '23wwwwwww33rkr334',
+        '23weeewww33rrr334',
+        '23333333333333334',
+        '.44444444444444',
+      ]],
+    },
+  ],
+  [
+    {
+      // Spare parts, none of them the one you need.
+      name: 'piezas', ramps: ['maquinaria', 'azul'],
+      art: [[
+        '...aa....ll',
+        '..aSSa.o.lLl.S',
+        '.aSkkSaooaaSSS',
+        '.aSSSSoO.aSllSS',
+        '222222222222222',
+        '233333333333334',
+        '2344k4444k44434',
+        '2333k3333k33334',
+        '233333333333334',
+        '555555555555555',
+      ]],
+    },
+    {
+      // Oily rags, in the heap that insurance asked about.
+      name: 'trapos', ramps: ['beige', 'granate'], flip: true,
+      art: [[
+        '......333',
+        '...33344433',
+        '.3334445444333',
+        '33444554444bbb',
+        '344444444bbBBb',
+        '.4443344bBBBBB',
+        '..555445BBBB.N',
+      ]],
+    },
+    {
+      // A fan with no blades: the grille and the motor.
+      name: 'ventilador', ramps: ['acero'], flip: true,
+      art: [[
+        '...33333',
+        '.33.4.4.33',
+        '.3.4.4.4.4',
+        '3.4.222.4.4',
+        '34.42k24.44',
+        '3.4.333.4.4',
+        '.3.4.4.4.4',
+        '.44.4.4.44',
+        '...44444',
+        '.....4',
+        '..5555555',
+      ]],
+    },
+    {
+      // A toolbox, open. What was in it is on the board, in white paint.
+      name: 'caja-herramientas', ramps: ['maquinaria', 'granate'],
+      art: [[
+        '.2222222222222',
+        '.3555555555553',
+        '.3333333333333',
+        '22222222222222',
+        '2kkkkkSkkkkkk3',
+        '33333333333334',
+        '333SS3333SS334',
+        '33333333333334',
+        '44444444444445',
+      ]],
+    },
+    {
+      // A toaster's shell: the rest of it is in five others.
+      name: 'carcasa', ramps: ['acero', 'ororosa', 'crema'], flip: true,
+      art: [[
+        '..33333333333',
+        '.3kkkkkkkkkk34',
+        '.3kkkSkSkkkk34',
+        '.3kkSkkkkkkk34',
+        '.3333333333345',
+        '.3443333333345',
+        '.3443333333345.o',
+        '.4444444444455o.',
+        '..G........G',
+      ]],
+    },
+    {
+      // The oil can, and the drop that always falls outside.
+      name: 'aceitera', ramps: ['granate', 'mostaza'], flip: true,
+      art: [[
+        '............S',
+        '..........SS',
+        '....GG..SS',
+        '...2233S',
+        '..G2233',
+        '.G223334',
+        'G.223334',
+        '.G233344',
+        '..333344..XX',
+        '..44444..XXXX',
+      ]],
+    },
+  ],
 ];
 
-/** A random piece of floor `level`'s junk; if it comes out as `avoid`, one more draw (no two the same side by side, most times). */
+/** Draws a piece with its ink outline round it (1 px of margin), sunk into the background. */
+function build(j: Junk, rng: Rng): Piece {
+  const R = M[rng.pick(j.ramps)];
+  const rows = rng.pick(j.art);
+  const w = Math.max(...rows.map((r) => r.length));
+  const back = !!j.flip && rng.chance(0.5);
+  const c = new Canvas(w + 2, rows.length + 2);
+  rows.forEach((row, y) => {
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i]!;
+      if (ch === '.') continue;
+      const col = ch >= '0' && ch <= '9' ? R[Math.min(R.length - 1, Number(ch))]! : LETTERS[ch]!;
+      c.put(1 + (back ? w - 1 - i : i), 1 + y, mix(col, INK, DECOR_DIM));
+    }
+  });
+  const solid = c.clone();
+  for (let y = 0; y < c.h; y++) {
+    for (let x = 0; x < c.w; x++) {
+      if (solid.get(x, y)[3] === 0) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (solid.get(x + dx, y + dy)[3] === 0) c.put(x + dx, y + dy, INK);
+    }
+  }
+  return { name: j.name, canvas: c };
+}
+
+const setOf = (level: number): readonly Junk[] => JUNK[Math.min(Math.max(level, 1), 6) - 1]!;
+
+/** A random piece of floor `level`'s junk, never `avoid` (no two the same side by side). Level 6 and up share the workshop's. */
 export function junk(rng: Rng, level: number, avoid?: string): Piece {
-  const set = JUNK[Math.min(Math.max(level, 1), 6) - 1]!;
-  const p = rng.pick(set)(rng);
-  return p.name === avoid ? rng.pick(set)(rng) : p;
+  return build(rng.pick(setOf(level).filter((j) => j.name !== avoid)), rng);
 }
 
 /** Names of every piece floor `level` can have (tests). */
 export function junkNames(level: number): string[] {
-  const set = JUNK[Math.min(Math.max(level, 1), 6) - 1]!;
-  const rng = new Rng('nombres');
-  return set.map((m) => m(rng).name);
+  return setOf(level).map((j) => j.name);
 }
 
 /** Draws a piece with its soft shadow under it, its top-left corner at (x, y). */

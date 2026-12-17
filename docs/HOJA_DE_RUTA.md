@@ -1002,7 +1002,7 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     en rojo para el despiece y en verde con pegatinas para el control de calidad con `BossPhase.look`,
     y una pose por ataque), la baliza que se enciende con el despiece, `despiece-trituradora`; ancla
     (53, 93); la placa nueva; `tests/estilo-a7i.test.ts`.
-- [ ] (a8) Suelos, paredes y puertas de cada planta: losetas con variantes, bordes, esquinas,
+- [x] (a8) Suelos, paredes y puertas de cada planta: losetas con variantes, bordes, esquinas,
   sombras de pared y luz. Partida el 2026-11-14 en una tarea por planta (cada una es una sesión):
   - [x] (a8a) Planta 1, el almacén: chapas y sus variantes, muros laterales y delantero, cinta de
     peligro, esquinas, sombra de las paredes y pozos de luz.
@@ -1047,8 +1047,18 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     (bancos, gavetas, «antes / después», diez trastos), tablero y «días sin incidencias» nuevos, jaulas
     de piezas y bastidor de las cintas; `tests/estilo-a8g.test.ts`. Con todas las plantas pasadas,
     borrado el código de los escenarios viejos (unas 1500 líneas).
-  - [ ] (a8h) Las puertas (huecos, marcos y persianas) de todas las plantas.
+  - [x] (a8h) Las puertas (huecos, marcos y persianas) de todas las plantas. Hecho el 2026-12-17 en
+    `src/art/puertas.ts` (el paso, el umbral y un marco por planta) y `tools/sprites/persianas-nuevo.ts`
+    (caja con piloto, lamas, guías y un cartel por planta); `tools/ver-puertas.ts` las saca todas;
+    `tests/estilo-a8h.test.ts`.
 - [ ] (a9) Props y decoración de cada planta (con M14b (h11)).
+  Partida el 2026-12-17 en cuatro:
+  - [x] (a9a) Los trastos de los rincones y las paredes: seis por planta (antes, tres o cuatro).
+    Hecho el 2026-12-17 en `src/art/decor.ts`; `tools/ver-trastos.ts`; `tests/estilo-a9a.test.ts`.
+  - [ ] (a9b) Lo que se usa y se rompe en todas las plantas: cajas, bidones, mesas, carros, regletas,
+    garrafas, estanterías que caen, cofres, pedestales.
+  - [ ] (a9c) El Mostrador y las máquinas: autocobro, montacargas, la cinta y sus cortinas, el tablón.
+  - [ ] (a9d) Lo pequeño del suelo (recibos, tornillos, teclas, pintura, letras y líneas).
 - [x] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,
   partículas con color).
   Partida el 2026-12-16 en tres:

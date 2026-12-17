@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T02:58:00+01:00",
+  "actualizado": "2026-12-17T03:30:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -126,7 +126,7 @@
       "id": "M14c",
       "nombre": "Arte nuevo (nota del humano del 13 de noviembre)",
       "estado": "pendiente",
-      "hechas": 10,
+      "hechas": 11,
       "total": 13
     },
     {
@@ -144,13 +144,23 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1271,
-    "tests_ok": 1271,
+    "tests": 1278,
+    "tests_ok": 1278,
     "partidas_bot": 100,
     "fallos_bot": 0,
     "lineas_codigo": 41516
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T03:30:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a9a): los trastos de los rincones, redibujados y de 23 a 36, seis por planta: un portátil roto, un oso boca abajo, la taza del mejor jefe, un auricular descolgado, el Expediente 1 de 1, la carcasa de una tostadora… Más apagados que lo que se puede usar o recoger, para no confundir, y nunca dos iguales seguidos. Simulación sin cambios; 1278 tests, bot y e2e en verde."
+    },
+    {
+      "fecha": "2026-12-17T03:30:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a8h): las puertas de las seis plantas con el estilo nuevo. Donde había un rectángulo negro se ve ahora el pasillo a la sala siguiente, apagándose, con su umbral de acero y un marco por planta (franjas de peligro, LED, bloques de construcción, madera, acero azul, verde de taller). Las persianas llevan su caja con piloto rojo o verde y su cartel: Cerrado, Error, Reunión, Cerrada con flecha a otra cerrada, Averiada. Con esto, los suelos, paredes y puertas (a8) quedan terminados. Simulación sin cambios; 1278 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T02:58:00+01:00",
       "hito": "M14c",
@@ -1650,6 +1660,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/trastos.png",
+      "pie": "M14c (a9a): los trastos de cada planta sobre su suelo, una fila por planta"
+    },
+    {
+      "archivo": "capturas/puertas.png",
+      "pie": "M14c (a8h): las puertas de las seis plantas, abiertas (izquierda) y cerradas (derecha)"
+    },
+    {
       "archivo": "capturas/taller-sala.png",
       "pie": "M14c (a8g): el Taller de Reacondicionado antes (arriba) y ahora (abajo)"
     },
@@ -1664,17 +1682,9 @@
     {
       "archivo": "capturas/balas-en-juego.png",
       "pie": "M14c (a10c): los cables y las clavijas de la Centralita, en partida"
-    },
-    {
-      "archivo": "capturas/atencion-sala.png",
-      "pie": "M14c (a8f): Atención al Cliente antes (arriba) y ahora (abajo)"
-    },
-    {
-      "archivo": "capturas/atencion-en-juego.png",
-      "pie": "M14c (a8f): la entrada de la planta 5 en partida, con su sala de espera"
     }
   ],
-  "proximo": "M14c (a8h), las puertas de todas las plantas; luego (a9), los trastos y lo que se usa, y (a12), luz y ambiente.",
+  "proximo": "M14c (a9b), lo que se usa y se rompe (en curso en otra sesión); libres: (a9c), el Mostrador y las máquinas, (a9d), lo pequeño del suelo, y (a12), luz y ambiente.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1707,11 +1717,6 @@
       "sesion": "2026-12-17T03:24",
       "tarea": "M14c (a9b): los props que se usan (cajas, mesas, bidones, estantería, regleta, garrafa, cofres, pedestales…)",
       "desde": "2026-12-17T03:27:00+01:00"
-    },
-    {
-      "sesion": "2026-12-17T02:24",
-      "tarea": "M14c (a8h) y (a9a): las puertas y los trastos de los rincones",
-      "desde": "2026-12-17T02:58:00+01:00"
     }
   ]
 }

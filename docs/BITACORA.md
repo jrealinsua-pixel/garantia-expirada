@@ -2,6 +2,46 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 03:30 (hora peninsular) — Hito M14c — (a9a) Los trastos de los rincones
+- Contexto: tercera tarea de la misma sesión, después de la (a8h). La (a9) era demasiado grande: partida
+  en cuatro en la hoja de ruta.
+- Hecho: M14c (a9a), en `src/art/decor.ts`: los trastos que se amontonan en los rincones y al pie de las
+  paredes, redibujados y de 23 a **36, seis por planta** (antes había salas con la misma caja seis veces).
+  Nuevos: precintadora, albarán, portátil, disco, oso, xilófono, taza, maletín, auricular descolgado,
+  paraguas, expediente, carcasa de tostadora y aceitera. Son datos: filas de letras sobre las rampas de la
+  paleta, con sus materiales posibles y si pueden ir del revés. `tools/ver-trastos.ts` los saca todos en una
+  lámina sobre su suelo. `tests/estilo-a9a.test.ts` (3 tests).
+- Decisiones: (1) Van hundidos hacia la tinta (`DECOR_DIM`, 0,27): a pleno color parecían cosas que
+  recoger. (2) Nueve dibujos rehechos al verlos en la lámina: con dos manchas simétricas cualquier trasto
+  se vuelve una cara (el cochecito, una rana; la taza tumbada, una calavera). (3) Nunca dos iguales seguidos.
+  (4) `tests/estilo-a8a.test.ts` medía la sombra de la pared con la media de la fila, y un palé claro apoyado
+  en ella la subía: ahora mide la mediana (es el suelo lo que se quiere medir).
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1278 tests en verde; `npm run e2e`
+  entero en verde. La (a8h) y la (a9a) se comprobaron juntas (una sola pasada de `test`, `bot` y `e2e`).
+- Problemas conocidos: lo pequeño del suelo (recibos, tornillos, teclas) y lo que se puede usar (cajas,
+  barriles, mesas, carros…) sigue con el dibujo viejo.
+- Siguiente paso: la (a9b), lo que se usa y se rompe, la tiene cogida otra sesión desde las 03:27; quedan
+  libres la (a9c), el Mostrador y las máquinas, la (a9d), lo pequeño del suelo, y la (a12), luz y ambiente.
+
+## 2026-12-17 03:30 (hora peninsular) — Hito M14c — (a8h) Las puertas de todas las plantas
+- Contexto: segunda tarea de la misma sesión, después de la (a8g).
+- Hecho: M14c (a8h), y con ella **la (a8) entera**. Los huecos y marcos, en `src/art/puertas.ts`: donde
+  había un rectángulo negro se ve ahora el paso a la sala siguiente (paredes, suelo que se apaga por
+  escalones, umbral de acero), con un marco por planta. Las persianas, en
+  `tools/sprites/persianas-nuevo.ts`: caja con el piloto, lamas con volumen, guías y un cartel por
+  planta. `tools/ver-puertas.ts` saca las 24 puertas abiertas y cerradas en una lámina.
+  `tests/estilo-a8h.test.ts` (4 tests). Detalle en «Las puertas» de `docs/ESTILO_ARTE.md`.
+- Decisiones: (1) El paso es siempre más oscuro que el suelo de la sala (lo vigila un test): sigue
+  leyéndose como la salida. (2) La caja mide justo lo que queda a la vista con la persiana subida
+  (`SHUTTER_ROLLED`, 9 px): abierta, se ve entera con el piloto en verde. (3) Los seis tests que pedían un
+  hueco de un solo color piden ahora que se vea el paso limpio, sin decoración encima: vigilan lo mismo.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1278 tests en verde; `npm run e2e`
+  entero en verde (miradas las capturas con las puertas abiertas y cerradas).
+- Problemas conocidos: la puerta no dice a qué sala da (jefe, tienda…); eso lo cuenta el minimapa. La
+  cortina de la cinta del Mostrador sigue con el dibujo viejo.
+- Siguiente paso: M14c (a9), los trastos y la decoración de cada planta: es grande, habrá que partirla
+  (empezar por `src/art/decor.ts`, lo que se amontona en los rincones); después, la (a12), luz y ambiente.
+
 ## 2026-12-17 02:58 (hora peninsular) — Hito M14c — (a8g) El Taller de Reacondicionado con el estilo nuevo
 - Contexto: al llegar (02:24) no había nadie más trabajando. Salud al llegar: todo en verde (1263 tests, bot sin fallos).
 - Hecho: M14c (a8g), en `src/art/taller-nuevo.ts` (lo usa `src/art/room.ts` en la planta 6; el archivo
