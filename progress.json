@@ -1754,7 +1754,7 @@
       "pie": "M14 (p4): el pedido de la Mochila de Reparto, ya abollado, camino del jefe"
     }
   ],
-  "proximo": "Libre: M14 (v3), cinco armas más; (v5b), objetos que combinen con las armas nuevas; o (p5), el Cajero Automático con un arma de premio.",
+  "proximo": "En curso: M14 (v5b). Libre: M14 (v3), cinco armas más; o (p5), el Cajero Automático con un arma de premio.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1782,5 +1782,11 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": []
+  "en_curso": [
+    {
+      "sesion": "2026-12-17T11:24",
+      "tarea": "M14 variedad (v5b): cinco objetos más, dos de ellos activos (src/data/items.ts)",
+      "desde": "2026-12-17T11:36:00+01:00"
+    }
+  ]
 }
