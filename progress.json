@@ -1769,7 +1769,7 @@
       "pie": "M14 (v3): la Tragaperras de Bar: tres sietes, catorce monedas en corro"
     }
   ],
-  "proximo": "Libre: M14 (v4), las cinco armas que faltan hasta 30; (p5), el Cajero Automático con un arma de premio; o (v7), el enemigo que falta hasta 30.",
+  "proximo": "Libre: M14 (p5), el Cajero Automático con un arma de premio (toca armas: mejor después de la (v4)); o (v7b), el enemigo que falta hasta 30.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1802,6 +1802,11 @@
       "sesion": "2026-12-17 13:24 (hora peninsular)",
       "tarea": "M14 (v7a): que el bot elija entre todas las armas. Toca src/sim/bot.ts y tools/bot.ts; nada de src/data/weapons.ts",
       "desde": "2026-12-17T13:52:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 14:24 (hora peninsular)",
+      "tarea": "M14 (v4): las cinco armas que faltan hasta 30. Toca src/data/weapons.ts, src/data/types.ts, src/sim/gunplay.ts, sprites de armas y balas",
+      "desde": "2026-12-17T14:26:00+01:00"
     }
   ]
 }
