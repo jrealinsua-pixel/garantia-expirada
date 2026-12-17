@@ -130,6 +130,17 @@ export const SFX: Record<string, SfxParams> = {
   tragaperras: { wave: 'square', freq: 1320, freqEnd: 1980, attack: 0.001, sustain: 0.015, decay: 0.06, volume: 0.1, duty: 0.25 },
   premio: { wave: 'square', freq: 1050, freqEnd: 2100, attack: 0.001, sustain: 0.07, decay: 0.12, volume: 0.1, duty: 0.25, vibrato: 0.12, vibratoSpeed: 40 },
   premioGordo: { wave: 'square', freq: 1400, freqEnd: 2400, attack: 0.001, sustain: 0.4, decay: 0.35, volume: 0.13, duty: 0.25, vibrato: 0.35, vibratoSpeed: 22 },
+  // M14 (v4): the swatter through the air and what it fries; a clock on its way, and all of them ringing;
+  // the yo-yo's string; the pointer, hardly there; the handset, and the line going dead.
+  raqueta: { wave: 'noise', freq: 2600, freqEnd: 700, attack: 0.012, sustain: 0.04, decay: 0.09, volume: 0.22, lowpass: 0.5 },
+  voltio: { wave: 'saw', freq: 190, freqEnd: 90, attack: 0.001, sustain: 0.05, decay: 0.12, volume: 0.22, vibrato: 0.8, vibratoSpeed: 70 },
+  despertador: { wave: 'triangle', freq: 520, freqEnd: 840, attack: 0.001, sustain: 0.02, decay: 0.07, volume: 0.22 },
+  tictac: { wave: 'square', freq: 2100, freqEnd: 1700, attack: 0.001, sustain: 0.006, decay: 0.015, volume: 0.08, duty: 0.25 },
+  alarma: { wave: 'square', freq: 2050, freqEnd: 2050, attack: 0.001, sustain: 0.11, decay: 0.05, volume: 0.1, duty: 0.4, vibrato: 0.25, vibratoSpeed: 48 },
+  yoyo: { wave: 'sine', freq: 240, freqEnd: 620, attack: 0.004, sustain: 0.06, decay: 0.12, volume: 0.26, vibrato: 0.15, vibratoSpeed: 34 },
+  puntero: { wave: 'sine', freq: 2500, freqEnd: 1900, attack: 0.001, sustain: 0.015, decay: 0.03, volume: 0.09 },
+  telefono: { wave: 'sine', freq: 425, freqEnd: 425, attack: 0.002, sustain: 0.05, decay: 0.03, volume: 0.24, crush: 2 },
+  colgado: { wave: 'square', freq: 330, freqEnd: 110, attack: 0.001, sustain: 0.04, decay: 0.16, volume: 0.16, duty: 0.5 },
   rebajado: { wave: 'square', freq: 2350, freqEnd: 2300, attack: 0.001, sustain: 0.05, decay: 0.28, volume: 0.13, duty: 0.25, vibrato: 0.03, vibratoSpeed: 30 },
   vaporGolpe: { wave: 'square', freq: 150, freqEnd: 50, attack: 0.001, sustain: 0.03, decay: 0.1, volume: 0.24, duty: 0.5 },
   // Changing weapon (a holster click) and finding one (a little fanfare).

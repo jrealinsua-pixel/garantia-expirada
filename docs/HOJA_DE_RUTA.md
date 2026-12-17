@@ -586,7 +586,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     Ventosa (3), el Tubo Neumático (4) y la Tragaperras de Bar, premio del mérito nuevo «Don de gentes». Hecho el
     2026-12-17: `cord`, `fetch` y `reels` en `WeaponDef`, `focus` y `far` en `BulletBehaviour`, en `src/sim/gunplay.ts`;
     `tests/armas-v3.test.ts`, `tools/e2e-armas-v3.ts` (`19x`–`19zc`).
-  - [ ] (v4) Cinco armas más (de 25 a 30).
+  - [x] (v4) Las cinco que faltaban: ya son 30. La Raqueta Matamoscas (planta 1), el Despertador con Repetición (2), el
+    Yoyó de Campeonato (3), el Puntero Láser de Reunión (4) y el Teléfono de Góndola (5). Hecho el 2026-12-17: `swing`,
+    `snooze`, `leash` y `ray` en `WeaponDef`, `cutoff` en `BulletBehaviour`, en `src/sim/gunplay-v4.ts`;
+    `src/render/armas-v4.ts`, `tests/armas-v4.test.ts`, `tools/e2e-armas-v4.ts` (`19zd`–`19zj`).
   - [x] (v5a) Cinco objetos que combinan con las armas nuevas, uno por planta: Palomitas de Microondas, Enganche
     a la Farola, Canica Perdida, Modo Reposo y Devolución Gratuita. Hecho el 2026-12-17: `tests/objetos-v5a.test.ts`,
     e2e `20d`–`20f`.

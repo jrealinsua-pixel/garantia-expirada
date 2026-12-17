@@ -300,3 +300,60 @@ export const makeIce = (): Canvas =>
     ['.000000.', '04444430', '04444330', '03322220', '03422210', '03222210', '02221110', '.000000.'],
     ['.000000.', '04444430', '04443330', '03222240', '03222420', '03224210', '02211110', '.000000.'],
   ], { '0': M.cian[4]!, '1': M.cian[3]!, '2': M.cian[2]!, '3': M.cian[1]!, '4': SHINE });
+
+/** The Raqueta's (M14 (v4)): an enemy bullet on its way back, all sparks. */
+export const makeVolt = (): Canvas =>
+  sheet([
+    ['2....1.....', '.2..122..2.', '..1133311..', '.12344431.2', '.1345554321', '21345554311', '.1234554321', '2.12444321.', '..1133311..', '.2..221..2.', '.....1....2'],
+    ['.....2....2', '.2..221..2.', '..1133311..', '2.13444321.', '.1234555431', '11345554312', '.1345554321', '.12344431.2', '..1133311..', '.2..122..2.', '2....1.....'],
+  ], HOT);
+
+/** The Despertador's: a clock with its two bells, shaking. */
+export const makeClock = (): Canvas =>
+  sheet([
+    ['.11.....11.', '1331.1.1331', '13322222331', '.124444421.', '.2445r5442.', '.2455r5542.', '.2455rr542.', '.244555442.', '.12444421..', '1.122221.1.', '.1......1..'],
+    ['..11.....11', '.1331.1.133', '.1322222331', '..124444421', '..2445r5442', '..2455r5542', '..2455rr542', '..244555442', '..12444421.', '.1.122221.1', '..1......1.'],
+  ], { ...HOT, r: M.rojo[3]! });
+
+/** One of them waiting, on the floor or on somebody: tick, tock, and ringing (red, both bells blurred). */
+export const CLOCK_W = 15;
+export const CLOCK_H = 14;
+export const makeWaitingClock = (): Canvas => {
+  const body = (bells: readonly string[], face: readonly string[]): string[] => [
+    ...bells, '..iiyyyyyii....', '.iyywwwwwyyi...', ...face, '.iyywwwwwyoi...', '..iooyyyooi....', '..iiiiiiiiii...', '.iki.....iki...', '..i.......i....', '...............',
+  ];
+  const still = ['.iii..i..iii...', 'iLLli.i.iLLli..', 'iLllliiiiLlli..'];
+  const rows = [
+    body(still, ['.iywwwkwwwyi...', '.iywwwkwwwyi...', '.iywwwkrrwoi...']),
+    body(still, ['.iywwwkwwryi...', '.iywwwkwrwyi...', '.iywwwkwwwoi...']),
+    body(['i.iii...iii..i.', '.iLLli.iLLli...', 'i.illliillli.i.'], ['.iyrwwkwwryi...', '.iywrwkwrwyi...', '.iywwwkwwwoi...']),
+  ];
+  return sheet(rows, { i: INK, y: M.amarillo[1]!, o: M.amarillo[3]!, w: SHINE, k: INK, r: M.rojo[2]!, L: GLOW, l: GLOW2 });
+};
+
+/** The Yoyó: the disc spinning on its string, its star a blur. */
+export const makeYoyoDisc = (): Canvas =>
+  sheet([
+    [
+      '....11111....', '..112222211..', '.12233333221.', '.12333433321.', '1233345433321', '1233455543321',
+      '1234555554321', '1233455543321', '1233454543321', '.12343334321.', '.12233333221.', '..112222211..', '....11111....',
+    ],
+    [
+      '....11111....', '..112222211..', '.12233333221.', '.12343334321.', '1233454543321', '1233455543321',
+      '1234555554321', '1233455543321', '1233345433321', '.12333433321.', '.12233333221.', '..112222211..', '....11111....',
+    ],
+  ], HOT);
+
+/** The Puntero's: the dot where the beam ends. */
+export const makeDot = (): Canvas =>
+  sheet([
+    ['..1.1..', '.12221.', '1244421', '.24542.', '1244421', '.12221.', '..1.1..'],
+    ['...1...', '..121..', '.12421.', '1245421', '.12421.', '..121..', '...1...'],
+  ], HOT);
+
+/** The Teléfono's: the engaged tone, three bars of it, flying. */
+export const makeTone = (): Canvas =>
+  sheet([
+    ['.......11..', '...11.1331.', '11.131.1341', '131.131.341', '141.141.351', '131.131.341', '11.131.1341', '...11.1331.', '.......11..'],
+    ['......11...', '..11.1331..', '1.131.1341.', '31.131.341.', '41.141.3511', '31.131.341.', '1.131.1341.', '..11.1331..', '......11...'],
+  ], HOT);

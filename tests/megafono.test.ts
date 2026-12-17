@@ -39,8 +39,8 @@ test('el Megáfono es de la planta 5: no sale en las de abajo y sí en Atención
   for (let level = 1; level <= 4; level++) assert.ok(!weaponsUpTo(level).includes('megafono'), `planta ${level}`);
   assert.ok(weaponsUpTo(5).includes('megafono'));
   // The floors below hand out what they always did, in the same order.
-  // (M14 (l4b): plus the two prize weapons, which once earned turn up from floor 1; (v1) and (v2): the Palomitera, the Molinillo and, (v3), the Tendedero and the Tragaperras.)
-  assert.deepEqual(weaponsUpTo(1), ['grapadora', 'plancha', 'soldador', 'mando', 'palomitera', 'molinillo', 'tendedero', 'tragaperras']);
+  // (M14 (l4b): plus the two prize weapons, which once earned turn up from floor 1; (v1) and (v2): the Palomitera, the Molinillo and, (v3), the Tendedero and the Tragaperras, (v4): and the Raqueta.)
+  assert.deepEqual(weaponsUpTo(1), ['grapadora', 'plancha', 'soldador', 'mando', 'palomitera', 'molinillo', 'tendedero', 'tragaperras', 'raqueta']);
   const w = createWorld({ seed: 'megafono-planta', floor: true, level: 5 });
   assert.ok(w.floor!.weapons.includes('megafono'));
   assert.ok(!createWorld({ seed: 'megafono-planta', floor: true, level: 4 }).floor!.weapons.includes('megafono'));
@@ -54,11 +54,13 @@ test('en el papel: atraviesa a todos y empuja más que nada; corto alcance, y da
   // (The Batidora's Picahielos, M13 (3), and the Plancha's starch spray, M13 (4), reach about as
   // far: they are weapons for close up.)
   // The Extintor's powder, M14 (v2), too. So are the Palomitera and the Videoclub, M14 (v1): the popcorn goes on, the discs come back.
-  const close = new Set(['plancha', 'picahielos', 'almidon', 'palomitera', 'videoclub', 'extintor']);
+  // And the Raqueta, which is a swing, and the Yoyó on its string, M14 (v4).
+  const close = new Set(['plancha', 'picahielos', 'almidon', 'palomitera', 'videoclub', 'extintor', 'raqueta', 'yoyo']);
   assert.ok(others.every((d) => close.has(d.id) || weaponProfile(M).range < weaponProfile(d).range / 2));
   assert.ok(weaponProfile(M).range < weaponProfile(WEAPONS.plancha!).range * 1.15);
-  // (A peppercorn of the Molinillo's, M14 (v2), does less still: there are thirteen a second. So does the first beep of the Lector's, M14 (v3): then the price goes up.)
-  assert.ok(others.every((d) => d.id === 'molinillo' || d.id === 'lector' || M.damage < d.damage));
+  // (A peppercorn of the Molinillo's, M14 (v2), does less still: there are thirteen a second. So does the first beep of the Lector's, M14 (v3): then the price goes up.
+  // And the Puntero's beam, M14 (v4): ten a second.)
+  assert.ok(others.every((d) => d.id === 'molinillo' || d.id === 'lector' || d.id === 'puntero' || M.damage < d.damage));
   assert.ok(others.every((d) => M.fireRate < d.fireRate));
   // Still an upgrade on the starting dryer, per second, and never over the cap of the balance test.
   assert.ok(weaponProfile(M).dps > weaponProfile(WEAPONS.secador!).dps && weaponProfile(M).dps < 7);

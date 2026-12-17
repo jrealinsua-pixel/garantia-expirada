@@ -66,6 +66,26 @@ export interface WeaponDef {
   fetch?: { time: number; reach: number };
   /** Every pull comes out one of these (the Tragaperras de Bar, M14 (v3)), by `weight`. */
   reels?: readonly ReelPrize[];
+  /**
+   * It does not fire, it swings (the Raqueta Matamoscas, M14 (v4)): for `time` s everyone within `reach`
+   * px in an arc of `arcDeg` takes its damage, once, and the enemy bullets in it go back where it aims
+   * with `bat` damage. Its bullet's speed × life is the reach on paper.
+   */
+  swing?: { reach: number; arcDeg: number; time: number; bat: number };
+  /**
+   * Its shots stay as alarm clocks on whoever they hit, or on the floor (the Despertador con Repetición):
+   * when the weapon reloads (or after `time` s) they all go off, with `mul` of the shot's damage to
+   * everyone within `radius` px.
+   */
+  snooze?: { radius: number; mul: number; time: number };
+  /**
+   * A yo-yo (the Yoyó de Campeonato): one shot that stays out on its string while the trigger is held,
+   * wherever it aims within its reach, and hits whoever it touches `rate` times for every round
+   * the string wears out (`fireRate` a second). Let go, it comes back.
+   */
+  leash?: { rate: number };
+  /** Its shots are beams: the whole of their flight in one tick (the Puntero Láser de Reunión). */
+  ray?: boolean;
   /** What its bullets do besides flying straight (from items; see src/sim/mods.ts). */
   bullets?: BulletBehaviour;
   /** How it looks and sounds (render only): held sprite, bullet sprite, shot sound. */
@@ -185,6 +205,11 @@ export interface BulletBehaviour {
   focus?: { step: number; max: number; time: number };
   /** Tubo Neumático: the damage grows with the distance flown, up to `mul` times at `over` px. */
   far?: { mul: number; over: number };
+  /**
+   * Teléfono de Góndola (M14 (v4)): a hit that would leave an enemy with less than `below` (0–1) of its
+   * life finishes it off; a boss under that takes `boss` times the damage instead.
+   */
+  cutoff?: { below: number; boss: number };
 }
 
 /**

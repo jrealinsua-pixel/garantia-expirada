@@ -63,6 +63,7 @@ export function modifierLines(m: Modifier): EffectLine[] {
   if (b?.rise) out.push({ text: `Cada rebote: daño +${Math.round(b.rise.step * 100)} %`, good: true });
   if (b?.focus) out.push({ text: `Golpes seguidos al mismo: daño +${Math.round(b.focus.step * 100)} % cada uno`, good: true });
   if (b?.far) out.push({ text: `Cuanto más lejos llega la bala, más daño: hasta ×${round1(b.far.mul)}`, good: true });
+  if (b?.cutoff) out.push({ text: `Quien quede por debajo del ${Math.round(b.cutoff.below * 100)} % de vida, cae`, good: true });
   if (b?.recall) out.push({ text: 'Las balas atraviesan a todos y vuelven', good: true });
   const k = m.perks;
   if (k?.standby) out.push({ text: `Tras ${String(k.standby.time).replace('.', ',')} s sin disparar, la siguiente: daño ×${String(k.standby.mul).replace('.', ',')}`, good: true });
@@ -181,9 +182,11 @@ export function weaponProfile(w: WeaponDef): WeaponProfile {
   const luck = w.reels?.reduce((n, p) => n + (p.weight / spins) * p.mul * (p.fanDeg >= 360 ? 2 : p.count > 1 ? p.count / 2 + 0.5 : 1), 0) ?? 1;
   const direct = w.cord ? w.damage * w.cord.mul * (w.pellets - 1) : alpha * climbing * far * luck;
   const perShot = direct * (w.bullets?.recall ? 2 : 1) + later + (tag ? (w.damage * tag.mul) / tag.need : 0);
+  // M14 (v4): of the Despertador, the bang too; of the Teléfono, the life nobody has to take off.
+  const scale = (w.snooze ? 1 + w.snooze.mul : 1) / (1 - (w.bullets?.cutoff?.below ?? 0));
   return {
-    dps: (perShot * w.magazine) / (magazineSeconds + w.reloadTime),
-    burst: (perShot * w.magazine) / magazineSeconds,
+    dps: (scale * perShot * w.magazine) / (magazineSeconds + w.reloadTime),
+    burst: (scale * perShot * w.magazine) / magazineSeconds,
     alpha,
     range: w.bulletSpeed * w.bulletLife,
     magazineSeconds,
@@ -213,7 +216,7 @@ export function weaponLines(w: WeaponDef): EffectLine[] {
     ...(w.bullets?.pop ? [{ text: `Cada grano estalla en ${w.bullets.pop.count} palomitas`, good: true }] : []),
     ...(w.bullets?.recall ? [{ text: 'Atraviesa, vuelve a la mano y hiere dos veces', good: true }] : []),
     ...(w.bullets?.arc ? [{ text: `La corriente salta a ${w.bullets.arc.jumps} enemigos más`, good: true }] : []),
-    ...(w.bullets?.bounce ? [{ text: `Rebota ${w.bullets.bounce} veces${w.bullets.rise ? ` · daño +${Math.round(w.bullets.rise.step * 100)} % en cada una` : ''}`, good: true }] : []),
+    ...(w.bullets?.bounce && !w.ray ? [{ text: `Rebota ${w.bullets.bounce} veces${w.bullets.rise ? ` · daño +${Math.round(w.bullets.rise.step * 100)} % en cada una` : ''}`, good: true }] : []),
     // M14 (v2): and the next five.
     ...(w.spin ? [{ text: `Coge velocidad en ${round1(w.spin.up)} s sin soltar el gatillo`, good: true }] : []),
     ...(w.bullets?.pull ? [{ text: 'Arrastra a los demás hacia el que golpea', good: true }] : []),
@@ -228,6 +231,12 @@ export function weaponLines(w: WeaponDef): EffectLine[] {
     ...(w.fetch ? [{ text: 'Recoge los dardos del suelo y no recargas', good: true }] : []),
     ...(w.bullets?.far ? [{ text: `Cuanto más lejos, más daño: hasta ×${round1(w.bullets.far.mul)}`, good: true }] : []),
     ...(w.reels ? [{ text: `Cada tirada: una, tres, una gorda o ${Math.max(...w.reels.map((p) => p.count))} monedas`, good: true }] : []),
+    // M14 (v4): and the last five.
+    ...(w.swing ? [{ text: 'De cerca: golpea a todos y devuelve las balas', good: true }] : []),
+    ...(w.snooze ? [{ text: 'Se quedan pegados y, al recargar, estallan todos', good: true }] : []),
+    ...(w.leash ? [{ text: 'Sin soltar el gatillo, va adonde apuntes', good: true }] : []),
+    ...(w.ray ? [{ text: 'Un rayo: llega en el acto y rebota una vez', good: true }] : []),
+    ...(w.bullets?.cutoff ? [{ text: `Remata a quien deje con menos del ${Math.round(w.bullets.cutoff.below * 100)} % de vida`, good: true }] : []),
     ...(w.pressure ? [{ text: `Mantén pulsado ${round1(w.pressure.time)} s y suelta: daño máximo`, good: true }] : []),
     // The labeller: bursts, and the label that goes off.
     ...(w.burst ? [{ text: `En ráfagas de ${w.burst.shots}${w.bullets?.tag ? ` · la ${ORDINALS[w.bullets.tag.need] ?? String(w.bullets.tag.need)} estalla` : ''}`, good: true }] : []),

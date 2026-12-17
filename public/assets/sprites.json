@@ -695,6 +695,36 @@
     "frameH": 14,
     "frames": 1
   },
+  "arma-raqueta": {
+    "file": "arma-raqueta.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-despertador": {
+    "file": "arma-despertador.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-yoyo": {
+    "file": "arma-yoyo.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-puntero": {
+    "file": "arma-puntero.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-telefono": {
+    "file": "arma-telefono.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
   "sello-merito": {
     "file": "sello-merito.png",
     "frameW": 26,
@@ -1330,6 +1360,42 @@
     "frameW": 9,
     "frameH": 9,
     "frames": 2
+  },
+  "bala-voltio": {
+    "file": "bala-voltio.png",
+    "frameW": 11,
+    "frameH": 11,
+    "frames": 2
+  },
+  "bala-despertador": {
+    "file": "bala-despertador.png",
+    "frameW": 11,
+    "frameH": 11,
+    "frames": 2
+  },
+  "bala-yoyo": {
+    "file": "bala-yoyo.png",
+    "frameW": 13,
+    "frameH": 13,
+    "frames": 2
+  },
+  "bala-puntero": {
+    "file": "bala-puntero.png",
+    "frameW": 7,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-tono": {
+    "file": "bala-tono.png",
+    "frameW": 11,
+    "frameH": 9,
+    "frames": 2
+  },
+  "reloj-espera": {
+    "file": "reloj-espera.png",
+    "frameW": 15,
+    "frameH": 14,
+    "frames": 3
   },
   "dardo-suelo": {
     "file": "dardo-suelo.png",

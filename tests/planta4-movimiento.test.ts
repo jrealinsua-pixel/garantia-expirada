@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { ENEMIES } from '../src/data/enemies.ts';
 import type { BlowerBrain, CopierBrain } from '../src/data/types.ts';
 import { HIDE_NOT_NEARER, hideSpot, plugOf } from '../src/sim/enemies.ts';
-import { isWallAt } from '../src/sim/room.ts';
+import { isWallAt, TILE } from '../src/sim/room.ts';
 import { createWorld, DT, NO_INPUT, spawnEnemy, step, worldHash, type Enemy, type World } from '../src/sim/world.ts';
 
 const copier = ENEMIES.fotocopiadora!;
@@ -22,7 +22,8 @@ function office(seed: string): World {
   w.noDamage = true;
   w.room.props = [];
   w.player.x = w.room.w / 2;
-  w.player.y = w.room.h / 2;
+  // On the line between two rows: where it settles depends on it, and the test room grows with every weapon.
+  w.player.y = 9 * TILE;
   return w;
 }
 

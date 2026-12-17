@@ -12,6 +12,7 @@ import { CHEST_LOCKED_LINES, CHEST_NAME, CHEST_OPEN_LINES, controlsHint, RELOADI
 import { SYNERGIES } from '../data/synergies.ts';
 import { FINANCE, financeHearts, GOOD_NAMES, RAFFLE, RAFFLE_PRIZES, SHOPKEEPER } from '../data/shop.ts';
 import { GadgetView } from './cacharros.ts';
+import { WeaponsV4View } from './armas-v4.ts';
 import { activeLines, modifierLines, weaponLines, type EffectLine } from '../data/describe.ts';
 import { WEAPONS } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, ITEMS } from '../data/items.ts';
@@ -409,6 +410,7 @@ export class GameScene extends Phaser.Scene {
   private gunKick = 0;
   /** The satellite, the drone, the fault light and the rubber feet (M14 (v6)). */
   private gadgets!: GadgetView;
+  private v4!: WeaponsV4View;
   /** The Cafetera's pressure gauge, over the head while the trigger is held. */
   private gauge: Phaser.GameObjects.Graphics | null = null;
   /** M14 (v3): the Tendedero's lines and the washing on them (by peg), the darts on the floor, and the Tragaperras' reels. */
@@ -912,6 +914,18 @@ export class GameScene extends Phaser.Scene {
     this.reelView = this.add.image(0, 0, 'rodillos').setOrigin(0.5, 1).setVisible(false);
     this.reel = null;
     this.gadgets = new GadgetView(this);
+    this.v4 = new WeaponsV4View(this, {
+      spark: (...a) => this.spark(...a),
+      puff: (...a) => this.puff(...a),
+      burst: (...a) => this.burst(...a),
+      shake: (...a) => this.shake(...a),
+      hitstop: (s) => (this.hitstop = Math.max(this.hitstop, s)),
+      sound: (id, o) => this.sound2.play(id, o),
+      float: (x, y, text, tint) => this.floatText(x, y, text, tint, 'colgado', -14, 0.9),
+      light: (x, y, rad, rgb, k, t) => this.ambience.flash(x, y, rad, rgb, k, t),
+      range: (a, b) => this.fx.range(a, b),
+      pick: (list) => this.fx.pick(list),
+    });
     this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(2.5 / 18, 0.5).setVisible(false);
 
     // HUD, fixed to the screen.
@@ -2876,6 +2890,7 @@ export class GameScene extends Phaser.Scene {
   private handleEvents(events: SimEvent[]): void {
     const synergies: string[] = [];
     for (const e of events) {
+      if (this.v4.event(e, this.world)) continue;
       switch (e.type) {
         case 'synergy':
           // Shown after the rest of this step's events, so the item's own banner comes first.
@@ -2900,11 +2915,13 @@ export class GameScene extends Phaser.Scene {
         case 'shot': {
           this.shots++;
           this.lastShotAt = this.time.now;
-          this.gunKick = 3;
           const look = WEAPONS[e.weapon]?.look;
-          this.muzzleT = MUZZLE_TIME;
+          // What swings, hangs from a string or is only light has no bang and throws out no casings.
+          const noBang = !!(WEAPONS[e.weapon]?.swing || WEAPONS[e.weapon]?.leash || WEAPONS[e.weapon]?.ray);
+          this.gunKick = noBang ? 1 : 3;
+          this.muzzleT = noBang ? 0 : MUZZLE_TIME;
           this.muzzleKind = look?.flash === 'vapor' ? 1 : 0;
-          {
+          if (!noBang) {
             // The bang lights the floor in front of the toaster.
             const pl = this.world.player;
             this.ambience.flash(pl.x + Math.cos(pl.aim) * 18, pl.y + Math.sin(pl.aim) * 12, 46, this.muzzleKind ? [226, 236, 240] : [255, 206, 120], 0.26, 0.09);
@@ -2936,7 +2953,7 @@ export class GameScene extends Phaser.Scene {
             }
             const n = Math.round(1 + 5 * e.power);
             for (let i = 0; i < n; i++) this.puff(e.x + Math.cos(e.angle) * 4 + this.fx.range(-3, 3), e.y + Math.sin(e.angle) * 4 + this.fx.range(-3, 3), 0.25 + 0.3 * e.power);
-          } else this.ejectCasing(e.angle);
+          } else if (!noBang) this.ejectCasing(e.angle);
           if (e.prize) this.payReels(e.prize, e.x, e.y);
           break;
         }
@@ -5785,16 +5802,18 @@ export class GameScene extends Phaser.Scene {
     // Gun and floating hand.
     this.gunKick = Math.max(0, this.gunKick - dt * 30);
     const pv = gunPivot(p);
-    const gx = pv.x - Math.cos(p.aim) * this.gunKick;
-    const gy = pv.y - Math.sin(p.aim) * this.gunKick - lift;
+    const out = this.v4.stretch();
+    const tilt = this.v4.tilt();
+    const gx = pv.x - Math.cos(p.aim) * this.gunKick + Math.cos(p.aim + tilt) * out;
+    const gy = pv.y - Math.sin(p.aim) * this.gunKick - lift + Math.sin(p.aim + tilt) * out;
     // Behind the body only when it points almost straight up (M14c (a13)): the bodies of the new
     // style are bigger, and from -0.35 the whole gun disappeared behind them.
     const behind = Math.sin(p.aim) < -0.87;
     // In the Mostrador the gun stays holstered: nobody shoots there.
     const armed = !rolling && !w.over && !w.won && w.room.kind !== 'hub';
-    this.gun.setVisible(armed);
+    this.gun.setVisible(armed && !this.v4.isOut(w));
     this.hand.setVisible(armed);
-    this.gun.setPosition(Math.round(gx), Math.round(gy)).setRotation(p.aim).setScale(1, p.facing);
+    this.gun.setPosition(Math.round(gx), Math.round(gy)).setRotation(p.aim + tilt).setScale(1, p.facing);
     this.gun.setDepth(heroDepth + (behind ? -0.5 : 0.5));
     this.hand.setPosition(Math.round(gx), Math.round(gy + 1)).setDepth(heroDepth + (behind ? -0.4 : 0.6));
     this.muzzleT -= dt;
@@ -5813,6 +5832,7 @@ export class GameScene extends Phaser.Scene {
     this.drawDues(w);
     this.drawCords(w);
     this.drawDarts(w);
+    this.v4.update(w, dt);
     // Dummies.
     for (const d of w.dummies) {
       const s = this.dummySprites.get(d.id);
@@ -6013,6 +6033,12 @@ export class GameScene extends Phaser.Scene {
           s.setRotation(Math.sin(b.age * 16 + b.id) * 0.35).setScale(b.life < 0.15 ? 0.6 : 1);
           if (this.fx.chance(dt * 18)) this.spark(b.x - b.vx * 0.02, b.y - b.vy * 0.02, this.fx.range(0, Math.PI * 2), this.fx.range(5, 20), 1, 0xffd95a);
         }
+        continue;
+      }
+      // M14 (v4): the yo-yo spins; of a beam, only the beam is seen.
+      if (b.leash) s.setRotation(b.age * 26);
+      if (b.ray && !b.returning && !b.stuck) {
+        s.setVisible(false);
         continue;
       }
       if (b.lob) {
@@ -7653,7 +7679,7 @@ const VAULT_LIFT_SPEED = 90;
 const ENEMY_BULLET_DRAWN = 1.25;
 
 /** What is no weapon's shot (M14 (v5b)): a bullet sent back and a tack on the floor. */
-const BULLET_LOOKS = { returned: 'bala-devuelta', tack: 'chincheta', parcel: 'bala-paquete' } as const;
+const BULLET_LOOKS = { returned: 'bala-devuelta', tack: 'chincheta', parcel: 'bala-paquete', batted: 'bala-voltio' } as const;
 
 const BULLET_TEXTURES: Record<BulletColor, string> = {
   red: 'bala-roja', cyan: 'bala-cian', ice: 'bala-cubito', card: 'bala-tarjeta', invoice: 'bala-factura', nut: 'bala-tuerca',

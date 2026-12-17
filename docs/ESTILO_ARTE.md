@@ -1197,3 +1197,14 @@ silueta propia (lo mide `estilo-a13`).
 - **`rodillos`** (31×13): lo que ha pagado la tirada, encima de la cabeza; un fotograma girando y el marco dorado en el premio gordo.
 - El precio del Lector es **una sola etiqueta** por enemigo, que cambia de cifra: dos a la vez no se leían.
 - Para mirar cualquier hoja suelta ampliada sobre el suelo: `node tools/ver-hojas.ts salida.png 5 arma-tubo 'bala-*'`.
+
+### Las armas de M14 (v4) (`tools/sprites/armas-nuevo.ts`, `balas-nuevo.ts`; efectos en `src/render/armas-v4.ts`)
+
+- **`arma-raqueta`**: mango verde y marco amarillo con la malla cruzada por una chispa. **`arma-despertador`**: menta, campanas de
+  latón y el tubo por donde sale el siguiente. **`arma-yoyo`**: azul con estrella dorada y la lazada del dedo (fuera, la mano
+  se queda vacía). **`arma-puntero`**: bolígrafo cromado con botón y lente rojos. **`arma-telefono`**: auricular rojo con teclas.
+- **Balas**: `bala-voltio` (lo que devuelve la raqueta), `bala-despertador`, `bala-yoyo`, `bala-puntero` y `bala-tono`.
+- **`reloj-espera`** (15×14): tic, tac y sonando; los de un mismo enemigo se reparten por encima, para que se cuenten.
+- **El golpe de raqueta** es un abanico naranja, amarillo y blanco que se abre detrás de ella, con la corriente por el borde; la
+  mano se adelanta con él. **El rayo** es naranja con el centro blanco: nunca rojo ni cian, que es lo que hiere.
+- **Seis estallidos seguidos** no pueden tapar a quien está debajo: son un círculo que se abre y se va, no la nube de los bidones.

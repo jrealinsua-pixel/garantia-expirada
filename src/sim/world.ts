@@ -17,6 +17,7 @@ import { bossWarnSpot, isRunDown, shredBullet, shredSide, updateEnemies } from '
 import { PATTERNS } from '../data/patterns.ts';
 import { conveyorPush, layRoomBelts, updateConveyors, type Conveyor } from './conveyors.ts';
 import { updateClauses, type Clause } from './clauses.ts';
+import { cutOff, dropClock, fireRay, flyYoyo, RAY_STEP, showRay, startSwing, stickClock, throwYoyo, updateClocks, updateSwings, type Clock, type Swing } from './gunplay-v4.ts';
 import { dropDart, fanAngle, fanPeg, growFar, payOut, scanScale, spinReels, sweepCords, tiePegs, updateDarts } from './gunplay.ts';
 import { updateCrates, type CrateDrop, type CrateState } from './crates.ts';
 import { Rng } from './rng.ts';
@@ -117,6 +118,8 @@ export interface FloorDart {
 export interface Player {
   /** Lector de Códigos (BulletBehaviour.focus): who it is scanning, the hits in a row before this one, and s left to go on. */
   scan?: { target: number; n: number; t: number };
+  /** Yoyó de Campeonato (WeaponDef.leash): whether the trigger is held, and where it aims. */
+  line?: { on: boolean; x: number; y: number };
   /**
    * The Tostadora's «Una de cada dos» (CharacterDef.ability): slices popped so far (the odd ones
    * come out burnt), and whether the reload under way spent enough to pop one when it ends.
@@ -372,12 +375,27 @@ export interface Bullet {
   cord?: { to: number; mul: number; hits: (number | PropInstance)[] };
   /** It has a line on at least one side: the line does the hitting, and it flies past everyone. */
   tied?: boolean;
+  /** M14 (v4): it stays where it hits as a clock; it is a yo-yo on its string; it is a beam (the corners it has turned this tick); it hangs up on who is nearly done. */
+  snooze?: NonNullable<WeaponDef['snooze']>;
+  leash?: {
+    reach: number;
+    /** Seconds between two hits on the same one, who has been hit and until when (by its age). */
+    every: number;
+    next: { who: number | PropInstance; at: number }[];
+    /** Radians off the aim, and its damage after the first hit. */
+    off: number;
+    plain: number;
+    /** A played-back throw: nobody holds it, it stays out this long (s). */
+    auto?: number;
+  };
+  ray?: { x: number; y: number }[];
+  cutoff?: NonNullable<BulletBehaviour['cutoff']>;
   /** Player bullets: what the reels paid (WeaponDef.reels). */
   prize?: ReelPrize['id'];
   /** Player bullets: the first after a rest with Modo Reposo (its damage is already multiplied). */
   rested?: boolean;
   /** Not a shot but an enemy bullet sent back (Devuélvase al Remitente), or a tack on the floor (Caja de Chinchetas). */
-  look?: 'returned' | 'tack' | 'parcel';
+  look?: 'returned' | 'tack' | 'parcel' | 'batted';
   /** It comes down as it flies: px/s off its height over the floor (a parcel from the drone), down to a hand's. */
   sink?: number;
   /** Player bullets fired with pressure (WeaponDef.pressure): how full it was (0–1). */
@@ -1065,6 +1083,13 @@ export type SimEvent =
   | { type: 'price'; x: number; y: number; target: number; n: number; full: boolean }
   | { type: 'dartDown'; x: number; y: number }
   | { type: 'dartUp'; x: number; y: number; reloading: boolean }
+  /** M14 (v4): enemy bullets sent back by a swing; a clock stays somewhere (`on` someone), is told to ring and goes off; a beam, corner by corner; somebody is hung up on. */
+  | { type: 'batted'; points: { x: number; y: number }[] }
+  | { type: 'clockSet'; x: number; y: number; on?: number }
+  | { type: 'clockRing'; x: number; y: number }
+  | { type: 'clockBoom'; x: number; y: number; radius: number }
+  | { type: 'ray'; points: { x: number; y: number }[]; stopped: boolean; echo?: boolean }
+  | { type: 'hungUp'; x: number; y: number; target: number }
   /** Modo Reposo: it has rested enough, the next shot is the strong one. */
   | { type: 'rested'; x: number; y: number }
   /** A weapon that builds up pressure: it starts (`full` in `time` s), and it is full. */
@@ -1195,6 +1220,9 @@ export interface World {
   steam: Steam[];
   /** Dardos de Ventosa (M14 (v3)): the rounds waiting on the floor to be picked up. */
   darts: FloorDart[];
+  /** M14 (v4): the swings under way (Raqueta Matamoscas) and the clocks waiting to ring (Despertador con Repetición). */
+  swings: Swing[];
+  clocks: Clock[];
   /** Bombona de Camping: where somebody fell, and seconds to the bang (src/sim/gadgets.ts). */
   gas?: Array<{ x: number; y: number; t: number }>;
   events: SimEvent[];
@@ -1546,6 +1574,8 @@ export function createWorld(opts: WorldOptions): World {
     clauses: [],
     steam: [],
     darts: [],
+    swings: [],
+    clocks: [],
     events: [],
     nextId,
     kills: 0,
@@ -1931,6 +1961,8 @@ export function enterRoom(w: World, id: number, via: Dir): void {
   w.clauses = [];
   w.steam = [];
   w.darts = [];
+  w.swings = [];
+  w.clocks = [];
   delete w.gas;
   layRoomBelts(w);
   w.enemies = [];
@@ -2931,6 +2963,7 @@ function shotBehaviour(b: BulletBehaviour | undefined): Partial<Bullet> {
   if (b.owe) out.owe = b.owe;
   if (b.focus) out.focus = b.focus;
   if (b.far) out.far = b.far;
+  if (b.cutoff) out.cutoff = b.cutoff;
   if (b.recall) {
     // It goes through everyone and never stays stuck: it has to come back.
     out.recall = b.recall;
@@ -3295,6 +3328,9 @@ function updateEcho(w: World): void {
     });
     if (def.lob) lobBullet(w, w.bullets[w.bullets.length - 1]!, far);
     if (def.cord) fanPeg(w.bullets[w.bullets.length - 1]!, def, i);
+    if (def.snooze) w.bullets[w.bullets.length - 1]!.snooze = def.snooze;
+    if (def.leash) throwYoyo(w, w.bullets[w.bullets.length - 1]!, i, def.pellets, w.bullets[w.bullets.length - 1]!.damage);
+    if (def.ray) fireRay(w, w.bullets[w.bullets.length - 1]!);
     // Buzón Lleno: the playback goes through enemies too.
     const extra = playerPerks(p).echoPierce;
     if (extra > 0) {
@@ -3303,6 +3339,7 @@ function updateEcho(w: World): void {
     }
   }
   if (def.cord) tiePegs(w.bullets.slice(-def.pellets), def.cord.mul);
+  if (def.swing) startSwing(w, w.bullets.splice(-def.pellets));
   w.events.push({ type: 'echo', played: true, x: mx, y: my, angle: aim, weapon: def.id });
 }
 
@@ -3315,6 +3352,8 @@ function updateWeapon(w: World, input: Input): void {
   if (p.rushT) p.rushT = Math.max(0, p.rushT - DT);
   updateQueue(w);
   updateEcho(w);
+  if (def.leash) p.line = { on: input.fire, x: input.aimX, y: input.aimY };
+  else delete p.line;
   if (def.spin) {
     const turning = input.fire && !isRolling(p) && ws.reload <= 0;
     ws.spin = Math.max(0, Math.min(1, (ws.spin ?? 0) + (turning ? DT / def.spin.up : -DT / def.spin.down)));
@@ -3352,6 +3391,17 @@ function updateWeapon(w: World, input: Input): void {
   if (input.reload && ws.ammo < def.magazine) {
     ws.burstN = 0;
     delete ws.press;
+    ws.reload = def.reloadTime;
+    primeToast(p, ws);
+    w.events.push({ type: 'reloadStart', time: def.reloadTime });
+    return;
+  }
+  // The yo-yo is out: the string wears out for as long as it is, and with none left it has to come back.
+  if (def.leash && w.bullets.some((b) => b.leash && !b.echo && b.weapon === ws.base.id)) {
+    if (!input.fire || ws.cooldown > 0) return;
+    ws.cooldown = 1 / def.fireRate;
+    if (--ws.ammo > 0) return;
+    ws.ammo = 0;
     ws.reload = def.reloadTime;
     primeToast(p, ws);
     w.events.push({ type: 'reloadStart', time: def.reloadTime });
@@ -3464,6 +3514,11 @@ function updateWeapon(w: World, input: Input): void {
     }
   }
   if (def.cord) tiePegs(w.bullets.slice(-pellets), def.cord.mul);
+  // M14 (v4): with everything the items have added, the shots become what this weapon does.
+  if (def.snooze) for (const b of w.bullets.slice(-pellets)) b.snooze = def.snooze;
+  if (def.leash) w.bullets.slice(-pellets).forEach((b, i) => throwYoyo(w, b, i, pellets, def.damage * shotScale(w)));
+  if (def.ray) for (const b of w.bullets.slice(-pellets)) fireRay(w, b);
+  if (def.swing) startSwing(w, w.bullets.splice(-pellets));
   p.vx -= Math.cos(p.aim) * def.recoil * power;
   p.vy -= Math.sin(p.aim) * def.recoil * power;
   const how = { ...(lastOne ? { limited: true } : {}), ...(urgent > 1 ? { urgent: true } : {}), ...(def.pressure ? { power } : {}), ...(def.spin ? { spin: ws.spin ?? 0 } : {}) };
@@ -3501,7 +3556,7 @@ export function faqBlocks(en: Enemy, angle: number): boolean {
  * if they all came from within `sameDeg` of each other, up goes its shield facing them, for
  * `shield` s («Pregunta frecuente»). With the shield up it learns nothing new.
  */
-function learnHit(w: World, en: Enemy, angle: number): void {
+export function learnHit(w: World, en: Enemy, angle: number): void {
   const b = en.def.brain;
   if (b.kind !== 'chatbot' || en.faq || isDead(en)) return;
   const heard = (en.heard ??= []);
@@ -3552,10 +3607,15 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
       else splat(w, b, born);
       continue;
     }
+    if (b.leash) {
+      if (flyYoyo(w, b, born)) keep.push(b);
+      continue;
+    }
     if (b.life <= 0 && b.recall && !b.returning) turnBack(b);
     if (b.life <= 0) {
       if (b.pop) popBullet(w, b, born);
       if (b.fetch) dropDart(w, b);
+      if (b.snooze) dropClock(w, b);
       w.events.push({ type: 'bulletFade', x: b.x, y: b.y });
       continue;
     }
@@ -3615,11 +3675,15 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         b.resumed = true;
       }
     }
-    // Two sub-steps keep fast bullets from skipping thin things.
+    // Two sub-steps keep fast bullets from skipping thin things; a beam takes as many as its whole way needs.
     let alive = true;
-    for (let s = 0; s < 2 && alive; s++) {
-      b.x += (b.vx * dt) / 2;
-      b.y += (b.vy * dt) / 2;
+    const beam = !!b.ray && !b.stuck && !b.returning;
+    const steps = beam ? Math.ceil((Math.abs(b.speed) * dt) / RAY_STEP) : 2;
+    const h = dt / steps;
+    if (beam) b.ray = [{ x: b.x, y: b.y }];
+    for (let s = 0; s < steps && alive; s++) {
+      b.x += b.vx * h;
+      b.y += b.vy * h;
       const angle = Math.atan2(b.vy, b.vx);
       const fy = b.y + b.h;
       const prop = isWallAt(w.room, b.x, fy) ? null : bulletProp(w, b.x, fy, b.vx, b.vy);
@@ -3630,7 +3694,8 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         else if (prop?.tipped) wearTable(w, prop, hit);
         else if (prop?.def.topple) pushShelf(w, prop, hit, b.vx, b.vy);
         if (b.bounce && b.bounce > 0) {
-          bounceBullet(w, b);
+          bounceBullet(w, b, h);
+          b.ray?.push({ x: b.x, y: b.y });
           if (b.rise && (b.rises ?? 0) < b.rise.max) {
             const n = b.rises ?? 0;
             b.damage *= (1 + b.rise.step * (n + 1)) / (1 + b.rise.step * n);
@@ -3642,13 +3707,13 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         w.events.push({ type: 'bulletWall', x: b.x, y: b.y, angle });
         // Plastilina Mezclada: it stays stuck where it hit (just outside the wall).
         if (b.owner === 'player' && b.stick) {
-          stickBullet(w, b, dt);
+          stickBullet(w, b, h);
           break;
         }
         if (b.owner === 'player' && (b.recall || b.pop)) {
           // Back to just outside what it hit: from there it comes back, or pops.
-          b.x -= (b.vx * dt) / 2;
-          b.y -= (b.vy * dt) / 2;
+          b.x -= b.vx * h;
+          b.y -= b.vy * h;
           if (b.recall) {
             turnBack(b);
             break;
@@ -3686,6 +3751,7 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             if (side === 'front' && en.state !== 'dying') {
               shredBullet(w, en, b.x, b.y);
               delete b.fetch;
+              delete b.snooze;
               alive = false;
               break;
             }
@@ -3699,6 +3765,7 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             const back = side === 'back' && en.def.brain.kind === 'shredder' ? en.def.brain.backMul : 1;
             let damage = en.state === 'roar' ? 0 : b.damage * takenScale(en) * back * markScale(en) * escalateScale(w, b, en);
             if (b.focus && damage > 0) damage *= scanScale(w, b, en.id);
+            if (b.cutoff && damage > 0) damage = cutOff(w, b, en, damage);
             en.hitT = damage > 0 ? 0.12 : 0.04;
             en.damageTaken += damage;
             en.lastHit = angle;
@@ -3713,6 +3780,12 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             if (b.arc && damage > 0) arcFrom(w, b, en);
             if (b.pull && damage > 0) pullTo(w, b.pull, en);
             if (b.owe && damage > 0) openPlan(b, en);
+            if (b.snooze && damage > 0) {
+              stickClock(w, b, en);
+              delete b.snooze;
+              alive = false;
+              break;
+            }
             if (pierces(b, en.id)) continue;
             if (b.pop) popBullet(w, b, born, en.id);
             alive = false;
@@ -3755,6 +3828,12 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             if (b.arc) arcFrom(w, b, d);
             if (b.pull) pullTo(w, b.pull, d);
             if (b.owe) openPlan(b, d);
+            if (b.snooze) {
+              stickClock(w, b, d);
+              delete b.snooze;
+              alive = false;
+              break;
+            }
             if (pierces(b, d.id)) continue;
             if (b.pop) popBullet(w, b, born, d.id);
             alive = false;
@@ -3763,8 +3842,10 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         }
       }
     }
+    if (beam) showRay(w, b, !alive);
     if (alive) keep.push(b);
     else if (b.fetch) dropDart(w, b);
+    else if (b.snooze) dropClock(w, b);
   }
   w.bullets = [...keep, ...born].filter((b) => !b.cut);
   sweepCords(w);
@@ -3798,7 +3879,7 @@ function turnBack(b: Bullet): void {
 }
 
 /** The disc is back: one more round in the weapon that threw it, and no need to go on reloading it. */
-function catchDisc(w: World, b: Bullet): void {
+export function catchDisc(w: World, b: Bullet): void {
   const ws = w.player.arsenal.find((o) => o.base.id === b.weapon);
   if (b.refund && ws && ws.ammo < ws.def.magazine) {
     ws.ammo++;
@@ -3811,7 +3892,7 @@ function catchDisc(w: World, b: Bullet): void {
 }
 
 /** Palomitera de Fiesta: the kernel pops into a ring of popcorn that spares whoever it hit. */
-function popBullet(w: World, b: Bullet, born: Bullet[], hit?: number): void {
+export function popBullet(w: World, b: Bullet, born: Bullet[], hit?: number): void {
   const pop = b.pop!;
   for (let i = 0; i < pop.count; i++) {
     const a = b.dir + (2 * Math.PI * (i + 0.5)) / pop.count;
@@ -3840,7 +3921,7 @@ function popBullet(w: World, b: Bullet, born: Bullet[], hit?: number): void {
 }
 
 /** Ladrón de Cinco Tomas: the current goes on from `first` to the nearest one it has not been through, jump by jump. */
-function arcFrom(w: World, b: Bullet, first: Enemy | Dummy): void {
+export function arcFrom(w: World, b: Bullet, first: Enemy | Dummy): void {
   const arc = b.arc!;
   const points = [middleOf(first)];
   const been = new Set([first.id]);
@@ -3888,7 +3969,7 @@ export function middleOf(o: Enemy | Dummy): { x: number; y: number } {
 const PULL_NEAR = 16;
 
 /** Imanes de Nevera: everyone round `to` is dragged towards it, harder the nearer they are. */
-function pullTo(w: World, pull: NonNullable<BulletBehaviour['pull']>, to: Enemy | Dummy): void {
+export function pullTo(w: World, pull: NonNullable<BulletBehaviour['pull']>, to: Enemy | Dummy): void {
   const c = middleOf(to);
   const from: { x: number; y: number }[] = [];
   for (const en of w.enemies) {
@@ -4026,6 +4107,7 @@ function splat(w: World, b: Bullet, born: Bullet[]): void {
 /** Reply-all pieces fly for this long (s), at the bullet's speed, and are this size next to it. */
 const REPLY_LIFE = 0.7;
 const REPLY_SIZE = 0.65;
+const REPLY_RAY_SPEED = 420;
 /** Radians between reply-all pieces that go to the same enemy. */
 const REPLY_FAN = 0.08;
 
@@ -4088,6 +4170,12 @@ function replyAll(w: World, b: Bullet, en: Enemy, born: Bullet[]): void {
     delete piece.fetch;
     delete piece.cord;
     delete piece.tied;
+    delete piece.snooze;
+    if (b.ray) {
+      // A beam splits into shots like anybody else's.
+      delete piece.ray;
+      [piece.speed, piece.vx, piece.vy] = [REPLY_RAY_SPEED, Math.cos(a) * REPLY_RAY_SPEED, Math.sin(a) * REPLY_RAY_SPEED];
+    }
     born.push(piece);
   }
   w.events.push({ type: 'replyAll', x: b.x, y: b.y, angles, ...(b.urgent ? { urgent: true } : {}) });
@@ -4098,10 +4186,10 @@ function replyAll(w: World, b: Bullet, en: Enemy, born: Bullet[]): void {
  * time, going through every enemy that walks into it (each one once) with no push; with
  * Manualidades it slows them too.
  */
-function stickBullet(w: World, b: Bullet, dt: number): void {
+function stickBullet(w: World, b: Bullet, h: number): void {
   const st = b.stick!;
-  b.x -= (b.vx * dt) / 2;
-  b.y -= (b.vy * dt) / 2;
+  b.x -= b.vx * h;
+  b.y -= b.vy * h;
   b.vx = 0;
   b.vy = 0;
   b.speed = 0;
@@ -4211,7 +4299,7 @@ function turnTowards(b: Bullet, x: number, y: number, turnDeg: number): void {
 }
 
 /** The body of the nearest enemy a seeking bullet can go for (in range, not hit yet), or null. */
-function seekTarget(w: World, b: Bullet): { x: number; y: number } | null {
+export function seekTarget(w: World, b: Bullet): { x: number; y: number } | null {
   let best: { x: number; y: number } | null = null;
   let bd = b.seek!.range;
   for (const en of w.enemies) {
@@ -4697,9 +4785,9 @@ function blowUp(w: World, pr: PropInstance): void {
  * Bounces a bullet off what it just flew into: back to where it was, and its speed flipped on
  * the axis that was blocked (both, into a corner).
  */
-function bounceBullet(w: World, b: Bullet): void {
-  const px = b.x - (b.vx * DT) / 2;
-  const py = b.y - (b.vy * DT) / 2;
+function bounceBullet(w: World, b: Bullet, h = DT / 2): void {
+  const px = b.x - b.vx * h;
+  const py = b.y - b.vy * h;
   const blockedX = stopsBullet(w, b.x, py + b.h, b.vx, b.vy);
   const blockedY = stopsBullet(w, px, b.y + b.h, b.vx, b.vy);
   const flipX = blockedX || !blockedY;
@@ -5347,7 +5435,7 @@ export function markScale(en: Enemy): number {
  * Ticket de Incidencia: a chasing bullet that hits the enemy it chases while it is marked does the
  * mark once more, and the mark starts again (1 for any other bullet).
  */
-function escalateScale(w: World, b: Bullet, en: Enemy): number {
+export function escalateScale(w: World, b: Bullet, en: Enemy): number {
   if (b.chase !== en.id || (en.markT ?? 0) <= 0 || !playerPerks(w.player).escalate) return 1;
   en.markT = Math.max(en.markT ?? 0, playerPerks(w.player).recorded.time);
   return en.markMul ?? 1;
@@ -6295,6 +6383,7 @@ export function step(w: World, input: Input): void {
   if (isRolling(w.player) && !w.over) rollBlades(w);
   updateSole(w, ox, oy);
   updateGadgets(w);
+  updateSwings(w);
   updateBullets(w, held, slowed ? HOLD_BOSS_SCALE : 1);
   if (w.pendingBullets?.length) {
     w.bullets.push(...w.pendingBullets);
@@ -6302,6 +6391,7 @@ export function step(w: World, input: Input): void {
   }
   chargePlans(w);
   updateDarts(w);
+  updateClocks(w);
   updateProps(w);
   if (!paused) updateSlides(w);
   if (!paused) {
@@ -6393,6 +6483,8 @@ export function worldHash(w: World): string {
   for (const c of w.conveyors) parts.push(c.id, c.dirX, c.t.toFixed(3));
   for (const d of w.crates) parts.push(d.id, d.t.toFixed(3));
   for (const s of w.steam) parts.push(s.id, s.x.toFixed(2), s.t.toFixed(3));
+  for (const c of w.clocks) parts.push(c.id, c.x.toFixed(2), c.t.toFixed(3));
+  for (const s of w.swings) parts.push(s.id, s.t.toFixed(3));
   for (const d of w.darts) parts.push(d.id, d.x.toFixed(2), d.t.toFixed(3));
   if (w.lift) parts.push(w.lift.x.toFixed(2), w.lift.y.toFixed(2), w.won ? 'won' : 'lift');
   if (w.finale) parts.push(w.finale.t.toFixed(3), w.won ? 'won' : 'finale');

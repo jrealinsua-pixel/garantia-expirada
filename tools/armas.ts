@@ -1,5 +1,5 @@
 // Weapon comparison (M7): the numbers on paper and what the bot gets out of each weapon alone.
-//   node tools/armas.ts [--salas 60] [--jefes 20]
+//   node tools/armas.ts [--salas 60] [--jefes 20] [--solo raqueta,yoyo]
 // Writes logs/armas.json and prints a table. See also tests/armas.test.ts (the paper rules).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -90,7 +90,8 @@ export interface WeaponReport {
 export function compareWeapons(rooms: number, bosses: number): WeaponReport[] {
   const combat = templatesOf('combat');
   const one = (n: number): number => Math.round(n * 10) / 10;
-  return Object.keys(WEAPONS).map((id) => {
+  const only = process.argv.includes('--solo') ? process.argv[process.argv.indexOf('--solo') + 1]!.split(',') : null;
+  return Object.keys(WEAPONS).filter((id) => !only || only.includes(id)).map((id) => {
     const prof = weaponProfile(WEAPONS[id]!);
     const fs: Fight[] = [];
     for (let i = 0; i < rooms; i++) fs.push(fight(`armas-${i}`, combat[i % combat.length]!.id, id, 90, false));

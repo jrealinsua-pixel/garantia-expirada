@@ -234,6 +234,12 @@ test('cada arma gana claramente en algo y pierde en otra cosa (nota del humano)'
     'se recoge': (id) => WEAPONS[id]!.fetch?.time ?? 0,
     'de lejos': (id) => WEAPONS[id]!.bullets?.far?.mul ?? 0,
     premio: (id) => Math.max(0, ...(WEAPONS[id]!.reels ?? []).map((r) => r.count)),
+    // M14 (v4): the swing, the bang at the end, the string, the beam and the last word.
+    'devuelve balas': (id) => WEAPONS[id]!.swing?.bat ?? 0,
+    'estalla a la vez': (id) => WEAPONS[id]!.snooze?.mul ?? 0,
+    'se guía': (id) => WEAPONS[id]!.leash?.rate ?? 0,
+    'llega en el acto': (id) => (WEAPONS[id]!.ray ? 1 : 0),
+    remata: (id) => WEAPONS[id]!.bullets?.cutoff?.below ?? 0,
     'daño por bala': (id) => WEAPONS[id]!.damage,
     recarga: (id) => -WEAPONS[id]!.reloadTime,
   };

@@ -594,6 +594,126 @@ export const WEAPONS: Record<string, WeaponDef> = {
     pellets: 1,
     look: { sprite: 'arma-tragaperras', bullet: 'bala-moneda', sound: 'tragaperras', shake: 0.0018 },
   },
+  /**
+   * M14 (v4), floor 1: an electric fly swatter. It fires nothing: it swings, in front, and what comes
+   * flying goes back where it came from. Wins on damage per second and on turning their own bullets
+   * against them; loses on reach (the shortest of all, by far): you have to be there.
+   */
+  raqueta: {
+    id: 'raqueta',
+    name: 'Raqueta Matamoscas',
+    description: 'Tres mil voltios y ninguna homologación. Devuelve todo menos el dinero.',
+    fireRate: 2.4,
+    swing: { reach: 50, arcDeg: 130, time: 0.12, bat: 1.1 },
+    magazine: 9,
+    reloadTime: 1.1,
+    spreadDeg: 3,
+    bulletSpeed: 250,
+    bulletLife: 0.2,
+    damage: 2.7,
+    bulletRadius: 4,
+    recoil: -55,
+    knockback: 120,
+    pellets: 1,
+    look: { sprite: 'arma-raqueta', bullet: 'bala-voltio', sound: 'raqueta', shake: 0.002 },
+  },
+  /**
+   * M14 (v4), floor 2: travel alarm clocks that stay on whoever they hit, or where they land, until the
+   * weapon reloads: then they all ring, and go off. Wins on one big bang when it suits (on a group, on a
+   * doorway); loses on the wait, and on damage until then.
+   */
+  despertador: {
+    id: 'despertador',
+    level: 2,
+    name: 'Despertador con Repetición',
+    description: 'Cinco minutos más. Y cinco más. Suenan todos a la vez, al recargar, como en casa.',
+    fireRate: 2.7,
+    snooze: { radius: 30, mul: 2.4, time: 12 },
+    magazine: 6,
+    reloadTime: 1.6,
+    spreadDeg: 5,
+    bulletSpeed: 270,
+    bulletLife: 0.8,
+    damage: 0.75,
+    bulletRadius: 3.5,
+    recoil: 16,
+    knockback: 20,
+    pellets: 1,
+    look: { sprite: 'arma-despertador', bullet: 'bala-despertador', sound: 'despertador', shake: 0.0012 },
+  },
+  /**
+   * M14 (v4), floor 3 (the toy shop): a yo-yo. It stays out for as long as the trigger is held, goes
+   * wherever it is aimed and hits whoever it touches, over and over. Wins for whoever can aim with one hand and
+   * dodge with the other (everyone in its way, round corners); loses on reach and on push.
+   */
+  yoyo: {
+    id: 'yoyo',
+    level: 3,
+    name: 'Yoyó de Campeonato',
+    description: 'Subcampeón provincial, 1989. El hilo es el original. Los nudos, también.',
+    fireRate: 4,
+    leash: { rate: 1 },
+    magazine: 16,
+    reloadTime: 1.4,
+    spreadDeg: 3,
+    bulletSpeed: 330,
+    bulletLife: 0.42,
+    damage: 1.35,
+    bulletRadius: 5,
+    recoil: 0,
+    knockback: 12,
+    pellets: 1,
+    look: { sprite: 'arma-yoyo', bullet: 'bala-yoyo', sound: 'yoyo', shake: 0.0008 },
+  },
+  /**
+   * M14 (v4), floor 4 (the offices): the meeting room's laser pointer. A beam: it is there as soon as it is
+   * fired, and it comes off the first wall. Wins on speed (there is nothing to lead) and round corners; loses
+   * on damage per second and on push (none).
+   */
+  puntero: {
+    id: 'puntero',
+    level: 4,
+    name: 'Puntero Láser de Reunión',
+    description: 'Siguiente diapositiva, siguiente, siguiente... Esto podría haber sido un correo.',
+    fireRate: 10,
+    ray: true,
+    magazine: 30,
+    reloadTime: 1.6,
+    spreadDeg: 3,
+    bulletSpeed: 850,
+    bulletLife: 0.4,
+    damage: 0.56,
+    bulletRadius: 1.5,
+    recoil: 2,
+    knockback: 4,
+    pellets: 1,
+    bullets: { bounce: 1 },
+    look: { sprite: 'arma-puntero', bullet: 'bala-puntero', sound: 'puntero', shake: 0.0005 },
+  },
+  /**
+   * M14 (v4), floor 5 (Atención al Cliente): the handset off the wall. Whoever is nearly done is hung up on:
+   * a hit that would leave it with less than three tenths of its life is the last. Wins on finishing
+   * off (the only one that does); loses on everything that comes before.
+   */
+  telefono: {
+    id: 'telefono',
+    level: 5,
+    name: 'Teléfono de Góndola',
+    description: 'Cuando la conversación se alarga, cuelga. Usted no, él.',
+    fireRate: 3.2,
+    magazine: 11,
+    reloadTime: 1.5,
+    spreadDeg: 4,
+    bulletSpeed: 330,
+    bulletLife: 0.78,
+    damage: 1.25,
+    bulletRadius: 3,
+    recoil: 14,
+    knockback: 30,
+    pellets: 1,
+    bullets: { cutoff: { below: 0.3, boss: 1.5 } },
+    look: { sprite: 'arma-telefono', bullet: 'bala-tono', turn: true, sound: 'telefono', shake: 0.0014 },
+  },
 };
 
 /** Weapons the toaster can find, in the order a floor hands them out (seeded shuffle). */
@@ -601,6 +721,7 @@ export const FINDABLE_WEAPONS: readonly string[] = [
   'grapadora', 'plancha', 'megafono', 'etiquetadora', 'soldador', 'mando', 'palomitera', 'videoclub', 'ladron', 'chicles', 'cafetera',
   'molinillo', 'imanes', 'extintor', 'taper', 'datafono',
   'tendedero', 'lector', 'dardos', 'tubo', 'tragaperras',
+  'raqueta', 'despertador', 'yoyo', 'puntero', 'telefono',
 ];
 
 /**

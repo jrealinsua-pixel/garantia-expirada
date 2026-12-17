@@ -100,6 +100,7 @@ export function bulletBehaviour(mods: readonly Modifier[]): BulletBehaviour | nu
     if (b.quench) out.quench = (out.quench ?? 0) + b.quench;
     if (b.owe && (!out.owe || b.owe.mul * b.owe.times > out.owe.mul * out.owe.times)) out.owe = { ...b.owe };
     if (b.focus && (!out.focus || b.focus.step * b.focus.max > out.focus.step * out.focus.max)) out.focus = { ...b.focus };
+    if (b.cutoff && (!out.cutoff || b.cutoff.below > out.cutoff.below)) out.cutoff = { ...b.cutoff };
     if (b.far && (!out.far || b.far.mul > out.far.mul)) out.far = { ...b.far };
   }
   return Object.keys(out).length ? out : null;

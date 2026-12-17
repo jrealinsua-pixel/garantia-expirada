@@ -699,6 +699,125 @@ export function makeTragaperras(): Canvas {
   });
 }
 
+/**
+ * Raqueta Matamoscas (M14 (v4)): an electric fly swatter, green handle with its button, yellow frame
+ * and the live mesh, a spark in the middle of it.
+ */
+export function makeRaqueta(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '............yyyyyy..',
+      '...........yYYYYYYo.',
+      '..........yYGqGqGqYo',
+      '..........yYqGq*GqYo',
+      '...rR.....yYGq*GqGYo',
+      '.011111111AYq***qGYo',
+      '0122222222BYGq*GqGYo',
+      '12333333334Yq*GqGqYo',
+      '.44444444.4YGqGqGqYo',
+      '..........oYqGqGqGYo',
+      '...........oYYYYYYo.',
+      '............oooooo..',
+    ], {
+      ...COMMON, ...tones('verde'), y: ['amarillo', 0], Y: ['amarillo', 1], o: ['amarillo', 3], G: ['acero', 1], q: ['goma', 5], r: ['rojo', 1], R: ['rojo', 3],
+    });
+  });
+}
+
+/**
+ * Despertador con Repetición (M14 (v4)): the double-bell alarm clock of always, mint green with brass bells,
+ * ten past ten for ever, and the tube the next one comes out of.
+ */
+export function makeDespertador(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '.lL..mm..lL.........',
+      'lLLM.mm.lLLM........',
+      '.MM00111.MM.........',
+      '..0wwwwww1..........',
+      '.0wwwkwwwW1.aabbbc..',
+      '01wwwkwwwW12bbccddek',
+      '01wwwkrrwW12ccdddekk',
+      '12wwwwwwWW23cdddeekk',
+      '.12wwwwWW23..deeee..',
+      '..22222233..........',
+      '.D..bccd.D..........',
+      '....bccd............',
+    ], {
+      ...COMMON, ...tones('verde'), w: ['esmalte', 0], W: ['esmalte', 2], k: ['goma', 5], r: ['rojo', 2], l: ['laton', 0], L: ['laton', 1], M: ['laton', 3], m: ['acero', 2],
+    });
+  });
+}
+
+/**
+ * Yoyó de Campeonato (M14 (v4)): the yo-yo itself, blue with its gold star, and the loop of the string for
+ * the finger. (Out on its string, what is left in the hand is the string.)
+ */
+export function makeYoyo(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '..........00111.....',
+      '........001111122...',
+      '.......01*111y1122..',
+      '......01*111yY11222.',
+      '.ww...0111yyyYYYo22.',
+      'w..w..01111yYYYo123.',
+      'w..wwwwww11yYYYo223.',
+      '.ww...1111yYo1oYo33.',
+      '......1221yo111o33..',
+      '.......12222222333..',
+      '........222223333...',
+      '..........33333.....',
+    ], { ...tones('azul'), y: ['amarillo', 0], Y: ['amarillo', 1], o: ['amarillo', 3], w: ['esmalte', 0] });
+  });
+}
+
+/**
+ * Puntero Láser de Reunión (M14 (v4)): a chrome pen with its clip, the red button, the lens alight and
+ * the key ring of some congress.
+ */
+export function makePuntero(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '....................',
+      '....................',
+      '.AAAAAAAAB..........',
+      '.A.......C.rrR......',
+      'a00000000b00RRR1ccd.',
+      'b1**1111*c11111122dr',
+      'b22222222c22222233dr',
+      'c33333333d33333344e.',
+      '.l....bccd..........',
+      'l.L...bccd..........',
+      'L.M...bccd..........',
+      '.M....cdde..........',
+    ], { ...COMMON, ...tones('acero'), k: ['goma', 5], r: ['rojo', 0], R: ['rojo', 2], l: ['laton', 0], L: ['laton', 1], M: ['laton', 3] });
+  });
+}
+
+/**
+ * Teléfono de Góndola (M14 (v4)): the red handset off a wall, its keys on the inside, and what is left of the
+ * curly cord.
+ */
+export function makeTelefono(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '.0001..........0001.',
+      '00*1120......000*112',
+      '01112220000000111122',
+      '01122211111111111223',
+      '12222wwqwwqwwq222233',
+      '12223wwqwwqwwq322334',
+      '2kkk344444444444kkk4',
+      '.kkk4..........4kkk.',
+      'd.....bccd..........',
+      '.dd...bccd..........',
+      'd..d..bccd..........',
+      '.dd...cdde..........',
+    ], { ...COMMON, ...tones('rojo'), w: ['esmalte', 0], q: ['rojo', 4], k: ['goma', 5] });
+  });
+}
+
 /** Every weapon's drawing, by the key of its sheet. */
 export const GUNS: Record<string, () => Canvas> = {
   'arma-secador': makeSecador,
@@ -726,4 +845,9 @@ export const GUNS: Record<string, () => Canvas> = {
   'arma-dardos': makeDardos,
   'arma-tubo': makeTubo,
   'arma-tragaperras': makeTragaperras,
+  'arma-raqueta': makeRaqueta,
+  'arma-despertador': makeDespertador,
+  'arma-yoyo': makeYoyo,
+  'arma-puntero': makePuntero,
+  'arma-telefono': makeTelefono,
 };

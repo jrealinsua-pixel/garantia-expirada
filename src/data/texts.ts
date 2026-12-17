@@ -52,6 +52,8 @@ export const scanPrice = (n: number): string => `${1 + n * 2},99 €`;
 export const SCAN_TOP_LINE = 'Error en caja';
 /** Tragaperras de Bar: the jackpot. */
 export const JACKPOT_LINE = 'Premio sujeto a retención';
+/** Teléfono de Góndola (M14 (v4)): over whoever it hangs up on (one of these, at random). */
+export const HUNG_UP_LINES: readonly string[] = ['Ha colgado', 'Tu, tu, tu...', 'Llamada finalizada', 'Le atenderá otro compañero'];
 /** Hoja de Reclamaciones (M11 6b2): over the enemy that hurt the toaster, the complaint filed. */
 export const COMPLAINT_LINE = 'Reclamación presentada';
 /** Valoración de Cinco Estrellas (M11 6b2): a star earned, the heart they pay, or the stars wiped by a hit. */

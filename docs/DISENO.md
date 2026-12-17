@@ -842,6 +842,24 @@ de gentes» (ayudar a tres visitas distintas). La repetición del Contestador nu
 Medido con `npm run armas` (60 salas y 20 Neveras; el Secador, 17,2 s y 80 %): tendedero 15,9 s y 90 %, lector 16,3 s y 95 %,
 dardos 13,7 s y 95 %, tubo 15,4 s y 100 %, tragaperras 13,2 s y 95 %.
 
+Armas de M14 (v4), una por planta: con ellas son treinta. Las cuatro primeras no disparan balas que vuelan y dan.
+
+| Arma | Planta | Su regla | Gana en | Pierde en |
+| --- | --- | --- | --- | --- |
+| Raqueta Matamoscas | 1 | No dispara: golpea en arco (130°, 50 px) a todos, y las balas que pilla vuelven adonde apuntas | Daño por segundo y devolver balas | El alcance más corto de todos: hay que estar ahí |
+| Despertador con Repetición | 2 | Los despertadores se quedan en quien golpean, o en el suelo; al recargar suenan y estallan todos, uno detrás de otro | Un estallido grande cuando conviene | La espera: hasta entonces casi no hace daño |
+| Yoyó de Campeonato | 3 | Sin soltar el gatillo, se queda fuera y va adonde apuntas, golpeando a quien toca; el hilo se gasta mientras está fuera | Guiarlo, también tras las esquinas | Alcance (139 px) y empuje |
+| Puntero Láser de Reunión | 4 | Un rayo: llega en el acto y rebota una vez en la pared | No hay que adelantarse a nadie | Daño por golpe y empuje |
+| Teléfono de Góndola | 5 | A quien un golpe dejaría con menos del 30 % de vida, le cuelga: cae. A un jefe por debajo de eso, ×1,5 | Rematar | Todo lo que viene antes |
+
+Detalles: todas llevan lo que añadan los objetos. Más balas por disparo son un golpe de raqueta más ancho o varios yoyós en
+abanico; balas más grandes, una raqueta y un estallido mayores. Un despertador se queda en el suelo si cae quien lo llevaba, y
+a los 12 s suena solo. Lo que hace más fuerte un tiro suelto (voltereta, reposo, crítico) le vale al yoyó solo para el primer
+golpe. El rayo con la Tarjeta de Socio se tuerce como mucho 14° hacia quien busca. La boca de la Destructora
+y el escudo del Asistente paran también la raqueta y el yoyó.
+Medido con `npm run armas -- --solo …` (60 salas y 20 Neveras; el Secador, 17,2 s y 80 %): raqueta 19,2 s y 95 %, despertador
+12,8 s y 95 %, yoyó 15,3 s y 75 %, puntero 14,7 s y 80 %, teléfono 15,5 s y 80 %.
+
 Atención al Cliente se ve a la primera (M11 (1)): linóleo azul institucional con una línea
 amarilla pintada en el suelo («Siga la línea») que no lleva a ninguna parte, colas de postes con
 cinta, filas de sillas de espera atornilladas al suelo como obstáculos, mostradores de ventanilla
