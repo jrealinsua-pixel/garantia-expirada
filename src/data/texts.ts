@@ -661,6 +661,8 @@ export const TITLE_MENU = {
   options: 'Opciones',
   controls: 'Controles',
   credits: 'Créditos',
+  /** Only in the desktop version (M15). */
+  exit: 'Desenchufar y salir',
 } as const;
 /** Going on with the run that was left halfway (M14d (c1)), first on the title's menu when there is one. */
 export const resumeLabel = (level: number): string => `Retomar expediente · Planta ${level}`;
@@ -729,6 +731,7 @@ export const glossaryTab = (label: string, known: number, total: number): string
 export const HISTORY_MENU = 'Historial';
 export const HISTORY_TITLE = 'Historial de reclamaciones';
 export const HISTORY_SUB = 'Guardado en este navegador. No en la nube: no nos fiamos.';
+export const HISTORY_SUB_DISK = 'Guardado en este ordenador. No en la nube: no nos fiamos.';
 export const HISTORY_EMPTY = 'Sin reclamaciones. Todavía.';
 
 export interface HistoryInfo {

@@ -20,5 +20,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "tools", "tests", "vendor/phaser/phaser.d.ts"]
+  "include": ["src", "tools", "tests", "escritorio/src", "vendor/phaser/phaser.d.ts"]
 }

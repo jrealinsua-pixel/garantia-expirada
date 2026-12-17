@@ -1,7 +1,7 @@
 {
-  "actualizado": "2026-12-17T18:35:00+01:00",
+  "actualizado": "2026-12-17T19:18:00+01:00",
   "version": "0.2.0",
-  "hito_actual": "M14f",
+  "hito_actual": "M15",
   "hitos": [
     {
       "id": "M0",
@@ -146,8 +146,8 @@
     {
       "id": "M14f",
       "nombre": "Difícil, pero justo",
-      "estado": "en_curso",
-      "hechas": 2,
+      "estado": "hecho",
+      "hechas": 3,
       "total": 3
     },
     {
@@ -165,13 +165,18 @@
     "armas": 31,
     "objetos": 80,
     "plantillas_sala": 109,
-    "tests": 1505,
-    "tests_ok": 1505,
+    "tests": 1518,
+    "tests_ok": 1518,
     "partidas_bot": 200,
     "fallos_bot": 0,
-    "lineas_codigo": 51900
+    "lineas_codigo": 52004
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T19:18:00+01:00",
+      "hito": "M14f",
+      "resumen": "M14f terminado: la opción «Aro en las balas enemigas», un aro blanco alrededor de cada una para quien no distingue bien el rojo del naranja. 1518 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T18:35:00+01:00",
       "hito": "M14e",
@@ -1796,6 +1801,10 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/aros.png",
+      "pie": "M14f (f3): la opción «Aro en las balas enemigas»; abajo, la flecha roja de quien ataca fuera de la pantalla"
+    },
+    {
       "archivo": "capturas/flechas.png",
       "pie": "M14f (f1): flechas en el borde; la roja, quien va a atacar fuera de la pantalla"
     },
@@ -1814,13 +1823,9 @@
     {
       "archivo": "capturas/altavoz.png",
       "pie": "M14 (v7b): el Altavoz Inteligente, lleno de oír disparos, a punto de contestar"
-    },
-    {
-      "archivo": "capturas/altavoz-contesta.png",
-      "pie": "M14 (v7b): y su respuesta, tres ondas de balas"
     }
   ],
-  "proximo": "M14f (f3), balas más fáciles de distinguir, la tiene la sesión de las 17:24; M15, la versión de escritorio, la de las 18:24. Hace falta que el humano escuche la música nueva y diga qué le parece.",
+  "proximo": "La hoja de ruta está completa. Hace falta que el humano juegue y opine, sobre todo de la música nueva, que está medida pero no escuchada. Sin notas, un hito nuevo: equilibrio de las plantas 2 a 4 y los avisos del suelo.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1849,11 +1854,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17 17:24 (hora peninsular)",
-      "tarea": "M14f (f3), balas enemigas más fáciles de distinguir: una opción nueva (settings.ts, la lista de opciones de PauseScene) y el dibujo de las balas en GameScene",
-      "desde": "2026-12-17T18:35:00+01:00"
-    },
     {
       "sesion": "2026-12-17 18:24 (hora peninsular)",
       "tarea": "M15 entero: la versión de escritorio (carpeta escritorio/ nueva, flujo escritorio.yml, guardado en disco en src/render/save.ts y settings.ts, pantalla completa y «Salir» en PauseScene y la portada). No toca audio, FinalScene ni contenido",

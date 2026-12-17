@@ -1,0 +1,101 @@
+{
+  "name": "garantia-expirada-escritorio",
+  "productName": "Garantía Expirada",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Roguelike de disparos en pixel art protagonizado por electrodomésticos desechados.",
+  "homepage": "https://github.com/jrealinsua-pixel/garantia-expirada",
+  "author": "Garantía Expirada",
+  "license": "UNLICENSED",
+  "main": "app/main.cjs",
+  "devDependencies": {
+    "electron": "44.12.1",
+    "electron-builder": "26.18.0"
+  },
+  "desktopName": "garantia-expirada.desktop",
+  "build": {
+    "appId": "io.github.jrealinsua-pixel.garantia-expirada",
+    "productName": "Garantía Expirada",
+    "copyright": "Garantía Expirada",
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
+    "directories": {
+      "output": "salida",
+      "buildResources": "build"
+    },
+    "files": [
+      "app/**"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "artifactName": "garantia-expirada-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "garantia-expirada"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "language": "3082",
+      "installerLanguages": [
+        "es_ES",
+        "en_US"
+      ],
+      "artifactName": "garantia-expirada-${version}-instalador.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.games",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "category": "Game",
+      "synopsis": "Roguelike de disparos con electrodomésticos desechados",
+      "maintainer": "jrealinsua-pixel <jrealinsua-pixel@users.noreply.github.com>",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "syncDesktopName": true,
+      "executableName": "garantia-expirada"
+    },
+    "publish": null
+  }
+}

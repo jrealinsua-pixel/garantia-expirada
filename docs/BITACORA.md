@@ -2,6 +2,18 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 19:18 (hora peninsular) — Hito M14f — (f3) Aro en las balas enemigas; M14f terminado
+- Contexto: segunda vuelta de la misma sesión (la de las 17:24), después de M14e y M14f (f1) y (f2).
+- Hecho: la opción «Aro en las balas enemigas», apagada de serie: un aro blanco con el filo oscuro alrededor de cada una, del
+  tamaño de su dibujo. `src/render/aros.ts`, `tests/aros.test.ts` (3 tests), e2e `35mf` y `35mg` (solos: `node tools/e2e-bordes.ts`).
+- Decisiones: (1) Una forma y no otros colores: sirve para cualquier manera de ver y no toca la paleta aprobada. (2) Detrás de
+  las opciones del mando, para no mover las de siempre. (3) No hay aviso ni paso previo: se prueba en la pausa y se ve al volver.
+- Medidas: `npm run e2e` entero en verde con M14d, M14e y M14f juntos. `bot`, 200 partidas, 0 fallos. Al integrar llegó M15: 1518 tests en
+  verde con todo, y repetidos flechas y aros, música, mando y partida guardada.
+- Problemas conocidos: los avisos en el suelo (líneas de mira, círculos) siguen siendo solo rojos. La música sigue sin escucharla nadie.
+- Siguiente paso: la hoja de ruta se ha acabado. Toca un hito nuevo con lo que diga el humano al jugar; si no hay notas, medir
+  con calma las plantas 2 a 4, que es donde más se cae, y los avisos del suelo.
+
 ## 2026-12-17 18:35 (hora peninsular) — Hitos M14e y M14f — La banda sonora; flechas en el borde y quién te ha dado
 - Contexto: al llegar (17:24), M14d entero era de otra sesión y el escritorio es lo último. Dos hitos nuevos con lo que más
   se echaba en falta: M14e (cinco plantas, once jefes y solo dos canciones) y M14f (difícil, pero justo). Salud en verde.

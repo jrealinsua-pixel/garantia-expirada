@@ -1,0 +1,130 @@
+# Instaladores de la versión de escritorio (M15) para Windows, macOS y Linux. En cada sistema se
+# construye, se abre el programa de verdad y se juega un poco (tools/e2e-escritorio.ts); si algo
+# falla, no hay instalador. Quedan 30 días en la ejecución («Artifacts»). Con una etiqueta v*
+# (git tag v0.3.0 && git push origin v0.3.0) se publican además en «Releases».
+name: Escritorio
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'escritorio/**'
+      - 'tools/escritorio.ts'
+      - 'tools/e2e-escritorio.ts'
+      - 'src/render/platform.ts'
+      - '.github/workflows/escritorio.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: escritorio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  instalador:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows, maquina: windows-latest }
+          - { sistema: macos, maquina: macos-latest }
+          - { sistema: linux, maquina: ubuntu-24.04 }
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Herramientas
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm install -g esbuild@0.28.2 playwright@1.63.0
+          cd escritorio && npm ci
+
+      - name: Construir los instaladores
+        # Sin certificado: en macOS se firma «ad hoc» y en Windows no se firma.
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run escritorio -- instalador
+
+      - name: Probar el programa (Linux)
+        if: matrix.sistema == 'linux'
+        run: |
+          # Ubuntu 24.04 no deja a cualquiera usar el aislamiento de Chromium; el .deb trae su permiso, la carpeta suelta no.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run -a -s "-screen 0 1920x1080x24" npm run e2e:escritorio -- empaquetado
+
+      - name: Probar el programa (Windows y macOS)
+        if: matrix.sistema != 'linux'
+        run: npm run e2e:escritorio -- empaquetado
+
+      - name: Por qué no arranca (macOS)
+        if: failure() && matrix.sistema == 'macos'
+        run: |
+          app=$(ls -d escritorio/salida/mac-arm64/*.app)
+          codesign -dvvv --entitlements - "$app" 2>&1 | head -40
+          codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -5 || true
+          ls "$app/Contents/Frameworks"
+          ELECTRON_ENABLE_LOGGING=1 "$app/Contents/MacOS/"* --user-data-dir="$RUNNER_TEMP/a" & pid=$!
+          sleep 12; kill $pid 2>/dev/null && echo "Solo, sin la prueba, sigue abierto" || echo "Solo, también se cierra"
+          python3 - <<'PY'
+          import glob, json, os
+          for f in sorted(glob.glob(os.path.expanduser('~/Library/Logs/DiagnosticReports/*.ips')), key=os.path.getmtime)[-2:]:
+              head, body = open(f).read().split('\n', 1)
+              d = json.loads(body)
+              print(f, d.get('exception'), d.get('termination'), d.get('asi'))
+              t = d['threads'][d.get('faultingThread', 0)]
+              for x in t['frames'][:30]:
+                  print('  ', d['usedImages'][x['imageIndex']].get('name'), x.get('symbol'), x.get('imageOffset'))
+          PY
+
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ matrix.sistema }}
+          path: capturas/escritorio-*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Guardar los instaladores
+        uses: actions/upload-artifact@v4
+        with:
+          name: garantia-expirada-${{ matrix.sistema }}
+          path: |
+            escritorio/salida/*.exe
+            escritorio/salida/*.zip
+            escritorio/salida/*.dmg
+            escritorio/salida/*.AppImage
+            escritorio/salida/*.deb
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: instalador
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: garantia-expirada-*
+          path: instaladores
+          merge-multiple: true
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" instaladores/* --repo "$GITHUB_REPOSITORY" --title "Garantía Expirada $TAG" --notes "Instaladores para Windows, macOS y Linux. Sin garantía, claro."

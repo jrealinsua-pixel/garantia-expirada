@@ -30,7 +30,7 @@ muestra junto a cada hito; si un hito se desvía mucho, se corrige aquí y allí
 | M14c · Arte nuevo | 26 | Guía nueva, herramientas, entrada de arte de fuera, personajes, enemigos, jefes, suelos, props, efectos, interfaz, luz |
 | M14e · La banda sonora | hecho | Terminado el 17 de diciembre, en una sesión |
 | M14f · Difícil, pero justo | hecho | Terminado el 17 de diciembre, en la misma sesión |
-| M15 · Escritorio | 6 | Empaquetado, guardado en disco y flujo de instaladores |
+| M15 · Escritorio | hecho | Terminado el 17 de diciembre, en una sesión (se estimaron 6) |
 | **Quedan** (13 de noviembre) | **~100** | **~130 con un 30 % de margen**. M14b y M14c suman 48 sesiones, un 77 % más que las 62 que quedaban (el humano pidió al menos un 50 % más) |
 
 En calendario: con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en
@@ -1227,6 +1227,12 @@ parte de baja dice qué hay que esquivar mejor la próxima vez.
 
 ## M15 · Versión de escritorio (lo último)
 
-- [ ] Empaquetado con Tauri (o Electron) para Windows, macOS y Linux.
-- [ ] Guardado en disco y pantalla completa. (El mando y la partida guardada ya están: M14d.)
-- [ ] Flujo de GitHub Actions que genera los instaladores.
+- [x] (e1) Empaquetado con Electron para Windows, macOS y Linux. Hecho el 2026-12-17: `escritorio/`, `tools/escritorio.ts`.
+  Tauri, descartado: WebKitGTK, su navegador en Linux, no tiene vibración de mando (comprobado con la 2.52).
+- [x] (e2) Guardado en disco y pantalla completa. (El mando y la partida guardada ya están: M14d.) Hecho el 2026-12-17:
+  `escritorio/src/disk.ts`, `src/render/platform.ts`, `tests/escritorio.test.ts`, `npm run e2e:escritorio`.
+- [x] (e3) Flujo de GitHub Actions que genera los instaladores. Hecho el 2026-12-17: `.github/workflows/escritorio.yml`; en
+  cada sistema abre el programa y juega antes de dar por bueno el instalador.
+
+**Criterios de aceptación:** en los tres sistemas el programa empaquetado abre, juega, guarda en disco, retoma la partida al
+volver a abrirlo, se pone a pantalla completa sin ratón ni teclado y no se conecta a nada (lo comprueba el flujo).
