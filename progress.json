@@ -1834,6 +1834,11 @@
       "sesion": "2026-12-17 17:24 (hora peninsular)",
       "tarea": "M14e, hito nuevo: la banda sonora (una canción por planta, por jefe de planta, Mostrador, tienda, piso secreto y finales; toca src/audio/music.ts, src/render/audio.ts y pocas líneas de GameScene, PauseScene y FinalScene)",
       "desde": "2026-12-17T17:35:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 18:24 (hora peninsular)",
+      "tarea": "M15 entero: la versión de escritorio (carpeta escritorio/ nueva, flujo escritorio.yml, guardado en disco en src/render/save.ts y settings.ts, pantalla completa y «Salir» en PauseScene y la portada). No toca audio, FinalScene ni contenido",
+      "desde": "2026-12-17T18:30:00+01:00"
     }
   ]
 }
