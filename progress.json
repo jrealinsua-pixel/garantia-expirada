@@ -1742,6 +1742,11 @@
       "sesion": "2026-12-17T05:24",
       "tarea": "M14c (a14): el dibujo del final verdadero (tools/sprites/final.ts, src/render/FinalScene.ts) con el estilo nuevo",
       "desde": "2026-12-17T06:15:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T06:24",
+      "tarea": "M14 (j5): la Fuente de Agua de Oficina, segundo jefe de la planta 4 (datos, sprites, tests, bot, e2e)",
+      "desde": "2026-12-17T06:28:00+01:00"
     }
   ]
 }
