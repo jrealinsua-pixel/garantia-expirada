@@ -12,10 +12,15 @@ export type Errand =
   | { kind: 'fichar'; rooms: number; seconds: number }
   /** Carry a parcel on its head into the boss's room; `hits` blows on the way and it is spoilt (there are more where it came from). */
   | { kind: 'reparto'; hits: number }
+  /**
+   * Leave every coupon it has (`min` at least) at the visitor's: beat the floor's boss within `seconds` of it
+   * and they come back times `mul` (`max` more at most); later, the visitor keeps a share of them (`fee`, 0–1) and pays nothing.
+   */
+  | { kind: 'plazo'; min: number; seconds: number; mul: number; max: number; fee: number }
   /** Hand over a purchase ticket. */
   | { kind: 'ticket' };
 
-export type VisitorId = 'buzon' | 'fichador' | 'regalo' | 'mochila';
+export type VisitorId = 'buzon' | 'fichador' | 'regalo' | 'mochila' | 'cajero';
 
 export interface VisitorDef {
   id: VisitorId;
@@ -27,8 +32,9 @@ export interface VisitorDef {
   /** What must have happened before it turns up at all. */
   appears: DialogueWhen;
   errand: Errand;
-  /** The passive item it pays with the first time; out of every chest until then. */
+  /** What it pays with the first time, out of every chest until then: a passive item, or (`pays`) a weapon. */
   reward: string;
+  pays?: 'arma';
   /** Whether it goes on turning up once it lives in the Mostrador (then it pays with a ticket). */
   returns: boolean;
   /** What the interact button says it does, with the errand taken. */
@@ -41,6 +47,10 @@ export interface VisitorDef {
   /** When what it asked for was spoilt on the way and the toaster comes back for another ('reparto'). */
   retry?: readonly string[];
   waiting: readonly string[];
+  /** With what it asked for in its hands ('plazo'), without enough to take it, and when it was not in time. */
+  taken?: readonly string[];
+  poor?: readonly string[];
+  late?: readonly string[];
   thanks: readonly string[];
   /** Floating over the toaster when the errand is done (and the prize turns up there). */
   done: string;
@@ -52,6 +62,8 @@ export interface VisitorDef {
 export const VISITOR_CHANCE = 0.4;
 /** The same, for the ones already in the Mostrador. */
 export const VISITOR_RETURN_CHANCE = 0.15;
+/** The Cajero's term: how long the toaster has to beat the boss once it has left its coupons (s). */
+export const PLAZO_SECONDS = 300;
 /** An errand of a visitor that comes back pays this many tickets. */
 export const VISITOR_TICKETS = 1;
 
@@ -214,6 +226,50 @@ export const VISITORS: readonly VisitorDef[] = [
         },
       ],
       again: ['Estoy disponible. Es lo único que estoy.', 'Aquí el pedido mínimo es una conversación.', 'Hoy no llueve. Pagan menos.'],
+    },
+  },
+  {
+    // A cash machine from a branch that closed. It has nobody's money left to look after.
+    id: 'cajero',
+    name: 'Cajero Automático',
+    prop: 'visita-cajero',
+    levels: [3, 5],
+    appears: { minBosses: 3 },
+    errand: { kind: 'plazo', min: 5, seconds: PLAZO_SECONDS, mul: 1.5, max: 12, fee: 0.25 },
+    reward: 'hucha',
+    pays: 'arma',
+    returns: true,
+    verb: 'Ingresar los cupones',
+    short: 'Plazo fijo',
+    ask: [
+      'Cerraron mi sucursal y me dejaron en la calle. Literalmente: soy de fachada.',
+      'Déjeme todos sus cupones a plazo fijo. Si la jefatura cae a tiempo, la mitad más.',
+      'Si se retrasa, hay comisión. Si no vuelve, también, pero ya no le importará.',
+    ],
+    askAgain: ['Tengo el mismo producto con otro nombre. Ahora se llama Plazo Amigo.', 'Todos sus cupones, mismo plazo. He quitado la letra pequeña: no cabía.'],
+    waiting: [
+      'Su dinero está trabajando. Más que usted, si sigue aquí.',
+      'Los intereses tienen un tope de doce. Estaba en lo que no le enseñé.',
+      'No puedo enseñarle sus cupones. Puedo enseñarle una gráfica.',
+      'El plazo corre. Yo no: estoy atornillado a la acera.',
+    ],
+    taken: ['Ingreso aceptado. No los cuente: ya no son suyos, son una cifra.'],
+    poor: ['Con menos de cinco cupones no abro cuenta. Abro una carpeta y la pierdo.', 'Importe insuficiente. Vuelva con más o vuelva con un aval.'],
+    late: ['Plazo vencido. Le he cobrado la comisión por retraso y la de cobrarla.'],
+    thanks: ['Plazo cumplido. Le regalo una hucha: antes dábamos sartenes.', 'Sus intereses están al caer. Literalmente: los suelto al suelo.'],
+    done: 'Plazo vencido a su favor. Es la primera vez.',
+    hub: {
+      lines: [
+        { id: 'cajero-sartenes', pages: ['Por abrir una cuenta dábamos una sartén.', 'Conocí a la sartén. Hoy tiene más patrimonio que el banco.'] },
+        { id: 'cajero-pin', pages: ['Me preguntan si recuerdo su número secreto. Los recuerdo todos.', 'Casi todos son el año en que nacieron. El resto, uno dos tres cuatro.'] },
+        {
+          id: 'cajero-director',
+          when: { minBosses: 5 },
+          priority: 1,
+          pages: ['El Director sacaba dinero de noche, con gafas de sol. Dentro.', 'Siempre a la misma cuenta: «Servicio Técnico, varios».'],
+        },
+      ],
+      again: ['Operación no disponible. Como casi todas.', '¿Desea recibo? No hay papel, pero me gusta preguntar.', 'Retire su tarjeta. Es broma, me la he tragado.'],
     },
   },
 ];

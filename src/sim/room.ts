@@ -162,6 +162,7 @@ const STATION_CHARS: Record<string, { kind: StationKind; prop?: string }> = {
   q: { kind: 'regalo', prop: 'visita-regalo' },
   f: { kind: 'fichador', prop: 'visita-fichador' },
   z: { kind: 'mochila', prop: 'visita-mochila' },
+  w: { kind: 'cajero', prop: 'visita-cajero' },
 };
 
 export interface RoomDoor {

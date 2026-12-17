@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T15:30:00+01:00",
+  "actualizado": "2026-12-17T16:00:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -112,7 +112,7 @@
       "id": "M14",
       "nombre": "Más contenido y rejugabilidad",
       "estado": "en_curso",
-      "hechas": 5,
+      "hechas": 6,
       "total": 7
     },
     {
@@ -141,16 +141,21 @@
     "personajes": 5,
     "enemigos": 29,
     "jefes": 11,
-    "armas": 30,
+    "armas": 31,
     "objetos": 80,
     "plantillas_sala": 109,
-    "tests": 1461,
-    "tests_ok": 1461,
+    "tests": 1467,
+    "tests_ok": 1467,
     "partidas_bot": 200,
     "fallos_bot": 0,
-    "lineas_codigo": 46794
+    "lineas_codigo": 49954
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T16:00:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (p5): el Cajero Automático, la quinta visita. Se queda tus cupones a plazo fijo y, si el jefe cae en cinco minutos, los devuelve con la mitad más; tarde, cobra comisión. Paga con la Hucha de Cerdito, un arma que se llena sola mientras no la vacíes. 1467 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T15:30:00+01:00",
       "hito": "M14",
@@ -1755,6 +1760,10 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/cajero.png",
+      "pie": "M14 (p5): el Cajero Automático, la quinta visita, ofrece un plazo fijo"
+    },
+    {
       "archivo": "capturas/raqueta.png",
       "pie": "M14 (v4): la Raqueta Matamoscas golpea en arco y devuelve las balas"
     },
@@ -1773,13 +1782,9 @@
     {
       "archivo": "capturas/bombona.png",
       "pie": "M14 (v6): con la Bombona de Camping, quien cae explota"
-    },
-    {
-      "archivo": "capturas/vendo.png",
-      "pie": "M14 (v6): Vendo por No Usar convierte lo que sobra en cupones"
     }
   ],
-  "proximo": "Libre: M14 (v7b), el Altavoz Inteligente, el enemigo que falta hasta 30.",
+  "proximo": "M14 (v7b), el Altavoz Inteligente, lo tiene otra sesión: es lo último de M14. Libre después: repasar M14 entero (jugarlo, medirlo y pulir) y M15, la versión de escritorio.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1808,11 +1813,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17 14:24 (hora peninsular)",
-      "tarea": "M14 (p5): el Cajero Automático y su Hucha de Cerdito. Toca src/data/visitors.ts, src/sim/visitors.ts, src/data/weapons.ts",
-      "desde": "2026-12-17T15:35:00+01:00"
-    },
     {
       "sesion": "2026-12-17 15:34 (hora peninsular)",
       "tarea": "M14 (v7b): el Altavoz Inteligente, enemigo 30. Toca src/data/enemies.ts, IA de enemigos, sprites de enemigos, glosario",

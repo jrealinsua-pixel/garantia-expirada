@@ -2,6 +2,24 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 16:00 (hora peninsular) — Hito M14 — (p5) El Cajero Automático y su Hucha
+- Contexto: segunda tarea de la misma sesión, después de la (v4).
+- Hecho: M14 (p5), la quinta visita (plantas 3 a 5, tras vencer a tres jefes distintos): se queda todos los cupones a plazo
+  fijo y, si el jefe cae antes de cinco minutos, los devuelve con la mitad más (doce como mucho). Tarde, se queda una cuarta
+  parte, no paga nada y puede volver a salir. El plazo corre bajo el plano. En la Sala de Espera, solo habla. Su premio es el arma
+  31, la Hucha de Cerdito: cada segundo gana un 12 % de lo que le quede, también guardada. Seis tests nuevos en
+  `tests/visitas.test.ts`, e2e `68i`–`68l` y `69h`.
+- Motor: encargo `plazo` (`deposit`, `termLeft` y `mature` en `src/sim/visitors.ts`), `VisitorDef.pays` (una visita puede pagar con un
+  arma) e `interest` en `WeaponDef`.
+- Decisiones: (1) Mientras se explica, el botón solo pasa la página: nadie ingresa sin haberlo leído. (2) Los intereses tienen tope: a la
+  planta 4 se llega con unos 30 cupones y, sin él, salían dos objetos gratis. (3) El plazo no corre durante la presentación del jefe.
+  (4) Perder el plazo no cierra la visita para siempre.
+- Medidas: `node tools/medir-plazo.ts 6` (nueva): de la entrada a vencer al jefe, 260 s en la planta 3 y 268 s en la 4: a tiempo el 67 y el 83 %, y
+  el bot recorre la planta entera. `npm run armas -- --solo hucha`: 17,1 s por sala y 85 % (el Secador, 17,2 s y 80 %).
+  `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 60 %. 1467 tests y `npm run e2e` enteros en verde.
+- Problemas conocidos: sin medir en la planta 5 (el bot sin daño tarda mucho). El bot no juega con visitas.
+- Siguiente paso: la (v7b), el Altavoz Inteligente, ya la tiene otra sesión. Con él, M14 está completo y toca repasar sus criterios.
+
 ## 2026-12-17 15:30 (hora peninsular) — Hito M14 — (v4) Las cinco armas que faltaban: ya son 30
 - Contexto: al llegar (14:24), la (v7a) era de otra sesión y tocaba el bot; cogí la (v4). Salud al llegar: `check`, 1433 tests,
   build y bot en verde, medidos en una copia aparte. El clon venía superficial: `git fetch --unshallow` y avanza solo.

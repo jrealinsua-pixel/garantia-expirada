@@ -2526,7 +2526,7 @@ export const ROOMS: Record<string, RoomTemplate> = {
       '#k...*...*...*...*...*.bc#',
       '#......*...*...*...*...*.#',
       '#....*...*...*...*...*...#',
-      '#.*...*...*...*...*......#',
+      '#.*...*...*...*...*...*..#',
       '##########################',
     ],
   },
@@ -2723,7 +2723,7 @@ export function templatesOf(kind: NonNullable<RoomTemplate['kind']>, level = 1):
  * machine at the head of an empty queue of posts, the filing cabinet, the Chatarrero (only once a
  * boss has fallen: see createWorld) and, under «Mercancía devuelta», the conveyor (`>`) into the
  * warehouse: stepping on it starts a run. Below, through the gap in the partition, the Sala de
- * Espera (M14 (p2)): rows of seats and the visitors already helped (`u`, `q`, `z`, `f`; see createWorld).
+ * Espera (M14 (p2)): rows of seats and the visitors already helped (`u`, `q`, `z`, `f`, `w`; see createWorld).
  * Not in ROOMS: it is never a floor room.
  */
 export const HUB: RoomTemplate = {
@@ -2748,7 +2748,7 @@ export const HUB: RoomTemplate = {
     '#................#',
     '#..iii......iii..#',
     '#................#',
-    '#k.iii......iii.k#',
+    '#k.iii..w...iii.k#',
     '##################',
   ],
 };

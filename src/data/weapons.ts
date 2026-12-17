@@ -714,6 +714,30 @@ export const WEAPONS: Record<string, WeaponDef> = {
     bullets: { cutoff: { below: 0.3, boss: 1.5 } },
     look: { sprite: 'arma-telefono', bullet: 'bala-tono', turn: true, sound: 'telefono', shake: 0.0014 },
   },
+  /**
+   * M14 (p5): only what the Cajero Automático pays. A piggy bank whose rounds earn interest: the fuller it is,
+   * the faster it fills by itself, even put away. Wins for whoever fires in bursts and never breaks it open;
+   * loses for whoever does: the second longest reload.
+   */
+  hucha: {
+    id: 'hucha',
+    level: 3,
+    name: 'Hucha de Cerdito',
+    description: 'Si no la toca, engorda. El único producto del banco que da intereses de verdad.',
+    fireRate: 6,
+    interest: { rate: 0.12 },
+    magazine: 28,
+    reloadTime: 2.5,
+    spreadDeg: 6,
+    bulletSpeed: 330,
+    bulletLife: 0.8,
+    damage: 0.95,
+    bulletRadius: 2.5,
+    recoil: 12,
+    knockback: 20,
+    pellets: 1,
+    look: { sprite: 'arma-hucha', bullet: 'bala-centimo', sound: 'hucha', shake: 0.0013 },
+  },
 };
 
 /** Weapons the toaster can find, in the order a floor hands them out (seeded shuffle). */
@@ -721,7 +745,7 @@ export const FINDABLE_WEAPONS: readonly string[] = [
   'grapadora', 'plancha', 'megafono', 'etiquetadora', 'soldador', 'mando', 'palomitera', 'videoclub', 'ladron', 'chicles', 'cafetera',
   'molinillo', 'imanes', 'extintor', 'taper', 'datafono',
   'tendedero', 'lector', 'dardos', 'tubo', 'tragaperras',
-  'raqueta', 'despertador', 'yoyo', 'puntero', 'telefono',
+  'raqueta', 'despertador', 'yoyo', 'puntero', 'telefono', 'hucha',
 ];
 
 /**

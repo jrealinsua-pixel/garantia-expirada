@@ -345,6 +345,25 @@ export function showRay(w: World, b: Bullet, stopped: boolean): void {
   w.events.push({ type: 'ray', points, stopped, ...(b.echo ? { echo: true } : {}) });
 }
 
+// ————— Hucha de Cerdito (M14 (p5)) —————
+
+/** Every weapon that saves, in the hand or not, earns `rate` of what it has left each second: the fuller, the faster. Empty, nothing. */
+export function earnInterest(w: World): void {
+  const p = w.player;
+  for (const ws of p.arsenal) {
+    const save = ws.def.interest;
+    if (!save || ws.reload > 0 || ws.ammo <= 0 || ws.ammo >= ws.def.magazine) {
+      delete ws.earned;
+      continue;
+    }
+    ws.earned = (ws.earned ?? 0) + save.rate * ws.ammo * DT;
+    if (ws.earned < 1) continue;
+    ws.earned -= 1;
+    ws.ammo++;
+    if (ws === p.weapon) w.events.push({ type: 'interest', x: p.x, y: p.y - PLAYER_HURT_Y, ammo: ws.ammo });
+  }
+}
+
 // ————— Teléfono de Góndola —————
 
 /** The damage of a hit of `damage` on `en` by a shot that hangs up: whoever would be left with next to nothing, falls; a boss only takes more. */

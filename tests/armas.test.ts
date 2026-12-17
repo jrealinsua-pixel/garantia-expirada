@@ -239,6 +239,8 @@ test('cada arma gana claramente en algo y pierde en otra cosa (nota del humano)'
     'estalla a la vez': (id) => WEAPONS[id]!.snooze?.mul ?? 0,
     'se guía': (id) => WEAPONS[id]!.leash?.rate ?? 0,
     'llega en el acto': (id) => (WEAPONS[id]!.ray ? 1 : 0),
+    // M14 (p5): the pig's savings.
+    intereses: (id) => WEAPONS[id]!.interest?.rate ?? 0,
     remata: (id) => WEAPONS[id]!.bullets?.cutoff?.below ?? 0,
     'daño por bala': (id) => WEAPONS[id]!.damage,
     recarga: (id) => -WEAPONS[id]!.reloadTime,

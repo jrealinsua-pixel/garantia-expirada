@@ -63,8 +63,8 @@ function incoming(w: World, dx: number, dy = 0): Bullet {
   return b;
 }
 
-test('v4: ya son treinta; cada una desde su planta, con sprites, sonido y una línea que dice lo suyo', () => {
-  assert.equal(Object.keys(WEAPONS).length, 30);
+test('v4: treinta y una con la de la (p5); cada una desde su planta, con sprites, sonido y una línea que dice lo suyo', () => {
+  assert.equal(Object.keys(WEAPONS).length, 31);
   const keys = new Set(Object.keys(JSON.parse(readFileSync(new URL('../public/assets/sprites.json', import.meta.url), 'utf8')) as object));
   for (const [id, level] of Object.entries(LEVELS)) {
     const d = WEAPONS[id]!;

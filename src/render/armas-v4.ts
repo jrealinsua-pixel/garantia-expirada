@@ -125,6 +125,11 @@ export class WeaponsV4View {
         fx.float(e.x, e.y - 20, fontText(fx.pick(HUNG_UP_LINES)), YELLOW);
         for (let i = 0; i < 6; i++) fx.spark(e.x, e.y, fx.range(0, Math.PI * 2), fx.range(40, 90), i % 2, i % 2 ? WHITE : YELLOW);
         return true;
+      case 'interest':
+        // One more in the pig: hardly a clink, higher the fuller it is.
+        fx.sound('interes', { detune: e.ammo * 20 });
+        if (e.ammo % 2 === 0) fx.spark(e.x + fx.range(-8, 8), e.y, -Math.PI / 2 + fx.range(-0.3, 0.3), 35, 1, YELLOW);
+        return true;
       case 'shot':
         if (w.player.weapon.def.swing) this.way = -this.way;
         return false;

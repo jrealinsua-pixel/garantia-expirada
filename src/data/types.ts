@@ -86,6 +86,11 @@ export interface WeaponDef {
   leash?: { rate: number };
   /** Its shots are beams: the whole of their flight in one tick (the Puntero Láser de Reunión). */
   ray?: boolean;
+  /**
+   * Its magazine earns interest (the Hucha de Cerdito, M14 (p5)): each second, in the hand or put away, it gains
+   * `rate` of the rounds it has left. Emptied, it has to be filled up like any other.
+   */
+  interest?: { rate: number };
   /** What its bullets do besides flying straight (from items; see src/sim/mods.ts). */
   bullets?: BulletBehaviour;
   /** How it looks and sounds (render only): held sprite, bullet sprite, shot sound. */

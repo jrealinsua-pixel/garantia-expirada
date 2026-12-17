@@ -1205,6 +1205,8 @@ silueta propia (lo mide `estilo-a13`).
   se queda vacía). **`arma-puntero`**: bolígrafo cromado con botón y lente rojos. **`arma-telefono`**: auricular rojo con teclas.
 - **Balas**: `bala-voltio` (lo que devuelve la raqueta), `bala-despertador`, `bala-yoyo`, `bala-puntero` y `bala-tono`.
 - **`reloj-espera`** (15×14): tic, tac y sonando; los de un mismo enemigo se reparten por encima, para que se cuenten.
+- **(p5)** `visita-cajero` (36×52): azul de banco, la pantalla verde es la cara, la ranura del dinero la boca, y ladrillos a los pies.
+  `arma-hucha`: cerdito de loza rosa con una moneda a medio meter y una grieta pegada; su bala, `bala-centimo`.
 - **El golpe de raqueta** es un abanico naranja, amarillo y blanco que se abre detrás de ella, con la corriente por el borde; la
   mano se adelanta con él. **El rayo** es naranja con el centro blanco: nunca rojo ni cian, que es lo que hiere.
 - **Seis estallidos seguidos** no pueden tapar a quien está debajo: son un círculo que se abre y se va, no la nube de los bidones.
