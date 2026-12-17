@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T02:10:00+01:00",
+  "actualizado": "2026-12-17T02:58:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1263,
-    "tests_ok": 1263,
+    "tests": 1271,
+    "tests_ok": 1271,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 42086
+    "lineas_codigo": 41516
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T02:58:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a8g): el Taller de Reacondicionado (planta 6) con el estilo nuevo. Baldosa octogonal con sus tacos, muros de chapa ondulada, la línea de aire comprimido y, en la pared del fondo, el taller entero: bancos con algo abierto encima, gavetas, la lavadora retractilada que gotea y el expositor «Antes / Después», con la misma tostadora dos veces. Las jaulas de piezas, la cercha y las cintas, también nuevas. Es la última planta que faltaba: borradas unas 1500 líneas de los escenarios viejos. Simulación sin cambios; 1271 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T02:10:00+01:00",
       "hito": "M14c",
@@ -1645,6 +1650,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/taller-sala.png",
+      "pie": "M14c (a8g): el Taller de Reacondicionado antes (arriba) y ahora (abajo)"
+    },
+    {
+      "archivo": "capturas/taller-en-juego.png",
+      "pie": "M14c (a8g): la Cinta de Clasificación en partida"
+    },
+    {
       "archivo": "capturas/balas-enemigas.png",
       "pie": "M14c (a10c): todas las balas y lo que queda en el suelo, antes (arriba) y ahora (abajo)"
     },
@@ -1659,17 +1672,9 @@
     {
       "archivo": "capturas/atencion-en-juego.png",
       "pie": "M14c (a8f): la entrada de la planta 5 en partida, con su sala de espera"
-    },
-    {
-      "archivo": "capturas/oficinas-sala.png",
-      "pie": "M14c (a8e): las Oficinas antes (arriba) y ahora (abajo)"
-    },
-    {
-      "archivo": "capturas/oficinas-en-juego.png",
-      "pie": "M14c (a8e): el Espacio Diáfano en partida, con los armarios de cubículo"
     }
   ],
-  "proximo": "M14c (a8g), el Taller de Reacondicionado, y (a8h), las puertas; luego (a9), los trastos, y (a12), luz y ambiente.",
+  "proximo": "M14c (a8h), las puertas de todas las plantas; luego (a9), los trastos y lo que se usa, y (a12), luz y ambiente.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1700,8 +1705,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17T02:24",
-      "tarea": "M14c (a8g): el Taller de Reacondicionado con el estilo nuevo",
-      "desde": "2026-12-17T02:24:00+01:00"
+      "tarea": "M14c (a8h) y (a9a): las puertas y los trastos de los rincones",
+      "desde": "2026-12-17T02:58:00+01:00"
     }
   ]
 }

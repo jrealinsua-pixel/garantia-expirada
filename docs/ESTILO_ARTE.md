@@ -438,6 +438,24 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   teléfono descolgado, la planta, la máquina de agua de lechuga y la fuente. Bajo los carteles solo
   van sillas. **Mostradores** de dentro: mampara con reflejos y agujeros, y delante el número, la
   tarjeta o la flecha a otro mostrador, por su sitio en la fila.
+- **Planta 6, el Taller de Reacondicionado** (M14c (a8g), `src/art/taller-nuevo.ts`): materiales nuevos
+  **`baldosa`** (el blanco que la grasa dejó en caqui) y **`nave`** (el verde de fábrica de la chapa).
+  **Baldosa octogonal** lisa de 24 px con un taco verde oscuro donde se juntan cuatro. (Primero fueron
+  baldosas de 24 × 12 a rompejuntas: vistas desde arriba eran un muro de ladrillo tumbado.) Variantes:
+  **grasa** (dos manchas planas y la pasada del trapo; con brillo y cola parecía una bala de cañón),
+  **grieta** de lado a lado con una lasca (con grietas saliendo de un golpe en medio era una araña),
+  **desagüe**, **huella** de máquina con sus cuatro pernos, **hueco** con el mortero peinado (poco
+  oscuro: más, era un pozo) y **gotas de estaño**. **Muros** de chapa ondulada con solape, tornillos,
+  óxido y algún remiendo. Rodapié: angular verde desconchado. **Aire comprimido** con manguera en
+  espiral y manómetro en rojo. Cercha y raíl amarillo de la grúa. **Pared del fondo**, el taller:
+  **bancos** con algo abierto encima bajo el flexo, **gavetas** por colores, el expositor **«ANTES /
+  DESPUÉS»** (la misma tostadora dos veces; la segunda, con pegatina) y `TALL`: carro, bombonas,
+  compresor, esmeril, lavadora retractilada que gotea y disolvente. Bajo los carteles solo va lo bajo
+  (`LOW`). En el **tablero** siempre falta alguna herramienta, con la nota de quién la tiene. **Jaulas**
+  de dentro: tapa y frente de malla, las piezas apagadas detrás (a pleno color competían con los
+  enemigos), etiqueta verde o candado por su sitio en la fila. Las cintas, con bastidor verde.
+- **En las salas con forma**, lo que va de pie en la pared del fondo se reparte por tramos de la misma
+  cara (`stretches` en `src/art/room.ts`, plantas 5 y 6), para que nada quede partido en la esquina.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas
   cortas con zapatos propios, cabeza grande con actitud (párpados caídos, cejas hacia dentro),
   2 o 3 detalles con chiste por personaje (la pegatina del −70 %, la tostada quemada que humea),

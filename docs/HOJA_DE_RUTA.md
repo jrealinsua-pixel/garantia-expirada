@@ -1041,7 +1041,12 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     muros, rodapié en curva, expositores de folletos, techo de lamas con altavoces, la sala de espera
     de la pared del fondo (ventanillas, sillas, seis trastos) y los mostradores con mampara;
     `tests/estilo-a8f.test.ts`.
-  - [ ] (a8g) Planta 6, el Taller de Reacondicionado.
+  - [x] (a8g) Planta 6, el Taller de Reacondicionado. Hecho el 2026-12-17 en `src/art/taller-nuevo.ts`
+    (materiales nuevos `baldosa` y `nave`): baldosa octogonal con tacos y sus seis variantes, muros de
+    chapa ondulada, angular, aire comprimido, cercha con raíl de grúa, el taller de la pared del fondo
+    (bancos, gavetas, «antes / después», diez trastos), tablero y «días sin incidencias» nuevos, jaulas
+    de piezas y bastidor de las cintas; `tests/estilo-a8g.test.ts`. Con todas las plantas pasadas,
+    borrado el código de los escenarios viejos (unas 1500 líneas).
   - [ ] (a8h) Las puertas (huecos, marcos y persianas) de todas las plantas.
 - [ ] (a9) Props y decoración de cada planta (con M14b (h11)).
 - [x] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,

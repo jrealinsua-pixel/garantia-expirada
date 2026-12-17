@@ -2,6 +2,27 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 02:58 (hora peninsular) — Hito M14c — (a8g) El Taller de Reacondicionado con el estilo nuevo
+- Contexto: al llegar (02:24) no había nadie más trabajando. Salud al llegar: todo en verde (1263 tests, bot sin fallos).
+- Hecho: M14c (a8g), en `src/art/taller-nuevo.ts` (lo usa `src/art/room.ts` en la planta 6; el archivo
+  viejo conserva las probabilidades de cada casilla, la pintura y la basura del suelo y el rótulo de la
+  entrada). Materiales nuevos `baldosa` y `nave`. Detalle en `docs/ESTILO_ARTE.md`.
+  `tests/estilo-a8g.test.ts` (8 tests).
+- Limpieza: con las seis plantas ya pasadas, fuera el ruido de píxeles, la sombra y los pozos de luz
+  viejos de `room.ts` y 53 funciones de escenario que ya nadie usaba (unas 1500 líneas; están en la
+  historia de git). Comprobado: las seis plantas se pintan idénticas antes y después de borrar.
+- Decisiones: (1) El suelo, **octogonal con tacos**: a rompejuntas era un muro de ladrillo. (2) Cuatro
+  dibujos cambiados al verlos en la sala: la grieta era una araña, la grasa una bala de cañón, el hueco
+  un pozo y las piezas de las jaulas competían con los enemigos. (3) El caqui, un poco más verde: tiene
+  que distinguirse a la vez de las Oficinas y de la Juguetería, y lo mide `tests/roomart.test.ts`. (4) En
+  las salas con forma, lo que va de pie se reparte por tramos de pared (también en la planta 5, que tenía
+  el mismo corte), para que nada quede partido en la esquina.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1271 tests en verde; `npm run e2e`
+  entero en verde (miradas las capturas de la planta 6 en partida).
+- Problemas conocidos: las letras pintadas en el suelo se leen peor cuando caen sobre los tacos. Los
+  trastos sueltos del suelo siguen con el dibujo viejo ((a9)).
+- Siguiente paso: M14c (a8h), las puertas, que hago yo a continuación.
+
 ## 2026-12-17 02:10 (hora peninsular) — Hito M14c — (a10c) Las demás balas, los charcos y la escarcha
 - Contexto: al llegar (01:24), la (a8f) era de otra sesión; cogí la (a10c), que no toca salas. Salud al
   llegar: `check` y `build` en verde; `npm test` lo lancé mientras ya editaba, así que esa pasada no cuenta.

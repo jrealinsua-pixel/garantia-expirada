@@ -431,30 +431,3 @@ export function putPiece(S: Canvas, p: Piece, x: number, y: number): void {
   S.blit(cv, x, y);
 }
 
-/**
- * The walls' contact shadow on the floor: long under the back wall (it is the tall one), short
- * along the sides and the front wall. `isFloor` says which pixels are floor (only those darken).
- */
-export function wallShadow(S: Canvas, x0: number, y0: number, x1: number, y1: number, isFloor: (x: number, y: number) => boolean): void {
-  // Multiplied, not blended with a dark colour: the floor keeps its hue (each floor has its own).
-  const shadeAt = (x: number, y: number, a: number): void => {
-    if (a <= 0 || !isFloor(x, y)) return;
-    const c = S.get(x, y);
-    const k = 1 - a / 255;
-    S.put(x, y, [Math.round(c[0] * k), Math.round(c[1] * k), Math.round(c[2] * k), c[3]]);
-  };
-  const BACK = 14;
-  const SIDE = 6;
-  for (let x = x0; x < x1; x++) {
-    for (let j = 0; j < BACK; j++) shadeAt(x, y0 + j, 120 * (1 - j / BACK) ** 1.6);
-    for (let j = 0; j < 3; j++) shadeAt(x, y1 - 1 - j, 50 * (1 - j / 3));
-  }
-  for (let y = y0; y < y1; y++) {
-    for (let i = 0; i < SIDE; i++) {
-      const a = 70 * (1 - i / SIDE) ** 1.3;
-      shadeAt(x0 + i, y, a);
-      shadeAt(x1 - 1 - i, y, a);
-    }
-  }
-}
-

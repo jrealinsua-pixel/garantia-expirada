@@ -161,6 +161,13 @@ export const MATERIALS = {
   linoleo: r('#86a9b8', '#587d91', '#3c6076', '#2a4b5e', '#223d50', '#1b2d40', '#132032'),
   /** M14c (a8f): the paint called «Azul Servicio» and everything painted with it: greyer than the linoleum. */
   servicio: r('#a3b9c6', '#708a9b', '#4c6577', '#35495b', '#263645', '#1b2735', '#121a28'),
+  /**
+   * M14c (a8g): the workshop's quarry tiles, white once and bone-khaki after years of grease:
+   * warm lights, shadows to brown and plum.
+   */
+  baldosa: r('#a59d7c', '#7a745e', '#5d5947', '#464839', '#37382d', '#2b2727', '#1d1724'),
+  /** M14c (a8g): the factory green of the workshop's sheet-metal walls: olive lights, shadows to slate blue. */
+  nave: r('#a6b08c', '#75825f', '#536249', '#3b493a', '#2b372f', '#1f2829', '#151a20'),
 } as const;
 
 export type Material = keyof typeof MATERIALS;
