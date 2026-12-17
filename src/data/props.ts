@@ -41,6 +41,7 @@ export const PROPS: Record<string, PropDef> = {
   'visita-buzon': { id: 'visita-buzon', name: 'Buzón de Sugerencias', box: { x: -9, y: -12, w: 18, h: 11 }, blocksBullets: true },
   'visita-regalo': { id: 'visita-regalo', name: 'Regalo sin Ticket', box: { x: -11, y: -14, w: 22, h: 13 }, blocksBullets: true },
   'visita-fichador': { id: 'visita-fichador', name: 'Reloj de Fichar', box: { x: -8, y: -11, w: 16, h: 10 }, blocksBullets: true },
+  'visita-cajero': { id: 'visita-cajero', name: 'Cajero Automático', box: { x: -12, y: -12, w: 24, h: 11 }, blocksBullets: true },
   'visita-mochila': { id: 'visita-mochila', name: 'Mochila de Reparto', box: { x: -10, y: -12, w: 20, h: 11 }, blocksBullets: true },
   // The queue's posts: the tape between them is only drawn (the toaster ducks under it).
   poste: { id: 'poste', name: 'Poste de la Cola', box: { x: -3, y: -5, w: 6, h: 4 }, blocksBullets: false },

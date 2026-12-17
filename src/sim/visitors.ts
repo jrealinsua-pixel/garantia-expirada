@@ -1,7 +1,7 @@
 // Who waits at a floor's entrance (M14 (p1)) and how its errand goes. Pure: src/sim/world.ts calls
 // it when a floor is laid out, a room is cleared, the toaster is hurt or the interact button is
 // pressed. Data: src/data/visitors.ts.
-import { VISITOR_CHANCE, VISITOR_RETURN_CHANCE, VISITORS, visitorDef, type VisitorId } from '../data/visitors.ts';
+import { VISITOR_CHANCE, VISITOR_RETURN_CHANCE, VISITORS, visitorDef, type Errand, type VisitorId } from '../data/visitors.ts';
 import { holds } from './dialogue.ts';
 import type { Profile } from './profile.ts';
 import { Rng } from './rng.ts';
@@ -25,6 +25,11 @@ export interface Visit {
   spoilt: number;
   /** The toaster has been hurt in the room it is in ('intacto'). */
   hurt: boolean;
+  /** Coupons left at it ('plazo'), and s since then. */
+  saved?: number;
+  savedT?: number;
+  /** The boss fell after the term: no prize (it can turn up again). */
+  late?: boolean;
 }
 
 /** The visitors this profile can meet in its next run. */
@@ -56,7 +61,7 @@ export function pickVisit(seed: string, level: number, pool: VisitorPool | undef
 /** What the errand counts, for the boxes on the screen: rooms done, or blows the parcel can still take (0: nothing to count). */
 export function errandBoxes(v: Visit): { total: number; on: number } {
   const e = visitorDef(v.id)!.errand;
-  if (e.kind === 'ticket') return { total: 0, on: 0 };
+  if (e.kind === 'ticket' || e.kind === 'plazo') return { total: 0, on: 0 };
   return e.kind === 'reparto' ? { total: e.hits, on: e.hits - v.rooms } : { total: e.rooms, on: v.rooms };
 }
 
@@ -70,6 +75,32 @@ export function deliver(v: Visit): boolean {
   return true;
 }
 
+/** Seconds left of the term ('plazo'), with the coupons left; null with nothing running. */
+export function termLeft(v: Visit | null | undefined): number | null {
+  const e = v && v.state === 'encargo' && v.saved !== undefined ? visitorDef(v.id)!.errand : null;
+  return e?.kind === 'plazo' ? Math.max(0, e.seconds - (v!.savedT ?? 0)) : null;
+}
+
+/** Leaves `coupons` at the visitor: whether it takes them (enough, and nothing left there already). */
+export function deposit(v: Visit, coupons: number): boolean {
+  const e = visitorDef(v.id)!.errand;
+  if (e.kind !== 'plazo' || v.state !== 'encargo' || v.saved !== undefined || coupons < e.min) return false;
+  v.saved = coupons;
+  v.savedT = 0;
+  return true;
+}
+
+/** The boss has fallen: what the visitor gives back, and whether it was in time (null: there was nothing to give back). */
+export function mature(v: Visit): { back: number; inTime: boolean } | null {
+  const left = termLeft(v);
+  if (left === null) return null;
+  const e = visitorDef(v.id)!.errand as Extract<Errand, { kind: 'plazo' }>;
+  const inTime = left > 0;
+  v.state = 'hecho';
+  if (!inTime) v.late = true;
+  return { back: inTime ? Math.min(v.saved! + e.max, Math.ceil(v.saved! * e.mul)) : v.saved! - Math.ceil(v.saved! * e.fee), inTime };
+}
+
 /**
  * A combat room was cleared in `secs` with the errand on: whether it counted, whether it was
  * spoilt (a hit, too slow) and whether that was the last one.
@@ -77,7 +108,7 @@ export function deliver(v: Visit): boolean {
 export function roomForErrand(v: Visit, secs: number): 'cuenta' | 'no' | 'hecho' | null {
   if (v.state !== 'encargo') return null;
   const e = visitorDef(v.id)!.errand;
-  if (e.kind === 'ticket' || e.kind === 'reparto') return null;
+  if (e.kind === 'ticket' || e.kind === 'reparto' || e.kind === 'plazo') return null;
   const ok = e.kind === 'intacto' ? !v.hurt : secs < e.seconds;
   if (!ok) return 'no';
   v.rooms++;
@@ -108,11 +139,16 @@ export function hurtOnErrand(v: Visit): 'lost' | 'dent' | null {
   return lost ? 'lost' : null;
 }
 
+/** What talking to a visitor comes to: it asks, it waits, it takes what it asked for (or says it is not enough), or it is done. */
+export type VisitStep = 'ask' | 'wait' | 'done' | 'taken' | 'poor';
+
 /** What a floor's visitor says when spoken to (`heard` times already on this floor, for the short lines). */
-export function visitPages(v: Visit, step: 'ask' | 'wait' | 'done', heard: number): string[] {
+export function visitPages(v: Visit, step: VisitStep, heard: number): string[] {
   const def = visitorDef(v.id)!;
   if (step === 'ask' && v.spoilt > 0 && def.retry) return [...def.retry];
   if (step === 'ask') return [...(v.back && def.askAgain.length ? def.askAgain : def.ask)];
-  if (step === 'done') return [...def.thanks];
+  if (step === 'done') return [...(v.late && def.late ? def.late : def.thanks)];
+  if (step === 'taken' && def.taken) return [...def.taken];
+  if (step === 'poor' && def.poor) return [def.poor[heard % def.poor.length]!];
   return [def.waiting[heard % def.waiting.length]!];
 }

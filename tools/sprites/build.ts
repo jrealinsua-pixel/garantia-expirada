@@ -302,6 +302,7 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'bala-yoyo': two(BL.makeYoyoDisc()),
     'bala-puntero': two(BL.makeDot()),
     'bala-tono': two(BL.makeTone()),
+    'bala-centimo': two(BL.makeCent()),
     'reloj-espera': { canvas: BL.makeWaitingClock(), frameW: BL.CLOCK_W, frameH: BL.CLOCK_H },
     'dardo-suelo': { canvas: BL.makeFloorDart(), frameW: BL.DART_W, frameH: BL.DART_H },
     colada: { canvas: V3.makeWashing(), frameW: V3.WASH_W, frameH: V3.WASH_H },
@@ -377,6 +378,7 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     chatarrero: { canvas: H.makeScrapDealerNuevo(), frameW: H.DEALER_W, frameH: H.DEALER_H },
     // The visitors at a floor's entrance (M14 (p1)).
     'visita-buzon': { canvas: strip(VS.makeBuzon()), frameW: VS.BUZON_W, frameH: VS.BUZON_H },
+    'visita-cajero': { canvas: strip(VS.makeCajero()), frameW: VS.CAJERO_W, frameH: VS.CAJERO_H },
     'visita-mochila': { canvas: strip(VS.makeMochila()), frameW: VS.MOCHILA_W, frameH: VS.MOCHILA_H },
     pedido: { canvas: strip(VS.makePedido()), frameW: VS.PEDIDO_W, frameH: VS.PEDIDO_H },
     'visita-regalo': { canvas: strip(VS.makeRegalo()), frameW: VS.REGALO_W, frameH: VS.REGALO_H },

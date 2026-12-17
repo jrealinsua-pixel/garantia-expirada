@@ -5,13 +5,14 @@ import { textWidth } from '../src/art/font.ts';
 import { DIALOGUE_PAGE_MAX } from '../src/data/dialogues.ts';
 import { ACHIEVEMENTS } from '../src/data/logros.ts';
 import { ITEMS } from '../src/data/items.ts';
+import { WEAPONS } from '../src/data/weapons.ts';
 import { PROPS } from '../src/data/props.ts';
 import { VISITOR_CHANCE, VISITORS, visitorLocked, type VisitorId } from '../src/data/visitors.ts';
 import { deedsOf } from '../src/sim/achievements.ts';
 import { stationPages } from '../src/sim/dialogue.ts';
 import { emptyProfile, parseProfile, recordFloor, recordRun, type Profile } from '../src/sim/profile.ts';
-import { carrying, errandBoxes, pickVisit, visitorPool, visitPages, type VisitorPool } from '../src/sim/visitors.ts';
-import { createWorld, DT, enterRoom, hurtPlayer, interactable, nextFloor, NO_INPUT, step, type World } from '../src/sim/world.ts';
+import { carrying, errandBoxes, pickVisit, termLeft, visitorPool, visitPages, type VisitorPool } from '../src/sim/visitors.ts';
+import { createWorld, DT, enterRoom, giveWeapon, hurtPlayer, interactable, nextFloor, NO_INPUT, step, type World } from '../src/sim/world.ts';
 
 const ALL: VisitorPool = { fresh: VISITORS.map((v) => v.id), back: [] };
 const entrance = (visit: VisitorId, over: Partial<Parameters<typeof createWorld>[0]> = {}): World =>
@@ -55,12 +56,13 @@ function clearOne(w: World, secs = 1, hurt = false): void {
 test('visitas: los datos se sostienen (objeto propio, textos que caben, plantas, prop)', () => {
   const rewards = new Set<string>();
   for (const v of VISITORS) {
-    assert.ok(ITEMS[v.reward], `${v.id}: existe ${v.reward}`);
+    assert.ok(v.pays === 'arma' ? WEAPONS[v.reward] : ITEMS[v.reward], `${v.id}: existe ${v.reward}`);
     assert.ok(!ACHIEVEMENTS.some((a) => a.reward?.id === v.reward), `${v.reward} no es también de un mérito`);
     rewards.add(v.reward);
     assert.ok(PROPS[v.prop]);
     assert.ok(v.levels[0] >= 1 && v.levels[1] <= 5);
-    const pages = [...v.ask, ...v.askAgain, ...(v.retry ?? []), ...v.waiting, ...v.thanks, ...v.hub.again, ...v.hub.lines.flatMap((l) => l.pages)];
+    const some = [v.retry, v.taken, v.poor, v.late].flatMap((l) => l ?? []);
+    const pages = [...v.ask, ...v.askAgain, ...some, ...v.waiting, ...v.thanks, ...v.hub.again, ...v.hub.lines.flatMap((l) => l.pages)];
     for (const p of pages) {
       assert.ok(p.length <= DIALOGUE_PAGE_MAX, `«${p}» no cabe`);
       assert.ok(!p.includes('!'), `«${p}»: sin exclamaciones`);
@@ -204,6 +206,98 @@ test('mochila: el pedido va en la cabeza hasta la sala del jefe; al tercer golpe
   assert.deepEqual(w.helped, ['mochila']);
 });
 
+/** The boss's room, its boss introduced and taken apart; the coupons it leaves by itself, without any visit, are in `plain`. */
+function beatBoss(w: World): void {
+  w.noDamage = true;
+  enterRoom(w, w.floor!.layout.rooms.find((r) => r.kind === 'boss')!.id, 'S');
+  for (let i = 0; i < 900 && w.intro; i++) step(w, NO_INPUT);
+  w.pickups = [];
+  const boss = w.enemies.find((en) => en.def.boss)!;
+  for (let i = 0; i < 4000 && boss.state !== 'dying'; i++) {
+    boss.damageTaken = boss.def.hp;
+    step(w, NO_INPUT);
+  }
+}
+const purse = (w: World): number => w.player.coupons + w.pickups.filter((k) => k.kind === 'cupon').length;
+
+test('cajero: se queda todos los cupones (cinco por lo menos) y, con el jefe a tiempo, los devuelve con la mitad más y la Hucha', () => {
+  const w = entrance('cajero', { level: 3 });
+  const v = w.floor!.visit!;
+  w.player.coupons = 4;
+  assert.deepEqual(talk(w), ['ask'], 'primero lo explica');
+  assert.deepEqual(talk(w), ['poor']);
+  assert.equal(w.player.coupons, 4, 'con cuatro, ni los toca');
+  w.player.coupons = 11;
+  assert.equal(termLeft(v), null);
+  assert.deepEqual(talk(w), ['taken']);
+  assert.equal(w.player.coupons, 0);
+  assert.equal(v.saved, 11);
+  assert.deepEqual(talk(w), ['wait'], 'una sola vez');
+  const left = termLeft(v)!;
+  assert.ok(left > 290 && left <= 300);
+  beatBoss(w);
+  assert.equal(v.state, 'hecho');
+  assert.equal(purse(w), 17);
+  assert.ok(w.pickups.some((k) => k.kind === 'arma' && k.weapon === 'hucha'), 'su premio es un arma');
+  assert.deepEqual(w.helped, ['cajero']);
+});
+
+test('cajero: los intereses tienen tope', () => {
+  const w = entrance('cajero', { level: 4 });
+  w.player.coupons = 40;
+  talk(w);
+  talk(w);
+  beatBoss(w);
+  assert.equal(purse(w), 52);
+});
+
+test('cajero: fuera de plazo cobra comisión, no paga nada y puede volver a salir; sin ingreso no pasa nada', () => {
+  const w = entrance('cajero', { level: 3 });
+  const v = w.floor!.visit!;
+  w.player.coupons = 10;
+  talk(w);
+  talk(w);
+  v.savedT = 301;
+  assert.equal(termLeft(v), 0);
+  beatBoss(w);
+  assert.equal(purse(w), 7);
+  assert.ok(!w.pickups.some((k) => k.kind === 'arma'));
+  assert.deepEqual(w.helped, []);
+  assert.ok(visitPages(v, 'done', 0)[0]!.startsWith('Plazo vencido'));
+  w.won = true;
+  assert.ok(nextFloor(w)!.visitors!.fresh.includes('cajero'));
+  const no = entrance('cajero', { level: 3 });
+  no.player.coupons = 10;
+  talk(no);
+  beatBoss(no);
+  assert.equal(purse(no), 10);
+  assert.equal(no.floor!.visit!.state, 'encargo');
+});
+
+test('Hucha de Cerdito: no sale en los cofres hasta cumplir con el Cajero; se llena sola, más deprisa cuanto más le queda', () => {
+  assert.ok(visitorLocked([]).includes('hucha') && !visitorLocked(['cajero']).includes('hucha'));
+  for (let i = 0; i < 12; i++) assert.ok(!createWorld({ seed: `hucha${i}`, floor: true, level: 5, locked: visitorLocked([]) }).floor!.weapons.includes('hucha'));
+  const w = createWorld({ seed: 'intereses', noEnemies: true });
+  w.noDamage = true;
+  giveWeapon(w, 'hucha');
+  const pig = w.player.weapon;
+  const after = (ammo: number, secs: number): number => {
+    pig.ammo = ammo;
+    pig.reload = 0;
+    delete pig.earned;
+    for (let i = 0; i < Math.round(secs / DT); i++) step(w, NO_INPUT);
+    return pig.ammo - ammo;
+  };
+  const [few, many] = [after(4, 2), after(16, 2)];
+  assert.ok(few <= 1 && many >= 3, `con 4, +${few}; con 16, +${many}`);
+  assert.equal(after(27, 4), 1, 'nunca más que el cargador');
+  assert.equal(after(0, 2), 0, 'vacía no da nada');
+  // Put away, it goes on earning.
+  w.player.slot = 0;
+  w.player.weapon = w.player.arsenal[0]!;
+  assert.ok(after(16, 2) >= 3);
+});
+
 test('visitas: las que vuelven pagan con un ticket', () => {
   const w = entrance('buzon', { visitors: { fresh: [], back: ['buzon'] } });
   assert.ok(visitPages(w.floor!.visit!, 'ask', 0)[0]!.startsWith('La opinión de la otra vez'));
@@ -224,7 +318,7 @@ test('visitas: su objeto no sale en ningún sitio hasta cumplir el encargo, y la
   for (let i = 0; i < 3; i++) clearOne(w);
   w.won = true;
   const up = nextFloor(w)!;
-  assert.deepEqual(up.visitors?.fresh, ['regalo', 'fichador', 'mochila']);
+  assert.deepEqual(up.visitors?.fresh, ['regalo', 'fichador', 'mochila', 'cajero']);
 });
 
 test('visitas: el perfil se queda con quien ayudas, y habla en el Mostrador', () => {
