@@ -2,6 +2,28 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 01:20 (hora peninsular) — Hito M14c — (a8e) Las Oficinas con el estilo nuevo
+- Contexto: al llegar (00:24), la (a11c) era de otra sesión; cogí la (a8e), que no comparte archivos
+  con ella. Salud al llegar: todo en verde.
+- Hecho: M14c (a8e), en `src/art/oficinas-nuevo.ts` (lo usa `src/art/room.ts` en la planta 4; el
+  archivo viejo conserva la decoración del suelo). Materiales nuevos `moqueta`, `pladur` y `fieltro`.
+  Detalle en `docs/ESTILO_ARTE.md`. `tests/estilo-a8e.test.ts` (6 tests). De paso: la rejilla del muro
+  delantero, del color de cada planta (en la 2 y la 3 seguía la azul vieja), y el extintor ya no cae
+  encima de un radiador.
+- Decisiones: (1) La pared del fondo, **por tramos** (archivo, ventana, muebles) en vez de dos baldas
+  de lado a lado: las otras tres plantas ya son baldas. (2) Los valores de la empresa se pintan al
+  final, donde no haya cartel: antes los tapaban las bandejas. (3) Lo clavado en la tela sale del
+  sitio de la casilla, no del azar: dos vecinos con la misma foto cantaban. (4) La loseta de otra
+  partida, muy poco más azul, y el calcetín del radiador, verde (en rojo parecía un corazón).
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos, cifras idénticas a las de antes.
+  1253 tests en verde con lo de la (a11c) ya integrado. `npm run e2e` en verde antes de integrarla.
+- Problemas conocidos: los trastos del suelo siguen con el dibujo viejo ((a9)). Un color muy oscuro
+  nuevo en la paleta puede quitarle el sitio a la tinta al importar arte de fuera: lo caza
+  `tests/entrada.test.ts`, y por eso la sombra de `pladur` no baja más.
+- Aviso: en esta máquina `npm test` tarda 4–5 minutos y el bot otros 5; no los encadenes en una sola
+  orden, que se corta a los 10.
+- Siguiente paso: la (a8f), que hago yo a continuación.
+
 ## 2026-12-17 00:50 (hora peninsular) — Hito M14c — (a11c) La letra grande y la portada
 - Contexto: segunda tarea de la misma sesión, después de la (a11a) y la (a11b).
 - Hecho: M14c (a11c). La letra de 16 px («Texto grande», títulos, nombres de jefe, sellos) tiene dibujo

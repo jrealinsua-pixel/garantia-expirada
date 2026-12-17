@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T00:50:00+01:00",
+  "actualizado": "2026-12-17T01:20:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1247,
-    "tests_ok": 1247,
+    "tests": 1253,
+    "tests_ok": 1253,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 40656
+    "lineas_codigo": 41463
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T01:20:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a8e): las Oficinas (planta 4) con el estilo nuevo. Moqueta de cordoncillo a contrapelo con sus manchas, sus marcas de silla y su loseta de otra partida; falso techo sobre los muros, radiadores y pósters motivacionales; y la pared del fondo hecha oficina: estanterías de archivadores, ventanas donde alguien sigue trabajando, fotocopiadora, máquina de café, el perchero con la chaqueta que nadie recogió, la caja del despedido y los valores de la empresa perdiendo letras. Los cubículos, con tela, calendarios y lo que alguien dejó encima. Simulación sin cambios; 1253 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T00:50:00+01:00",
       "hito": "M14c",
@@ -1630,6 +1635,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/oficinas-sala.png",
+      "pie": "M14c (a8e): las Oficinas antes (arriba) y ahora (abajo)"
+    },
+    {
+      "archivo": "capturas/oficinas-en-juego.png",
+      "pie": "M14c (a8e): el Espacio Diáfano en partida, con los armarios de cubículo"
+    },
+    {
       "archivo": "capturas/portada-nueva.png",
       "pie": "M14c (a11c): la portada, antes (arriba) y ahora (abajo)"
     },
@@ -1644,17 +1657,9 @@
     {
       "archivo": "capturas/explosiones.png",
       "pie": "M14c (a10a): de izquierda a derecha, un enemigo que se desmonta, un bidón que estalla y una regleta en cortocircuito"
-    },
-    {
-      "archivo": "capturas/balas-nuevas.png",
-      "pie": "M14c (a10b): las balas nuevas de las armas, en el juego"
-    },
-    {
-      "archivo": "capturas/jugueteria-sala.png",
-      "pie": "M14c (a8d): la Juguetería antes (arriba) y ahora (abajo): losetas con volumen, paredes acolchadas y las baldas con juguetes sueltos"
     }
   ],
-  "proximo": "M14c (a8e), las Oficinas, y después (a8f)–(a8h); en paralelo, (a10c), las demás balas de enemigos y jefes; luego (a12), luz y ambiente.",
+  "proximo": "M14c (a8g), el Taller de Reacondicionado, y (a8h), las puertas; en paralelo, (a10c), las demás balas de enemigos y jefes; luego (a12), luz y ambiente.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1685,8 +1690,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17 00:24 (hora peninsular)",
-      "tarea": "M14c (a8e): las Oficinas (planta 4) con el estilo nuevo (src/art/oficinas-nuevo.ts, src/art/room.ts, src/art/paleta.ts). Después, (a8f) si queda contexto",
-      "desde": "2026-12-17T00:36:00+01:00"
+      "tarea": "M14c (a8f): Atención al Cliente (planta 5) con el estilo nuevo (src/art/atencion-nuevo.ts, src/art/room.ts, src/art/paleta.ts)",
+      "desde": "2026-12-17T01:20:00+01:00"
     }
   ]
 }
