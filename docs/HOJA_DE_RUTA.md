@@ -1052,13 +1052,19 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     (caja con piloto, lamas, guías y un cartel por planta); `tools/ver-puertas.ts` las saca todas;
     `tests/estilo-a8h.test.ts`.
 - [ ] (a9) Props y decoración de cada planta (con M14b (h11)).
-  Partida el 2026-12-17 en cuatro:
+  Partida el 2026-12-17 en cinco:
   - [x] (a9a) Los trastos de los rincones y las paredes: seis por planta (antes, tres o cuatro).
     Hecho el 2026-12-17 en `src/art/decor.ts`; `tools/ver-trastos.ts`; `tests/estilo-a9a.test.ts`.
-  - [ ] (a9b) Lo que se usa y se rompe en todas las plantas: cajas, bidones, mesas, carros, regletas,
-    garrafas, estanterías que caen, cofres, pedestales.
+  - [x] (a9b) Lo que se usa y se rompe en todas las plantas: cajas, bidones, mesas, carros, regletas,
+    garrafas, estanterías que caen, cofres, pedestales. Hecho el 2026-12-17 en
+    `tools/sprites/props-nuevo.ts`, `estanteria.ts` y `botin-nuevo.ts`: lo que explota es rojo en las seis
+    plantas, tres cajas y dos mesas puestas por planta, y dibujo propio a medio romper;
+    `tools/ver-props.ts`; `tests/estilo-a9b.test.ts`.
   - [ ] (a9c) El Mostrador y las máquinas: autocobro, montacargas, la cinta y sus cortinas, el tablón.
   - [ ] (a9d) Lo pequeño del suelo (recibos, tornillos, teclas, pintura, letras y líneas).
+  - [ ] (a9e) Los trastos de las salas de jefe: la carpeta de la Nube, la caja de botín de la Consola, las
+    mamparas y la mesa de juntas del Director, los mostradores bajos y las zonas del menú de la
+    Centralita, la pila de cajas, la cinta y los rodillos de la Trituradora.
 - [x] (a10) Efectos: disparos, impactos, explosiones, chispas, humo, muerte (más fotogramas,
   partículas con color).
   Partida el 2026-12-16 en tres:

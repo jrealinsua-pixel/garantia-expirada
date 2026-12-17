@@ -1,7 +1,7 @@
 // Props, bullets, effects and HUD pieces. Props and bullets are ports of tools/referencia/build2.py.
 import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
-import { BLUE, BROWN, BURNT, CARD, CREAM, DSTEEL, GLOVE, GLOW2, GREEN, K, RED, RUSTR, STEEL, TOASTC, WHITE, YEL } from '../../src/art/lib.ts';
-import { box, cube, hand, outline, ramp, type Ramp } from '../../src/art/lib.ts';
+import { BURNT, CREAM, DSTEEL, GLOVE, GLOW2, GREEN, K, RED, STEEL, TOASTC, WHITE, YEL } from '../../src/art/lib.ts';
+import { box, cube, hand, outline, type Ramp } from '../../src/art/lib.ts';
 
 /** The floating front hand (3x3 plus outline). */
 export function makeHand(): Canvas {
@@ -38,71 +38,6 @@ export function makeCrosshair(): Canvas {
   for (const d of [4, 5, 6, 7]) for (const [ox, oy] of [[d, 0], [-d, 0], [0, d], [0, -d]] as const) cv.set(c + ox, c + oy, WHITE);
   cv.set(c, c, RED[1]!);
   return outline(cv);
-}
-
-/** Shop mannequin used as training dummy. Original design, same rules as the approved cast. */
-export function makeManiqui(): Canvas {
-  const cv = new Canvas(32, 40);
-  const SKIN = [hx('#f6e6cc'), hx('#e2c9a2'), hx('#bf9f76'), hx('#8a6e4e')];
-  const SHIRT = [hx('#ff8a70'), hx('#e0453b'), hx('#a42f37'), hx('#6a1d2a')];
-  // stand: round base and pole
-  cv.rect(10, 35, 12, 3, STEEL[3]!);
-  cv.rect(11, 35, 10, 1, STEEL[1]!);
-  cv.rect(15, 27, 2, 8, STEEL[2]!);
-  cv.set(15, 27, STEEL[0]!);
-  // torso with the season's t-shirt and a target drawn by staff with a marker
-  box(cv, 10, 19, 12, 9, SHIRT);
-  cv.rect(10, 26, 12, 1, SHIRT[3]!);
-  cv.rect(14, 21, 5, 5, WHITE);
-  cv.rect(15, 22, 3, 3, RED[1]!);
-  cv.set(16, 23, WHITE);
-  // neck
-  cv.rect(14, 17, 4, 2, SKIN[2]!);
-  // big egg head looking right, shaded from the top-left
-  const cx = 16.5;
-  const cy = 9.5;
-  for (let y = 0; y < 19; y++) {
-    for (let x = 6; x < 28; x++) {
-      const dx = (x - cx) / 8.6;
-      const dy = (y - cy) / 8.4;
-      if (dx * dx + dy * dy <= 1) {
-        const t = 0.7 * dx + 0.7 * dy;
-        cv.set(x, y, t < -0.55 ? SKIN[0]! : t < 0.25 ? SKIN[1]! : t < 0.7 ? SKIN[2]! : SKIN[3]!);
-      }
-    }
-  }
-  // painted, bored half-closed eyes
-  for (const ex of [18, 23]) {
-    cv.rect(ex, 9, 3, 2, K);
-    cv.rect(ex, 9, 3, 1, SKIN[2]!);
-    cv.set(ex + 1, 10, WHITE);
-  }
-  // marker moustache somebody added
-  const ink = hx('#2c4f94');
-  for (const [x, y] of [[19, 13], [20, 12], [21, 12], [22, 13], [23, 12], [24, 12], [25, 13]] as const) cv.set(x, y, ink);
-  // flat mouth
-  cv.rect(21, 15, 3, 1, SKIN[3]!);
-  // wig, slightly crooked
-  const HAIR = [hx('#8a5a34'), hx('#5c3a22'), hx('#3e2616')];
-  for (let x = 8; x < 23; x++) {
-    const h = x < 12 ? 4 : x < 18 ? 3 : 2;
-    for (let y = 1 + (x > 19 ? 1 : 0); y < 1 + h + (x > 19 ? 1 : 0); y++) cv.set(x, y, y === 1 ? HAIR[0]! : HAIR[1]!);
-  }
-  cv.rect(7, 4, 2, 5, HAIR[1]!);
-  cv.set(7, 8, HAIR[2]!);
-  // price tag hanging from the ear: «REBAJAS»
-  cv.set(10, 11, CREAM[2]!);
-  cv.set(9, 12, CREAM[2]!);
-  cv.rect(5, 13, 5, 4, WHITE);
-  cv.rect(6, 14, 3, 1, RED[1]!);
-  cv.rect(6, 15, 2, 1, RED[1]!);
-  // floating hands, pale plastic
-  hand(cv, 6, 21, [SKIN[0]!, SKIN[1]!, SKIN[2]!, SKIN[3]!]);
-  hand(cv, 23, 21, [SKIN[0]!, SKIN[1]!, SKIN[2]!, SKIN[3]!]);
-  const o = outline(cv);
-  // a dusty smudge on the base
-  o.set(19, 37, BROWN[2]!);
-  return o;
 }
 
 /** Screen vignette for 480x270: transparent centre, darker corners. */
@@ -309,89 +244,6 @@ export function makeServiceLift(): Canvas {
 
 // ---------- Weapons found on the floor (M5) ----------
 
-// ---------- Chests and tickets (M5) ----------
-
-/**
- * Caja Fuerte de Devoluciones, 2 frames of 26x24: shut (a ticket slot with a red light, the
- * "returns" label and a hazard strip) and open (the lid up, gold light inside, the light green).
- */
-/** Wine-red lacquer and gold of the premium chest (makeChest(true)). */
-const WINE = ramp('#c4566a', '#8e2f45', '#64203a', '#3e1428');
-const WINE_TOP = ramp('#e07a8a', '#b24458', '#8e2f45', '#64203a');
-
-/**
- * The returns safe: 2 frames of 26x24 (shut, open). `premium`: the rare one (nota del humano del
- * 2026-10-30), wine-red lacquer with gold trim, a gold label and a gold strip along its foot.
- */
-export function makeChest(premium = false): Canvas {
-  const sheet = new Canvas(52, 24);
-  for (let k = 0; k < 2; k++) {
-    const cv = new Canvas(26, 24);
-    const open = k === 1;
-    if (open) {
-      // The lid stands up at the back.
-      box(cv, 6, 0, 18, 6, premium ? WINE : DSTEEL);
-      cv.rect(7, 2, 16, 1, premium ? YEL[2]! : DSTEEL[2]!);
-    }
-    if (premium) cube(cv, 1, 6, 24, 17, 4, 4, WINE, WINE, WINE_TOP);
-    else cube(cv, 1, 6, 24, 17, 4, 4, DSTEEL, GLOVE, STEEL);
-    if (open) {
-      // Inside: dark, with the gold of what is waiting in it.
-      for (let j = 0; j < 4; j++) {
-        const off = Math.floor((4 - j) / 2);
-        cv.rect(1 + off + 1, 6 + j, 22 - off, 1, j < 2 ? GLOVE[3]! : GLOVE[2]!);
-      }
-      for (const [x, y] of [[12, 8], [13, 8], [14, 9], [16, 7], [10, 9], [18, 9]] as const) cv.set(x, y, YEL[k === 1 ? 1 : 0]!);
-      cv.set(13, 7, YEL[0]!);
-    }
-    // Ticket slot with a stub of paper and the light beside it.
-    cv.rect(9, 12, 8, 2, K);
-    cv.rect(10, 12, 6, 1, DSTEEL[3]!);
-    cv.set(19, 12, open ? GREEN : RED[1]!);
-    cv.set(19, 13, open ? GREEN : RED[2]!);
-    cv.set(20, 12, open ? WHITE : RED[0]!);
-    // The "returns" label: cream with two lines of small print and a red stripe.
-    cv.rect(8, 15, 10, 4, premium ? YEL[1]! : CREAM[0]!);
-    cv.rect(9, 16, 6, 1, premium ? YEL[3]! : CREAM[2]!);
-    cv.rect(9, 17, 8, 1, RED[1]!);
-    // Hazard strip along the foot.
-    for (let x = 5; x < 24; x++) cv.set(x, 20, premium ? (x % 2 === 0 ? YEL[0]! : YEL[2]!) : (x >> 1) % 2 === 0 ? YEL[1]! : K);
-    // Gold corners on the premium one.
-    if (premium) for (const [x, y] of [[5, 10], [24, 10], [5, 21], [24, 21]] as const) cv.set(x, y, YEL[1]!);
-    // Rivets and a dent.
-    for (const [x, y] of [[6, 11], [23, 11], [6, 18]] as const) cv.set(x, y, premium ? YEL[0]! : STEEL[1]!);
-    cv.set(21, 16, DSTEEL[2]!);
-    if (!premium) cv.set(2, 14, RUSTR[1]!);
-    sheet.blit(outline(cv), k * 26, 0);
-  }
-  return sheet;
-}
-
-/**
- * A story document on the floor of a secret room, 14 × 13: a manila folder with a sheet sticking
- * out, a red «CONFIDENCIAL»-looking stamp and the clip of an old filing system.
- */
-export function makeStoryDoc(): Canvas {
-  const cv = new Canvas(14, 13);
-  // The sheet behind, sticking out of the top.
-  cv.rect(3, 1, 8, 4, WHITE);
-  cv.rect(4, 2, 5, 1, DSTEEL[0]!);
-  cv.rect(4, 3, 4, 1, DSTEEL[0]!);
-  // The folder, with its tab on the left.
-  cv.rect(1, 3, 4, 2, CARD[1]!);
-  cv.rect(1, 4, 12, 8, CARD[1]!);
-  cv.rect(1, 4, 12, 1, CARD[0]!);
-  cv.rect(1, 11, 12, 1, CARD[2]!);
-  cv.rect(12, 5, 1, 6, CARD[2]!);
-  // The stamp, a bit askew, and the clip.
-  cv.rect(3, 7, 6, 1, RED[1]!);
-  cv.rect(4, 8, 6, 1, RED[1]!);
-  cv.set(3, 8, RED[2]!);
-  cv.rect(10, 2, 1, 4, STEEL[1]!);
-  cv.set(10, 2, STEEL[0]!);
-  return outline(cv);
-}
-
 /**
  * The shopkeeper: a self-checkout till, 3 frames of 30x36 (idle with a smiley on its screen,
  * talking, and refusing with the screen gone red). Scanner on top, a card slot, a receipt
@@ -465,39 +317,3 @@ export function makeSelfCheckout(): Canvas {
   return sheet;
 }
 
-/** A shop display stand (under each shelf slot), 22x13: a steel plinth with a red «offer» strip. */
-export function makeShopStand(): Canvas {
-  const cv = new Canvas(22, 13);
-  cube(cv, 1, 0, 20, 12, 3, 4, CREAM, DSTEEL, STEEL);
-  cv.rect(4, 6, 16, 3, RED[1]!);
-  cv.rect(4, 6, 16, 1, RED[0]!);
-  for (let x = 6; x < 18; x += 3) cv.set(x, 7, WHITE);
-  return outline(cv);
-}
-
-/**
- * A scratch card of the Sorteo de Fidelización (M14 (r2b)), 11 × 13: the store's blue band with a
- * yellow star at the top, three silver panels to scratch (one of them half done, the coin's
- * scratch marks) and the red line of small print at the foot.
- */
-export function makeScratchCard(): Canvas {
-  const cv = new Canvas(11, 13);
-  cv.rect(1, 1, 9, 11, WHITE);
-  cv.rect(1, 1, 1, 11, CREAM[1]!);
-  // The band, with its star.
-  cv.rect(1, 1, 9, 4, BLUE[1]!);
-  cv.rect(1, 4, 9, 1, BLUE[2]!);
-  cv.set(5, 1, YEL[1]!);
-  cv.rect(3, 2, 5, 1, YEL[0]!);
-  cv.set(5, 3, YEL[1]!);
-  // Three silver panels (the middle one already scratched: a coupon peeps out).
-  for (const x of [2, 4, 6]) {
-    cv.rect(x + (x === 6 ? 1 : 0), 6, 2, 3, STEEL[1]!);
-    cv.set(x + (x === 6 ? 1 : 0), 6, STEEL[0]!);
-  }
-  cv.rect(4, 6, 2, 3, YEL[1]!);
-  cv.set(5, 8, STEEL[1]!);
-  // The small print nobody reads.
-  cv.rect(2, 10, 7, 1, RED[1]!);
-  return outline(cv);
-}

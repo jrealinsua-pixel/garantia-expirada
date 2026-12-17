@@ -15,6 +15,7 @@ import * as UI from './interfaz-nuevo.ts';
 import * as SH from './persianas-nuevo.ts';
 import * as P from './props.ts';
 import * as PN from './props-nuevo.ts';
+import * as BT from './botin-nuevo.ts';
 import * as NB from './nube.ts';
 import * as CO from './consola.ts';
 import * as MN from './muneco-nuevo.ts';
@@ -215,7 +216,7 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     // The FAQ shield (0 up, 1 fading).
     'escudo-faq': { canvas: strip(CL.makeFaqShieldFrames()), frameW: CL.FAQ_W, frameH: CL.FAQ_H },
     'telefono-recepcion': { canvas: strip(RC.makeTelefonoNuevoFrames()), frameW: RC.PHONE_W, frameH: RC.PHONE_H },
-    maniqui: one(P.makeManiqui()),
+    maniqui: one(BT.makeMannequin()),
     // M14c (a13): the ten weapons in the new style (armas-nuevo.ts).
     ...Object.fromEntries(Object.entries(GUNS).map(([k, make]) => [k, one(make())])),
     // M14 (l2): the achievements' seal.
@@ -309,13 +310,13 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'corazon-sobretension': { canvas: UI.makeSurgeHeart(), frameW: 13, frameH: 12 },
     'turbo-hud': { canvas: UI.makeTurboHud(), frameW: UI.HEART_W, frameH: UI.HEART_H },
     'sobretension-hud': { canvas: UI.makeSurgeHud(), frameW: UI.HEART_W, frameH: UI.HEART_H },
-    cofre: { canvas: P.makeChest(), frameW: 26, frameH: 24 },
-    'cofre-premium': { canvas: P.makeChest(true), frameW: 26, frameH: 24 },
+    cofre: { canvas: BT.makeChestSheet(), frameW: BT.CHEST_W, frameH: BT.CHEST_H },
+    'cofre-premium': { canvas: BT.makeChestSheet(true), frameW: BT.CHEST_W, frameH: BT.CHEST_H },
     ticket: { canvas: UI.makeTicket(), frameW: 9, frameH: 11 },
-    rasca: { canvas: P.makeScratchCard(), frameW: 11, frameH: 13 },
-    documento: one(P.makeStoryDoc()),
+    rasca: one(BT.makeScratch()),
+    documento: one(BT.makeDocument()),
     autocobro: { canvas: P.makeSelfCheckout(), frameW: 30, frameH: 36 },
-    expositor: one(P.makeShopStand()),
+    expositor: one(BT.makeStand()),
     // The Mostrador de Devoluciones (the hub): see tools/sprites/mostrador.ts.
     mostrador: { canvas: H.makeCounter(), frameW: 24, frameH: 30 },
     'caja-devoluciones': { canvas: H.makeReturnsTill(), frameW: 24, frameH: 46 },

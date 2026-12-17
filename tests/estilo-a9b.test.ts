@@ -94,3 +94,18 @@ test('estilo a9b: a medio romper, otro dibujo: bidón y garrafa agujereados, mes
   assert.match(src, /const TABLE_BATTERED = 5;/);
   assert.match(src, /LEAKS: ReadonlySet<string> = new Set\(\['barril', 'garrafa'\]\)/);
 });
+
+test('estilo a9b: las cajas fuertes se distinguen de lo que explota y entre sí, y abiertas enseñan el oro', () => {
+  const violet = (cv: Canvas): number => opaque(cv).filter((p) => hueSat(p.c).h > 250 && hueSat(p.c).h < 290 && hueSat(p.c).s > 0.3).length / opaque(cv).length;
+  const gold = (cv: Canvas): number => opaque(cv).filter((p) => p.y < 18 && hueSat(p.c).h > 35 && hueSat(p.c).h < 58 && hueSat(p.c).s > 0.5).length;
+  const red = (cv: Canvas): number => opaque(cv).filter((p) => (hueSat(p.c).h > 330 || hueSat(p.c).h < 16) && hueSat(p.c).s > 0.45).length / opaque(cv).length;
+  for (const id of ['cofre', 'cofre-premium']) {
+    const [shut, open] = frames(id);
+    assert.ok(gold(open!) > gold(shut!) + 40, `${id}: abierta tiene que brillar`);
+    assert.ok(red(shut!) < 0.12, `${id}: parece explosiva`);
+    const ys = opaque(shut!).map((p) => p.y);
+    assert.equal(Math.max(...ys), sheets[id]!.frameH - 1, `${id}: pisa el suelo`);
+  }
+  const [rare, plain] = [violet(frames('cofre-premium')[0]!), violet(frames('cofre')[0]!)];
+  assert.ok(rare > plain + 0.2, `la premium, violeta: ${rare.toFixed(2)} y ${plain.toFixed(2)}`);
+});

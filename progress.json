@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T03:30:00+01:00",
+  "actualizado": "2026-12-17T04:25:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 60,
     "plantillas_sala": 109,
-    "tests": 1278,
-    "tests_ok": 1278,
+    "tests": 1283,
+    "tests_ok": 1283,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 41516
+    "lineas_codigo": 41922
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T04:25:00+01:00",
+      "hito": "M14c",
+      "resumen": "M14c (a9b): redibujado todo lo que estorba, tapa, vuelca, explota o se abre en una sala: cajas, bidones, carros y mesas de las seis plantas, la regleta, la garrafa, la estantería que cae, las cajas fuertes y la tienda. Lo que explota es ahora rojo con etiqueta amarilla en todas las plantas; tres cajas distintas por planta para que las filas no se repitan, y los bidones y las mesas cambian de dibujo a medio romper. Simulación sin cambios; 1283 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T03:30:00+01:00",
       "hito": "M14c",
@@ -1660,6 +1665,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/props.png",
+      "pie": "M14c (a9b): los trastos que se usan, antes (arriba) y ahora (abajo)"
+    },
+    {
+      "archivo": "capturas/props-en-juego.png",
+      "pie": "M14c (a9b): en partida, en las plantas 1, 2, 5 y 6"
+    },
+    {
       "archivo": "capturas/trastos.png",
       "pie": "M14c (a9a): los trastos de cada planta sobre su suelo, una fila por planta"
     },
@@ -1674,17 +1687,9 @@
     {
       "archivo": "capturas/taller-en-juego.png",
       "pie": "M14c (a8g): la Cinta de Clasificación en partida"
-    },
-    {
-      "archivo": "capturas/balas-enemigas.png",
-      "pie": "M14c (a10c): todas las balas y lo que queda en el suelo, antes (arriba) y ahora (abajo)"
-    },
-    {
-      "archivo": "capturas/balas-en-juego.png",
-      "pie": "M14c (a10c): los cables y las clavijas de la Centralita, en partida"
     }
   ],
-  "proximo": "M14c (a9b), lo que se usa y se rompe (en curso en otra sesión); libres: (a9c), el Mostrador y las máquinas, (a9d), lo pequeño del suelo, y (a12), luz y ambiente.",
+  "proximo": "M14c (a9c), el Mostrador y las máquinas, y (a9e), los trastos de las salas de jefe (las dos en curso); libres: (a9d), lo pequeño del suelo, y (a12), luz y ambiente.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1715,8 +1720,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17T03:24",
-      "tarea": "M14c (a9b): los props que se usan (cajas, mesas, bidones, estantería, regleta, garrafa, cofres, pedestales…)",
-      "desde": "2026-12-17T03:27:00+01:00"
+      "tarea": "M14c (a9e): los trastos de las salas de jefe (carpeta, caja de botín, mamparas, mesa de juntas, mostradores bajos, pila de cajas, cinta y rodillos)",
+      "desde": "2026-12-17T04:35:00+01:00"
     },
     {
       "sesion": "2026-12-17T04:24",

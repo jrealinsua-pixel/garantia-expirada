@@ -2,6 +2,29 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 04:25 (hora peninsular) — Hito M14c — (a9b) Los trastos que se usan
+- Contexto: al llegar (03:24), la (a8h) y la (a9a) eran de otra sesión; cogí la (a9b). Salud al llegar: en verde.
+- Hecho: M14c (a9b). Redibujado todo lo que estorba, tapa, vuelca, explota o se abre: cajas, bidones,
+  carros y mesas de las seis plantas, la regleta, la garrafa (`tools/sprites/props-nuevo.ts`), la estantería
+  que cae (`estanteria.ts`), las dos cajas fuertes, el expositor de la tienda, el maniquí, los documentos y
+  el rasca (`botin-nuevo.ts`). `tools/ver-props.ts` los saca en una lámina. `tests/estilo-a9b.test.ts` (5 tests).
+- Motor (solo dibujo): tres cajas distintas y dos mesas puestas por planta, repartidas por casilla
+  (`variantAt`); bidón, garrafa y mesas cambian de dibujo a medio romper; la garrafa ya no echa humo; la
+  sombra de los trastos usa el ancho del fotograma y no el de la hoja (la de los mostradores bajos de la
+  Centralita era cuatro veces más ancha que ellos).
+- Decisiones: (1) **Lo que explota es rojo con etiqueta amarilla en las seis plantas**: antes, en
+  Informática era un dispensador de agua azul y en el Taller un bidón verde, y no avisaban. El
+  dispensador es ahora una batería de SAI hinchada. (2) Por lo mismo, la caja fuerte premium pasa de
+  granate a violeta con oro. (3) Crecen 4 px hacia arriba y nada a lo ancho: las cajas de choque no
+  cambian y la bala da donde parece. (4) Tres cajas por planta porque van en fila: doce monitores con la
+  misma grieta cantaban.
+- Medidas: la simulación no cambia: `bot`, 200 partidas, 0 fallos. 1283 tests en verde; `npm run e2e`
+  entero en verde (miradas las capturas de bidones, mesas, estantería, regleta, garrafa, cofres y tienda).
+- Problemas conocidos: el e2e falló una vez con «El microondas no se ha desmontado» con la máquina
+  cargada: apuntaba a donde estaba el microondas y no a donde iba. Ahora lo sigue.
+- Siguiente paso: la (a9e), los trastos de las salas de jefe, que hago yo a continuación (la (a9c) la
+  tiene otra sesión desde las 04:32); libres la (a9d), lo pequeño del suelo, y la (a12), luz y ambiente.
+
 ## 2026-12-17 03:30 (hora peninsular) — Hito M14c — (a9a) Los trastos de los rincones
 - Contexto: tercera tarea de la misma sesión, después de la (a8h). La (a9) era demasiado grande: partida
   en cuatro en la hoja de ruta.

@@ -559,6 +559,12 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
     lo suyo; las mesas volcadas, con agujeros de borde astillado y mordiscos en el canto (`battered()`,
     que solo toca el tablero); la estantería, con una balda colgando y la caja de arriba resbalando.
   - La **estantería** lleva los mismos aparatos devueltos que la pared del almacén (`LOOSE`).
+  - **Lo que se abre o se compra** (`tools/sprites/botin-nuevo.ts`): la **caja fuerte**, de acero con su
+    disco, la ranura con el resguardo a medio tragar y la franja de peligro; abierta, la tapa detrás y
+    el resplandor de oro. La **premium** pasa de granate a **`violeta` con herrajes de `laton`** y una
+    corona que se puso ella: el rojo es de lo que explota. El **expositor** de la tienda con la tapa
+    iluminada, el **maniquí** (vinilo, peluca torcida, bigote de boli), la carpeta de los documentos y el
+    rasca.
   - Se miran con `node tools/ver-props.ts salida.png [clave,prefijo*… [zoom]]`.
 
 ### La interfaz (M14c (a11), `src/render/ventana.ts` y `tools/sprites/interfaz-nuevo.ts`)

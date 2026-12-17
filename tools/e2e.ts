@@ -267,8 +267,11 @@ try {
   await page.waitForTimeout(700);
   await aimAt(mw.x, mw.y);
   await page.mouse.down();
-  for (let i = 0; i < 25 && (await state()).kills === 0; i++) {
-    await aimAt(mw.x, mw.y);
+  for (let i = 0; i < 40 && (await state()).kills === 0; i++) {
+    // It moves while it is shot at: follow it (and reload it if the machine is slow and the magazine runs dry).
+    const at = await page.evaluate<{ x: number; y: number } | null>(`(() => { const w = window.__GE__.scene.world; const m = w.enemies.find((e) => e.def.id === 'microondas');
+      if (w.player.weapon.ammo === 0) { w.player.weapon.ammo = w.player.weapon.def.magazine; w.player.weapon.reload = 0; } return m ? { x: m.x, y: m.y - 14 } : null; })()`);
+    if (at) await aimAt(at.x, at.y);
     await page.waitForTimeout(100);
   }
   await page.mouse.up();

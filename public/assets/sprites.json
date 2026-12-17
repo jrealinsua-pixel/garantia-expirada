@@ -1340,13 +1340,13 @@
   "cofre": {
     "file": "cofre.png",
     "frameW": 26,
-    "frameH": 24,
+    "frameH": 31,
     "frames": 2
   },
   "cofre-premium": {
     "file": "cofre-premium.png",
     "frameW": 26,
-    "frameH": 24,
+    "frameH": 31,
     "frames": 2
   },
   "ticket": {
@@ -1357,14 +1357,14 @@
   },
   "rasca": {
     "file": "rasca.png",
-    "frameW": 11,
-    "frameH": 13,
+    "frameW": 13,
+    "frameH": 15,
     "frames": 1
   },
   "documento": {
     "file": "documento.png",
-    "frameW": 14,
-    "frameH": 13,
+    "frameW": 16,
+    "frameH": 15,
     "frames": 1
   },
   "autocobro": {
@@ -1375,8 +1375,8 @@
   },
   "expositor": {
     "file": "expositor.png",
-    "frameW": 22,
-    "frameH": 13,
+    "frameW": 26,
+    "frameH": 18,
     "frames": 1
   },
   "mostrador": {
