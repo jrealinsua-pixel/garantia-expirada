@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T09:00:00+01:00",
+  "actualizado": "2026-12-17T10:10:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -144,13 +144,18 @@
     "armas": 10,
     "objetos": 63,
     "plantillas_sala": 109,
-    "tests": 1334,
-    "tests_ok": 1334,
+    "tests": 1340,
+    "tests_ok": 1340,
     "partidas_bot": 100,
     "fallos_bot": 0,
     "lineas_codigo": 43731
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T10:10:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (p3): las visitas de la Sala de Espera sirven para algo. El Reloj guarda tus mejores marcas por planta, el Regalo cambia tu primer ticket por un objeto a elegir entre tres y el Buzón propone algo que cumplir en la planta 1, con premio. 1340 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T09:00:00+01:00",
       "hito": "M14",
@@ -1705,6 +1710,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/espera-envoltorio.png",
+      "pie": "M14 (p3): el Regalo, en la Sala de Espera, cambia el primer ticket por un objeto a elegir"
+    },
+    {
+      "archivo": "capturas/espera-marcas.png",
+      "pie": "M14 (p3): las mejores marcas de cada planta, en el Reloj de Fichar"
+    },
+    {
       "archivo": "capturas/visitas.png",
       "pie": "M14 (p1): el Buzón pide tres salas sin un rasguño; el Reloj, contrarreloj"
     },
@@ -1719,17 +1732,9 @@
     {
       "archivo": "capturas/politica-combate.png",
       "pie": "M14 (j6): la Política de Devoluciones en combate"
-    },
-    {
-      "archivo": "capturas/politica-fotogramas.png",
-      "pie": "M14 (j6): sus fotogramas, y enrollada"
-    },
-    {
-      "archivo": "capturas/fuente-combate.png",
-      "pie": "M14 (j5): la Fuente de Agua de Oficina en combate"
     }
   ],
-  "proximo": "En curso (otra sesión): cinco armas nuevas. Libre: M14 (p3), que las visitas de la Sala de Espera sirvan para algo entre partidas; (p4), dos visitas más; o más objetos, en tandas.",
+  "proximo": "En curso (otra sesión): cinco armas nuevas. Libre: M14 (p4), dos visitas más; o más objetos, en tandas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1762,11 +1767,6 @@
       "sesion": "2026-12-17T08:24",
       "tarea": "M14 variedad (v1): cinco armas nuevas (de 10 a 15): src/data/weapons.ts, balas, sprites, sonidos",
       "desde": "2026-12-17T08:35:00+01:00"
-    },
-    {
-      "sesion": "2026-12-17T09:24",
-      "tarea": "M14 (p3): las visitas de la Sala de Espera sirven para algo entre partidas (src/data/visitors.ts, src/sim/visitors.ts, perfil, Mostrador)",
-      "desde": "2026-12-17T09:30:00+01:00"
     }
   ]
 }

@@ -1,0 +1,105 @@
+// M14 (p3), part of npm run e2e: what the visitors of the Sala de Espera are good for. Each one first
+// says its piece and then opens its panel; what was chosen there leaves with the next run.
+// On its own, with its pictures in capturas/: node tools/e2e-espera.ts (E2E_BIG=1: with big text).
+import { execSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, requirePackage } from './lib/deps.ts';
+import { serve } from './lib/serve.ts';
+
+/** What this needs of Playwright's page. */
+interface Page {
+  goto(url: string): Promise<unknown>;
+  waitForFunction(fn: string, arg?: unknown, opts?: { timeout: number }): Promise<unknown>;
+  evaluate<T>(fn: string): Promise<T>;
+  screenshot(o: { path: string }): Promise<unknown>;
+  keyboard: { down(k: string): Promise<void>; up(k: string): Promise<void>; press(k: string): Promise<void> };
+  mouse: { down(): Promise<void>; up(): Promise<void> };
+  waitForTimeout(ms: number): Promise<void>;
+}
+
+const PROFILE = {
+  runs: 7, downs: 5, bosses: { 'nevera-suprema': 2, 'router-wifi': 1 }, visitors: ['buzon', 'regalo', 'fichador'],
+  times: { 1: 201, 2: 318, 3: 402 }, suggestions: ['limpieza'], found: { items: ['pila', 'manual', 'regleta', 'tarjeta', 'cinta'], actives: [], weapons: [] },
+};
+
+export async function waitingRoom(
+  page: Page, url: string, shot: (name: string) => Promise<unknown>, tapKeys: (...keys: string[]) => Promise<void>, throughHub: () => Promise<void>,
+): Promise<void> {
+  const before = await page.evaluate<string | null>("localStorage.getItem('garantia-expirada/perfil')");
+  const hub = async (profile: string | null): Promise<void> => {
+    await page.evaluate(`localStorage.setItem('garantia-expirada/perfil', ${JSON.stringify(profile ?? '{}')})`);
+    await page.goto(`${url}?mostrador`);
+    await page.waitForFunction("window.__GE__ && window.__GE__.state().ready && window.__GE__.scene.world.room.kind === 'hub'", undefined, { timeout: 20000 });
+  };
+  await hub(JSON.stringify(PROFILE));
+  const open = async (kind: string): Promise<void> => {
+    await page.evaluate(`(() => { const w = window.__GE__.scene.world;
+      const c = w.room.stations.find((s) => s.kind === '${kind}'); w.player.x = c.x; w.player.y = c.y + 22; })()`);
+    await page.waitForTimeout(300);
+    // Pressing on: its piece, page after page, and then the panel.
+    for (let i = 0; i < 12 && (await page.evaluate<number>('window.__GE__.scene.panel.length')) === 0; i++) {
+      await tapKeys('KeyF');
+      await page.waitForTimeout(200);
+    }
+    if ((await page.evaluate<number>('window.__GE__.scene.panel.length')) === 0) throw new Error(`${kind}: no abre su panel`);
+    await page.waitForTimeout(350);
+  };
+  await open('fichador');
+  await shot('69c-espera-marcas.png');
+  await open('buzon');
+  await tapKeys('KeyF');
+  await page.waitForTimeout(150);
+  await shot('69d-espera-sugerencia.png');
+  await open('regalo');
+  await tapKeys('KeyF', 'KeyF');
+  await page.waitForTimeout(150);
+  await shot('69e-espera-envoltorio.png');
+  const prep = await page.evaluate<{ gift?: string; suggestion?: string }>('window.__GE__.scene.world.prep');
+  if (!prep.gift || !prep.suggestion) throw new Error(`La Sala de Espera no apunta lo elegido: ${JSON.stringify(prep)}`);
+  await throughHub();
+  await page.waitForTimeout(900);
+  await shot('69f-espera-en-la-partida.png');
+  const got = await page.evaluate<boolean>(`(() => { const w = window.__GE__.scene.world;
+    return w.player.items[0] === '${prep.gift}' && w.player.tickets === 0 && w.suggestion?.id === '${prep.suggestion}'; })()`);
+  if (!got) throw new Error('Lo elegido en la Sala de Espera no sale con la partida');
+  console.log('Sala de Espera: las marcas del Reloj, la sugerencia del Buzón y el envoltorio del Regalo salen con la partida.');
+  await hub(before);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  execSync('node tools/build.ts', { cwd: ROOT, stdio: 'inherit' });
+  const out = join(ROOT, 'capturas');
+  mkdirSync(out, { recursive: true });
+  type Launched = { newPage(o: object): Promise<Page>; close(): Promise<void> };
+  const { chromium } = requirePackage<{ chromium: { launch(o: object): Promise<Launched> } }>('playwright', 'Instálalo con «npm install -g playwright».');
+  const { server, url } = await serve(join(ROOT, 'dist'));
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+    await page.goto(url);
+    if (process.env.E2E_BIG) await page.evaluate("localStorage.setItem('garantia-expirada/opciones', JSON.stringify({ bigText: true }))");
+    const tapKeys = async (...keys: string[]): Promise<void> => {
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(60);
+      }
+    };
+    const throughHub = async (): Promise<void> => {
+      await page.evaluate("(() => { const w = window.__GE__.scene.world; const b = w.room.belt; w.player.x = b.x + b.w / 2; w.player.y = b.y + b.h + 12; })()");
+      await page.keyboard.down('w');
+      await page.waitForFunction('!!window.__GE__.scene.world.floor && !!window.__GE__.state().slip', undefined, { timeout: 9000 });
+      await page.keyboard.up('w');
+      for (let i = 0; i < 8 && (await page.evaluate<boolean>('!!window.__GE__.state().slip')); i++) {
+        await page.mouse.down();
+        await page.waitForTimeout(120);
+        await page.mouse.up();
+        await page.waitForTimeout(500);
+      }
+    };
+    await waitingRoom(page, url, (name) => page.screenshot({ path: join(out, name) }), tapKeys, throughHub);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}

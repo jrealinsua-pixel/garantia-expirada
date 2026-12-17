@@ -9,6 +9,7 @@ import { parseDailies, recordDaily, type DailyRecord, type DailyResult } from '.
 import { grantAchievements } from './achievements.ts';
 import { SYNERGIES } from '../data/synergies.ts';
 import { visitorDef } from '../data/visitors.ts';
+import { suggestionDef } from '../data/suggestions.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import { floorOfBoss } from './bosses.ts';
 
@@ -82,6 +83,12 @@ export interface Profile {
   unseen: string[];
   /** Visitors whose errand has been done (ids, src/data/visitors.ts), in order: they live in the Mostrador (M14 (p1)). */
   visitors: string[];
+  /** Best time (s) of each floor cleared, by its number: the Reloj de Fichar's record (M14 (p3)). */
+  times: Record<string, number>;
+  /** Fastest whole run won (s), null until one is. */
+  bestWin: number | null;
+  /** The Buzón's suggestions ever done (ids, src/data/suggestions.ts), in order (M14 (p3)). */
+  suggestions: string[];
 }
 
 /** The last run, as the hub remembers it. */
@@ -124,6 +131,8 @@ export interface RunResult {
   flawless?: readonly string[];
   /** Visitors whose errand was done on the last floor (World.helped). */
   visitors?: readonly string[];
+  /** The Buzón's suggestion, if it was done. */
+  suggestions?: readonly string[];
   cause?: { by: string; how: 'bullet' | 'contact' };
   items: readonly string[];
   active?: string;
@@ -158,6 +167,9 @@ export function emptyProfile(): Profile {
     achievements: [],
     unseen: [],
     visitors: [],
+    times: {},
+    bestWin: null,
+    suggestions: [],
   };
 }
 
@@ -169,6 +181,8 @@ const union = (a: readonly string[], b: readonly string[]): string[] => [...a, .
 /** One floor cleared in the middle of a run (the run goes on upstairs): it counts as a floor, not as a run. */
 export interface FloorResult {
   character: string;
+  /** Which floor it was (for its best time); missing: not timed. */
+  level?: number;
   seconds: number;
   items: readonly string[];
   active?: string;
@@ -181,10 +195,13 @@ export interface FloorResult {
   flawless?: readonly string[];
   /** Visitors whose errand was done on this floor (World.helped). */
   visitors?: readonly string[];
+  /** The Buzón's suggestion, if it was done. */
+  suggestions?: readonly string[];
 }
 
 /** The synergies and spotless bosses of a floor or a run, into the profile (only ids this version has). */
-function addDeeds(p: Profile, r: { synergies?: readonly string[]; flawless?: readonly string[]; visitors?: readonly string[] }): void {
+function addDeeds(p: Profile, r: { synergies?: readonly string[]; flawless?: readonly string[]; visitors?: readonly string[]; suggestions?: readonly string[] }): void {
+  p.suggestions = union(p.suggestions, (r.suggestions ?? []).filter((id) => suggestionDef(id)));
   p.visitors = union(p.visitors, (r.visitors ?? []).filter((id) => visitorDef(id)));
   p.synergies = union(p.synergies, (r.synergies ?? []).filter((id) => SYNERGIES[id]));
   p.flawless = union(p.flawless, (r.flawless ?? []).filter((id) => ENEMIES[id]?.boss));
@@ -204,6 +221,7 @@ function addFloor(p: Profile, f: FloorResult): void {
   bump(p.wins, f.character);
   const s = Math.round(f.seconds);
   p.bestFloorSeconds = p.bestFloorSeconds === null ? s : Math.min(p.bestFloorSeconds, s);
+  if (f.level !== undefined && s > 0) p.times[f.level] = Math.min(p.times[f.level] ?? Infinity, s);
   p.found.items = union(p.found.items, f.items);
   p.found.actives = union(p.found.actives, f.active ? [f.active] : []);
   p.found.weapons = union(p.found.weapons, f.weapons);
@@ -255,6 +273,7 @@ export function recordRun(old: Profile, r: RunResult): Profile {
     addFloor(p, { ...r, seconds: r.floorSeconds ?? r.seconds });
     // A run that ends on a floor ends on the last one: the game is won.
     bump(p.victories, r.character);
+    p.bestWin = Math.min(p.bestWin ?? Infinity, Math.round(r.seconds));
   }
   p.found.items = union(p.found.items, r.items);
   p.found.actives = union(p.found.actives, r.active ? [r.active] : []);
@@ -353,6 +372,9 @@ export function parseProfile(raw: string | null): Profile {
   p.synergies = ids(o.synergies);
   p.flawless = ids(o.flawless);
   p.visitors = ids(o.visitors);
+  p.times = counts(o.times);
+  p.bestWin = count(o.bestWin) || null;
+  p.suggestions = ids(o.suggestions);
   // Earned ones are kept as saved (even if this version no longer has them), and a save from before
   // the achievements existed gets the ones it has earned, quietly (no flood of announcements).
   p.achievements = ids(o.achievements);

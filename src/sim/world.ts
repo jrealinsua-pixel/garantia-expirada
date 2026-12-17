@@ -5,6 +5,8 @@ import { FINDABLE_WEAPONS, WEAPONS, weaponsUpTo } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, FINDABLE_ACTIVES, ITEMS, itemsUpTo } from '../data/items.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import { VISITOR_TICKETS, visitorDef, VISITORS, type VisitorId } from '../data/visitors.ts';
+import { suggestionDef } from '../data/suggestions.ts';
+import { reviewSuggestion, type RunPrep, type Suggested } from './favors.ts';
 import { hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
 import type { BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
@@ -984,6 +986,8 @@ export type SimEvent =
    */
   | { type: 'visit'; x: number; y: number; id: VisitorId; step: 'ask' | 'wait' | 'done' }
   /** Its errand moved on: a room counted, did not (`no`), a hit took the count away (`lost`), or it is done and its prize is out at (x, y). */
+  /** The Buzón's suggestion (M14 (p3)) is settled; done, its prize turns up at (x, y). */
+  | { type: 'suggestion'; id: string; done: boolean; x: number; y: number }
   | { type: 'errand'; id: VisitorId; step: 'cuenta' | 'no' | 'lost' | 'hecho'; rooms: number; x: number; y: number }
   /** The active item was used (`effect` is its effect's type). */
   | { type: 'active'; item: string; effect: string; x: number; y: number }
@@ -1090,6 +1094,10 @@ export interface World {
   helped: VisitorId[];
   /** Who this run can meet at the entrances (WorldOptions.visitors); carried from floor to floor. */
   visitors?: VisitorPool;
+  /** In the Mostrador: what the waiting room has for the next run (M14 (p3)); leaveHub applies it. */
+  prep?: RunPrep;
+  /** The Buzón's suggestion taken for this floor (only floor 1). */
+  suggestion?: Suggested;
   /** Whether the player has been hurt since the last boss entrance (what `flawless` reads). */
   hurtSinceIntro: boolean;
   /** Story documents picked up in this run (src/data/lore.ts), carried up from floor to floor. */
@@ -1484,7 +1492,40 @@ export function createWorld(opts: WorldOptions): World {
 export function leaveHub(w: World, seed: string): World | null {
   if (w.room.kind !== 'hub' || !w.leftHub) return null;
   const visitors = w.visitors ? { visitors: w.visitors } : {};
-  return createWorld({ seed, floor: true, level: 1, character: w.player.base.def.id, service: w.service, unlocked: w.unlocked, locked: w.locked, ...visitors });
+  const run = createWorld({ seed, floor: true, level: 1, character: w.player.base.def.id, service: w.service, unlocked: w.unlocked, locked: w.locked, ...visitors });
+  applyPrep(run, w.prep ?? {});
+  return run;
+}
+
+/** What was arranged in the waiting room (M14 (p3)), on the first floor of the run: the Regalo's swap and the Buzón's suggestion. */
+function applyPrep(run: World, prep: RunPrep): void {
+  const gift = prep.gift;
+  if (gift && ITEMS[gift] && run.player.tickets > 0) {
+    run.player.tickets--;
+    giveItem(run, gift);
+    // (So it does not turn up again.)
+    run.floor!.items = run.floor!.items.filter((id) => id !== gift);
+  }
+  if (prep.suggestion && suggestionDef(prep.suggestion)) run.suggestion = { id: prep.suggestion, state: 'encargo' };
+}
+
+/** The Buzón's suggestion, looked at again (`bossDown`: the floor's boss has just fallen, and it is settled). */
+function checkSuggestion(w: World, bossDown: boolean): void {
+  const res = reviewSuggestion(w, w.tick * DT, bossDown);
+  if (!res) return;
+  const p = w.player;
+  const at = res === 'hecha' ? freeSpot(w, p.x, p.y + 18, 8) : p;
+  const prize = suggestionDef(w.suggestion!.id)!.prize;
+  if (res === 'hecha') {
+    if ('tickets' in prize) for (let i = 0; i < prize.tickets; i++) dropTicket(w, at.x, at.y);
+    else {
+      for (let i = 0; i < prize.coupons; i++) {
+        const a = (i / prize.coupons) * Math.PI * 2;
+        w.pickups.push({ id: w.nextId++, kind: 'cupon', value: 1, x: at.x, y: at.y, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60, age: 0 });
+      }
+    }
+  }
+  w.events.push({ type: 'suggestion', id: w.suggestion!.id, done: res === 'hecha', x: at.x, y: at.y });
 }
 
 /**
@@ -4788,6 +4829,7 @@ function reapEnemies(w: World): void {
       } else {
         openLift(w, en.x, en.y);
         l = w.lift!;
+        checkSuggestion(w, true);
       }
       for (let i = 0; i < n; i++) {
         const a = ((i + w.rng.range(0.2, 0.8)) / n) * Math.PI * 2;
@@ -5576,6 +5618,7 @@ export function step(w: World, input: Input): void {
   updatePickups(w);
   updateRestock(w);
   updateDoors(w);
+  if (w.suggestion) checkSuggestion(w, false);
   updateLift(w);
   updateBelt(w);
   updateExits(w);

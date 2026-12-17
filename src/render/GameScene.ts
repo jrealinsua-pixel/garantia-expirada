@@ -162,6 +162,11 @@ import { departmentOf, departmentRect, isSpinning, MENU_ZONE_H, MENU_ZONE_W } fr
 import { exhibited, nextExhibited, playableNow, rosterBoard, serviceBoard } from '../sim/unlocks.ts';
 import { CHARACTERS } from '../data/characters.ts';
 import { boardLayout, type BoardEntry, type BoardRole } from './board.ts';
+import { giftLayout, suggestionLayout, timesLayout, type WaitLayout, type WaitRole } from './espera.ts';
+import { giftOffers, nextGift, suggestionOf, suggestionStatus, toggleSuggestion } from '../sim/favors.ts';
+import { suggestionDef } from '../data/suggestions.ts';
+import type { VisitorId } from '../data/visitors.ts';
+import { clock, GIFT_KIND, SUGGESTION_DONE, SUGGESTION_LOST, WAITING_VERBS } from '../data/texts.ts';
 import { citaLayout, type CitaRole } from './cita.ts';
 import { archiveLayout, type ArchiveRole } from './archivo.ts';
 import { archive, firstCursor, nextCursor, type ArchiveCursor } from '../sim/archive.ts';
@@ -621,6 +626,8 @@ export class GameScene extends Phaser.Scene {
    * `times`: endings seen before this one; `started`: the fade to it has begun.
    */
   private ending: { times: number; started: boolean } | null = null;
+  /** The floor just cleared beat its best time (said in its report, with the Reloj in the waiting room). */
+  private newRecord = false;
   /** Seconds and kills of the floors already cleared in this run (each floor's world counts its own). */
   private runBefore = { seconds: 0, kills: 0 };
 
@@ -718,6 +725,7 @@ export class GameScene extends Phaser.Scene {
     this.guestViews.clear();
     this.visitHeard = 0;
     this.errandHud = null;
+    this.suggestionHud = null;
     this.panel = [];
     this.archiveCursor = { doc: -1, page: 0 };
     const params = new URLSearchParams(location.search);
@@ -1436,6 +1444,11 @@ export class GameScene extends Phaser.Scene {
     this.slipFire = true;
     // The daily challenge: then the day's gift, already in the bag (M14 (r1)).
     if (this.daily) this.showDailyGift();
+    else {
+      // And what the Regalo swapped for the first ticket (M14 (p3)).
+      const pas = ITEMS[this.world.player.items[0] ?? ''];
+      if (pas) this.showCard(pas.sprite, pas.name, GIFT_KIND, pas.description, modifierLines(pas.mod), 0xe070c8);
+    }
   }
 
   /** The card of the daily challenge's gift, as if just picked up, with «Regalo del día» as its kind. */
@@ -1478,7 +1491,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const next = w.level < topLevelOf(w) ? w.level + 1 : undefined;
-    const lines = winReport({ unit, room: w.room.name, seconds: Math.round(w.tick / 60), kills: w.kills, coupons: w.player.coupons, next }, (n) => this.fx.int(0, n - 1));
+    const lines = winReport({ unit, record: this.newRecord, room: w.room.name, seconds: Math.round(w.tick / 60), kills: w.kills, coupons: w.player.coupons, next }, (n) => this.fx.int(0, n - 1));
     this.showForm(lines, { title: WIN_TITLE, color: 0x3a9ea6, light: 0xb6f1f0, stamp: WIN_STAMP, hint: next ? WIN_HINT_NEXT : WIN_HINT });
   }
 
@@ -1932,6 +1945,43 @@ export class GameScene extends Phaser.Scene {
     this.sound2.play('recargar', { detune: 700 });
   }
 
+  /** The waiting room's panels (M14 (p3)): what each of the visitors there is good for. */
+  private showWaiting(kind: VisitorId): void {
+    const p = profile();
+    const prep = this.world.prep ?? {};
+    const scale = readScale(settings());
+    const again = visitorDef(kind)!.hub.again;
+    const quip = again[(this.hubHeard[kind] ?? 0) % again.length]!;
+    const L: WaitLayout = kind === 'fichador' ? timesLayout(p, quip, scale) : kind === 'regalo' ? giftLayout(p, prep, keyWords(), scale) : suggestionLayout(p, prep, keyWords(), scale);
+    // Each one's own colours: the clock's grey steel, the wrapping's magenta, the box's mustard.
+    const [edge, bar] = kind === 'fichador' ? [0x858ea8, 0x3a6ea5] : kind === 'regalo' ? [0xd6cdb2, 0xa8407e] : [0xd6cdb2, 0x9a6a1c];
+    const g = this.panelPaper(L, edge, bar);
+    for (const y of L.rules) for (let x = L.x + 6; x < L.x + L.w - 6; x += 4) g.fillStyle(0x3a3f5c, 1).fillRect(x, y, 2, 1);
+    for (const i of L.icons) {
+      const side = 16 * i.zoom;
+      well(g, i.x - 2, i.y - 2, side + 4, side + 4);
+      if (i.on) g.lineStyle(1, 0x58b45a, 1).strokeRect(i.x - 2.5, i.y - 2.5, side + 5, side + 5);
+      this.panelAdd(this.add.image(i.x, i.y, i.sprite).setOrigin(0, 0).setScale(i.zoom));
+    }
+    const tints: Record<WaitRole, number> = {
+      title: 0xf4f1e8, count: 0xf4efdc, text: 0xd6cdb2, dim: 0x7d86a0, name: 0xf4f1e8, chosen: 0x7fd07a, good: 0x9fc98f, bad: 0xe08a78, time: 0xf6c431, foot: 0x858ea8, hint: 0xf6c431,
+    };
+    for (const t of L.texts) this.panelAdd(this.add.bitmapText(t.x, t.y, face(L.size), fontText(t.text), L.size).setOrigin(t.right ? 1 : 0, 0)).setTint(tints[t.role]);
+  }
+
+  /** The use key at an open panel of the waiting room: the Regalo's next offer, or the suggestion taken or given back. */
+  private useWaiting(kind: VisitorId): void {
+    const w = this.world;
+    if (kind === 'fichador') return;
+    const prep = w.prep ?? {};
+    w.prep = kind === 'regalo' ? nextGift(prep, giftOffers(profile())) : toggleSuggestion(prep, suggestionOf(profile()).id);
+    for (const o of this.panel) o.destroy();
+    this.panel = [];
+    this.showWaiting(kind);
+    const on = kind === 'regalo' ? w.prep.gift : w.prep.suggestion;
+    this.sound2.play(on ? 'pegatina' : 'recargar', { detune: on ? 300 : 400 });
+  }
+
   private hidePanel(): void {
     const parts = this.panel;
     this.panel = [];
@@ -1984,6 +2034,18 @@ export class GameScene extends Phaser.Scene {
           this.archiveCursor = firstCursor(archive(profile()));
           this.showArchive();
         }
+        this.panelSlideIn();
+      }
+    } else if (st && asked && (this.bubble || this.tillNext.length > 0) && visitorDef(st.kind)) {
+      // In the waiting room, pressed again with a page up: on to the next one.
+      this.bubbleT = Math.min(this.bubbleT, 0.01);
+    } else if (st && asked && visitorDef(st.kind) && this.hubHeard[st.kind]) {
+      // It has said its piece: now, what it is good for (M14 (p3)).
+      const id = visitorDef(st.kind)!.id;
+      if (this.panel.length) this.useWaiting(id);
+      else {
+        this.showWaiting(id);
+        this.hubHeard[id] = (this.hubHeard[id] ?? 0) + 1;
         this.panelSlideIn();
       }
     } else if (st && asked && !this.bubble) {
@@ -2042,7 +2104,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The errand in hand, under the minimap: what it is, the rooms it has, and the clock running if it is against the clock. */
-  private errandHud: { g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.BitmapText; key: string; flash: number } | null = null;
+  private errandHud: { g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.BitmapText; key: string; flash: number; h: number } | null = null;
 
   private drawErrand(dt: number): void {
     const w = this.world;
@@ -2057,7 +2119,7 @@ export class GameScene extends Phaser.Scene {
     this.errandHud ??= {
       g: this.hud(this.add.graphics()).setDepth(93990),
       t: this.hud(this.add.bitmapText(0, 0, FONT, '', 8)).setDepth(93991).setRightAlign(),
-      key: '', flash: 0,
+      key: '', flash: 0, h: 0,
     };
     const E = this.errandHud;
     E.flash = Math.max(0, E.flash - dt);
@@ -2076,6 +2138,7 @@ export class GameScene extends Phaser.Scene {
     sized(E.t, 8 * scale).setText(fontText(def.short + clock));
     const pw = Math.max(E.t.width, total * 9) + 8;
     const ph = 8 * scale + (total ? 14 : 8);
+    E.h = ph;
     const x = VIEW_W - 6 - pw;
     const y = 6 + (this.mapSize?.h ?? 0) + 4;
     E.t.setPosition(x + 4, y + 3).setTint(spoilt ? 0xff7d5c : 0xffd95a).setVisible(true);
@@ -2088,6 +2151,51 @@ export class GameScene extends Phaser.Scene {
       E.g.fillStyle(blink ? 0xfffbea : 0x8790a9, 1).fillRect(bx, by, 7, 6);
       E.g.fillStyle(i < v.rooms ? 0x64b85a : 0x161731, 1).fillRect(bx + 1, by + 1, 5, 4);
     }
+  }
+
+  /** The Buzón's suggestion in hand (M14 (p3)): its name and its count, under the minimap (and under a visitor's errand). */
+  private suggestionHud: { g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.BitmapText; key: string } | null = null;
+
+  private drawSuggestion(): void {
+    const w = this.world;
+    const s = w.suggestion;
+    const def = s?.state === 'encargo' && !w.over && !w.won ? suggestionDef(s.id) : undefined;
+    if (!def) {
+      this.suggestionHud?.g.setVisible(false);
+      this.suggestionHud?.t.setVisible(false);
+      return;
+    }
+    this.suggestionHud ??= {
+      g: this.hud(this.add.graphics()).setDepth(93990),
+      t: this.hud(this.add.bitmapText(0, 0, FONT, '', 8)).setDepth(93991),
+      key: '',
+    };
+    const S = this.suggestionHud;
+    const st = suggestionStatus(w, def, w.tick * DT);
+    const count = st.have === undefined || st.need === undefined ? '' : def.goal.kind === 'prisa' ? ` · ${clock(st.need - st.have)}` : ` · ${st.have}/${st.need}`;
+    const scale = readScale(settings());
+    const E = this.errandHud;
+    const above = E?.g.visible ? E.h + 3 : 0;
+    const y = 6 + (this.mapSize?.h ?? 0) + 4 + above;
+    const met = st.met && (def.goal.kind === 'ahorro' || def.goal.kind === 'ticket');
+    const hurry = def.goal.kind === 'prisa' && st.need! - st.have! <= 30;
+    const key = `${count}${y}${met}${hurry}${scale}`;
+    if (S.key === key) return;
+    S.key = key;
+    sized(S.t, 8 * scale).setText(fontText(def.short + count));
+    const pw = S.t.width + 8;
+    const x = VIEW_W - 6 - pw;
+    S.t.setPosition(x + 4, y + 3).setTint(hurry ? 0xff7d5c : met ? 0xa6e070 : 0xd6cdb2).setVisible(true);
+    S.g.clear().setVisible(true);
+    hudPlate(S.g, { x, y, w: pw, h: 8 * scale + 6 }, 1, 0.88);
+  }
+
+  /** The suggestion is settled: the line over the toaster, and the bell if there is a prize. */
+  private suggestionFx(e: Extract<SimEvent, { type: 'suggestion' }>): void {
+    const p = this.world.player;
+    this.sound2.play(e.done ? 'timbre' : 'vacio');
+    if (e.done) for (let i = 0; i < 12; i++) this.spark(e.x, e.y - 6, this.fx.range(0, Math.PI * 2), this.fx.range(40, 100), 1);
+    this.floatText(p.x, p.y - 44, fontText(e.done ? SUGGESTION_DONE : SUGGESTION_LOST), e.done ? 0xffd95a : 0xff7d5c, 'sugerencia', -10, 2.6);
   }
 
   /** The errand moved on: a line over the toaster, a tick (or a cross) on its count, and the prize at the end. */
@@ -2135,10 +2243,12 @@ export class GameScene extends Phaser.Scene {
     const had = profile().achievements.length;
     this.time.delayedCall(0, () => this.announceMerits(profile().achievements.slice(had)));
     const p = w.player;
+    const best = profile().times[w.level];
+    this.newRecord = outcome === 'floor' && profile().visitors.includes('fichador') && best !== undefined && Math.round(w.tick * DT) < best;
     if (outcome === 'floor' && w.level < LAST_LEVEL) {
       // A floor cleared, but the run goes on upstairs: it counts as a floor, not as a run.
       const weapons = p.arsenal.map((ws) => ws.base.id);
-      saveFloor({ character: p.base.def.id, seconds: w.tick * DT, items: p.items, ...(p.active ? { active: p.active.id } : {}), weapons, killsBy: w.killsBy, ...deedsOf(w) });
+      saveFloor({ character: p.base.def.id, level: w.level, seconds: w.tick * DT, items: p.items, ...(p.active ? { active: p.active.id } : {}), weapons, killsBy: w.killsBy, ...deedsOf(w) });
       // A reward earned on this floor already turns up on the next one (not in the daily challenge).
       if (!this.daily) w.locked = w.locked.filter((id) => lockedFor(profile()).includes(id));
       return;
@@ -2738,6 +2848,9 @@ export class GameScene extends Phaser.Scene {
           break;
         case 'errand':
           this.errandFx(e);
+          break;
+        case 'suggestion':
+          this.suggestionFx(e);
           break;
         case 'interact':
           // At a station of the Mostrador: drawHub() makes it talk (or opens its panel).
@@ -4116,6 +4229,7 @@ export class GameScene extends Phaser.Scene {
             const before = profile().endings;
             saveEnding({
               character: p.base.def.id,
+              level: this.world.level,
               seconds: this.world.tick * DT,
               items: p.items,
               ...(p.active ? { active: p.active.id } : {}),
@@ -5123,6 +5237,9 @@ export class GameScene extends Phaser.Scene {
 
   /** What the button does at a station: a visitor still waiting for a ticket, and one in the pocket, takes it. */
   private stationVerb(kind: StationKind): string {
+    // In the waiting room, once it has said its piece: what its panel has (M14 (p3)).
+    const guest = this.hubViews && this.hubHeard[kind] ? visitorDef(kind)?.id : undefined;
+    if (guest) return WAITING_VERBS[guest];
     const v = this.world.floor?.visit;
     const def = v && v.state === 'encargo' ? visitorDef(v.id) : undefined;
     return def?.errand.kind === 'ticket' && this.world.player.tickets > 0 ? def.verb : INTERACT_VERBS[kind];
@@ -5137,6 +5254,7 @@ export class GameScene extends Phaser.Scene {
     this.drawHub(dt);
     this.drawVisitor();
     this.drawErrand(dt);
+    this.drawSuggestion();
     const p = w.player;
     const rolling = isRolling(p);
     // Hero body: the character's own sheet (it changes in the Mostrador when another goes on display).

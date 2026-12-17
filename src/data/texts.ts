@@ -372,6 +372,8 @@ export interface WinReportInfo {
   coupons: number;
   /** The floor that comes next, if there is one (its number). */
   next?: number;
+  /** The floor's best time so far (M14 (p3)). */
+  record?: boolean;
   /** «Unidad»: who won it (M13 (7c)); the toaster if not said. */
   unit?: string;
 }
@@ -382,7 +384,7 @@ export function winReport(info: WinReportInfo, pick: (n: number) => number): { l
     { label: 'Unidad', text: info.unit ?? DOWN_UNIT },
     { label: 'Resultado', text: WIN_RESULT },
     { label: 'Sala', text: info.room },
-    { label: 'Jornada', text: `${clock(info.seconds)} · Bajas: ${info.kills} · Cupones: ${info.coupons}` },
+    { label: 'Jornada', text: `${clock(info.seconds)}${info.record ? ` (${TIMES_RECORD})` : ''} · Bajas: ${info.kills} · Cupones: ${info.coupons}` },
     { label: 'Siguiente', text: (info.next !== undefined ? FLOOR_NAMES[info.next] : undefined) ?? WIN_NEXT[pick(WIN_NEXT.length)]! },
     { label: 'Nota de la empresa', text: WIN_NOTES[pick(WIN_NOTES.length)]! },
   ];
@@ -748,3 +750,36 @@ export const docFoundLine = (kind: string): string => `${kind}: al archivador`;
 export const errandCount = (n: number, of: number): string => `Encargo: ${n} de ${of}`;
 export const ERRAND_LOST = 'Encargo: vuelta a empezar';
 export const ERRAND_MISSED = 'Esta sala no cuenta';
+
+// The Sala de Espera's panels (M14 (p3), src/render/espera.ts).
+/** The Reloj de Fichar: the best time of each floor. */
+export const TIMES_TITLE = 'Registro de jornada';
+export const TIMES_FLOORS: readonly string[] = ['Almacén', 'Informática', 'Juguetería', 'Oficinas', 'Atención al Cliente', 'Servicio Técnico'];
+export const TIMES_EMPTY = 'Sin fichar';
+export const TIMES_TOTAL = 'Jornada completa';
+export const TIMES_HINT = 'Cada marca suya es el nuevo mínimo.';
+/** Added to the floor's time in its report, when it beats the best one (with the Reloj in the waiting room). */
+export const TIMES_RECORD = 'su mejor marca';
+/** The Regalo sin Ticket: an item to start with, for the first ticket. */
+export const GIFT_PANEL_TITLE = 'Envoltorio a elegir';
+export const GIFT_PANEL_NOTE = 'Un objeto para empezar, a cambio de su primer ticket.';
+export const GIFT_PANEL_NONE = 'Ninguno elegido';
+/** The same in short, with big text. */
+export const GIFT_PANEL_COST = 'Por su primer ticket';
+export const GIFT_TAKEN = 'Elegido';
+export const giftHint = (k: KeyWords): string => `${k.interact.own}: cambiar`;
+/** Kind of the item in its card, as the run starts. */
+export const GIFT_KIND = 'Cambiado por su ticket · ya en la bolsa';
+/** The Buzón de Sugerencias: something to do on the next run's first floor. */
+export const suggestionTitle = (runs: number): string => `Sugerencia núm. ${runs + 1}`;
+export const suggestionDoneCount = (n: number, of: number): string => `Atendidas: ${n}/${of}`;
+export const PRIZE_LABEL = 'Compensación';
+export const prizeText = (p: { tickets: number } | { coupons: number }): string =>
+  'tickets' in p ? (p.tickets === 1 ? 'un ticket' : `${p.tickets} tickets`) : `${p.coupons} cupones`;
+export const SUGGESTION_TAKEN = 'Aceptada';
+export const suggestionHint = (k: KeyWords, taken: boolean): string => `${k.interact.own}: ${taken ? 'devolver' : 'aceptar'}`;
+/** Over the toaster when it is settled. */
+export const SUGGESTION_DONE = 'Sugerencia atendida. No siente precedente.';
+export const SUGGESTION_LOST = 'Sugerencia archivada sin leer';
+/** What the interact button does at each one in the waiting room, once it has said its piece. */
+export const WAITING_VERBS = { buzon: 'Leer la sugerencia', regalo: 'Elegir envoltorio', fichador: 'Ver las marcas' } as const;
