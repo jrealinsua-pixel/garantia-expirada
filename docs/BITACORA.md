@@ -2,6 +2,25 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 14:55 (hora peninsular) — Hito M14 — (v7a) El bot usa todas las armas
+- Contexto: segunda tarea de la misma sesión, después de la (v6). Partida la (v7) en dos: el bot (hecho) y el enemigo
+  que falta hasta 30 (v7b, con la idea apuntada en la hoja de ruta: el Altavoz Inteligente).
+- Hecho: M14 (v7a). Hasta ahora, con más de un arma el bot solo conocía Secador, Grapadora y Plancha; las demás no
+  las volvía a sacar. Ahora elige la mejor según la distancia y cuántos enemigos hay juntos, y si la de la mano se
+  vacía saca otra cargada antes de recargar. `src/sim/armory.ts`, `tests/bot-armas.test.ts` (7 tests).
+- Decisiones: (1) Las valora con sus propios números (`weaponProfile`): un arma nueva entra sola, y solo hay que tocar
+  `crowdShare` si hace algo especial contra grupos. (2) Solo cambia si la otra es un 20 % mejor: cambiar
+  cuesta 0,22 s y, sin ese margen, va y viene.
+- Medidas (`node tools/medir-arsenal.ts 80`, con tríos de armas; herramienta nueva): frente a no soltar la última,
+  cambiando tarda menos en las salas con los cinco tríos (por ejemplo, 13,2 → 11,1 s); contra la Nevera, casi igual o algo más
+  lento. `bot`, 200 partidas, 0 fallos: precisión 71 → 81 % y 15,5 → 20 bajas/min; la planta 1 se gana el 65 % (antes 50 %, con
+  20 plantas: en parte es ruido). `medir-plantas`, 30 partidas, antes y después: planta 1, 83 y 87 %; la 2, 43 y 40 %;
+  la 3, 40 y 47 %; la 4, 33 y 33 %. 1440 tests en verde. El juego no cambia: no hacía falta el e2e.
+- Aviso: las cifras del bot de antes de hoy no se pueden comparar con las de ahora en cuanto lleva dos armas.
+- Problemas conocidos: acaba la planta 1 con 1,8 armas de media, así que en las plantas se nota poco. El Almidón, al
+  lado del Secador, no lo usa nunca: es la más floja a cualquier distancia (es el arma de la Plancha, que pega con el vapor).
+- Siguiente paso: (v7b), el Altavoz Inteligente; o (p5), el Cajero Automático (la (v4) ya la tiene otra sesión).
+
 ## 2026-12-17 14:05 (hora peninsular) — Hito M14 — (v6) Los seis objetos que faltaban: ya son 80
 - Contexto: al llegar (13:24), la (v3) era de otra sesión, y la (v4) y la (p5) también tocan armas; cogí la (v6). Salud
   al llegar: tests y build en verde (medidos en una copia aparte, con `git worktree`, para no pisarlos).

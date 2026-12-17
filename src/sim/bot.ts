@@ -1,5 +1,6 @@
 // A simple bot player that drives the simulation through the same Input as a human.
 // Used by `npm run bot` and by tests to measure balance and detect hangs.
+import { bestSlot, sceneAt } from './armory.ts';
 import { Rng } from './rng.ts';
 import { ACTIVE_ITEMS } from '../data/items.ts';
 import { brickUnder, checkInvariants, inkUnder, inWind, createWorld, DT, FROST_FLAT, HAND_HEIGHT, interactable, isDead, isRolling, leaveHub, NO_INPUT, nearStation } from './world.ts';
@@ -380,8 +381,10 @@ export class Bot {
   stuck = 0;
   /** Ticks to leave the coupons alone (after getting stuck going for one). */
   private ignorePickups = 0;
-  /** Ticks before it may change weapon again. */
+  /** Ticks before it thinks again which weapon to use. */
   private swapIn = 0;
+  /** The slot of the weapon it has chosen. */
+  private slot = 0;
   /** Ticks left walking `unstickDir` to get out of a squeeze (between a trolley and a box, say). */
   private unstick = 0;
   private unstickDir = { x: 0, y: 0 };
@@ -644,16 +647,16 @@ export class Bot {
     if (p.weapon.def.spin && targets.length > 0) this.burst = Math.max(this.burst, 2);
     const fire = press > 0 ? press < full : this.burst > 0 && (!w.floor || targets.length > 0);
     this.burst--;
-    // The right tool for the distance: the iron up close, the stapler at mid range, else the dryer.
+    // The right tool for the distance and the company (src/sim/armory.ts): chosen now and then, and
+    // changed to one slot a tick. Never with the pressure half built up.
     let swap = 0;
     this.swapIn--;
-    if (p.arsenal.length > 1 && this.swapIn <= 0 && targets.length > 0) {
-      const has = (id: string): boolean => p.arsenal.some((ws) => ws.base.id === id);
-      const want = has('plancha') && best < 80 ? 'plancha' : has('grapadora') && best < 170 ? 'grapadora' : 'secador';
-      if (p.weapon.base.id !== want && has(want)) {
-        swap = 1;
-        this.swapIn = 20;
+    if (p.arsenal.length > 1 && targets.length > 0) {
+      if (this.swapIn <= 0) {
+        this.slot = bestSlot(w, sceneAt(w, aimX, aimY + 16));
+        this.swapIn = 15;
       }
+      if (this.slot !== p.slot && this.slot < p.arsenal.length && press <= 0) swap = this.slot > p.slot ? 1 : -1;
     }
     const useItem = this.wantsActive(w);
     const interact = this.wantsInteract(w);

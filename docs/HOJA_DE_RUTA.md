@@ -597,8 +597,13 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     acompañan a la tostadora: Piloto de Avería (1), Patas Antideslizantes (2), Bombona de Camping (3), Dron de
     Reparto (4) y Satélite Fuera de Servicio (5); y un activo, Vendo por No Usar. Hecho el 2026-12-17:
     `src/sim/gadgets.ts`, `src/render/cacharros.ts`, `tests/objetos-v6.test.ts`, e2e `20o`–`20t`.
-  - [ ] (v7) Los enemigos que falten hasta 30, y que el bot use las armas nuevas (hoy, en la planta, solo
-    cambia entre secador, grapadora y plancha).
+  - [x] (v7a) Que el bot use todas las armas que encuentra. Hecho el 2026-12-17: `src/sim/armory.ts` las valora con
+    sus propios números según la distancia y la compañía del enemigo (las nuevas entran solas), y vacía una
+    antes de recargar; `tests/bot-armas.test.ts`, `node tools/medir-arsenal.ts`.
+  - [ ] (v7b) El enemigo que falta hasta 30. Idea: el Altavoz Inteligente, de la planta 2, que siempre escucha. Rueda
+    hacia donde oyó el último disparo; cada disparo le sube el volumen (se ve en su aro de luz) y, lleno, contesta
+    «Perdona, no te he entendido» con anillos de ondas. Sin disparar un momento, se apaga. Castiga
+    disparar sin parar, cosa que hoy no castiga nadie.
 - [x] Salas especiales raras, retos diarios con semilla fija.
   - [x] (r1) El reto del día: una partida al día con la semilla fija, la misma para todos (la
     Tostadora, sin desbloqueos, con un regalo del día), en la portada como «Boletín de ofertas del
