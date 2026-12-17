@@ -2,7 +2,7 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
-## 2026-12-17 16:50 (hora peninsular) — Hito M14 — (p5) El Cajero Automático y su Hucha
+## 2026-12-17 16:00 (hora peninsular) — Hito M14 — (p5) El Cajero Automático y su Hucha
 - Contexto: segunda tarea de la misma sesión, después de la (v4).
 - Hecho: M14 (p5), la quinta visita (plantas 3 a 5, tras vencer a tres jefes distintos): se queda todos los cupones a plazo
   fijo y, si el jefe cae antes de cinco minutos, los devuelve con la mitad más (doce como mucho). Tarde, se queda una cuarta
@@ -18,7 +18,7 @@ La entrada más reciente va arriba. Cada sesión añade una.
   el bot recorre la planta entera. `npm run armas -- --solo hucha`: 17,1 s por sala y 85 % (el Secador, 17,2 s y 80 %).
   `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 60 %. 1467 tests y `npm run e2e` enteros en verde.
 - Problemas conocidos: sin medir en la planta 5 (el bot sin daño tarda mucho). El bot no juega con visitas.
-- Siguiente paso: (v7b), el Altavoz Inteligente, el enemigo que falta hasta 30. Con él, M14 está completo y toca repasar sus criterios.
+- Siguiente paso: la (v7b), el Altavoz Inteligente, ya la tiene otra sesión. Con él, M14 está completo y toca repasar sus criterios.
 
 ## 2026-12-17 15:30 (hora peninsular) — Hito M14 — (v4) Las cinco armas que faltaban: ya son 30
 - Contexto: al llegar (14:24), la (v7a) era de otra sesión y tocaba el bot; cogí la (v4). Salud al llegar: `check`, 1433 tests,
