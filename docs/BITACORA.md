@@ -29,8 +29,8 @@ La entrada más reciente va arriba. Cada sesión añade una.
 - Medidas (bot, 20 Neveras y 40 salas por objeto con secador, grapadora y plancha): ninguno se sale; con el Secador,
   la jefa cae entre el 80 % y el 95 % de las veces (90 % sin nada) y las salas van de 13,4 a 16 s (15,9 sin
   nada). `bot`, 200 partidas, 0 fallos. 1366 tests en verde; `npm run e2e` entero en verde antes de integrar la (p3).
-- Problemas conocidos: en las 20 plantas completas del bot la planta 1 sale al 50 % (antes, 60 %): son dos partidas
-  de veinte y la baraja ha cambiado, así que puede ser ruido. Vigilarlo en la próxima sesión.
+- Problemas conocidos: los del bot con las armas nuevas (v7). Con 20 plantas completas, la planta 1 salió al 50 % antes
+  de integrar la (p4) y al 60 % después, como siempre: era ruido de la baraja.
 - Siguiente paso: la (v2) y la (p4) las tienen otras sesiones. Libre: (v5b), cinco objetos más, con uno o dos activos.
 
 ## 2026-12-17 10:10 (hora peninsular) — Hito M14 — (p3) Las visitas de la Sala de Espera sirven para algo
