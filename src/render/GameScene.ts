@@ -154,9 +154,9 @@ import { keyWords, readScale, screenFlashAlpha, settings, SOFT_FLASH_TINT } from
 import { profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun } from './save.ts';
 import { dailyGift, startDaily } from '../sim/daily.ts';
 import { chatarreroHere, stationPages } from '../sim/dialogue.ts';
-import { errandRooms, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
+import { carrying, errandBoxes, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
 import { visitorDef, visitorLocked, VISITORS } from '../data/visitors.ts';
-import { ERRAND_LOST, ERRAND_MISSED, errandCount } from '../data/texts.ts';
+import { ERRAND_LOST, ERRAND_MISSED, errandCount, hasPanel, PARCEL_DENTED, PARCEL_LOST, type WaitingId } from '../data/texts.ts';
 import type { FallSide, PropInstance, Puddle, StationKind, TipSide } from '../sim/room.ts';
 import { departmentOf, departmentRect, isSpinning, MENU_ZONE_H, MENU_ZONE_W } from '../sim/enemies.ts';
 import { exhibited, nextExhibited, playableNow, rosterBoard, serviceBoard } from '../sim/unlocks.ts';
@@ -165,7 +165,6 @@ import { boardLayout, type BoardEntry, type BoardRole } from './board.ts';
 import { giftLayout, suggestionLayout, timesLayout, type WaitLayout, type WaitRole } from './espera.ts';
 import { giftOffers, nextGift, suggestionOf, suggestionStatus, toggleSuggestion } from '../sim/favors.ts';
 import { suggestionDef } from '../data/suggestions.ts';
-import type { VisitorId } from '../data/visitors.ts';
 import { clock, GIFT_KIND, SUGGESTION_DONE, SUGGESTION_LOST, WAITING_VERBS } from '../data/texts.ts';
 import { citaLayout, type CitaRole } from './cita.ts';
 import { archiveLayout, type ArchiveRole } from './archivo.ts';
@@ -193,7 +192,9 @@ const variantAt = (x: number, y: number, n: number): number => (Math.floor(x / T
 const LEAKS: ReadonlySet<string> = new Set(['barril', 'garrafa']);
 /** Seconds the table takes to go over (the drawing; the simulation tips it at once). */
 const TIP_ANIM = 0.18;
-const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52, buzon: 50, regalo: 40, fichador: 54 };
+/** How far (px) the parcel sits into the top of whoever carries it. */
+const PARCEL_SINK = 6;
+const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52, buzon: 50, regalo: 40, fichador: 54, mochila: 50 };
 import { BOARD_CARDS, FACE_BACK, FACE_H, FACE_W, CITA_BOXES, CITA_STAMP, CITA_W, TAPE_Y, WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../art/hub.ts';
 import { Ambience } from './ambiente.ts';
 import { shadowSize } from '../art/luz.ts';
@@ -405,6 +406,9 @@ export class GameScene extends Phaser.Scene {
   private whirl!: Phaser.GameObjects.Sprite;
   /** «Batería al 1 %» (M13 (6)): the empty battery that blinks over the Móvil before it switches off. */
   private lowBattery!: Phaser.GameObjects.Image;
+  /** The Mochila's parcel on the toaster's head (M14 (p4)), and how long it has left to wobble. */
+  private parcel: Phaser.GameObjects.Image | null = null;
+  private parcelT = 0;
   private muzzle!: Phaser.GameObjects.Image;
   private muzzleT = 0;
   /** Which flash: 0 hot air, 1 steam (FLASH_KINDS in tools/sprites/efectos-nuevo.ts). */
@@ -727,6 +731,7 @@ export class GameScene extends Phaser.Scene {
     this.guestViews.clear();
     this.visitHeard = 0;
     this.errandHud = null;
+    this.parcel = null;
     this.suggestionHud = null;
     this.panel = [];
     this.archiveCursor = { doc: -1, page: 0 };
@@ -1949,7 +1954,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The waiting room's panels (M14 (p3)): what each of the visitors there is good for. */
-  private showWaiting(kind: VisitorId): void {
+  private showWaiting(kind: WaitingId): void {
     const p = profile();
     const prep = this.world.prep ?? {};
     const scale = readScale(settings());
@@ -1973,7 +1978,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The use key at an open panel of the waiting room: the Regalo's next offer, or the suggestion taken or given back. */
-  private useWaiting(kind: VisitorId): void {
+  private useWaiting(kind: WaitingId): void {
     const w = this.world;
     if (kind === 'fichador') return;
     const prep = w.prep ?? {};
@@ -2042,9 +2047,9 @@ export class GameScene extends Phaser.Scene {
     } else if (st && asked && (this.bubble || this.tillNext.length > 0) && visitorDef(st.kind)) {
       // In the waiting room, pressed again with a page up: on to the next one.
       this.bubbleT = Math.min(this.bubbleT, 0.01);
-    } else if (st && asked && visitorDef(st.kind) && this.hubHeard[st.kind]) {
+    } else if (st && asked && hasPanel(st.kind) && this.hubHeard[st.kind]) {
       // It has said its piece: now, what it is good for (M14 (p3)).
-      const id = visitorDef(st.kind)!.id;
+      const id = st.kind;
       if (this.panel.length) this.useWaiting(id);
       else {
         this.showWaiting(id);
@@ -2137,7 +2142,7 @@ export class GameScene extends Phaser.Scene {
     if (E.key === key) return;
     E.key = key;
     const scale = readScale(settings());
-    const total = errandRooms(def);
+    const { total, on: filled } = errandBoxes(v);
     sized(E.t, 8 * scale).setText(fontText(def.short + clock));
     const pw = Math.max(E.t.width, total * 9) + 8;
     const ph = 8 * scale + (total ? 14 : 8);
@@ -2152,7 +2157,7 @@ export class GameScene extends Phaser.Scene {
       const bx = x + pw - 4 - (total - i) * 9 + 1;
       const by = y + 8 * scale + 4;
       E.g.fillStyle(blink ? 0xfffbea : 0x8790a9, 1).fillRect(bx, by, 7, 6);
-      E.g.fillStyle(i < v.rooms ? 0x64b85a : 0x161731, 1).fillRect(bx + 1, by + 1, 5, 4);
+      E.g.fillStyle(i < filled ? 0x64b85a : 0x161731, 1).fillRect(bx + 1, by + 1, 5, 4);
     }
   }
 
@@ -2209,7 +2214,7 @@ export class GameScene extends Phaser.Scene {
       this.errandHud.key = '';
     }
     const p = this.world.player;
-    const total = errandRooms(def);
+    const parcel = def.errand.kind === 'reparto';
     if (e.step === 'hecho') {
       this.sound2.play('timbre');
       for (let i = 0; i < 12; i++) this.spark(e.x, e.y - 6, this.fx.range(0, Math.PI * 2), this.fx.range(40, 100), 1);
@@ -2218,9 +2223,14 @@ export class GameScene extends Phaser.Scene {
       if (def.errand.kind !== 'ticket') this.floatText(p.x, p.y - 44, fontText(def.done), 0xffd95a, 'encargo', -10, 2.6);
       return;
     }
+    if (parcel) {
+      this.parcelT = 0.6;
+      for (let i = 0; i < (e.step === 'lost' ? 9 : 4); i++) this.spark(p.x, p.y - 40, this.fx.range(-Math.PI, 0), this.fx.range(30, 80), 2, this.fx.pick([0xd6903e, 0xa8622c, 0xf4efdc]));
+    }
     if (e.step === 'cuenta') this.sound2.play('pegatina', { detune: 300 });
     else this.sound2.play('vacio');
-    const line = e.step === 'cuenta' ? errandCount(e.rooms, total) : e.step === 'lost' ? ERRAND_LOST : ERRAND_MISSED;
+    const total = def.errand.kind === 'intacto' || def.errand.kind === 'fichar' ? def.errand.rooms : 0;
+    const line = e.step === 'cuenta' ? errandCount(e.rooms, total) : e.step === 'dent' ? PARCEL_DENTED : e.step === 'lost' ? (parcel ? PARCEL_LOST : ERRAND_LOST) : ERRAND_MISSED;
     this.floatText(p.x, p.y - 44, fontText(line), e.step === 'cuenta' ? 0xa6e070 : 0xff7d5c, 'encargo', -14, 1.4);
   }
 
@@ -5305,8 +5315,7 @@ export class GameScene extends Phaser.Scene {
   /** What the button does at a station: a visitor still waiting for a ticket, and one in the pocket, takes it. */
   private stationVerb(kind: StationKind): string {
     // In the waiting room, once it has said its piece: what its panel has (M14 (p3)).
-    const guest = this.hubViews && this.hubHeard[kind] ? visitorDef(kind)?.id : undefined;
-    if (guest) return WAITING_VERBS[guest];
+    if (this.hubViews && this.hubHeard[kind] && hasPanel(kind)) return WAITING_VERBS[kind];
     const v = this.world.floor?.visit;
     const def = v && v.state === 'encargo' ? visitorDef(v.id) : undefined;
     return def?.errand.kind === 'ticket' && this.world.player.tickets > 0 ? def.verb : INTERACT_VERBS[kind];
@@ -5445,6 +5454,16 @@ export class GameScene extends Phaser.Scene {
     // «Batería al 1 %»: the last second standing still, an empty battery blinks over its head.
     const ph = p.def.ability?.kind === 'phone' ? p.def.ability : null;
     const warn = !!ph && !w.over && !phoneIsOff(p) && (p.stillT ?? 0) > ph.idleTime - 1;
+    const visit = w.floor?.visit;
+    this.parcelT = Math.max(0, this.parcelT - dt);
+    if (carrying(visit) && !w.over) {
+      // On its head: it lags a little behind each step, wobbles when it is hit and shows its dents.
+      this.parcel ??= this.add.image(0, 0, 'pedido', 0).setOrigin(0.5, 1);
+      const step = Math.hypot(p.vx, p.vy) > 12 ? Math.floor(this.time.now / 110) % 2 : 0;
+      this.parcel.setFrame(Math.min(2, visit.rooms)).setVisible(!rolling).setDepth(heroDepth + 0.5)
+        .setPosition(Math.round(p.x - p.vx * 0.012), Math.round(p.y - look.feetY + PARCEL_SINK - step))
+        .setRotation(this.parcelT > 0 ? Math.sin(this.parcelT * 40) * this.parcelT * 0.5 : 0);
+    } else this.parcel?.setVisible(false);
     this.lowBattery.setVisible(warn && Math.floor(this.time.now / 140) % 2 === 0);
     if (warn) this.lowBattery.setPosition(Math.round(p.x), Math.round(p.y - p.base.def.look.feetY - 2)).setDepth(heroDepth + 0.6);
     if (!(w.won && this.winT >= 0 && w.lift?.service)) this.hero.setAlpha(1);

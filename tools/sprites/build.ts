@@ -348,6 +348,8 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     chatarrero: { canvas: H.makeScrapDealerNuevo(), frameW: H.DEALER_W, frameH: H.DEALER_H },
     // The visitors at a floor's entrance (M14 (p1)).
     'visita-buzon': { canvas: strip(VS.makeBuzon()), frameW: VS.BUZON_W, frameH: VS.BUZON_H },
+    'visita-mochila': { canvas: strip(VS.makeMochila()), frameW: VS.MOCHILA_W, frameH: VS.MOCHILA_H },
+    pedido: { canvas: strip(VS.makePedido()), frameW: VS.PEDIDO_W, frameH: VS.PEDIDO_H },
     'visita-regalo': { canvas: strip(VS.makeRegalo()), frameW: VS.REGALO_W, frameH: VS.REGALO_H },
     'visita-fichador': { canvas: strip(VS.makeFichador()), frameW: VS.FICHADOR_W, frameH: VS.FICHADOR_H },
     // The seats of the waiting room (M14 (p2)): Atención al Cliente's, all three of them.

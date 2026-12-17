@@ -1207,6 +1207,25 @@ export const ITEM_GRIDS: Record<string, readonly string[]> = {
     '...K.K.....K....',
     '................',
   ],
+  // One size fits nobody: a delivery rider's helmet, its chin strap loose and a «XS-XXL» sticker.
+  'casco-talla-unica': [
+    '................',
+    '................',
+    '.....KKKKKK.....',
+    '...KKWWWWWWKK...',
+    '..KWWWWWKWWWwK..',
+    '.KWWWWWWKWWWWwK.',
+    '.KWWWKWWKWWKWwK.',
+    'KWWWWKWWKWWKWwwK',
+    'KWWWWKWWKWWKWwwK',
+    'KWWWWWWWWWWWwwwK',
+    'KWWRWWWWWWWwwwwK',
+    '.KKKKKKKKKKKKKK.',
+    '..D..........D..',
+    '...D........D...',
+    '....DD....DD....',
+    '......DDDD......',
+  ],
   // Overtime: a clock with its hands gone round once too many, and the moon behind.
   'horas-extra': [
     '................',

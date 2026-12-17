@@ -7,7 +7,7 @@ import { ENEMIES } from '../data/enemies.ts';
 import { VISITOR_TICKETS, visitorDef, VISITORS, type VisitorId } from '../data/visitors.ts';
 import { suggestionDef } from '../data/suggestions.ts';
 import { reviewSuggestion, type RunPrep, type Suggested } from './favors.ts';
-import { hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
+import { deliver, hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
 import type { BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
 import { activeSynergies, moddedCharacter, moddedWeapon, perksOf } from './mods.ts';
@@ -1010,7 +1010,7 @@ export type SimEvent =
   /** Its errand moved on: a room counted, did not (`no`), a hit took the count away (`lost`), or it is done and its prize is out at (x, y). */
   /** The Buzón's suggestion (M14 (p3)) is settled; done, its prize turns up at (x, y). */
   | { type: 'suggestion'; id: string; done: boolean; x: number; y: number }
-  | { type: 'errand'; id: VisitorId; step: 'cuenta' | 'no' | 'lost' | 'hecho'; rooms: number; x: number; y: number }
+  | { type: 'errand'; id: VisitorId; step: 'cuenta' | 'no' | 'lost' | 'dent' | 'hecho'; rooms: number; x: number; y: number }
   /** The active item was used (`effect` is its effect's type). */
   | { type: 'active'; item: string; effect: string; x: number; y: number }
   /** Q with an active item that cannot be used now (not charged, or nothing to heal). */
@@ -4778,7 +4778,8 @@ export function hurtPlayer(w: World, damage: number, source: number, dirX: numbe
   // «Experiencia demostrable»: a hit keeps only part of it («no se valora»), and this room gives none.
   p.meritHurt = true;
   const visit = w.floor?.visit;
-  if (visit && hurtOnErrand(visit)) w.events.push({ type: 'errand', id: visit.id, step: 'lost', rooms: 0, x: p.x, y: p.y - PLAYER_HURT_Y });
+  const harm = visit ? hurtOnErrand(visit) : null;
+  if (visit && harm) w.events.push({ type: 'errand', id: visit.id, step: harm, rooms: visit.rooms, x: p.x, y: p.y - PLAYER_HURT_Y });
   const ab = p.def.ability;
   if (ab?.kind === 'merit' && (p.merit ?? 0) > 0) {
     const was = p.merit!;
@@ -5816,6 +5817,8 @@ export function step(w: World, input: Input): void {
   updateRestock(w);
   updateDoors(w);
   if (w.suggestion) checkSuggestion(w, false);
+  // The Mochila's parcel: in the boss's room, as soon as it has finished introducing itself.
+  if (w.floor?.visit && w.room.kind === 'boss' && !w.intro && !w.over && deliver(w.floor.visit)) payErrand(w, w.floor.visit, w.player.x, w.player.y);
   updateLift(w);
   updateBelt(w);
   updateExits(w);

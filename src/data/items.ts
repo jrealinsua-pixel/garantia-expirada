@@ -558,6 +558,15 @@ export const ITEMS: Record<string, PassiveItemDef> = {
     // Everything faster and harder, for one heart.
     mod: { id: 'horas-extra', stats: [{ stat: 'damage', mul: 1.15 }, { stat: 'fireRate', mul: 1.15 }, { stat: 'speed', mul: 1.05 }, { stat: 'maxHp', add: -2 }] },
   },
+  'casco-talla-unica': {
+    id: 'casco-talla-unica',
+    quality: 'buena',
+    name: 'Casco de Talla Única',
+    description: 'Homologado para una cabeza. No especifica cuál.',
+    sprite: 'objeto-casco-talla-unica',
+    // Some blows land on the helmet; it slips down over the eyes.
+    mod: { id: 'casco-talla-unica', stats: [{ stat: 'spreadDeg', add: 4 }], perks: { shrug: 0.16 } },
+  },
 };
 
 /** Passive items a floor can hand out (seeded shuffle, see planFloor in src/sim/world.ts). */

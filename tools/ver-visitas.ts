@@ -7,16 +7,16 @@ import { allSheets } from './sprites/build.ts';
 import { encodePng } from './sprites/png.ts';
 
 const sheets = allSheets();
-const cv = new Canvas(290, 64, MATERIALS.suelo[2]);
+const cv = new Canvas(440, 64, MATERIALS.suelo[2]);
 let x = 4;
-for (const k of ['visita-buzon', 'visita-regalo', 'visita-fichador']) {
+for (const k of ['visita-buzon', 'visita-regalo', 'visita-fichador', 'visita-mochila', 'pedido']) {
   const s = sheets[k]!;
   cv.blit(s.canvas, x, 58 - s.frameH);
   x += s.canvas.w + 4;
 }
-for (const k of ['objeto-carta-certificada', 'objeto-lazo-reutilizado', 'objeto-horas-extra']) {
+for (const k of ['objeto-carta-certificada', 'objeto-lazo-reutilizado', 'objeto-horas-extra', 'objeto-casco-talla-unica']) {
   cv.blit(sheets[k]!.canvas, x, 20);
   x += 18;
 }
 cv.blit(sheets['tostadora']!.canvas, x, 58 - sheets['tostadora']!.frameH);
-writeFileSync(process.argv[2] ?? 'capturas/visitas.png', encodePng(scaled(cv, 5)));
+writeFileSync(process.argv[2] ?? 'capturas/visitas.png', encodePng(scaled(cv, 4)));

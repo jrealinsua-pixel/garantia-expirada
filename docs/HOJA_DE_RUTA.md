@@ -691,9 +691,13 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     Buzón propone algo que hacer en la planta 1 de la partida siguiente. Hecho el 2026-12-17:
     `src/data/suggestions.ts`, `src/sim/favors.ts`, `src/render/espera.ts`,
     `tests/sala-espera.test.ts`, e2e `69c`–`69f` (solos: `node tools/e2e-espera.ts`).
-  - [ ] (p4) Dos visitas más, para las plantas 3 a 5, con encargos de otra clase (llevar algo a
-    cuestas hasta el jefe, no gastar cupones en la planta, vencer al jefe en un tiempo) y un arma
-    como premio de una de ellas.
+  - [x] (p4) Una visita más, para las plantas 3 a 5, con un encargo de otra clase: la Mochila de
+    Reparto, un pedido que va en la cabeza hasta la sala del jefe y aguanta dos golpes. Hecho el
+    2026-12-17: encargo `reparto` en `src/data/visitors.ts`, `tools/sprites/visitas.ts`, e2e
+    `68f`–`68h` y `69g`.
+  - [ ] (p5) La quinta visita, para las plantas 3 a 5: un Cajero Automático que se queda tus cupones
+    «a plazo fijo» (la tienda, sin ellos) y los devuelve con intereses si vences al jefe a tiempo.
+    Su premio, un arma nueva que solo existe por él (`reward` hoy solo admite objetos).
 - [x] Repaso del pixel art: enemigos más distinguibles entre sí. Hecho con M14c (todo el arte nuevo;
   `tests/estilo-a5.test.ts` y `estilo-a6.test.ts` miden que las siluetas de cada planta no se parezcan).
 
