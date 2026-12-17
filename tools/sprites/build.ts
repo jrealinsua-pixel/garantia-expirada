@@ -8,11 +8,11 @@ import { HUB, ROOMS } from '../../src/data/rooms.ts';
 import { paintRoom } from '../../src/art/room.ts';
 import { GUNS } from './armas-nuevo.ts';
 import * as BL from './balas-nuevo.ts';
+import * as BE from './balas-enemigas-nuevo.ts';
 import * as FX from './efectos-nuevo.ts';
 import { ITEM_GRIDS, makeItem } from './items.ts';
 import * as UI from './interfaz-nuevo.ts';
 import * as P from './props.ts';
-import * as LV from './lavadora.ts';
 import * as NB from './nube.ts';
 import * as CO from './consola.ts';
 import * as MN from './muneco-nuevo.ts';
@@ -25,7 +25,6 @@ import * as TRN from './trituradora-nuevo.ts';
 import * as FN from './final.ts';
 import { makeMeritSeal } from './meritos.ts';
 import { makeStuckLabels } from './etiquetadora.ts';
-import { makeTinPuddle } from './premios.ts';
 import * as H from './mostrador.ts';
 import * as BV from './batidora-vaso.ts';
 import * as MV from './movil.ts';
@@ -146,23 +145,17 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     // M14c (a7b): La Lavadora Eco in the new style (tools/sprites/lavadora-nuevo.ts) and its debris.
     'lavadora-eco': { canvas: strip(LN.makeLavadoraNuevaFrames()), frameW: LN.LAVADORA_W, frameH: LN.LAVADORA_H },
     'despiece-lavadora-eco': { canvas: strip(LN.makeLavadoraBits()), frameW: LN.LAVADORA_BIT, frameH: LN.LAVADORA_BIT },
-    'bala-espuma': { canvas: LV.makeFoamBullet(), frameW: 16, frameH: 16 },
-    'bala-calcetin': { canvas: LV.makeSockBullet(), frameW: 12, frameH: 12 },
     // Floor 2's second boss (M14 (j3)): six frames per phase (floating 0-3, holding its breath,
     // the error), «Subiendo archivos» 0-5 and «Almacenamiento lleno» 6-11; its folders, rain and files.
     'nube-almacenamiento': { canvas: strip(NN.makeNubeNuevaFrames()), frameW: NN.NUBE_W, frameH: NN.NUBE_H },
     // M14c (a7d): the new Nube (tools/sprites/nube-nuevo.ts, NUBE_FRAMES) and its debris.
     'despiece-nube-almacenamiento': { canvas: strip(NN.makeNubeBits()), frameW: NN.NUBE_BIT, frameH: NN.NUBE_BIT },
     'carpeta-nube': one(NB.makeCarpeta()),
-    'bala-gota': { canvas: NB.makeDropBullet(), frameW: 10, frameH: 10 },
-    'bala-archivo': { canvas: NB.makeFileBullet(), frameW: 12, frameH: 12 },
     // M14 (j4): La Consola Edición Coleccionista, its loot boxes, cartridges and fake coupons.
     'consola-coleccionista': { canvas: strip(CN.makeConsolaNuevaFrames()), frameW: CN.CONSOLA_W, frameH: CN.CONSOLA_H },
     // M14c (a7f): the new Consola (tools/sprites/consola-nuevo.ts, CONSOLA_FRAMES) and its debris.
     'despiece-consola-coleccionista': { canvas: strip(CN.makeConsolaBits()), frameW: CN.CONSOLA_BIT, frameH: CN.CONSOLA_BIT },
     'caja-botin': { canvas: strip(CO.makeCajaBotinFrames()), frameW: CO.CAJA_W, frameH: CO.CAJA_H },
-    'bala-cartucho': { canvas: CO.makeCartridgeBullet(), frameW: 12, frameH: 12 },
-    'bala-cupon-falso': { canvas: CO.makeFakeCouponBullet(), frameW: 12, frameH: 12 },
     // M14c (a7c): Floor 2's boss in the new style (tools/sprites/router-nuevo.ts, ROUTER_FRAMES), its
     // debris, and its repeater (0-1 on, the LED blinks; 2 unplugged).
     'router-wifi': { canvas: strip(RT.makeRouterNuevoFrames()), frameW: RT.ROUTER_W, frameH: RT.ROUTER_H },
@@ -182,10 +175,6 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'despiece-director-rrhh': { canvas: strip(DN.makeDirectorBits()), frameW: DN.DIRECTOR_BIT, frameH: DN.DIRECTOR_BIT },
     // His chair on its own in phase 3: 0 still, 1-2 rolling, 3 about to ram, 4 still (tag stirring), 5-6 rolling.
     'silla-director': { canvas: strip(DN.makeChairNuevoFrames()), frameW: DN.CHAIR_W, frameH: DN.CHAIR_H },
-    'bala-tarjeta-visita': { canvas: DR.makeBusinessCard(), frameW: 10, frameH: 8 },
-    'carta-despido': { canvas: DR.makeDismissalLetter(), frameW: 12, frameH: 10 },
-    'bala-diapositiva': { canvas: DR.makeSlide(), frameW: 9, frameH: 9 },
-    'bala-recorte': one(DR.makeCut()),
     // The Sala de Juntas: a partition that slides (0) and where it is going (1); the long table.
     'mampara-movil': { canvas: strip(DR.makePartitionFrames()), frameW: DR.PARTITION_W, frameH: DR.PARTITION_H },
     'mesa-juntas': one(DR.makeBoardTable()),
@@ -194,15 +183,11 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     centralita: { canvas: strip(CTN.makeCentralitaNuevaFrames()), frameW: CTN.CENTRALITA_W, frameH: CTN.CENTRALITA_H },
     'despiece-centralita': { canvas: strip(CTN.makeCentralitaBits()), frameW: CTN.CENTRALITA_BIT, frameH: CTN.CENTRALITA_BIT },
     'placa-centralita': { canvas: CTN.makeCentralitaPlate(), frameW: CTN.CENTRALITA_PLATE.w, frameH: CTN.CENTRALITA_PLATE.h },
-    'bala-clavija': one(CT.makePlugBullet()),
     // The final boss (M12 (4a)) in the new style (M14c (a7i)): trituradora-nuevo.ts TRITURADORA_FRAMES names each frame.
     trituradora: { canvas: strip(TRN.makeTrituradoraNuevaFrames()), frameW: TRN.TRITURADORA_W, frameH: TRN.TRITURADORA_H },
     'despiece-trituradora': { canvas: strip(TRN.makeTrituradoraBits()), frameW: TRN.TRITURADORA_BIT, frameH: TRN.TRITURADORA_BIT },
-    // Its phase 2, «Despiece» (M12 (4b)): the parts it spits out (two frames each), the belt over the
+    // Its phase 2, «Despiece» (M12 (4b)): the belt over the
     // floor and the intake rollers at its end.
-    'bala-tornillo': { canvas: TR.makeScrewBullet(), frameW: 10, frameH: 10 },
-    'bala-muelle': { canvas: TR.makeSpringBullet(), frameW: 10, frameH: 10 },
-    'bala-tecla': { canvas: TR.makeKeyBullet(), frameW: 10, frameH: 10 },
     'cinta-despiece': one(TR.makeBeltTile()),
     'rodillos-despiece': { canvas: TR.makeIntakeTiles(), frameW: 16, frameH: 24 },
     // «Control de calidad» (M12 (4c)): the «APTO» label on the floor and the stacks of crates.
@@ -211,10 +196,6 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'placa-servicio': one(TRN.makeServicePlate()),
     'etiqueta-apto-vuelo': { canvas: TR.makeAptoLabelFlying(), frameW: 14, frameH: 9 },
     'pila-cajas': one(TR.makeCrateStack()),
-    // Phase 3's cords swept round: a coil of curly cord, two frames a quarter-turn apart (M11 5c).
-    'bala-cable': { canvas: strip(CT.makeCordCoils()), frameW: 10, frameH: 10 },
-    // The hold music: 0 a quaver, 1 two beamed notes.
-    'nota-espera': { canvas: strip(CT.makeHoldNotes()), frameW: 9, frameH: 10 },
     // Her room's low counters: one frame per department (CT.DEPARTMENTS), and the vertical one.
     'mostrador-bajo': { canvas: strip(CT.makeLowCounterFrames()), frameW: CT.LOW_COUNTER_W, frameH: CT.LOW_COUNTER_H },
     'mostrador-bajo-v': one(CT.makeLowCounterV()),
@@ -223,29 +204,22 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     // Floor 5's enemies (M11 4s): clientela.ts names each sheet's frames (DISP_FRAMES, POST_FRAMES, AV_FRAMES, PHONE_FRAMES).
     // M14c (a6e): the dispenser, the posts and their belt in the new style (planta5-nuevo.ts).
     'dispensador-turnos': { canvas: strip(P5.makeDispensadorNuevoFrames()), frameW: P5.DISP_W, frameH: P5.DISP_H },
-    // Its tickets (0 flat, 1 fluttering) and the turn circle on the floor (0 called, 1 attended, 2 lost).
-    'tique-turno': { canvas: strip(CL.makeTicketBullets()), frameW: 9, frameH: 7 },
+    // The turn circle on the floor (0 called, 1 attended, 2 lost).
     'circulo-turno': { canvas: strip(CL.makeTurnCircleFrames()), frameW: CL.TURN_SIZE, frameH: CL.TURN_SIZE },
     // 0-7 the clean post, 8-15 the one with the chipped foot (the same frames).
     'poste-cola': { canvas: strip([...P5.makePosteNuevoFrames(false), ...P5.makePosteNuevoFrames(true)]), frameW: P5.POST_W, frameH: P5.POST_H },
     'cinta-poste': { canvas: strip(P5.makeBeltNuevo()), frameW: P5.BELT_W, frameH: P5.BELT_H },
-    'bola-acero': one(CL.makeSteelBall()),
     // M14c (a6f1): the new style (recepcion-nuevo.ts); the old makers stay in clientela.ts.
     'asistente-virtual': { canvas: strip(RC.makeAsistenteNuevoFrames()), frameW: RC.AV_W, frameH: RC.AV_H },
-    // Its speech bubbles (0 flying, 1 «…»), the FAQ shield (0 up, 1 fading) and «¿Le he ayudado?» (0 SÍ, 1 NO).
-    bocadillo: { canvas: strip(CL.makeBubbleFrames()), frameW: 11, frameH: 9 },
+    // The FAQ shield (0 up, 1 fading).
     'escudo-faq': { canvas: strip(CL.makeFaqShieldFrames()), frameW: CL.FAQ_W, frameH: CL.FAQ_H },
-    'boton-ayuda': { canvas: strip(CL.makeHelpButtons()), frameW: 13, frameH: 10 },
     'telefono-recepcion': { canvas: strip(RC.makeTelefonoNuevoFrames()), frameW: RC.PHONE_W, frameH: RC.PHONE_H },
-    'bala-llamada': { canvas: strip(CL.makeCallBullets()), frameW: 13, frameH: 13 },
     maniqui: one(P.makeManiqui()),
     // M14c (a13): the ten weapons in the new style (armas-nuevo.ts).
     ...Object.fromEntries(Object.entries(GUNS).map(([k, make]) => [k, one(make())])),
     // M14 (l2): the achievements' seal.
     'sello-merito': one(makeMeritSeal()),
     'etiqueta-pegada': { canvas: makeStuckLabels(), frameW: 7, frameH: 6 },
-    // M14 (l4b): the prize weapons.
-    'charco-estano': { canvas: makeTinPuddle(), frameW: 12, frameH: 10 },
     mano: one(P.makeHand()),
     caja: one(P.makeCaja()),
     barril: one(P.makeBarril()),
@@ -288,24 +262,8 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'mesa-4': { canvas: strip(P.makeTableFrames(4)), frameW: 28, frameH: 28 },
     'mesa-5': { canvas: strip(P.makeTableFrames(5)), frameW: 28, frameH: 28 },
     'mesa-6': { canvas: strip(P.makeTableFrames(6)), frameW: 28, frameH: 28 },
-    // Plastilina Mezclada: a stuck bullet (0-1 wobbling, 2-3 with glitter for Manualidades).
-    'pegote-plastilina': { canvas: strip(P.makePegoteFrames()), frameW: 12, frameH: 10 },
-    'bola-escarcha': one(P.makeFrostBall()),
-    'bala-tarjeta': { canvas: P.makeLoyaltyCard(), frameW: 10, frameH: 8 },
-    'bala-factura': { canvas: P.makeInvoice(), frameW: 10, frameH: 10 },
-    'bala-tuerca': { canvas: P.makeNut(), frameW: 9, frameH: 9 },
-    'bala-confeti': { canvas: P.makeConfetti(), frameW: 7, frameH: 7 },
-    'bala-tira': { canvas: P.makeShredStrip(), frameW: 9, frameH: 9 },
-    'bala-folio': { canvas: P.makeSheet(), frameW: 9, frameH: 9 },
-    'bala-tinta': { canvas: P.makeInkDrop(), frameW: 9, frameH: 9 },
-    // The square of ink a DENEGADO stamp leaves on the floor.
-    'tinta-denegado': { canvas: P.makeInkSquare(), frameW: 40, frameH: 26 },
-    // The Muñeco de Moda's accessories: a shoe and a handbag, spinning (M10 5b).
-    'bala-accesorio': { canvas: P.makeAccessory(), frameW: 9, frameH: 9 },
-    // Its sale stickers, out of the box (M10 5c).
-    'bala-pegatina': { canvas: P.makeSticker(), frameW: 9, frameH: 9 },
-    'producto-caducado': { canvas: P.makeExpiredProducts(), frameW: 12, frameH: 14 },
-    escarcha: { canvas: P.makeFrostPatch(), frameW: 46, frameH: 28 },
+    // M14c (a10c): the other enemy bullets, what is lobbed, and what lies on the floor.
+    ...Object.fromEntries(Object.entries(BE.ENEMY_SHOT_SHEETS).map(([k, [make, frameW, frameH]]) => [k, { canvas: make(), frameW, frameH }])),
     // M14c (a10b): the weapons' bullets and the plain enemy ones, two frames each (balas-nuevo.ts).
     'bala-jugador': two(BL.makeHotAir()),
     'bala-grapa': two(BL.makeHotStaple()),

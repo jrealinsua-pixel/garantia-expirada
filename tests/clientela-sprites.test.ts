@@ -103,24 +103,6 @@ test('el Teléfono de Recepción: la luz de mensaje en espera siempre encendida'
   }
 });
 
-test('las balas: colores saturados con núcleo blanco, nunca el naranja de la tostadora', () => {
-  const ORANGE = [[0xff, 0xb3, 0x47], [0xff, 0x7a, 0x1f]];
-  const bullets: [string, Canvas][] = [
-    ...CL.makeTicketBullets().map((c, i): [string, Canvas] => [`tique ${i}`, c]),
-    ['bola de acero', CL.makeSteelBall()],
-    ...CL.makeBubbleFrames().map((c, i): [string, Canvas] => [`bocadillo ${i}`, c]),
-    ...CL.makeHelpButtons().map((c, i): [string, Canvas] => [`botón ${i}`, c]),
-    ...CL.makeCallBullets().map((c, i): [string, Canvas] => [`llamada ${i}`, c]),
-  ];
-  const saturated = (p: readonly number[]): boolean => p[3] === 255 && Math.max(p[0]!, p[1]!, p[2]!) - Math.min(p[0]!, p[1]!, p[2]!) > 90;
-  for (const [name, c] of bullets) {
-    assert.ok(count(c, WHITE) + count(c, [255, 255, 255]) >= 2, `${name}: núcleo blanco`);
-    assert.ok(c.p.flat().filter(saturated).length >= 6, `${name}: color saturado`);
-    for (const o of ORANGE) assert.equal(count(c, o), 0, `${name}: nada naranja`);
-    assert.ok(count(c, K) > 0, `${name}: con contorno`);
-  }
-});
-
 test('el círculo del turno: unos 40 px de radio, translúcido, en espera, atendido y perdido', () => {
   const fr = CL.makeTurnCircleFrames();
   assert.equal(fr.length, 3);
@@ -150,7 +132,7 @@ test('las hojas nuevas están en sprites.json sin pisar ninguna (la cinta de la 
     'circulo-turno': [CL.TURN_SIZE, CL.TURN_SIZE, 3],
     'poste-cola': [P5.POST_W, P5.POST_H, CL.POST_FRAMES.length * 2],
     'cinta-poste': [CL.BELT_W, CL.BELT_H, 2],
-    'bola-acero': [7, 7, 1],
+    'bola-acero': [7, 7, 2],
     // M14c (a6f1): the game's sheets are the new style now (tests/estilo-a6f.test.ts).
     'asistente-virtual': [RC.AV_W, RC.AV_H, CL.AV_FRAMES.length],
     bocadillo: [11, 9, 2],

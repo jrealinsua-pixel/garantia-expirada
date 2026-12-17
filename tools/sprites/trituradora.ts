@@ -442,66 +442,6 @@ export function makeTrituradoraFrames(): Canvas[] {
 /** Where the scanner's window is in the «diagnostico» frame (px from the left and from the top): the beam starts there. */
 export const SCANNER_TIP = { x: 94, y: 37 } as const;
 
-/** Enemy-bullet grids: `r` red, `R` dark red, `l` light red, `w` white, `s`/`S`/`d` steel light, base, dark. */
-const PART_COLS: Record<string, RGBA> = { r: RED[1]!, R: RED[2]!, l: RED[0]!, w: WHITE, s: STEEL[0]!, S: STEEL[1]!, d: STEEL[2]! };
-
-function partFrames(frames: ReadonlyArray<readonly string[]>, size: number): Canvas {
-  const sheet = new Canvas(size * frames.length, size);
-  frames.forEach((rows, f) => {
-    const cv = new Canvas(size, size);
-    rows.forEach((row, j) => [...row].forEach((ch, i) => {
-      const c = PART_COLS[ch];
-      if (c) cv.set(i + 1, j + 1, c);
-    }));
-    sheet.blit(outline(cv), f * size, 0);
-  });
-  return sheet;
-}
-
-/**
- * «Despiece» (M12 (4b)): a screw it has taken out, flying. 10x10, 2 frames a quarter-turn apart
- * (it spins): the round red head with its white slot (the saturated rim and white core of every
- * enemy bullet) and the steel shank with its thread.
- */
-export function makeScrewBullet(): Canvas {
-  return partFrames(
-    [
-      ['.lll....', 'lrwrr...', 'lwwwr...', 'rrwRR...', '.rRRsd..', '....Sd..', '.....sd.', '......S.'],
-      ['....lll.', '...rrwrl', '...rwwwl', '...RRwrr', '..dsRRr.', '..dS....', '.ds.....', '.S......'],
-    ],
-    10,
-  );
-}
-
-/**
- * A spring out of something (M12 (4b)): a red coil with white glints, squashed and stretched by
- * turns as it boings along. 10x10, 2 frames.
- */
-export function makeSpringBullet(): Canvas {
-  return partFrames(
-    [
-      ['........', 'lwwwwwl.', '..RRrr..', '.lrrrrrl', '..rRRR..', 'lrrrrrl.', '..RRrr..', '.lrwwrrl'],
-      ['lwwwwwl.', '...RRr..', '.lrrrrrl', '...rRR..', 'lrrrrrl.', '...RRr..', '.lrrrrrl', '...rR...'],
-    ],
-    10,
-  );
-}
-
-/**
- * A key off an old keyboard (M12 (4b)): white keycap with a red rim and a red letter on it, tumbling
- * (face on, then tipped over showing its stem). 10x10, 2 frames. The letter is an A: the first of
- * «Avería», and of «Anulada».
- */
-export function makeKeyBullet(): Canvas {
-  return partFrames(
-    [
-      ['rrrrrrr.', 'rwwwwwRr', 'rwwrwwRr', 'rwrwrwRr', 'rwrrrwRr', 'rwrwrwRr', 'rRRRRRRr', '.rrrrrr.'],
-      ['........', '.rrrrrr.', 'rwwwwwwr', 'rwwrrwwr', 'rRRRRRRr', '..rssr..', '...SS...', '........'],
-    ],
-    10,
-  );
-}
-
 /**
  * The conveyor belt of «Despiece» (M12 (4b)): a 48x24 tile of a belt running right (the game
  * flips it to run left and scrolls it). Black rubber slats with the joint between them, worn grey

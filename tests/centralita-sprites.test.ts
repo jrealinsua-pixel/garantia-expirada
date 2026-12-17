@@ -8,8 +8,8 @@ import { C as ATT } from '../src/art/atencion.ts';
 import { TILE } from '../src/sim/room.ts';
 import {
   BAKELITE, BRASS, CENTRALITA_FLOOR, CENTRALITA_FRAMES, CENTRALITA_H, CENTRALITA_W, CLOTH, DEPARTMENTS, LAMP, LOW_COUNTER_BOX, LOW_COUNTER_H, LOW_COUNTER_V_BOX,
-  LOW_COUNTER_V_H, LOW_COUNTER_V_W, LOW_COUNTER_W, TEAK, ZONE_H, ZONE_W, centralitaLook, makeCentralitaFrames, makeHoldNotes, makeLowCounterFrames, makeLowCounterV,
-  makeMenuZoneFrames, makePlugBullet,
+  LOW_COUNTER_V_H, LOW_COUNTER_V_W, LOW_COUNTER_W, TEAK, ZONE_H, ZONE_W, centralitaLook, makeCentralitaFrames, makeLowCounterFrames, makeLowCounterV,
+  makeMenuZoneFrames,
 } from '../tools/sprites/centralita.ts';
 import { allSheets } from '../tools/sprites/build.ts';
 
@@ -75,20 +75,6 @@ test('las clavijas del pupitre se arrancan en la fase 3 y el altavoz habla en do
   };
   assert.ok(top(at('lanza'), 61) < top(at('reposo0'), 61) - 10, 'lanza con el cable en alto');
   assert.ok(top(at('sin-clavijas0'), 0) < 6, 'en la fase 3 los cables suben por encima del armario');
-});
-
-test('la clavija y las notas de la música de espera: balas enemigas con núcleo blanco', () => {
-  const plug = makePlugBullet();
-  assert.deepEqual([plug.w, plug.h], [12, 6]);
-  assert.ok(count(plug, WHITE) >= 3);
-  const notes = makeHoldNotes();
-  assert.equal(notes.length, 2);
-  for (const n of notes) {
-    assert.deepEqual([n.w, n.h], [9, 10]);
-    assert.ok(count(n, WHITE) >= 2, 'núcleo blanco');
-    assert.ok(count(n, [0x69, 0xdb, 0xd8]) >= 10, 'cian, el color de las balas enemigas frías');
-  }
-  assert.notDeepEqual(notes[0]!.p, notes[1]!.p);
 });
 
 test('los mostradores bajos: tres casillas, uno por departamento, y su caja dentro del dibujo', () => {

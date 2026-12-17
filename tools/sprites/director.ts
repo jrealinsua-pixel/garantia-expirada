@@ -3,7 +3,7 @@
 // feet while the chair rolls round the room on its own. Also here: his chair alone, his business
 // cards, the dismissal letters, the slides, the cuts, the frosted glass partitions that move about
 // in the Sala de Juntas and the long table in its middle.
-import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
+import { Canvas, hx } from '../../src/art/canvas.ts';
 import { CREAM, K, OFFICE, RED, STEEL, TOPS, WHITE, YEL, clear, ellipse, outline, ramp, type Ramp } from '../../src/art/lib.ts';
 import { joinPose, type Pose } from './pose.ts';
 
@@ -477,85 +477,6 @@ export function makeChairFrames(): Canvas[] {
     if (l.dust) for (const [x, y] of [[1, 47], [2, 46], [0, 44], [3, 43], [1, 41]] as Pt[]) out.set(x, y, hx('#c3c9d6'));
     return out;
   });
-}
-
-const CARD_COLS: Record<string, RGBA> = { a: hx('#b6f1f0'), b: hx('#69dbd8'), c: hx('#3a9ea6'), w: WHITE, r: RED[1]!, k: K };
-
-/**
- * His business cards (enemy bullets), spinning: 4 frames of 10x8. Cyan, the other enemy colour,
- * so they do not mix with the red loyalty cards: a white card with a cyan edge, the red logo and
- * three lines of job title (flat, turning, edge on, the back).
- */
-export function makeBusinessCard(): Canvas {
-  const frames: Array<readonly string[]> = [
-    ['bbbbbbbb', 'bwwwwwwb', 'brwkkkwb', 'bwwkkwwb', 'bbbbbbbb'],
-    ['bbbbb', 'bwwwb', 'brkwb', 'bwkwb', 'bbbbb'],
-    ['ab', 'bw', 'bw', 'bw', 'cb'],
-    ['bbbbbbbb', 'bwwwwwwb', 'bwwbbwwb', 'bwwwwwwb', 'bbbbbbbb'],
-  ];
-  const sheet = new Canvas(10 * frames.length, 8);
-  frames.forEach((rows, f) => {
-    const cv = new Canvas(10, 8);
-    paintRows(cv, Math.floor((10 - rows[0]!.length) / 2), 1, rows, CARD_COLS);
-    sheet.blit(outline(cv), f * 10, 0);
-  });
-  return sheet;
-}
-
-/**
- * A dismissal letter in flight (thrown in an arc like the Nevera's products; it bursts into a
- * ring of sheets where it lands): 2 frames of 12x10, the front with the red seal and the back
- * with «PERSONAL Y CONFIDENCIAL» as a red line, tumbling.
- */
-export function makeDismissalLetter(): Canvas {
-  const frames: Array<readonly string[]> = [
-    ['wwwwwwwwww', 'gwwwwwwwwg', 'wgwwwwwwgw', 'wwgwwwwgww', 'wwwgrrgwww', 'wwwwrrwwww', 'ssssssssss'],
-    ['wwwwwwwwww', 'wwwwwwwwww', 'wrrrrrrrww', 'wwwwwwwwww', 'wgggggwwww', 'wwwwwwwwww', 'ssssssssss'],
-  ];
-  const cols: Record<string, RGBA> = { w: WHITE, g: CREAM[2]!, s: CREAM[1]!, r: RED[1]! };
-  const sheet = new Canvas(12 * frames.length, 10);
-  frames.forEach((rows, f) => {
-    const cv = new Canvas(12, 10);
-    paintRows(cv, 1, 1 + f, rows, cols);
-    sheet.blit(outline(cv), f * 12, 0);
-  });
-  return sheet;
-}
-
-/**
- * A slide of his presentation (phase 2's rings): 9x9, a red frame round a white slide with a bar
- * chart going down, and the same slide edge on.
- */
-export function makeSlide(): Canvas {
-  const frames: Array<readonly string[]> = [
-    ['rrrrrrr', 'rkkkwwr', 'rwwwwwr', 'rbwwwwr', 'rbbwwwr', 'rbbbwyr', 'rrrrrrr'],
-    ['rrrrr', 'rkkwr', 'rbwwr', 'rbbyr', 'rrrrr'],
-  ];
-  const cols: Record<string, RGBA> = { r: RED[1]!, w: WHITE, k: hx('#959ba8'), b: hx('#5f93d4'), y: YEL[1]! };
-  const sheet = new Canvas(9 * frames.length, 9);
-  frames.forEach((rows, f) => {
-    const cv = new Canvas(9, 9);
-    paintRows(cv, Math.floor((9 - rows[0]!.length) / 2), Math.floor((9 - rows.length) / 2), rows, cols);
-    sheet.blit(outline(cv), f * 9, 0);
-  });
-  return sheet;
-}
-
-/**
- * The line of cuts (phase 3): a red bullet with a white core and an arrow pointing down in it,
- * the way every chart in his presentations ends. 9x9, one frame.
- */
-export function makeCut(): Canvas {
-  const cv = new Canvas(9, 9);
-  paintRows(cv, 1, 1, ['.rrrrr.', 'rrwwwrr', 'rwwkwwr', 'rwwkwwr', 'rwkkkwr', 'rrwkwrr', '.rrrrr.'], { r: RED[1]!, w: WHITE, k: RED[3]! });
-  return outline(cv);
-}
-
-function paintRows(cv: Canvas, ox: number, oy: number, rows: readonly string[], cols: Record<string, RGBA>): void {
-  rows.forEach((row, j) => [...row].forEach((ch, i) => {
-    const c = cols[ch];
-    if (c) cv.set(ox + i, oy + j, c);
-  }));
 }
 
 /** Frosted glass: pale, cold, a little see-through-looking (opaque: it stops bullets). */

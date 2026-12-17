@@ -127,6 +127,7 @@ import {
 } from '../sim/world.ts';
 import { dropHeart, dropTicket, giveActive, giveItem, interactable, placeChest, setCharacter, type DownCause, type Enemy, type SimEvent, type World } from '../sim/world.ts';
 import { pairUp, spawnEnemy, tapesOf, TIP_FACING, PLAYER_HURT_Y, type HeartKind, type Player } from '../sim/world.ts';
+import { puddleRuns, type PuddlePart, type PuddleRun } from '../art/charco.ts';
 import { BLAST_FUSE, crushRect, dummyHurtBox, wetPuddles, zapCentre, zapPhase, type Dummy } from '../sim/world.ts';
 import { PROPS } from '../data/props.ts';
 import { MARKDOWN_LINES } from '../data/texts.ts';
@@ -463,6 +464,7 @@ export class GameScene extends Phaser.Scene {
   private puddleArt: Phaser.GameObjects.Graphics | null = null;
   private puddleGlow: Phaser.GameObjects.Graphics | null = null;
   private puddleCount = -1;
+  private puddleShapes = new WeakMap<Puddle, readonly PuddleRun[]>();
   private tableViews = new Map<string, { s: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image; x: number; y: number; jolt: number; tip: number; side?: TipSide; wear?: number }>();
   private couponPop = 0;
   /** The shop till (only in the shop), what it is saying and for how long, and its refusal face. */
@@ -4104,25 +4106,15 @@ export class GameScene extends Phaser.Scene {
     if (e.puddles.length) this.puddleZap(e);
   }
 
-  /** The 3 px cells of a puddle's water on the floor (none on walls), with a ragged edge that is always the same. */
-  private puddleCells(p: Puddle): Array<{ x: number; y: number; edge: boolean; shine: boolean }> {
-    const out: Array<{ x: number; y: number; edge: boolean; shine: boolean }> = [];
-    const c = 3;
-    const x0 = Math.floor((p.x - p.rx) / c) * c;
-    const y0 = Math.floor((p.y - p.ry) / c) * c;
-    for (let y = y0; y <= p.y + p.ry; y += c) {
-      for (let x = x0; x <= p.x + p.rx; x += c) {
-        const k = ((x + 1.5 - p.x) / p.rx) ** 2 + ((y + 1.5 - p.y) / p.ry) ** 2;
-        const h = (((x * 73856093) ^ (y * 19349663)) >>> 0) % 100;
-        if (k > 1 - (h / 100) * 0.3 || isWallAt(this.world.room, x + 1.5, y + 1.5)) continue;
-        out.push({ x, y, edge: k > 0.62, shine: h < 4 && k < 0.5 });
-      }
-    }
-    return out;
+  /** A puddle's water (src/art/charco.ts), worked out once: its glow asks for it every frame. */
+  private puddleWater(p: Puddle): readonly PuddleRun[] {
+    let runs = this.puddleShapes.get(p);
+    if (!runs) this.puddleShapes.set(p, (runs = puddleRuns(p, (x, y) => isWallAt(this.world.room, x, y))));
+    return runs;
   }
 
   /**
-   * Puddles (M14b (h11a3)): dark water with a lighter rim and a glint or two, laid when a puddle
+   * Puddles (M14b (h11a3)): dark water with its far lip in the shade, the near one lit and the lamp's glint, laid when a puddle
    * appears; and, while a Regleta crackles, the puddles its zap will get into glow and blink.
    */
   private drawPuddles(): void {
@@ -4135,8 +4127,9 @@ export class GameScene extends Phaser.Scene {
       this.puddleCount = ps.length;
       const g = this.puddleArt.clear();
       for (const p of ps) {
-        for (const cell of this.puddleCells(p)) {
-          g.fillStyle(cell.shine ? 0xf4f1e8 : cell.edge ? 0x8fc6e6 : 0x3f6fa8, cell.shine ? 0.55 : cell.edge ? 0.42 : 0.5).fillRect(cell.x, cell.y, 3, 3);
+        for (const c of this.puddleWater(p)) {
+          const [color, alpha] = PUDDLE_INK[c.part];
+          g.fillStyle(color, alpha).fillRect(c.x, c.y, c.w, 1);
         }
       }
     }
@@ -4152,7 +4145,7 @@ export class GameScene extends Phaser.Scene {
       const blink = Math.floor(this.time.now / 90) % 2 === 0;
       const c = zapCentre(pr);
       for (const i of wetPuddles(this.world, c.x, c.y, zap.radius)) {
-        for (const cell of this.puddleCells(ps[i]!)) glow.fillStyle(blink && cell.edge ? 0xffffff : 0x69dbd8, 0.12 + 0.3 * k).fillRect(cell.x, cell.y, 3, 3);
+        for (const c of this.puddleWater(ps[i]!)) glow.fillStyle(blink && (c.part === 'dark' || c.part === 'light') ? 0xffffff : 0x69dbd8, 0.12 + 0.3 * k).fillRect(c.x, c.y, c.w, 1);
       }
     }
   }
@@ -4161,7 +4154,7 @@ export class GameScene extends Phaser.Scene {
   private puddleZap(e: Extract<SimEvent, { type: 'zap' }>): void {
     const g = this.add.graphics().setDepth(-48994);
     for (const p of e.puddles) {
-      for (const cell of this.puddleCells(p)) g.fillStyle(cell.edge ? 0xffffff : 0xb6f1f0, 0.7).fillRect(cell.x, cell.y, 3, 3);
+      for (const c of this.puddleWater(p)) g.fillStyle(c.part === 'dark' || c.part === 'light' ? 0xffffff : 0xb6f1f0, 0.7).fillRect(c.x, c.y, c.w, 1);
     }
     this.tweens.add({ targets: g, alpha: 0, duration: 260, ease: 'Quad.easeIn', onComplete: () => g.destroy() });
     const bolts = this.add.graphics().setDepth(e.y + 40);
@@ -5251,55 +5244,24 @@ export class GameScene extends Phaser.Scene {
         size *= swell.from + (swell.to - swell.from) * k;
         s.setAlpha((b.echo ? 0.55 : 1) * (1 - swell.fade * k));
       }
-      // M14c (a10b): the weapons' bullets and the plain enemy ones flicker between their two frames.
-      if (!b.stuck && !b.toast && (b.owner === 'player' ? !!wdef : b.color === 'red' || b.color === 'cyan' || b.color === 'ice')) {
-        s.setFrame(Math.floor(this.time.now / 80 + b.id) % 2);
+      // M14c (a10b): the weapons' bullets flicker between their two frames.
+      if (wdef || s.texture.key !== BULLET_TEXTURES[b.color]) {
+        if (wdef && !b.stuck && !b.toast) s.setFrame(Math.floor(this.time.now / 80 + b.id) % 2);
+      } else if (b.color === 'bubble') {
+        // The assistant's bubbles: «…» while they wait in mid-air.
+        s.setFrame(b.pause && !b.resumed && b.age >= b.pause.at ? 1 : 0);
+      } else if (b.color === 'ticket' && !b.wave) {
+        // The dispenser's tickets: the slow ones glide; the fan comes out flat.
+        s.setFrame(0);
+      } else if (b.color === 'help' || b.color === 'note') {
+        // SÍ and NO by turns; one note or two.
+        s.setFrame(b.id % 2);
+      } else {
+        const [ms, frames, kinds = 1] = BULLET_ANIM[b.color] ?? BULLET_FLICKER;
+        s.setFrame((b.id % kinds) * frames + (Math.floor(this.time.now / ms + b.id) % frames));
       }
-      // Loyalty cards spin as they fly.
-      if (b.color === 'card' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 70 + b.id) % 4);
-      // Invoices flutter, slower than the cards spin.
-      if (b.color === 'invoice' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 110 + b.id) % 4);
-      // Nuts spin.
-      if (b.color === 'nut' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 60 + b.id) % 2);
-      // Confetti flutters.
-      if (b.color === 'confetti' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 80 + b.id) % 2);
-      if (b.color === 'strip' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 100 + b.id) % 2);
-      // The dispenser's tickets: the slow ones glide folded and flat by turns, the fan comes out flat.
-      if (b.color === 'ticket' && b.owner === 'enemy') s.setFrame(b.wave ? Math.floor(this.time.now / 160 + b.id) % 2 : 0);
-      // The assistant's bubbles: «…» while they wait in mid-air; its buttons, SÍ and NO by turns.
-      if (b.color === 'bubble') s.setFrame(b.pause && !b.resumed && b.age >= b.pause.at ? 1 : 0);
-      if (b.color === 'help') s.setFrame(b.id % 2);
-      // The phone's call: its ring pulses; the hold music: one note or two.
-      if (b.color === 'call') s.setFrame(Math.floor(this.time.now / 140 + b.id) % 2);
-      if (b.color === 'note') s.setFrame(b.id % 2);
       // The Centralita's plugs point where they fly.
       if (b.color === 'plug') s.setRotation(Math.atan2(b.vy, b.vx));
-      // Her cords, swept round in phase 3: each coil twists as it flies.
-      if (b.color === 'cord') s.setFrame(Math.floor(this.time.now / 110 + b.id) % 2);
-      // What the Trituradora took apart (M12 (4b)): the screws spin, the springs boing, the keys tumble.
-      if (b.color === 'screw') s.setFrame(Math.floor(this.time.now / 60 + b.id) % 2);
-      if (b.color === 'spring') s.setFrame(Math.floor(this.time.now / 90 + b.id) % 2);
-      if (b.color === 'key') s.setFrame(Math.floor(this.time.now / 130 + b.id) % 2);
-      // The Lavadora's (M14 (j2)): the foam bubbles wobble, slowly; the odd socks flap as they fly.
-      if (b.color === 'foam') s.setFrame(Math.floor(this.time.now / 180 + b.id) % 2);
-      if (b.color === 'sock') s.setFrame(Math.floor(this.time.now / 100 + b.id) % 2);
-      // The Nube's (M14 (j3)): the drops stretch as they fall; the files flutter.
-      if (b.color === 'drop') s.setFrame(Math.floor(this.time.now / 120 + b.id) % 2);
-      if (b.color === 'file') s.setFrame(Math.floor(this.time.now / 110 + b.id) % 2);
-      // The Consola's (M14 (j4)): cartridges tumble end over end; the fake coupons flutter.
-      if (b.color === 'cartridge') s.setFrame(Math.floor(this.time.now / 90 + b.id) % 2);
-      if (b.color === 'fakecoupon') s.setFrame(Math.floor(this.time.now / 130 + b.id) % 2);
-      // The photocopier's sheets tumble over and over.
-      if (b.color === 'sheet' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 90 + b.id) % 2);
-      // The Director's business cards spin like the loyalty cards; his slides turn edge-on and back.
-      if (b.color === 'bizcard' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 70 + b.id) % 4);
-      if (b.color === 'slide' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 120 + b.id) % 2);
-      // The stamp's drops of ink wobble.
-      if (b.color === 'ink' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 80 + b.id) % 2);
-      // The Muñeco's shoes and handbags spin a quarter turn at a time (half are shoes, half bags).
-      if (b.color === 'accessory' && b.owner === 'enemy') s.setFrame((b.id % 2) * 4 + (Math.floor(this.time.now / 75 + b.id) % 4));
-      // The sale stickers turn a quarter at a time as they peel off.
-      if (b.color === 'sticker' && b.owner === 'enemy') s.setFrame(Math.floor(this.time.now / 90 + b.id) % 4);
       // Plastilina Mezclada: a stuck bullet turns into a blob of mixed plasticine that wobbles
       // (pink-flecked with Manualidades), and shrinks away at the end.
       if (b.stuck && b.weapon === 'soldador') {
@@ -6781,6 +6743,23 @@ const BULLET_TEXTURES: Record<BulletColor, string> = {
   call: 'bala-llamada', note: 'nota-espera', plug: 'bala-clavija', cord: 'bala-cable',
   screw: 'bala-tornillo', spring: 'bala-muelle', key: 'bala-tecla', foam: 'bala-espuma', sock: 'bala-calcetin', drop: 'bala-gota', file: 'bala-archivo',
   cartridge: 'bala-cartucho', fakecoupon: 'bala-cupon-falso',
+};
+
+/** How enemy bullets move in the air: ms per frame, frames of a whole turn and, if it has several drawings, how many. */
+const BULLET_FLICKER: readonly [number, number] = [80, 2];
+const BULLET_ANIM: Partial<Record<BulletColor, readonly [ms: number, frames: number, kinds?: number]>> = {
+  // Cards and paper turn over.
+  card: [70, 4], bizcard: [70, 4], invoice: [110, 4], slide: [90, 4], sheet: [80, 4], file: [100, 4], strip: [90, 4],
+  // Things that spin a whole turn (the Muñeco throws shoes and handbags).
+  accessory: [45, 8, 2], sticker: [60, 8], screw: [45, 8], key: [90, 4], cartridge: [80, 4], cord: [80, 4],
+  // Things that wobble, beat or flap.
+  nut: [60, 2], cut: [160, 2], ticket: [160, 2], steel: [110, 2], call: [140, 2], plug: [90, 2], spring: [90, 2], foam: [180, 2], sock: [100, 2],
+  drop: [120, 2], fakecoupon: [130, 2],
+};
+
+/** The water of a puddle (src/art/charco.ts): colour and how much of the floor it hides. */
+const PUDDLE_INK: Record<PuddlePart, readonly [number, number]> = {
+  dark: [0x2b3874, 0.6], light: [0x9ed0f7, 0.7], water: [0x4a77c7, 0.42], deep: [0x38539e, 0.5], shine: [0xfffaf0, 0.75],
 };
 
 /** Rectangles of a sprite (px from its top-left) that blink, drawn over it in `color`. */

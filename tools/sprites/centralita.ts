@@ -32,7 +32,6 @@ const LAMP_RED = ramp('#ffd0c0', '#ff5a3c', '#c02a2a', '#7a1620');
 export const CLOTH = ramp('#efe6cc', '#cfc3a2', '#a89a78', '#7a6e54');
 /** The cords: cloth-covered, two colours like the real ones (the arms are the long cords). */
 export const CORD = ramp('#8a6a8a', '#5e4460', '#422e46', '#2a1c2e');
-const CORD_RED = ramp('#e07a6a', '#b0403a', '#7e2a2a', '#521a1e');
 /** The plug sleeves on the desk and on the end of the cords. */
 const SLEEVE_R = ramp('#ff8a70', '#e0453b', '#a42f37', '#6a1d2a');
 const SLEEVE_K = ramp('#6a6478', '#3e3a4c', '#2a2636', '#1a1622');
@@ -477,79 +476,6 @@ export function makeCentralitaFrames(): Canvas[] {
 
 // ---------------------------------------------------------------------------------------------
 // Bullets.
-
-/**
- * A plug, thrown: a red sleeve with a white core (enemy bullets are saturated with a white core),
- * the steel ferrule and the tip, pointing right (the game rotates it), and a stub of cord. 12x6.
- */
-export function makePlugBullet(): Canvas {
-  const cv = new Canvas(12, 6);
-  cv.rect(0, 2, 3, 2, CORD_RED[1]!);
-  cv.set(0, 2, CORD_RED[0]!);
-  cv.rect(3, 1, 5, 4, RED[1]!);
-  cv.rect(3, 1, 5, 1, RED[0]!);
-  cv.rect(4, 2, 3, 1, WHITE);
-  cv.rect(3, 4, 5, 1, RED[2]!);
-  cv.rect(8, 2, 2, 2, STEEL[0]!);
-  cv.set(10, 2, WHITE);
-  cv.set(10, 3, STEEL[1]!);
-  return outline(cv);
-}
-
-/**
- * A coil of her cord, swung round in phase 3 (M11 (5c)): the cords sweep the room as lines of
- * bullets, each one a loop of curly telephone cord (red, white core) that turns as it flies. Two
- * frames, the loop seen a quarter-turn apart, so a line of them reads as a twisting cable. 10x10
- * (the 8x8 coil and room for its outline).
- */
-export function makeCordCoils(): Canvas[] {
-  const frames: Canvas[] = [];
-  for (const turn of [0, 1]) {
-    const inner = new Canvas(10, 10);
-    const cv = { set: (x: number, y: number, c: RGBA): void => inner.set(x + 1, y + 1, c) };
-    // The loop: a ring of the cord, thicker where it faces us.
-    const ring: Array<[number, number]> = turn
-      ? [[2, 1], [3, 1], [4, 1], [5, 2], [6, 3], [6, 4], [5, 5], [4, 6], [3, 6], [2, 5], [1, 4], [1, 3]]
-      : [[3, 1], [4, 1], [5, 1], [6, 2], [6, 3], [6, 4], [5, 5], [4, 6], [3, 6], [2, 6], [1, 5], [1, 4], [1, 3], [2, 2]];
-    for (const [x, y] of ring) cv.set(x, y, CORD_RED[1]!);
-    // Lit on the upper side, in shadow underneath.
-    for (const [x, y] of ring) if (y <= 2) cv.set(x, y, CORD_RED[0]!);
-    for (const [x, y] of ring) if (y >= 6) cv.set(x, y, CORD_RED[2]!);
-    // The white core enemy bullets have, where the loop catches the light.
-    cv.set(turn ? 3 : 4, 2, WHITE);
-    cv.set(2, 3, WHITE);
-    // The twist that carries on to the next coil.
-    cv.set(turn ? 6 : 7, turn ? 5 : 4, CORD_RED[2]!);
-    cv.set(0, turn ? 2 : 3, CORD_RED[1]!);
-    frames.push(outline(inner));
-  }
-  return frames;
-}
-
-/**
- * The hold music: notes that wave their way across the room. Cyan with a white core. Frame 0 a
- * quaver, frame 1 two beamed semiquavers (the same tune, forever). 9x10.
- */
-export function makeHoldNotes(): Canvas[] {
-  const N = ramp('#ffffff', '#69dbd8', '#3a9ea6');
-  const quaver = new Canvas(9, 10);
-  quaver.rect(1, 6, 4, 3, N[1]!);
-  quaver.rect(2, 5, 2, 1, N[1]!);
-  quaver.set(2, 6, WHITE);
-  quaver.rect(4, 0, 1, 7, N[1]!);
-  quaver.rect(5, 1, 1, 2, N[1]!);
-  quaver.rect(6, 2, 1, 3, N[1]!);
-  quaver.set(4, 0, WHITE);
-  const beamed = new Canvas(9, 10);
-  for (const hx0 of [0, 4]) {
-    beamed.rect(hx0, 6 + (hx0 ? -1 : 0), 3, 3, N[1]!);
-    beamed.set(hx0 + 1, 6 + (hx0 ? -1 : 0), WHITE);
-    beamed.rect(hx0 + 2, 0, 1, 7 + (hx0 ? -1 : 0), N[1]!);
-  }
-  beamed.rect(2, 0, 5, 2, N[1]!);
-  beamed.rect(2, 0, 5, 1, WHITE);
-  return [outline(quaver), outline(beamed)];
-}
 
 // ---------------------------------------------------------------------------------------------
 // The room: the low counters of the four departments, and the zones of the voice menu.

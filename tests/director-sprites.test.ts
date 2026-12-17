@@ -9,8 +9,8 @@ import { ROOMS } from '../src/data/rooms.ts';
 import { buildRoom, TILE } from '../src/sim/room.ts';
 import { createWorld, isClear } from '../src/sim/world.ts';
 import {
-  CHAIR_H, CHAIR_W, DIRECTOR_FRAMES, DIRECTOR_H, DIRECTOR_W, DSKIN, LEATHER, makeBoardTable, makeBusinessCard, makeChairFrames, makeCut,
-  makeDirectorFrames, makeDismissalLetter, makePartitionFrames, makeSlide, PARTITION_H, PARTITION_W, SHEET, SUIT, TABLE_BOX, TABLE_H, TABLE_W,
+  CHAIR_H, CHAIR_W, DIRECTOR_FRAMES, DIRECTOR_H, DIRECTOR_W, DSKIN, LEATHER, makeBoardTable, makeChairFrames,
+  makeDirectorFrames, makePartitionFrames, PARTITION_H, PARTITION_W, SHEET, SUIT, TABLE_BOX, TABLE_H, TABLE_W,
 } from '../tools/sprites/director.ts';
 
 const same = (a: readonly number[], b: readonly number[]): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
@@ -47,7 +47,7 @@ test('el Director: dieciocho fotogramas de jefe, en la silla los nueve primeros 
   assert.ok(floor >= DIRECTOR_H - 4, 'los pies, abajo del todo, como los otros jefes');
 });
 
-test('la silla sola, las balas y las cartas de despido', () => {
+test('la silla sola', () => {
   const chairs = makeChairFrames();
   assert.equal(chairs.length, 7);
   for (const c of chairs) {
@@ -56,10 +56,6 @@ test('la silla sola, las balas y las cartas de despido', () => {
     assert.equal(count(c, SUIT[1]!), 0, 'vacía');
   }
   assert.equal(new Set(chairs.map((c) => JSON.stringify(c.p))).size, 7, 'las ruedas giran, la etiqueta se mueve y avisa antes de embestir');
-  assert.deepEqual([makeBusinessCard().w, makeBusinessCard().h], [40, 8]);
-  assert.deepEqual([makeDismissalLetter().w, makeDismissalLetter().h], [24, 10]);
-  assert.deepEqual([makeSlide().w, makeSlide().h], [18, 9]);
-  assert.deepEqual([makeCut().w, makeCut().h], [9, 9]);
 });
 
 test('la mampara que se mueve: del tamaño de tres casillas de pared, y su silueta discontinua', () => {

@@ -263,18 +263,6 @@
     "frameH": 12,
     "frames": 6
   },
-  "bala-espuma": {
-    "file": "bala-espuma.png",
-    "frameW": 16,
-    "frameH": 16,
-    "frames": 2
-  },
-  "bala-calcetin": {
-    "file": "bala-calcetin.png",
-    "frameW": 12,
-    "frameH": 12,
-    "frames": 2
-  },
   "nube-almacenamiento": {
     "file": "nube-almacenamiento.png",
     "frameW": 84,
@@ -293,18 +281,6 @@
     "frameH": 18,
     "frames": 1
   },
-  "bala-gota": {
-    "file": "bala-gota.png",
-    "frameW": 10,
-    "frameH": 10,
-    "frames": 2
-  },
-  "bala-archivo": {
-    "file": "bala-archivo.png",
-    "frameW": 12,
-    "frameH": 12,
-    "frames": 2
-  },
   "consola-coleccionista": {
     "file": "consola-coleccionista.png",
     "frameW": 84,
@@ -322,18 +298,6 @@
     "frameW": 24,
     "frameH": 24,
     "frames": 4
-  },
-  "bala-cartucho": {
-    "file": "bala-cartucho.png",
-    "frameW": 12,
-    "frameH": 12,
-    "frames": 2
-  },
-  "bala-cupon-falso": {
-    "file": "bala-cupon-falso.png",
-    "frameW": 12,
-    "frameH": 12,
-    "frames": 2
   },
   "router-wifi": {
     "file": "router-wifi.png",
@@ -395,30 +359,6 @@
     "frameH": 60,
     "frames": 7
   },
-  "bala-tarjeta-visita": {
-    "file": "bala-tarjeta-visita.png",
-    "frameW": 10,
-    "frameH": 8,
-    "frames": 4
-  },
-  "carta-despido": {
-    "file": "carta-despido.png",
-    "frameW": 12,
-    "frameH": 10,
-    "frames": 2
-  },
-  "bala-diapositiva": {
-    "file": "bala-diapositiva.png",
-    "frameW": 9,
-    "frameH": 9,
-    "frames": 2
-  },
-  "bala-recorte": {
-    "file": "bala-recorte.png",
-    "frameW": 9,
-    "frameH": 9,
-    "frames": 1
-  },
   "mampara-movil": {
     "file": "mampara-movil.png",
     "frameW": 72,
@@ -449,12 +389,6 @@
     "frameH": 6,
     "frames": 1
   },
-  "bala-clavija": {
-    "file": "bala-clavija.png",
-    "frameW": 12,
-    "frameH": 6,
-    "frames": 1
-  },
   "trituradora": {
     "file": "trituradora.png",
     "frameW": 108,
@@ -466,24 +400,6 @@
     "frameW": 12,
     "frameH": 12,
     "frames": 6
-  },
-  "bala-tornillo": {
-    "file": "bala-tornillo.png",
-    "frameW": 10,
-    "frameH": 10,
-    "frames": 2
-  },
-  "bala-muelle": {
-    "file": "bala-muelle.png",
-    "frameW": 10,
-    "frameH": 10,
-    "frames": 2
-  },
-  "bala-tecla": {
-    "file": "bala-tecla.png",
-    "frameW": 10,
-    "frameH": 10,
-    "frames": 2
   },
   "cinta-despiece": {
     "file": "cinta-despiece.png",
@@ -521,18 +437,6 @@
     "frameH": 46,
     "frames": 1
   },
-  "bala-cable": {
-    "file": "bala-cable.png",
-    "frameW": 10,
-    "frameH": 10,
-    "frames": 2
-  },
-  "nota-espera": {
-    "file": "nota-espera.png",
-    "frameW": 9,
-    "frameH": 10,
-    "frames": 2
-  },
   "mostrador-bajo": {
     "file": "mostrador-bajo.png",
     "frameW": 72,
@@ -557,12 +461,6 @@
     "frameH": 48,
     "frames": 8
   },
-  "tique-turno": {
-    "file": "tique-turno.png",
-    "frameW": 9,
-    "frameH": 7,
-    "frames": 2
-  },
   "circulo-turno": {
     "file": "circulo-turno.png",
     "frameW": 82,
@@ -581,23 +479,11 @@
     "frameH": 6,
     "frames": 2
   },
-  "bola-acero": {
-    "file": "bola-acero.png",
-    "frameW": 7,
-    "frameH": 7,
-    "frames": 1
-  },
   "asistente-virtual": {
     "file": "asistente-virtual.png",
     "frameW": 34,
     "frameH": 48,
     "frames": 8
-  },
-  "bocadillo": {
-    "file": "bocadillo.png",
-    "frameW": 11,
-    "frameH": 9,
-    "frames": 2
   },
   "escudo-faq": {
     "file": "escudo-faq.png",
@@ -605,23 +491,11 @@
     "frameH": 30,
     "frames": 2
   },
-  "boton-ayuda": {
-    "file": "boton-ayuda.png",
-    "frameW": 13,
-    "frameH": 10,
-    "frames": 2
-  },
   "telefono-recepcion": {
     "file": "telefono-recepcion.png",
     "frameW": 46,
     "frameH": 38,
     "frames": 7
-  },
-  "bala-llamada": {
-    "file": "bala-llamada.png",
-    "frameW": 13,
-    "frameH": 13,
-    "frames": 2
   },
   "maniqui": {
     "file": "maniqui.png",
@@ -700,12 +574,6 @@
     "frameW": 7,
     "frameH": 6,
     "frames": 3
-  },
-  "charco-estano": {
-    "file": "charco-estano.png",
-    "frameW": 12,
-    "frameH": 10,
-    "frames": 2
   },
   "mano": {
     "file": "mano.png",
@@ -899,18 +767,6 @@
     "frameH": 28,
     "frames": 5
   },
-  "pegote-plastilina": {
-    "file": "pegote-plastilina.png",
-    "frameW": 12,
-    "frameH": 10,
-    "frames": 4
-  },
-  "bola-escarcha": {
-    "file": "bola-escarcha.png",
-    "frameW": 9,
-    "frameH": 9,
-    "frames": 1
-  },
   "bala-tarjeta": {
     "file": "bala-tarjeta.png",
     "frameW": 10,
@@ -922,6 +778,18 @@
     "frameW": 10,
     "frameH": 10,
     "frames": 4
+  },
+  "bola-escarcha": {
+    "file": "bola-escarcha.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 1
+  },
+  "producto-caducado": {
+    "file": "producto-caducado.png",
+    "frameW": 12,
+    "frameH": 14,
+    "frames": 3
   },
   "bala-tuerca": {
     "file": "bala-tuerca.png",
@@ -935,17 +803,29 @@
     "frameH": 7,
     "frames": 2
   },
+  "bala-accesorio": {
+    "file": "bala-accesorio.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 16
+  },
+  "bala-pegatina": {
+    "file": "bala-pegatina.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 8
+  },
   "bala-tira": {
     "file": "bala-tira.png",
     "frameW": 9,
     "frameH": 9,
-    "frames": 2
+    "frames": 4
   },
   "bala-folio": {
     "file": "bala-folio.png",
     "frameW": 9,
     "frameH": 9,
-    "frames": 2
+    "frames": 4
   },
   "bala-tinta": {
     "file": "bala-tinta.png",
@@ -959,29 +839,149 @@
     "frameH": 26,
     "frames": 1
   },
-  "bala-accesorio": {
-    "file": "bala-accesorio.png",
-    "frameW": 9,
-    "frameH": 9,
-    "frames": 8
+  "bala-tarjeta-visita": {
+    "file": "bala-tarjeta-visita.png",
+    "frameW": 10,
+    "frameH": 8,
+    "frames": 4
   },
-  "bala-pegatina": {
-    "file": "bala-pegatina.png",
+  "bala-diapositiva": {
+    "file": "bala-diapositiva.png",
     "frameW": 9,
     "frameH": 9,
     "frames": 4
   },
-  "producto-caducado": {
-    "file": "producto-caducado.png",
+  "bala-recorte": {
+    "file": "bala-recorte.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "carta-despido": {
+    "file": "carta-despido.png",
     "frameW": 12,
-    "frameH": 14,
-    "frames": 3
+    "frameH": 10,
+    "frames": 2
+  },
+  "tique-turno": {
+    "file": "tique-turno.png",
+    "frameW": 9,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bola-acero": {
+    "file": "bola-acero.png",
+    "frameW": 7,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bocadillo": {
+    "file": "bocadillo.png",
+    "frameW": 11,
+    "frameH": 9,
+    "frames": 2
+  },
+  "boton-ayuda": {
+    "file": "boton-ayuda.png",
+    "frameW": 13,
+    "frameH": 10,
+    "frames": 2
+  },
+  "bala-llamada": {
+    "file": "bala-llamada.png",
+    "frameW": 13,
+    "frameH": 13,
+    "frames": 2
+  },
+  "bala-clavija": {
+    "file": "bala-clavija.png",
+    "frameW": 12,
+    "frameH": 6,
+    "frames": 2
+  },
+  "bala-cable": {
+    "file": "bala-cable.png",
+    "frameW": 10,
+    "frameH": 10,
+    "frames": 4
+  },
+  "nota-espera": {
+    "file": "nota-espera.png",
+    "frameW": 9,
+    "frameH": 10,
+    "frames": 2
+  },
+  "bala-tornillo": {
+    "file": "bala-tornillo.png",
+    "frameW": 10,
+    "frameH": 10,
+    "frames": 8
+  },
+  "bala-muelle": {
+    "file": "bala-muelle.png",
+    "frameW": 10,
+    "frameH": 10,
+    "frames": 2
+  },
+  "bala-tecla": {
+    "file": "bala-tecla.png",
+    "frameW": 10,
+    "frameH": 10,
+    "frames": 4
+  },
+  "bala-espuma": {
+    "file": "bala-espuma.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 2
+  },
+  "bala-calcetin": {
+    "file": "bala-calcetin.png",
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 2
+  },
+  "bala-gota": {
+    "file": "bala-gota.png",
+    "frameW": 10,
+    "frameH": 10,
+    "frames": 2
+  },
+  "bala-archivo": {
+    "file": "bala-archivo.png",
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 4
+  },
+  "bala-cartucho": {
+    "file": "bala-cartucho.png",
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 4
+  },
+  "bala-cupon-falso": {
+    "file": "bala-cupon-falso.png",
+    "frameW": 12,
+    "frameH": 12,
+    "frames": 2
   },
   "escarcha": {
     "file": "escarcha.png",
     "frameW": 46,
     "frameH": 28,
     "frames": 2
+  },
+  "charco-estano": {
+    "file": "charco-estano.png",
+    "frameW": 12,
+    "frameH": 10,
+    "frames": 2
+  },
+  "pegote-plastilina": {
+    "file": "pegote-plastilina.png",
+    "frameW": 12,
+    "frameH": 10,
+    "frames": 4
   },
   "bala-jugador": {
     "file": "bala-jugador.png",

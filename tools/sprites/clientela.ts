@@ -10,7 +10,6 @@
 //  - Teléfono de Recepción: a beige desk phone with too many keys, its handset dangling.
 import { Canvas, hx, type RGBA } from '../../src/art/canvas.ts';
 import { K, OFFICE, PANTL, RED, RUSTR, STEEL, WHITE, YEL, clear, cube, ellipse, hand, outline, pad, ramp } from '../../src/art/lib.ts';
-import { stencil, stencilWidth } from '../../src/art/warehouse.ts';
 import { joinPose, narrowPoseCycle, poseCycle, poseFeet, type Pose } from './pose.ts';
 
 type Pt = readonly [number, number];
@@ -143,27 +142,6 @@ export function makeDispensadorFrames(): Canvas[] {
     makeDispensador(undefined, 1),
     makeDispensador(undefined, 2),
   ];
-}
-
-/**
- * Its bullet: a turn ticket, red-edged with a white core (two frames: flat and fluttering,
- * for the loose ones that glide). 9x6.
- */
-export function makeTicketBullets(): Canvas[] {
-  return [0, 1].map((k) => {
-    const cv = new Canvas(9, 7);
-    const y = k ? 1 : 0;
-    cv.rect(0, y + 1, 9, 4, RED[1]!);
-    cv.rect(1, y + 2, 7, 2, WHITE);
-    cv.rect(3, y + 2, 3, 1, RED[2]!);
-    if (k) {
-      // Fluttering: the two ends bent.
-      cv.set(0, y + 1, [0, 0, 0, 0]);
-      cv.set(8, y + 4, [0, 0, 0, 0]);
-      cv.set(8, y, RED[0]!);
-    } else cv.rect(0, y + 1, 9, 1, RED[0]!);
-    return outline(cv);
-  });
 }
 
 export const TURN_R = 40;
@@ -299,16 +277,6 @@ export function makeBeltFrames(): Canvas[] {
   });
 }
 
-/** The posts' bullet: a steel ball with a cyan sheen and a white core. 7x7. */
-export function makeSteelBall(): Canvas {
-  const cv = new Canvas(7, 7);
-  ellipse(cv, 3, 3, 2.6, 2.6, hx('#3a9ea6'));
-  ellipse(cv, 3, 3, 2, 2, hx('#69dbd8'));
-  cv.rect(2, 2, 2, 2, WHITE);
-  cv.set(4, 4, hx('#b6f1f0'));
-  return outline(cv);
-}
-
 // ---------------------------------------------------------------------------------------------
 // Asistente Virtual
 
@@ -381,26 +349,6 @@ export function makeAsistenteFrames(): Canvas[] {
   ];
 }
 
-/**
- * Its bullet: a speech bubble, cyan with a white core and a tail. Frame 0 flying, frame 1 stopped
- * halfway with «…» inside (it is typing). 11x9.
- */
-export function makeBubbleFrames(): Canvas[] {
-  const C3 = ramp('#ffffff', '#69dbd8', '#3a9ea6');
-  return [false, true].map((dots) => {
-    const cv = new Canvas(11, 9);
-    cv.rect(1, 0, 9, 6, C3[1]!);
-    cv.rect(0, 1, 11, 4, C3[1]!);
-    cv.rect(2, 1, 7, 4, WHITE);
-    cv.rect(1, 2, 9, 2, WHITE);
-    // The tail, down at the back.
-    cv.rect(2, 6, 2, 1, C3[1]!);
-    cv.set(1, 7, C3[1]!);
-    if (dots) for (const x of [3, 5, 7]) cv.set(x, 3, C3[2]!);
-    return outline(cv);
-  });
-}
-
 export const FAQ_W = 8;
 export const FAQ_H = 30;
 
@@ -432,25 +380,6 @@ export function makeFaqShieldFrames(): Canvas[] {
       cv.rect(x + 1, y + 2, i % 2 ? 3 : 4, 1, [255, 255, 255, a]);
     }
     return cv;
-  });
-}
-
-/**
- * When it breaks: «¿Le he ayudado?», and the two buttons fall out as slow bullets. Frame 0 «SÍ»
- * (cyan), frame 1 «NO» (red); both with a white face. 13x9.
- */
-export function makeHelpButtons(): Canvas[] {
-  return [
-    { text: 'SI', R: ramp('#ffffff', '#69dbd8', '#3a9ea6') },
-    { text: 'NO', R: RED },
-  ].map(({ text, R }) => {
-    const cv = new Canvas(13, 10);
-    cv.rect(0, 0, 13, 9, R[1]!);
-    cv.rect(0, 8, 13, 1, R[2]!);
-    cv.rect(1, 1, 11, 6, WHITE);
-    const w = stencilWidth(text);
-    stencil(cv, Math.floor((13 - w) / 2), 1, text, R[2]!);
-    return outline(cv);
   });
 }
 
@@ -569,22 +498,3 @@ export function makeTelefono(look: 0 | 1 | 2 | 3 | 4 | 5 = 0, bob = 0): Canvas {
 export function makeTelefonoFrames(): Canvas[] {
   return [makeTelefono(0), makeTelefono(0, 1), makeTelefono(1), makeTelefono(2), makeTelefono(3), makeTelefono(4), makeTelefono(5)];
 }
-
-/**
- * Its call: a fat red bullet with a white core and the handset drawn on it, that homes in a little
- * (two frames, the ring pulsing). 13x13.
- */
-export function makeCallBullets(): Canvas[] {
-  return [0, 1].map((k) => {
-    const cv = new Canvas(13, 13);
-    ellipse(cv, 6, 6, 5.5, 5.5, k ? RED[0]! : RED[1]!);
-    ellipse(cv, 6, 6, 3.6, 3.6, WHITE);
-    // The handset: earpiece, grip, mouthpiece.
-    const glyph = ['.##....', '###....', '##.....', '##.....', '.##..##', '..#####', '...###.'];
-    glyph.forEach((row, gy) => [...row].forEach((p, gx) => {
-      if (p === '#') cv.set(3 + gx, 3 + gy, RED[2]!);
-    }));
-    return outline(cv);
-  });
-}
-
