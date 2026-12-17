@@ -1797,6 +1797,11 @@
       "sesion": "2026-12-17 13:24 (hora peninsular)",
       "tarea": "M14 (v6): los seis objetos que faltan hasta 80. Toca src/data/items.ts, tools/sprites/items.ts y en src/sim lo que pidan; nada de armas",
       "desde": "2026-12-17T13:26:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17 13:24 (hora peninsular)",
+      "tarea": "M14 (v7a): que el bot elija entre todas las armas. Toca src/sim/bot.ts y tools/bot.ts; nada de src/data/weapons.ts",
+      "desde": "2026-12-17T13:52:00+01:00"
     }
   ]
 }
