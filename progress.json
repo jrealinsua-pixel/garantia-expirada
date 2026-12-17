@@ -1747,6 +1747,11 @@
       "sesion": "2026-12-17T06:24",
       "tarea": "M14 (j5): la Fuente de Agua de Oficina, segundo jefe de la planta 4 (datos, sprites, tests, bot, e2e)",
       "desde": "2026-12-17T06:28:00+01:00"
+    },
+    {
+      "sesion": "2026-12-17T07:24",
+      "tarea": "M14 PNJs en las plantas (p1…): diseño, primer PNJ en una sala rara con encargo y su sitio en el Mostrador",
+      "desde": "2026-12-17T07:36:00+01:00"
     }
   ]
 }
