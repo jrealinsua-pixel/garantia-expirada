@@ -71,22 +71,15 @@ jobs:
       - name: Por qué no arranca (macOS)
         if: failure() && matrix.sistema == 'macos'
         run: |
-          app=$(ls -d escritorio/salida/mac-arm64/*.app)
-          codesign -dvvv --entitlements - "$app" 2>&1 | head -40
-          codesign --verify --deep --strict --verbose=2 "$app" 2>&1 | tail -5 || true
-          ls "$app/Contents/Frameworks"
-          ELECTRON_ENABLE_LOGGING=1 "$app/Contents/MacOS/"* --user-data-dir="$RUNNER_TEMP/a" & pid=$!
-          sleep 12; kill $pid 2>/dev/null && echo "Solo, sin la prueba, sigue abierto" || echo "Solo, también se cierra"
-          python3 - <<'PY'
-          import glob, json, os
-          for f in sorted(glob.glob(os.path.expanduser('~/Library/Logs/DiagnosticReports/*.ips')), key=os.path.getmtime)[-2:]:
-              head, body = open(f).read().split('\n', 1)
-              d = json.loads(body)
-              print(f, d.get('exception'), d.get('termination'), d.get('asi'))
-              t = d['threads'][d.get('faultingThread', 0)]
-              for x in t['frames'][:30]:
-                  print('  ', d['usedImages'][x['imageIndex']].get('name'), x.get('symbol'), x.get('imageOffset'))
-          PY
+          app=$(ls -d escritorio/salida/mac-arm64/*.app); bin=$(ls "$app/Contents/MacOS/"*)
+          node escritorio/node_modules/electron/install.js; suelto=escritorio/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+          mkdir -p "$RUNNER_TEMP/vacia" && echo "require('electron').app.whenReady().then(() => console.log('lista'))" > "$RUNNER_TEMP/vacia/index.js"
+          prueba() { echo "== $1"; shift; "$@" & local pid=$!; sleep 8; kill $pid 2>/dev/null && echo "   sigue abierto" || echo "   se cierra"; }
+          prueba "Electron suelto, aplicación vacía" "$suelto" "$RUNNER_TEMP/vacia"
+          prueba "Electron suelto, el juego" "$suelto" escritorio --user-data-dir="$RUNNER_TEMP/b"
+          prueba "Empaquetado" "$bin" --user-data-dir="$RUNNER_TEMP/c"
+          echo "== lldb"; sudo lldb -b -o run -k 'bt 40' -k quit -- "$bin" --user-data-dir="$RUNNER_TEMP/d" 2>&1 | tail -60 || true
+          ls -la ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports || true
 
       - name: Guardar las capturas
         if: always()
