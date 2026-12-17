@@ -42,6 +42,8 @@ export interface BotReport {
   consola?: BossReport;
   /** And floor 4's, El Director de Recursos Inhumanos, in the Sala de Juntas (M10 planta 4 5b). */
   director?: BossReport;
+  /** Floor 4's other boss, La Fuente de Agua de Oficina (M14 (j5)), in the same room. */
+  fuente?: BossReport;
   /** And floor 5's, La Centralita, in her room (M11 5b). */
   centralita?: BossReport;
   /** And the final boss, La Trituradora, in the Taller de Reacondicionado (M12 (4a)). */
@@ -637,6 +639,9 @@ export function runBots(games: number, seconds: number, floors = 0, bosses = 0):
   const director = runBoss(bosses, 240, 'jefe-oficinas', 4);
   failed += director.errors.length;
   errors.push(...director.errors);
+  const fuente = runBoss(bosses, 240, 'jefe-oficinas', 4, 'Ò');
+  failed += fuente.errors.length;
+  errors.push(...fuente.errors);
   const centralita = runBoss(bosses, 240, 'jefe-atencion', 5);
   failed += centralita.errors.length;
   errors.push(...centralita.errors);
@@ -667,6 +672,7 @@ export function runBots(games: number, seconds: number, floors = 0, bosses = 0):
     muneco: muneco.report,
     consola: consola.report,
     director: director.report,
+    fuente: fuente.report,
     centralita: centralita.report,
     trituradora: trituradora.report,
     errores: errors.slice(0, 20),
@@ -753,6 +759,14 @@ if (import.meta.main) {
       `${m.combates} combates contra el Muñeco · gana el ${m.gana} % en ${m.segundos} s (${m.minimo}–${m.maximo} s) · ` +
         `${m.heridas} heridas por combate (${m.heridasFase1} en la fase 1, ${m.heridasFase2} en las rebajas, ${m.heridasFase3} sin caja) · ` +
         `llega a las rebajas el ${m.llegaFase2} %, a los ${m.segundoFase2} s; sale de la caja el ${m.llegaFase3} %, a los ${m.segundoFase3} s`,
+    );
+  }
+  const fu = report.fuente;
+  if (fu?.combates) {
+    console.log(
+      `${fu.combates} combates contra la Fuente · gana el ${fu.gana} % en ${fu.segundos} s (${fu.minimo}–${fu.maximo} s) · ` +
+        `${fu.heridas} heridas por combate (${fu.heridasFase1} en la fase 1, ${fu.heridasFase2} sin garrafa, ${fu.heridasFase3} con la nueva) · ` +
+        `llega al cambio de garrafa el ${fu.llegaFase2} %, a los ${fu.segundoFase2} s; a la nueva el ${fu.llegaFase3} %, a los ${fu.segundoFase3} s`,
     );
   }
   const d = report.director;

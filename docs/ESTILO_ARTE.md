@@ -251,6 +251,16 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   encima de la vieja**. Despiece: un cartucho, un disco, el mando, el candado, un trozo de la placa
   y el pase. Crece poco (un 3 % de área), por la misma razón que la Nube: la vieja era más ancha que
   su caja de golpes.
+- **La Fuente de Agua de Oficina** (M14 (j5), `tools/sprites/fuente.ts`), 84 × 96, ancla (40, 94): nacida ya
+  con este estilo. La más alta y estrecha de los jefes: una torre de `beige` con la garrafa encima. La
+  **garrafa** es un cilindro de `vidrio` con `azul` dentro: el agua lleva su línea de luz arriba, que se
+  inclina al andar (`lean`), el brillo de la ventana por el lado de la luz y burbujas que suben. El hueco
+  del vaso es la boca, los grifos (`azul` y `rojo`) los colmillos y la rejilla los dientes. Diez fotogramas
+  por fase: quieta, andando, el **trago** (la boca llena de agua), los **vasos** en alto, los **dos grifos
+  abiertos** y el **filtro** en la mano con los ojos cerrados. Sin garrafa mira hacia arriba, a lo que le
+  falta; la nueva es `turquesa` y lleva un clip hundido. La garrafa vacía (40 × 30) rueda con la etiqueta
+  dando la vuelta. Sus balas: el trago (cian, gordo, con aire dentro) y el vaso de cono, rojo y blanco.
+  Para mirar cualquier hoja fotograma a fotograma: `node tools/ver-hoja.ts clave[,clave…] [salida.png]`.
 - **El Director de Recursos Inhumanos** (M14c (a7g), `tools/sprites/director-nuevo.ts`; el viejo
   se queda en `director.ts`, que sigue dibujando sus balas, las mamparas y la mesa larga hasta la
   (a9) y la (a10)), 84 × 88, ancla (40, 86). Tres materiales nuevos: **`bronceado`** (su moreno de

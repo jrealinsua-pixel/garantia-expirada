@@ -99,6 +99,9 @@ export const HANDOFF_LINE = 'Cambiando de punto de acceso...';
 export const POSE_LINE = 'Posando para el catálogo';
 /** The Director kicking off in his chair for the first time (BossBrain.chair). */
 export const CHAIR_LINE = 'Mantenga la distancia de seguridad';
+/** The Fuente spilling some of its water for the first time (BossBrain.slosh), and its empty bottle about to roll. */
+export const SPILL_LINE = 'Suelo mojado. Avisado queda.';
+export const BOTTLE_LINE = 'Envase retornable';
 /** The Centralita plugging her cord into the wall for the first time (BossBrain.cord). */
 export const CORD_LINE = 'Un momento, le conecto';
 /** The Trituradora marking its first run on its tracks (BossBrain.treads). */
@@ -194,6 +197,8 @@ export const DOWN_CAUSES: Record<string, { bullet?: string; contact?: string }> 
   carretilla: { contact: 'Ensartado por una carretilla fuera de servicio' },
   // The workshop's own belts (M12 (3b3)), into their rollers.
   cinta: { contact: 'Procesado en cadena sin cita previa' },
+  'fuente-agua': { bullet: 'Hidratación corporativa, en la cara', contact: 'Arrollado en una conversación de pasillo' },
+  'garrafa-vacia': { bullet: 'Última gota de una garrafa', contact: 'Atropellado por un envase retornable' },
   'silla-director': { contact: 'Atropello por silla de dirección sin director' },
   repetidor: { bullet: 'Señal repetida', contact: 'Tropiezo con un repetidor' },
   'consola-coleccionista': { bullet: 'Cartucho de edición limitada', contact: 'Atropellado por contenido exclusivo' },

@@ -32,6 +32,8 @@ import {
   JAM_LINE,
   WIND_DOWN_LINE,
   SHRED_JAM_LINE,
+  SPILL_LINE,
+  BOTTLE_LINE,
   COPY_LINE,
   AC_LINE,
   turnCallLine,
@@ -128,7 +130,7 @@ import {
 import { dropHeart, dropTicket, giveActive, giveItem, interactable, placeChest, setCharacter, type DownCause, type Enemy, type SimEvent, type World } from '../sim/world.ts';
 import { pairUp, spawnEnemy, tapesOf, TIP_FACING, PLAYER_HURT_Y, type HeartKind, type Player } from '../sim/world.ts';
 import { puddleRuns, type PuddlePart, type PuddleRun } from '../art/charco.ts';
-import { BLAST_FUSE, crushRect, dummyHurtBox, wetPuddles, zapCentre, zapPhase, type Dummy } from '../sim/world.ts';
+import { BLAST_FUSE, crushRect, dummyHurtBox, onWater, wetPuddles, zapCentre, zapPhase, type Dummy } from '../sim/world.ts';
 import { PROPS } from '../data/props.ts';
 import { MARKDOWN_LINES } from '../data/texts.ts';
 
@@ -196,7 +198,7 @@ import { returnSlip, slipHint, slipNumber, STORIES } from '../data/stories.ts';
 import { BOSS_BAR, bossBarVeiled, cardLayout, departmentLabelBox, GUN_GRIP, GUN_H, GUN_W, hudLayout, splitTitle, titleLines, stackFloat, TITLE_TOP, titleX, type Box, type HudLayout } from './hud.ts';
 import { HEART_X, HEART_Y } from './hud.ts';
 import { battery, card, colour, fillGauge, formSheet, GAUGE, gaugeTube, hazardTape, hudPlate, UI, well } from './ventana.ts';
-import { bulbLit, enemyFrame, rattleOffset, spinMirrored, waddleTilt } from './enemyAnim.ts';
+import { bulbLit, enemyFrame, rattleOffset, sloshTilt, spinMirrored, waddleTilt } from './enemyAnim.ts';
 import { ROLL_SPIN_END, heroFrame } from './heroAnim.ts';
 
 export const VIEW_W = 480;
@@ -3038,6 +3040,12 @@ export class GameScene extends Phaser.Scene {
           this.floatText(e.x, e.y - 14, fontText(JAM_LINE), 0xf4f1e8, `jam:${e.source}`, -16, 1);
           break;
         case 'windUp':
+          if (this.isBottle(e.source)) {
+            // The empty bottle rocks on the spot before it sets off.
+            this.sound2.play('clinc', { detune: -1800, volume: 0.45 });
+            this.floatText(e.x, e.y - 28, fontText(BOTTLE_LINE), 0x9ed0f7, `bottle:${e.source}`, -10, 0.9);
+            break;
+          }
           // A wind-up robot winding itself up: the ratchet of its key (the warning that it is off again).
           this.sound2.play('cuerda', { detune: this.fx.range(-100, 100), volume: 0.8 });
           break;
@@ -3203,6 +3211,16 @@ export class GameScene extends Phaser.Scene {
           }
           break;
         }
+        case 'slosh':
+          // The Fuente's water comes to the end of a swell; now and then some goes over the side.
+          this.sound2.play('chof', { detune: this.fx.range(-900, -600), volume: e.spill ? 0.6 : 0.2 });
+          if (!e.spill) break;
+          this.splash(e.x + e.dirX * 16, e.y - 30, 7);
+          if (!this.lagSaid.has(`spill:${e.boss}`)) {
+            this.lagSaid.add(`spill:${e.boss}`);
+            this.floatText(e.x, e.y - 84, fontText(SPILL_LINE), 0x9ed0f7, `spill:${e.boss}`, -10, 1.6);
+          }
+          break;
         case 'pivot':
           // The Lavadora lands the corner it swung: a dull thud on the tiles and dust off that foot.
           this.sound2.play('golpe', { detune: this.fx.range(-1300, -1000), volume: 0.35 });
@@ -3448,6 +3466,13 @@ export class GameScene extends Phaser.Scene {
           this.floatText(e.x, e.y - 34, fontText(SHRED_JAM_LINE), 0xe0453b, `shred:${e.source}`, -16, 0.6);
           break;
         case 'windBounce':
+          if (this.isBottle(e.source)) {
+            // Hollow plastic against the wall, and what it had left.
+            this.sound2.play('golpe', { detune: this.fx.range(300, 600), volume: 0.5 });
+            this.sound2.play('clinc', { detune: this.fx.range(-1900, -1500), volume: 0.4 });
+            this.splash(e.x, e.y, 4);
+            break;
+          }
           // Tin against the wall: a clank and a couple of sparks.
           this.sound2.play('chapa', { detune: this.fx.range(-200, 200), volume: 0.7 });
           for (let i = 0; i < 3; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(30, 70), 2);
@@ -3467,6 +3492,10 @@ export class GameScene extends Phaser.Scene {
           this.puff(e.x, e.y, 0.3);
           break;
         case 'windDown':
+          if (this.isBottle(e.source)) {
+            this.puff(e.x, e.y, 0.4);
+            break;
+          }
           // Run down: the spring winding down, a puff, and its line over it (the moment to hit it).
           this.sound2.play('agotado');
           this.puff(e.x, e.y - 20, 0.4);
@@ -3901,6 +3930,12 @@ export class GameScene extends Phaser.Scene {
             this.puff(e.x, e.y, 0.25);
             break;
           }
+          if (e.look === 'salpicon') {
+            // A splash of the Fuente's: wet, and the floor with it.
+            this.sound2.play('chof', { detune: this.fx.range(200, 500), volume: 0.7 });
+            this.splash(e.x, e.y - 2, 8);
+            break;
+          }
           if (e.look) {
             // A dismissal letter lands and opens: a dry slap of paper and dust off the carpet.
             this.sound2.play('carta', { detune: this.fx.range(-200, 200) });
@@ -3979,7 +4014,7 @@ export class GameScene extends Phaser.Scene {
             // The Router reboots: everything goes dark and its line comes up over it.
             this.sound2.play('apagar');
             this.floatText(boss.x, boss.y + 18, fontText(e.reboot), 0xb7bed0, `reboot:${boss.id}`, -1, 4.6);
-          } else if (e.line && boss && (boss.def.id === 'director-rrhh' || boss.def.id === 'centralita' || boss.def.id === 'lavadora-eco' || boss.def.id === 'nube-almacenamiento')) {
+          } else if (e.line && boss && CALM_BOSSES.has(boss.def.id)) {
             // The Director announces it calmly (the clap is its own event): just the line. The
             // Centralita too, after a ring: a recording does not raise its voice. The Lavadora's
             // spin starts with its motor winding up.
@@ -3987,6 +4022,11 @@ export class GameScene extends Phaser.Scene {
             if (boss.def.id === 'lavadora-eco') this.sound2.play('motor', { detune: 400 });
             // The Nube: the notification of every app you never opened.
             if (boss.def.id === 'nube-almacenamiento') this.sound2.play('notificacion');
+            // The Fuente: the bottle comes off, or goes on, with a glug.
+            if (boss.def.id === 'fuente-agua') {
+              this.sound2.play('chof', { detune: -500 });
+              this.splash(boss.x, boss.y - 54, 14);
+            }
             // Under its feet, unless that is where the phase card comes up: then over its head.
             const v = this.cameras.main.worldView;
             const low = boss.y + 16 - v.y > v.height * 0.7;
@@ -4253,6 +4293,16 @@ export class GameScene extends Phaser.Scene {
     if (e.puddles.length) this.puddleZap(e);
   }
 
+  /** Water flying (the Fuente, M14 (j5)). */
+  private splash(x: number, y: number, n: number): void {
+    for (let i = 0; i < n; i++) this.spark(x, y, this.fx.range(-Math.PI, 0), this.fx.range(35, 95), 1, this.fx.pick([0x8fc6e6, 0xcfe9f7, 0x4f8cc4]));
+  }
+
+  /** Whether enemy `id` is the Fuente's empty bottle (it rolls like a wind-up toy, but sounds like plastic). */
+  private isBottle(id: number): boolean {
+    return this.world.enemies.some((o) => o.id === id && o.def.id === 'garrafa-vacia');
+  }
+
   /** A puddle's water (src/art/charco.ts), worked out once: its glow asks for it every frame. */
   private puddleWater(p: Puddle): readonly PuddleRun[] {
     let runs = this.puddleShapes.get(p);
@@ -4270,8 +4320,10 @@ export class GameScene extends Phaser.Scene {
       this.puddleArt = this.add.graphics().setDepth(-48996);
       this.puddleCount = -1;
     }
-    if (ps.length !== this.puddleCount) {
-      this.puddleCount = ps.length;
+    // (One that dries is a new, smaller puddle at each step: src/sim/world.ts dryPuddles.)
+    const key = ps.reduce((a, p) => a * 31 + p.x + p.y * 7 + p.rx, ps.length);
+    if (key !== this.puddleCount) {
+      this.puddleCount = key;
       const g = this.puddleArt.clear();
       for (const p of ps) {
         for (const c of this.puddleWater(p)) {
@@ -5247,7 +5299,7 @@ export class GameScene extends Phaser.Scene {
       // (A boss gone quiet, BossPhase.mute, stands stock-still instead.)
       else if (en.state === 'stun' && !en.def.boss) rot = Math.sin(en.t * 22) * 0.2 * (1 - en.t / en.until);
       // The Lavadora rocks onto the corner it swings round (BossBrain.waddle).
-      else rot = waddleTilt(en);
+      else rot = waddleTilt(en) + sloshTilt(en);
       s.setRotation(rot);
       this.drawLagGhost(en, v, frame, face);
       // The remote switches off like an old TV (squashed to a line, then to a dot) and back on.
@@ -6048,6 +6100,8 @@ export class GameScene extends Phaser.Scene {
       this.frostViews.delete(id);
     }
     const p = this.world.player;
+    // On a puddle the feet throw up water as they slip.
+    if (!this.world.over && Math.hypot(p.vx, p.vy) > 10 && this.fx.chance(dt * 12) && onWater(this.world, p.x, p.y)) this.splash(p.x, p.y - 1, 1);
     if (!this.world.over && frostSlow(this.world, p.x, p.y) < 1) {
       // On a label it is glue, not cold: no tint, and the feet come up with a tacky tug now and then.
       const glued = this.world.frost.some((f) => f.sticker && inFrost(f, p.x, p.y));
@@ -6904,8 +6958,11 @@ const BULLET_TEXTURES: Record<BulletColor, string> = {
   bizcard: 'bala-tarjeta-visita', slide: 'bala-diapositiva', cut: 'bala-recorte', ticket: 'tique-turno', steel: 'bola-acero', bubble: 'bocadillo', help: 'boton-ayuda',
   call: 'bala-llamada', note: 'nota-espera', plug: 'bala-clavija', cord: 'bala-cable',
   screw: 'bala-tornillo', spring: 'bala-muelle', key: 'bala-tecla', foam: 'bala-espuma', sock: 'bala-calcetin', drop: 'bala-gota', file: 'bala-archivo',
-  cartridge: 'bala-cartucho', fakecoupon: 'bala-cupon-falso',
+  cartridge: 'bala-cartucho', fakecoupon: 'bala-cupon-falso', glug: 'bala-burbuja', cone: 'bala-vaso',
 };
+
+/** Bosses that say the line of a new phase calmly, instead of shouting it like a sale (the Muñeco). */
+const CALM_BOSSES: ReadonlySet<string> = new Set(['director-rrhh', 'centralita', 'lavadora-eco', 'nube-almacenamiento', 'fuente-agua']);
 
 /** How enemy bullets move in the air: ms per frame, frames of a whole turn and, if it has several drawings, how many. */
 const BULLET_FLICKER: readonly [number, number] = [80, 2];
@@ -6916,7 +6973,7 @@ const BULLET_ANIM: Partial<Record<BulletColor, readonly [ms: number, frames: num
   accessory: [45, 8, 2], sticker: [60, 8], screw: [45, 8], key: [90, 4], cartridge: [80, 4], cord: [80, 4],
   // Things that wobble, beat or flap.
   nut: [60, 2], cut: [160, 2], ticket: [160, 2], steel: [110, 2], call: [140, 2], plug: [90, 2], spring: [90, 2], foam: [180, 2], sock: [100, 2],
-  drop: [120, 2], fakecoupon: [130, 2],
+  drop: [120, 2], fakecoupon: [130, 2], glug: [130, 2], cone: [65, 8],
 };
 
 /** The water of a puddle (src/art/charco.ts): colour and how much of the floor it hides. */

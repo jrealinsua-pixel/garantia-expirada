@@ -1685,6 +1685,59 @@ try {
       'diapositivas, su sello, y de pie con la silla suelta y la línea de recortes.',
   );
 
+  // M14 (j5): la Fuente de Agua de Oficina, floor 4's second boss: its card, the gulps that go out and
+  // fall back, the paper cups, the splashes and their puddles, the filter, its bottle rolling loose
+  // with both taps open, and the new one.
+  await page.goto(`${url}?semilla=e2e-fuente&sala=jefe-oficinas&planta=4&jefe=Ò`);
+  await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+  await page.evaluate('window.__GE__.scene.world.noDamage = true');
+  const fuenteJs = "window.__GE__.scene.world.enemies.find((e) => e.def.id === 'fuente-agua')";
+  if (!(await page.evaluate<boolean>(`!!${fuenteJs} && !!window.__GE__.scene.world.intro`))) throw new Error('La Fuente no está en la sala del jefe o no se presenta');
+  await page.waitForTimeout(2000);
+  await shot('66a-fuente-cartel.png');
+  await page.mouse.move(240, 120);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForFunction('!window.__GE__.scene.world.intro', undefined, { timeout: 1500 });
+  const fuenteOnly = (pick: string): Promise<unknown> =>
+    page.evaluate(`(() => { const b = ${fuenteJs}; b.muteIn = 99;
+      b.def.brain.phases[b.bossPhase ?? 0].attacks.forEach((a) => { a.weight = (a.look ?? a.pattern) === '${pick}' ? 1 : 0; }); })()`);
+  const fuenteBullets = async (color: string, n: number, age: number, name: string): Promise<void> => {
+    await page.waitForFunction(
+      `(() => { const s = window.__GE__.scene; const v = s.cameras.main.worldView;
+        return s.world.bullets.filter((b) => b.color === '${color}' && b.age > ${age} && v.contains(b.x, b.y)).length >= ${n}; })()`,
+      undefined,
+      { timeout: 25000 },
+    ).catch(() => { throw new Error(`La Fuente no dispara ${color}`); });
+    await shot(name);
+  };
+  await fuenteOnly('fuente-borboton');
+  await fuenteBullets('glug', 10, 0.5, '66b-fuente-borboton.png');
+  await fuenteOnly('fuente-vasos');
+  await fuenteBullets('cone', 8, 0.35, '66c-fuente-vasos.png');
+  await fuenteOnly('salpicon');
+  await page.waitForFunction("(window.__GE__.scene.world.room.puddles ?? []).length >= 3 && window.__GE__.scene.world.bullets.some((b) => b.color === 'drop')", undefined, { timeout: 25000 })
+    .catch(() => { throw new Error('La Fuente no moja el suelo'); });
+  await shot('66d-fuente-charcos.png');
+  await page.evaluate(`(() => { const b = ${fuenteJs}; b.muteIn = 0; })()`);
+  await page.waitForFunction(`${fuenteJs}.state === 'stun'`, undefined, { timeout: 8000 })
+    .catch(() => { throw new Error('La Fuente no se para a limpiar el filtro'); });
+  await page.waitForTimeout(400);
+  await shot('66e-fuente-filtro.png');
+  await page.evaluate(`(() => { const b = ${fuenteJs}; b.damageTaken = Math.ceil(b.def.hp * 0.45); })()`);
+  await page.waitForFunction(`${fuenteJs}.bossPhase === 1`, undefined, { timeout: 8000 });
+  await page.waitForTimeout(600);
+  await shot('66f-fuente-sin-garrafa.png');
+  await fuenteOnly('fuente-grifos');
+  await page.waitForFunction("window.__GE__.scene.world.enemies.some((e) => e.def.id === 'garrafa-vacia' && e.state === 'charge')", undefined, { timeout: 8000 })
+    .catch(() => { throw new Error('La garrafa vacía no sale rodando'); });
+  await fuenteBullets('drop', 8, 0.2, '66g-fuente-grifos.png');
+  await page.evaluate(`(() => { const b = ${fuenteJs}; b.damageTaken = Math.ceil(b.def.hp * 0.75); })()`);
+  await page.waitForFunction(`${fuenteJs}.bossPhase === 2`, undefined, { timeout: 8000 });
+  await fuenteOnly('fuente-borboton-2');
+  await fuenteBullets('glug', 14, 0.4, '66h-fuente-garrafa-nueva.png');
+  console.log('Fuente de Agua de Oficina: cartel, borbotones, vasos de cono, charcos, el filtro, la garrafa rodando, los dos grifos y la garrafa nueva.');
+
   // M11 (5b, 2c2): La Centralita, floor 5's boss, in her room of four departments and low counters:
   // her card, the voice menu (the zones lit, then the wrong ones red and the rain), her plugs and
   // hold music; and «Le paso con el departamento» (the circle on the toaster, put through to another

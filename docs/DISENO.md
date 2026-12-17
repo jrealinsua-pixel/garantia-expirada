@@ -409,6 +409,38 @@ Nunca salta encima de la tostadora. Mientras se actualiza no hay lag: todo quiet
 donde está ella, no al fantasma: el fantasma solo dice adónde va a ir.
 - Causa de baja: «Cartucho de edición limitada» o «Atropellado por contenido exclusivo».
 
+#### La Fuente de Agua de Oficina (planta 4, hecha en M14 (j5))
+
+«Hidratación corporativa. En vasos que no se pueden dejar en la mesa.» Jefa de planta de las Oficinas,
+la otra que puede salir en lugar del Director (la semilla elige, más o menos a medias), en su misma
+Sala de Juntas. Una torre beis y estrecha con la garrafa de diecinueve litros en la cabeza: el hueco del
+vaso es la boca, la rejilla del goteo los dientes de abajo y los dos grifos, los colmillos. Mira de
+reojo: lleva doce años en el pasillo y lo ha oído todo. Chistes: la nota amarilla que dice **NO**, el
+grifo rojo que nunca ha dado agua caliente, el piloto del filtro, encendido desde 2011, el tubo con los
+tres últimos vasos de cono y los mocasines. 122 de vida (el Director, 132).
+
+**Cómo se mueve: a oleadas.** Lleva mucha agua encima y el agua manda: un empujón hacia delante (hasta
+2,6 veces su paso) y la resaca, más corta, hacia atrás; cada 1,15 s, ladeándose con ella. Una de cada
+tres oleadas se sale por el borde y deja un **charco** a sus pies.
+
+**Los charcos resbalan** (todos, también los de las garrafas rotas de cualquier planta): andando cuesta
+arrancar, girar y sobre todo pararse; rodar es la forma de salir. Los suyos se secan a los 7 s (encogen
+antes de irse), y nunca hay más de seis.
+
+- **Hidratación corporativa** (toda la vida): **borbotones**, dos anillos de agua que salen, se paran en
+  el aire y **vuelven a caer** por donde vinieron (se esquivan dos veces); **vasos de cono** en dos
+  abanicos que vuelan **en curva**, uno hacia cada lado; y **salpicones** en parábola, que revientan y
+  mojan el suelo. Cada 9–12 s se para 2 s a limpiar el filtro («Filtro pendiente de cambio desde 2011»)
+  y recibe un 50 % más: la ventana para pegarle.
+- **Cambio de garrafa** (desde el 62 %): «Se ha terminado. Que la cambie el siguiente.» Se quita la
+  garrafa y la **vacía rueda suelta** por la sala, rebotando y goteando lo que le quedaba (se puede
+  romper: 13 de vida). Sin ella, la Fuente es más ligera (anda más deprisa) y recibe un 15 % más. Abre los
+  **dos grifos** a la vez: un barrido azul por un lado y uno rojo por el otro, que se cruzan delante de ti.
+- **Garrafa nueva, misma agua** (desde el 30 %): «Agua mineral natural del grifo.» La nueva viene verde y
+  con un clip dentro. Tres borbotones seguidos, y de todo lo anterior.
+- Causa de baja: «Hidratación corporativa, en la cara» o «Arrollado en una conversación de pasillo»; la
+  garrafa, «Atropellado por un envase retornable».
+
 ## Mecánicas
 
 ### Control

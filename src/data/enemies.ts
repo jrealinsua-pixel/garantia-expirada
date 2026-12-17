@@ -1578,6 +1578,122 @@ export const ENEMIES: Record<string, EnemyDef> = {
     },
     boss: { title: 'La Consola Edición Coleccionista', motto: 'Ahora con un 3 % más de contenido. Desbloqueable.', subtitle: 'Jefa de planta · Juguetería' },
   },
+  // M14 (j5): floor 4's second boss, drawn instead of the Director by some seeds (FLOOR_BOSS_POOLS).
+  'fuente-agua': {
+    id: 'fuente-agua',
+    name: 'La Fuente de Agua de Oficina',
+    description:
+      'Doce años en el pasillo oyendo conversaciones: sabe quién se va, quién sube y quién llora en el ' +
+      'baño. El grifo rojo nunca ha dado agua caliente.',
+    // A little less than the Director (132): no furniture of its own in the way. Measured with the bot (j5).
+    hp: 122,
+    sprite: 'fuente-agua',
+    anchor: { x: 40, y: 94 },
+    hurt: { x: -20, y: -78, w: 40, h: 74 },
+    footRadius: 16,
+    contactPush: 260,
+    contactDamage: 1,
+    knockbackScale: 0,
+    loot: { coupons: [4, 6], hearts: 1 },
+    // tools/sprites/fuente.ts FUENTE_FRAMES, ten per phase: 0-1 standing (a bubble goes up), 2-5
+    // shuffling along, the water swinging, 6 the gulp (its attack), 7 the cups, 8 its taps and the
+    // splash, 9 cleaning its filter. Ten on, without its bottle; twenty on, with the new one (greener).
+    anim: { idle: [0, 1], idleMs: 480, walk: [2, 3, 4, 5], stepPx: 8, stun: 9 },
+    brain: {
+      kind: 'boss',
+      roam: { leg: [0.8, 1.6], burst: [0.7, 1.4], spread: 45 },
+      drift: 0.4,
+      rage: 0.5,
+      // «Oleaje»: nineteen litres on its head drag it about, three steps on and one back, and now and
+      // then some goes over the side.
+      slosh: { period: 1.15, push: 2.6, back: 1.1, spill: { every: 3, rx: 32, ry: 19, life: 7 } },
+      // Its taps, on its front.
+      muzzle: { x: 4, y: 30 },
+      phases: [
+        {
+          name: 'Hidratación corporativa',
+          from: 1,
+          walkSpeed: 44,
+          keep: 120,
+          rest: [0.75, 1.1],
+          attacks: [
+            { kind: 'pattern', pattern: 'fuente-borboton', telegraph: 0.75, weight: 3, pose: 6 },
+            { kind: 'pattern', pattern: 'fuente-vasos', telegraph: 0.6, weight: 3, pose: 7 },
+            // Splashes that burst where they land and leave the floor wet.
+            {
+              kind: 'spit', count: 3, spread: 70, flight: 1, from: { x: 8, y: 60 }, burst: 'fuente-salpicadura',
+              telegraph: 0.6, weight: 2, look: 'salpicon', puddle: { rx: 30, ry: 18, life: 7 }, pose: 8,
+            },
+          ],
+          // The filter nobody has changed: it stops to clear it, and takes more meanwhile.
+          mute: { every: [9, 12], time: 2, taken: 1.5, line: 'Filtro pendiente de cambio desde 2011' },
+        },
+        {
+          // «Cambio de garrafa» (from 62 %): off comes the bottle, empty, and it goes rolling round the
+          // room bouncing off everything. Without it the Fuente is lighter (quicker) and has nothing
+          // on its head to stop the shots.
+          name: 'Cambio de garrafa',
+          from: 0.62,
+          walkSpeed: 58,
+          keep: 115,
+          rest: [0.65, 0.95],
+          line: 'Se ha terminado. Que la cambie el siguiente.',
+          summon: { id: 'garrafa-vacia', count: 1, max: 1 },
+          taken: 1.15,
+          frameShift: 10,
+          attacks: [
+            { kind: 'pattern', pattern: 'fuente-grifos', telegraph: 0.65, weight: 3, pose: 18 },
+            { kind: 'pattern', pattern: 'fuente-vasos-2', telegraph: 0.55, weight: 3, pose: 17 },
+          ],
+        },
+        {
+          // From 30 %: a new bottle, from the same tap.
+          name: 'Garrafa nueva, misma agua',
+          from: 0.3,
+          walkSpeed: 50,
+          keep: 120,
+          rest: [0.65, 0.95],
+          line: 'Agua mineral natural del grifo.',
+          frameShift: 20,
+          attacks: [
+            { kind: 'pattern', pattern: 'fuente-borboton-2', telegraph: 0.75, weight: 3, pose: 26 },
+            { kind: 'pattern', pattern: 'fuente-grifos', telegraph: 0.6, weight: 2, pose: 28 },
+            { kind: 'pattern', pattern: 'fuente-vasos', telegraph: 0.55, weight: 2, pose: 27 },
+            {
+              kind: 'spit', count: 4, spread: 80, flight: 0.95, from: { x: 8, y: 60 }, burst: 'fuente-salpicadura',
+              telegraph: 0.55, weight: 1.5, look: 'salpicon', puddle: { rx: 30, ry: 18, life: 7 }, pose: 28,
+            },
+          ],
+          mute: { every: [9, 12], time: 1.8, taken: 1.5, line: 'Filtro pendiente de cambio desde 2011' },
+        },
+      ],
+    },
+    boss: { title: 'La Fuente de Agua de Oficina', motto: 'Hidratación corporativa. En vasos que no se pueden dejar en la mesa.', subtitle: 'Jefa de planta · Oficinas' },
+  },
+  // Its empty bottle, let loose when it is changed (BossPhase.summon): it rolls in a straight line,
+  // bounces off whatever it meets dripping what it had left, and now and then stops to rock. It
+  // falls with the Fuente.
+  'garrafa-vacia': {
+    id: 'garrafa-vacia',
+    name: 'Garrafa Vacía',
+    glossary: false,
+    description: 'Diecinueve litros de nada. Retornable, si alguien se acordara de devolverla.',
+    hp: 13,
+    sprite: 'garrafa-vacia',
+    anchor: { x: 19, y: 28 },
+    hurt: { x: -16, y: -23, w: 32, h: 22 },
+    footRadius: 10,
+    contactPush: 240,
+    contactDamage: 1,
+    knockbackScale: 0,
+    loot: { coupons: [0, 0] },
+    // 0-3 rolling (its label goes round), 4-5 rocking on the spot before it sets off, 6 settling.
+    anim: { idle: [0, 6], idleMs: 500, walk: [0, 1, 2, 3], stepPx: 8, jam: [4, 5], jamMs: 110, stun: 0 },
+    brain: {
+      kind: 'windup', speed: 118, run: [4.5, 6.5], rundown: 1.5, windup: 0.8, exposed: 1.5,
+      pattern: 'garrafa-gotas', bounceGap: 0.5, minSlant: 0.35, aimJitterDeg: 14, muzzleY: 10,
+    },
+  },
   // The Consola's loot boxes (M14 (j4)): shoot them open for a chance at something; left alone, they
   // open by themselves, and what comes out then is never good.
   'caja-botin': {

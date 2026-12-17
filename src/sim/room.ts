@@ -103,6 +103,8 @@ export interface Puddle {
   y: number;
   rx: number;
   ry: number;
+  /** One that dries (the Fuente's, M14 (j5)): seconds left and its size when it was fresh. */
+  dry?: { left: number; rx: number; ry: number };
 }
 
 /** Whether (x, y) is in the water of puddle `p` (inside its ellipse, on floor). */
@@ -216,6 +218,8 @@ const ENEMY_CHARS: Record<string, string> = {
   È: 'consola-coleccionista',
   // À: La Lavadora Programa Eco, floor 1's second boss (M14 (j2)), in the Nevera's room.
   À: 'lavadora-eco',
+  // Ò: La Fuente de Agua de Oficina, floor 4's second boss (M14 (j5)), in the Director's room.
+  Ò: 'fuente-agua',
   // Ú: La Centralita, floor 5's boss (M11 (5b)).
   Ú: 'centralita',
   // Ü: La Trituradora, the final boss (M12 (4a)), in the Servicio Técnico's workshop.

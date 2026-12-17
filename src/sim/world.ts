@@ -267,6 +267,9 @@ export interface Bullet {
   wave?: { amp: number; freq: number };
   accel?: number;
   maxSpeed?: number;
+  /** It flies in an arc (rad/s), or goes out and falls back (its speed as fired, and s to the top): see Common in patterns.ts. */
+  curl?: number;
+  ebb?: { speed: number; at: number };
   homing?: Homing;
   /** It stops halfway and aims again (Pause); `resumed` once it has set off again. */
   pause?: Pause;
@@ -551,6 +554,9 @@ export interface Enemy {
   handoff?: { relay: number; t: number; warn: number };
   /** Whether it has hopped to a relay before (the first hop says so). */
   hopped?: boolean;
+  /** The Fuente sloshing about (BossBrain.slosh): how far into this swell (0–1), and swells since it last spilt. */
+  sloshT?: number;
+  sloshN?: number;
   /** The Lavadora walking by pivots (BossBrain.waddle): seconds into this step, and which corner (1 or -1). */
   waddleT?: number;
   waddleSide?: number;
@@ -653,6 +659,8 @@ export interface Frost {
   product?: number;
   /** Not an expired product but this sprite (the Director's dismissal letters, `carta-despido`). */
   look?: string;
+  /** A splash of the Fuente's (M14 (j5)): the puddle it leaves where it lands, drying after `life` s. */
+  puddle?: { rx: number; ry: number; life: number };
   /**
    * Not frost but a label (this sprite) stuck on the floor: it slows the same, and is drawn as
    * the label (the Trituradora's «APTO» stickers, M12 (4c)).
@@ -767,6 +775,8 @@ export type SimEvent =
   /** The Router starts a hop to one of its relays (BossBrain.handoff), and makes it. */
   | { type: 'handoffWarn'; boss: number; relay: number; x: number; y: number; tx: number; ty: number; time: number; first: boolean }
   | { type: 'handoff'; boss: number; relay: number; x: number; y: number; tx: number; ty: number }
+  /** The Fuente's water comes to the end of a swell (BossBrain.slosh); `spill`: some went over the side. */
+  | { type: 'slosh'; boss: number; x: number; y: number; dirX: number; spill: boolean }
   /** A boss walking by pivots lands the corner it swung (BossBrain.waddle): `side` 1 right, -1 left. */
   | { type: 'pivot'; boss: number; x: number; y: number; side: number }
   /** A boss on its catwalk strikes a pose at the end of a leg (BossBrain.catwalk); `first`: its first. */
@@ -2487,7 +2497,8 @@ function updatePlayer(w: World, input: Input): void {
     const dvy = ty - p.vy;
     const dl = Math.hypot(dvx, dvy);
     // Silla con Ruedas: less grip, so it takes longer to get going, to turn and above all to stop.
-    const grip = playerPerks(p).grip;
+    // Water on the floor (a puddle): hardly any.
+    const grip = playerPerks(p).grip * (onWater(w, p.x, p.y) ? PUDDLE_GRIP : 1);
     const maxStep = (ml > 0.05 ? d.accel * Math.sqrt(grip) : d.friction * grip) * DT;
     if (dl <= maxStep) {
       p.vx = tx;
@@ -3088,6 +3099,9 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     }
     b.age += dt;
     if (b.accel) b.speed = Math.min(b.maxSpeed ?? Infinity, Math.max(10, b.speed + b.accel * dt));
+    // Curving in the air, or going up and coming back down (its speed goes through nought and below).
+    if (b.curl) b.dir += b.curl * dt;
+    if (b.ebb) b.speed = b.ebb.speed * (1 - b.age / b.ebb.at);
     // Homing: it turns towards the player (towards its body, not its feet) for a while.
     let homing = !!b.homing && b.age < b.homing.time && !w.over;
     if (homing) turnTowards(b, w.player.x, w.player.y - PLAYER_HURT_Y, b.homing!.turnDeg);
@@ -3107,7 +3121,7 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     }
     // Cold air bends the player's bullets out of the cone.
     if (b.owner === 'player' && !b.stuck && windBend(w, b, dt)) homing = true;
-    if (b.wave || b.accel || homing) {
+    if (b.wave || b.accel || b.curl || b.ebb || homing) {
       const side = b.wave ? b.wave.amp * 2 * Math.PI * b.wave.freq * Math.cos(2 * Math.PI * b.wave.freq * b.age) : 0;
       b.vx = Math.cos(b.dir) * b.speed - Math.sin(b.dir) * side;
       b.vy = Math.sin(b.dir) * b.speed + Math.cos(b.dir) * side;
@@ -3703,6 +3717,38 @@ export function spillProp(w: World, pr: PropInstance): void {
   w.events.push({ type: 'spill', x: pr.x, y: pr.y, puddle });
 }
 
+/** Grip of the toaster's feet on a puddle (a share of the usual): it takes long to turn and to stop. */
+export const PUDDLE_GRIP = 0.14;
+/** Most puddles that dry at once on the floor: one more, and the oldest goes. */
+const MAX_WET = 6;
+/** A drying puddle shrinks in steps over its last seconds: how long, and to what share of its size each. */
+const DRY_TIME = 1.5;
+const DRY_STEPS = [0.8, 0.6, 0.4] as const;
+
+/** Whether (x, y) is on the water of any puddle. */
+export const onWater = (w: World, x: number, y: number): boolean => (w.room.puddles ?? []).some((p) => inPuddle(w.room, p, x, y));
+
+/** Leaves a puddle that dries after `life` s (the Fuente's, M14 (j5)). */
+export function wetFloor(w: World, x: number, y: number, wet: { rx: number; ry: number; life: number }): void {
+  const ps = (w.room.puddles ??= []);
+  ps.push({ x, y, rx: wet.rx, ry: wet.ry, dry: { left: wet.life, rx: wet.rx, ry: wet.ry } });
+  if (ps.filter((p) => p.dry).length > MAX_WET) ps.splice(ps.findIndex((p) => p.dry), 1);
+}
+
+/** Puddles that dry: smaller and smaller at the end, then gone. Each step is a new puddle, so the drawing notices. */
+function dryPuddles(w: World): void {
+  if (!w.room.puddles?.some((p) => p.dry)) return;
+  w.room.puddles = w.room.puddles.flatMap((p) => {
+    const d = p.dry;
+    if (!d) return [p];
+    d.left -= DT;
+    if (d.left <= 0) return [];
+    if (d.left >= DRY_TIME) return [p];
+    const k = DRY_STEPS[Math.min(DRY_STEPS.length - 1, Math.floor((1 - d.left / DRY_TIME) * DRY_STEPS.length))]!;
+    return p.rx === d.rx * k ? [p] : [{ ...p, rx: d.rx * k, ry: d.ry * k }];
+  });
+}
+
 /**
  * The puddles a zap from (cx, cy) with `radius` gets into (M14b (h11a3)): those it reaches, and
  * those touching a puddle it got into (water carries it on). Their indices in room.puddles.
@@ -4121,6 +4167,8 @@ function updateEmitters(w: World): void {
       if (s.pause) b.pause = s.pause;
       if (s.shootable) b.shootable = true;
       if (s.bounce) b.bounce = s.bounce;
+      if (s.curl) b.curl = (s.curl * Math.PI) / 180;
+      if (s.ebb) b.ebb = { speed: s.speed, at: s.ebb };
       if (e.by) b.by = e.by;
       if (e.source !== undefined && e.owner === 'enemy') b.from = e.source;
       w.bullets.push(b);
@@ -4295,6 +4343,8 @@ export interface FrostOptions {
   product?: number;
   /** With `product`: the sprite it is drawn with instead of an expired product (Frost.look). */
   look?: string;
+  /** A splash of water: the puddle it leaves where it lands (Frost.puddle). */
+  puddle?: { rx: number; ry: number; life: number };
   /** A label stuck on the floor instead of frost (Frost.sticker). */
   sticker?: string;
   brick?: number;
@@ -4308,6 +4358,7 @@ export function throwFrost(w: World, x: number, y: number, h: number, tx: number
   if (opts.shatter) f.shatter = opts.shatter;
   if (opts.product !== undefined) f.product = opts.product;
   if (opts.look) f.look = opts.look;
+  if (opts.puddle) f.puddle = opts.puddle;
   if (opts.sticker) f.sticker = opts.sticker;
   if (opts.brick !== undefined) {
     f.brick = opts.brick;
@@ -4351,6 +4402,7 @@ function updateFrost(w: World): void {
     const was = f.t;
     f.t += DT;
     if (was < 0 && f.t >= 0) {
+      if (f.puddle) wetFloor(w, f.x, f.y, f.puddle);
       w.events.push(
         f.product !== undefined
           ? f.look
@@ -5471,7 +5523,10 @@ export function step(w: World, input: Input): void {
   }
   updateProps(w);
   if (!paused) updateSlides(w);
-  if (!paused) updateFrost(w);
+  if (!paused) {
+    updateFrost(w);
+    dryPuddles(w);
+  }
   if (!paused) updateInk(w);
   reapEnemies(w);
   updateDummies(w);

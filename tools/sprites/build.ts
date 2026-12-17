@@ -49,6 +49,7 @@ import * as LN from './lavadora-nuevo.ts';
 import * as RT from './router-nuevo.ts';
 import * as NN from './nube-nuevo.ts';
 import * as CN from './consola-nuevo.ts';
+import * as FA from './fuente.ts';
 import * as CTN from './centralita-nuevo.ts';
 import { encodePng } from './png.ts';
 import { TOASTER_H, TOASTER_W, makeToasterHand, makeToasterSheet } from './tostadora.ts';
@@ -182,6 +183,10 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     // The Sala de Juntas: a partition that slides (0) and where it is going (1); the long table.
     'mampara-movil': { canvas: strip(SJ.makeGlassFrames()), frameW: DR.PARTITION_W, frameH: DR.PARTITION_H },
     'mesa-juntas': one(SJ.makeJuntaTable()),
+    // M14 (j5): Floor 4's second boss (tools/sprites/fuente.ts, FUENTE_FRAMES), its empty bottle and its debris.
+    'fuente-agua': { canvas: strip(FA.makeFuenteFrames()), frameW: FA.FUENTE_W, frameH: FA.FUENTE_H },
+    'garrafa-vacia': { canvas: strip(FA.makeGarrafaVaciaFrames()), frameW: FA.GARRAFA_W, frameH: FA.GARRAFA_H },
+    'despiece-fuente-agua': { canvas: strip(FA.makeFuenteBits()), frameW: FA.FUENTE_BIT, frameH: FA.FUENTE_BIT },
     // Floor 5's boss (M11 5a): centralita.ts CENTRALITA_FRAMES names each frame.
     // M14c (a7h): the new Centralita (tools/sprites/centralita-nuevo.ts, CENTRALITA_FRAMES) and her debris.
     centralita: { canvas: strip(CTN.makeCentralitaNuevaFrames()), frameW: CTN.CENTRALITA_W, frameH: CTN.CENTRALITA_H },
