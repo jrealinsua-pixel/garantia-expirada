@@ -782,7 +782,7 @@ más o menos lo mismo que las demás.
 
 | Arma | Planta | Su regla | Gana en | Pierde en |
 | --- | --- | --- | --- | --- |
-| Molinillo de Pimienta a Pilas | 1 | Arranca a un cuarto de su cadencia y en 1 s sin soltar llega a 16 granos/s; al soltar o recargar se para | No soltar el gatillo; cargador de 48 | El primer segundo, el daño por grano y la recarga más larga |
+| Molinillo a Pilas | 1 | Arranca a un cuarto de su cadencia y en 1 s sin soltar llega a 13 granos/s; al soltar o recargar se para | No soltar el gatillo; cargador de 42 | El primer segundo, el daño por grano y la recarga más larga |
 | Imanes de Nevera | 2 | El golpeado atrae a los que tenga a 110 px (a los jefes no) | Juntar a todos para lo que venga después | Empuje (ninguno); uno solo |
 | Extintor Caducado | 3 | Cada nube de polvo apaga dos balas enemigas y sigue | Escudo | Alcance y puntería |
 | Táper Olvidado | 4 | Vuela por encima de todo hasta donde apuntas, salpica (20 px) y deja una nube que hiere 2,4 s | Detrás de muebles y en los pasos estrechos | Tarda en caer; cuatro tiros |

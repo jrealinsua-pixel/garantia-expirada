@@ -57,7 +57,7 @@ test('en el papel: atraviesa a todos y empuja más que nada; corto alcance, y da
   const close = new Set(['plancha', 'picahielos', 'almidon', 'palomitera', 'videoclub', 'extintor']);
   assert.ok(others.every((d) => close.has(d.id) || weaponProfile(M).range < weaponProfile(d).range / 2));
   assert.ok(weaponProfile(M).range < weaponProfile(WEAPONS.plancha!).range * 1.15);
-  // (A peppercorn of the Molinillo's, M14 (v2), does less still: there are sixteen a second.)
+  // (A peppercorn of the Molinillo's, M14 (v2), does less still: there are thirteen a second.)
   assert.ok(others.every((d) => d.id === 'molinillo' || M.damage < d.damage));
   assert.ok(others.every((d) => M.fireRate < d.fireRate));
   // Still an upgrade on the starting dryer, per second, and never over the cap of the balance test.
