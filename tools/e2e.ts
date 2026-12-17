@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { ROOT, requirePackage } from './lib/deps.ts';
 import { serve } from './lib/serve.ts';
 import { weaponsV2 } from './e2e-armas.ts';
+import { weaponsV3 } from './e2e-armas-v3.ts';
 import { waitingRoom } from './e2e-espera.ts';
 import { itemsV5b } from './e2e-objetos.ts';
 import { CHARACTERS } from '../src/data/characters.ts';
@@ -3164,6 +3165,7 @@ try {
   await page.waitForTimeout(700);
   await standAt('regalo', 22, '', '69b-sala-de-espera.png');
   await weaponsV2(page, url, shot);
+  await weaponsV3(page, url, shot);
   await waitingRoom(page, url, shot, tapKeys, throughHub);
   // The board opens its panel: the Batidora is unlocked (the Nevera fell), the rest are silhouettes.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'tablon'); w.player.x = c.x; w.player.y = c.y + 6; })()`);
@@ -3365,7 +3367,9 @@ try {
   console.log('Final de la plancha: su dibujo, su reparación, la etiqueta del pack en la caja y su estantería.');
 } catch (e) {
   failed = true;
-  console.error('✖ e2e:', (e as Error).message);
+  // With the line it happened on: most waits say nothing but «timeout».
+  const line = (e as Error).stack?.split('\n').find((l) => /tools\/e2e[\w-]*\.ts:\d+/.test(l))?.trim() ?? '';
+  console.error('✖ e2e:', (e as Error).message, line);
 } finally {
   await browser.close();
   server.close();

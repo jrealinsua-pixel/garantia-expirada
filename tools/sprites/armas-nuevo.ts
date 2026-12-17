@@ -565,6 +565,140 @@ export function makeDatafono(): Canvas {
   });
 }
 
+/**
+ * Tendedero Extensible (M14 (v3)): the reel of a retractable clothes line, white and blue, its crank on
+ * top, and at the front the wooden peg that goes first, open, with the line already in its mouth.
+ */
+export function makeTendedero(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '.....yY.............',
+      '...00Yz11........ii.',
+      '..0*111122.....iiJK.',
+      '.011ssSS223..iiJJK..',
+      '.01ssSTTS23.iJJK....',
+      '011sSTwTT233JMK.wwWW',
+      '012sSTTTU234JMLwW...',
+      '.12SSTTU2344.JJKL...',
+      '.2233UU2344...JJKKL.',
+      '..33334445......KLL.',
+      '....4bcd5...........',
+      '.....bcdd...........',
+    ], {
+      ...COMMON, ...tones('esmalte'), s: ['azul', 1], S: ['azul', 2], T: ['azul', 3], U: ['azul', 4], w: ['amarillo', 0], W: ['amarillo', 2],
+      y: ['rojo', 1], Y: ['rojo', 2], z: ['rojo', 3], i: ['haya', 0], J: ['haya', 1], K: ['haya', 2], L: ['haya', 3], M: ['acero', 2],
+    });
+    pixels(p, 8, 11, ['bcde', 'bcde'], COMMON);
+  });
+}
+
+/**
+ * Lector de Códigos (M14 (v3)): the checkout's scanner, a wedge of black rubber and yellow plastic with
+ * the window at the front, its red line lit, the trigger and the curly cord it has been torn off by.
+ */
+export function makeLector(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '..........aabbbccc..',
+      '.....0000111122bcRd.',
+      '...00*11111122cdRrRd',
+      '..0011wwwww223cdRrrd',
+      '..011wqwqqw233cdrrRd',
+      '..122wqwqqw33.dderd.',
+      '...22222333...eeee..',
+      '.....2334...........',
+      'cc...bccd...........',
+      'd.cc.bccd...........',
+      '.d.ccbcde...........',
+      '..d..cdde...........',
+    ], {
+      ...COMMON, ...tones('amarillo'), w: ['esmalte', 0], q: ['goma', 5], R: ['rojo', 1], r: ['rojo', 2],
+    });
+    pixels(p, 7, 8, ['2334ee', 'bccdE.', 'bccdd.', 'cdded.', 'cddee.'], { ...COMMON, ...tones('amarillo') });
+  });
+}
+
+/**
+ * Dardos de Ventosa (M14 (v3)): the toy shop's dart gun, orange and violet like no real one, and the dart in
+ * its mouth with the pink sucker that will not stick to anything.
+ */
+export function makeDardos(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '..v.................',
+      '.vVx..............rR',
+      '.vVX0011112222...rRq',
+      '..VXo*OOOOpppPabRRqQ',
+      '..vVoOOOppppPPyyYRqQ',
+      '.vVXOOpVVVpPPabRRRqQ',
+      '.vVXopVvvVXPP....RqQ',
+      '..XX.VvX.VX.......QQ',
+      '.....vVX.XV.........',
+      '.....vVXXX..........',
+      '....vVVX............',
+      '....VVXX............',
+    ], {
+      ...COMMON, '0': ['tostada', 0], '1': ['amarillo', 2], '2': ['amarillo', 3], o: ['rojo', 1], O: ['amarillo', 2], p: ['oxido', 1], P: ['oxido', 2],
+      v: ['violeta', 2], V: ['violeta', 3], X: ['violeta', 5], x: ['violeta', 4], y: ['amarillo', 0], Y: ['amarillo', 1],
+      r: ['rosa', 0], R: ['rosa', 1], q: ['rosa', 2], Q: ['rosa', 4],
+    });
+    pixels(p, 7, 10, ['vVVX', 'vVVX', 'VVXX'], { v: ['violeta', 2], V: ['violeta', 3], X: ['violeta', 5] });
+  });
+}
+
+/**
+ * Tubo Neumático (M14 (v3)): a length of the offices' brass pipe with its flanges, the pressure dial on
+ * top, and a capsule showing through the slit on its way out.
+ */
+export function makeTubo(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '......wwww..........',
+      '.....wWqWWw.........',
+      '.....wWWqWw.........',
+      'BB0...wwww...00..00.',
+      'BC1000000000011001*1',
+      'CC1*11kkkkkk11221112',
+      'CD122kvVVrRkk2221kk2',
+      'DD222kVVXrRkk3332kk3',
+      'DE2333kkkkkk33443334',
+      'EE3444444444444.4445',
+      'EE4....bccd..44..55.',
+      '.......bccde........',
+    ], {
+      ...COMMON, '0': ['laton', 0], '1': ['laton', 1], '2': ['laton', 1], '3': ['laton', 2], '4': ['laton', 2], '5': ['laton', 3], k: ['goma', 5],
+      w: ['acero', 2], W: ['esmalte', 0], q: ['rojo', 2], v: ['vidrio', 1], V: ['vidrio', 2], X: ['vidrio', 3], r: ['rojo', 1], R: ['rojo', 3],
+    });
+    pixels(p, 8, 11, ['bccd', 'bccd'], COMMON);
+  });
+}
+
+/**
+ * Tragaperras de Bar (M14 (v3)): the whole machine cut down to fit a hand: red cabinet, gold trim, three
+ * reels (two sevens and a lemon, as always), the arm up behind and the coin tray for a mouth.
+ */
+export function makeTragaperras(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '.rr.gGyGgGyGgGyG....',
+      'rRRR0111111112223...',
+      'rRRR01LLLLLLLL223...',
+      '.RQ01LwwLwwLwwL23...',
+      '..A01LqqLqqLyyL23gG.',
+      '..B12LwqLwqLyYL34GHk',
+      '..C12LwwLwwLwwL34Gkk',
+      '..CD22LLLLLLLL3344kk',
+      '...D2233gGGH33444GkH',
+      '....3334444444455HH.',
+      '.......bccde........',
+      '.......bccde........',
+    ], {
+      ...COMMON, ...tones('rojo'), r: ['cian', 1], R: ['cian', 2], Q: ['cian', 4], g: ['amarillo', 0], G: ['amarillo', 1], H: ['amarillo', 3],
+      y: ['amarillo', 1], Y: ['amarillo', 2], L: ['goma', 5], w: ['esmalte', 0], q: ['rojo', 2], k: ['goma', 5],
+    });
+  });
+}
+
 /** Every weapon's drawing, by the key of its sheet. */
 export const GUNS: Record<string, () => Canvas> = {
   'arma-secador': makeSecador,
@@ -587,4 +721,9 @@ export const GUNS: Record<string, () => Canvas> = {
   'arma-extintor': makeExtintor,
   'arma-taper': makeTaper,
   'arma-datafono': makeDatafono,
+  'arma-tendedero': makeTendedero,
+  'arma-lector': makeLector,
+  'arma-dardos': makeDardos,
+  'arma-tubo': makeTubo,
+  'arma-tragaperras': makeTragaperras,
 };

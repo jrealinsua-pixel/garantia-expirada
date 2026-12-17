@@ -55,6 +55,8 @@ export function statValue(p: Profile, stat: AchievementStat): number {
       return FLOOR_BOSSES.filter((b) => (p.bosses[b] ?? 0) > 0).length;
     case 'dailyStreak':
       return bestDailyStreak(p);
+    case 'visitors':
+      return p.visitors.length;
     case 'fastFloor':
       return p.bestFloorSeconds ?? Infinity;
   }

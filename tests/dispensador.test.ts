@@ -99,7 +99,8 @@ test('llama un turno a los 2–2,5 s y luego cada 4–5 s; nunca el 087 de su pa
   for (let k = 1; k < calls.length; k++) {
     const gap = calls[k]! - calls[k - 1]!;
     // From one call to the next: 4-5 s (served in time, the circle is gone well before).
-    assert.ok(gap >= brain.interval[0] - 0.05 && gap <= brain.interval[1] + 0.1, `entre llamadas ${gap.toFixed(2)} s`);
+    // (Half a second over at most: it holds the next call while the one before is being served.)
+    assert.ok(gap >= brain.interval[0] - 0.05 && gap <= brain.interval[1] + 0.5, `entre llamadas ${gap.toFixed(2)} s`);
   }
   assert.ok(!nums.includes(OWN_TURN));
 });

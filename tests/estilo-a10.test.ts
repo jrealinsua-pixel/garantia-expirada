@@ -59,7 +59,7 @@ test('estilo a10: impactos y destellos empiezan al blanco y acaban en nada', () 
     assert.ok(z > 0 && z < a / 2, `${key}: ${a} → ${z}`);
   }
   assert.equal(count('fogonazo'), FX.FLASH_KINDS.length * FX.FLASH_FRAMES);
-  assert.deepEqual(Object.values(WEAPONS).filter((w) => w.look.flash).map((w) => w.id).sort(), ['almidon', 'cafetera', 'extintor', 'plancha']);
+  assert.deepEqual(Object.values(WEAPONS).filter((w) => w.look.flash).map((w) => w.id).sort(), ['almidon', 'cafetera', 'extintor', 'plancha', 'tubo']);
 });
 
 const MINE = Object.values(WEAPONS).map((w) => w.look.bullet);

@@ -582,7 +582,10 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     de Nevera (2), el Extintor Caducado (3), el Táper Olvidado (4) y el Datáfono sin Contacto (5). Hecho el
     2026-12-17: `spin` y `lob` en `WeaponDef`, `pull`, `quench` y `owe` en `BulletBehaviour`; la Sala de
     Pruebas, una fila más larga; `tests/armas-v2.test.ts`, `tools/e2e-armas.ts` (`19r`–`19w`).
-  - [ ] (v3) Cinco armas más (de 20 a 25), una o dos como premio de un mérito nuevo.
+  - [x] (v3) Cinco armas más (de 20 a 25): el Tendedero Extensible (planta 1), el Lector de Códigos (2), los Dardos de
+    Ventosa (3), el Tubo Neumático (4) y la Tragaperras de Bar, premio del mérito nuevo «Don de gentes». Hecho el
+    2026-12-17: `cord`, `fetch` y `reels` en `WeaponDef`, `focus` y `far` en `BulletBehaviour`, en `src/sim/gunplay.ts`;
+    `tests/armas-v3.test.ts`, `tools/e2e-armas-v3.ts` (`19x`–`19zc`).
   - [ ] (v4) Cinco armas más (de 25 a 30).
   - [x] (v5a) Cinco objetos que combinan con las armas nuevas, uno por planta: Palomitas de Microondas, Enganche
     a la Farola, Canica Perdida, Modo Reposo y Devolución Gratuita. Hecho el 2026-12-17: `tests/objetos-v5a.test.ts`,

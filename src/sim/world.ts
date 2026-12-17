@@ -9,13 +9,14 @@ import { suggestionDef } from '../data/suggestions.ts';
 import { reviewSuggestion, type RunPrep, type Suggested } from './favors.ts';
 import { deliver, hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
-import type { ActiveEffect, BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
+import type { ActiveEffect, BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, ReelPrize, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
 import { activeSynergies, moddedCharacter, moddedWeapon, perksOf } from './mods.ts';
 import { SYNERGIES } from '../data/synergies.ts';
 import { bossWarnSpot, isRunDown, shredBullet, shredSide, updateEnemies } from './enemies.ts';
 import { PATTERNS } from '../data/patterns.ts';
 import { conveyorPush, layRoomBelts, updateConveyors, type Conveyor } from './conveyors.ts';
 import { updateClauses, type Clause } from './clauses.ts';
+import { dropDart, fanAngle, fanPeg, growFar, payOut, scanScale, spinReels, sweepCords, tiePegs, updateDarts } from './gunplay.ts';
 import { updateCrates, type CrateDrop, type CrateState } from './crates.ts';
 import { Rng } from './rng.ts';
 import { pickFloorBoss } from './bosses.ts';
@@ -100,7 +101,21 @@ export interface WeaponState {
   spin?: number;
 }
 
+/** A round of the Dardos de Ventosa lying on the floor (WeaponDef.fetch), `t` s old, gone at `life`. */
+export interface FloorDart {
+  id: number;
+  x: number;
+  y: number;
+  t: number;
+  life: number;
+  /** The weapon it goes back to, and which way it was flying. */
+  weapon: string;
+  dir: number;
+}
+
 export interface Player {
+  /** Lector de Códigos (BulletBehaviour.focus): who it is scanning, the hits in a row before this one, and s left to go on. */
+  scan?: { target: number; n: number; t: number };
   /**
    * The Tostadora's «Una de cada dos» (CharacterDef.ability): slices popped so far (the odd ones
    * come out burnt), and whether the reload under way spent enough to pop one when it ends.
@@ -340,6 +355,17 @@ export interface Bullet {
   owe?: NonNullable<BulletBehaviour['owe']>;
   /** Player bullets in an arc over everything (WeaponDef.lob): the seconds it flies, its size and its cloud. */
   lob?: NonNullable<WeaponDef['lob']> & { time: number };
+  /** M14 (v3): the count of hits in a row it follows, how far it has flown for its damage, and the dart it leaves on the floor. */
+  focus?: NonNullable<BulletBehaviour['focus']>;
+  far?: NonNullable<BulletBehaviour['far']>;
+  flown?: number;
+  fetch?: NonNullable<WeaponDef['fetch']>;
+  /** Player bullets tied to the next peg of the pull (WeaponDef.cord): its id, and whom the pull's lines have already hit. */
+  cord?: { to: number; mul: number; hits: (number | PropInstance)[] };
+  /** It has a line on at least one side: the line does the hitting, and it flies past everyone. */
+  tied?: boolean;
+  /** Player bullets: what the reels paid (WeaponDef.reels). */
+  prize?: ReelPrize['id'];
   /** Player bullets: the first after a rest with Modo Reposo (its damage is already multiplied). */
   rested?: boolean;
   /** Not a shot but an enemy bullet sent back (Devuélvase al Remitente), or a tack on the floor (Caja de Chinchetas). */
@@ -785,7 +811,7 @@ export const BRICK_RADIUS = 5;
 export type SimEvent =
   /** The interact button at a station of the Mostrador: it talks (or opens its panel). */
   | { type: 'interact'; station: StationKind }
-  | { type: 'shot'; x: number; y: number; angle: number; weapon: string; limited?: boolean; urgent?: boolean; power?: number; spin?: number }
+  | { type: 'shot'; x: number; y: number; angle: number; weapon: string; limited?: boolean; urgent?: boolean; power?: number; spin?: number; prize?: ReelPrize['id'] }
   /** Responder a Todos: a bullet split at (x, y) into pieces flying off at `angles`. */
   | { type: 'replyAll'; x: number; y: number; angles: number[]; urgent?: boolean }
   | { type: 'hit'; x: number; y: number; angle: number; damage: number; target: number; crit?: boolean }
@@ -1025,6 +1051,10 @@ export type SimEvent =
   | { type: 'pull'; x: number; y: number; from: { x: number; y: number }[] }
   | { type: 'splat'; x: number; y: number; radius: number; hit: number }
   | { type: 'instalment'; x: number; y: number; target: number; damage: number; left: number; last: boolean }
+  /** M14 (v3): the same item through the scanner again (`n` in a row, `full`: no dearer than this); a dart lies on the floor, or is picked up. */
+  | { type: 'price'; x: number; y: number; target: number; n: number; full: boolean }
+  | { type: 'dartDown'; x: number; y: number }
+  | { type: 'dartUp'; x: number; y: number; reloading: boolean }
   /** Modo Reposo: it has rested enough, the next shot is the strong one. */
   | { type: 'rested'; x: number; y: number }
   /** A weapon that builds up pressure: it starts (`full` in `time` s), and it is full. */
@@ -1145,6 +1175,8 @@ export interface World {
   clauses: Clause[];
   /** Suela caliente (M13 (4), the Plancha de Vapor): the puffs of steam she leaves as she walks. */
   steam: Steam[];
+  /** Dardos de Ventosa (M14 (v3)): the rounds waiting on the floor to be picked up. */
+  darts: FloorDart[];
   events: SimEvent[];
   nextId: number;
   /** Enemies taken apart so far. */
@@ -1493,6 +1525,7 @@ export function createWorld(opts: WorldOptions): World {
     crates: [],
     clauses: [],
     steam: [],
+    darts: [],
     events: [],
     nextId,
     kills: 0,
@@ -1877,6 +1910,7 @@ export function enterRoom(w: World, id: number, via: Dir): void {
   w.crates = [];
   w.clauses = [];
   w.steam = [];
+  w.darts = [];
   layRoomBelts(w);
   w.enemies = [];
   w.dummies = [];
@@ -2846,6 +2880,8 @@ function shotBehaviour(b: BulletBehaviour | undefined): Partial<Bullet> {
   if (b.pull) out.pull = b.pull;
   if (b.quench) out.quench = b.quench;
   if (b.owe) out.owe = b.owe;
+  if (b.focus) out.focus = b.focus;
+  if (b.far) out.far = b.far;
   if (b.recall) {
     // It goes through everyone and never stays stuck: it has to come back.
     out.recall = b.recall;
@@ -3209,6 +3245,7 @@ function updateEcho(w: World): void {
       echo: true,
     });
     if (def.lob) lobBullet(w, w.bullets[w.bullets.length - 1]!, far);
+    if (def.cord) fanPeg(w.bullets[w.bullets.length - 1]!, def, i);
     // Buzón Lleno: the playback goes through enemies too.
     const extra = playerPerks(p).echoPierce;
     if (extra > 0) {
@@ -3216,6 +3253,7 @@ function updateEcho(w: World): void {
       b.pierce = (b.pierce ?? 0) + extra;
     }
   }
+  if (def.cord) tiePegs(w.bullets.slice(-def.pellets), def.cord.mul);
   w.events.push({ type: 'echo', played: true, x: mx, y: my, angle: aim, weapon: def.id });
 }
 
@@ -3243,6 +3281,8 @@ function updateWeapon(w: World, input: Input): void {
     if (ws.reload <= 0) {
       ws.reload = 0;
       ws.ammo = def.magazine;
+      // A full magazine again: the darts left on the floor were these.
+      if (def.fetch) w.darts = w.darts.filter((d) => d.weapon !== ws.base.id);
       w.events.push({ type: 'reloadEnd' });
       if (p.toastPrimed) popToast(w);
       p.toastPrimed = false;
@@ -3314,8 +3354,11 @@ function updateWeapon(w: World, input: Input): void {
   const chase = complaintTarget(w);
   // Lobbed, it goes to the spot aimed at.
   const far = Math.hypot(input.aimX - mx, input.aimY - my);
-  for (let i = 0; i < def.pellets; i++) {
-    const a = p.aim + ((w.rng.range(-1, 1) * def.spreadDeg) / 180) * Math.PI;
+  // The Tragaperras: what this pull pays (an item's extra bullets are extra coins).
+  const prize = def.reels ? spinReels(def.reels, w.rng.range(0, 1)) : undefined;
+  const pellets = prize ? prize.count + def.pellets - 1 : def.pellets;
+  for (let i = 0; i < pellets; i++) {
+    const a = p.aim + ((w.rng.range(-1, 1) * def.spreadDeg) / 180) * Math.PI + (prize ? fanAngle(i, pellets, prize.fanDeg) : 0);
     // A critical hit is decided when the bullet leaves the barrel (no roll without the item).
     const isCrit = !!crit && w.rng.chance(crit.chance);
     w.bullets.push({
@@ -3340,6 +3383,10 @@ function updateWeapon(w: World, input: Input): void {
       ...(chase ? { chase: chase.target, chaseTurn: playerPerks(p).complaint.turnDeg } : {}),
     });
     if (def.lob) lobBullet(w, w.bullets[w.bullets.length - 1]!, far);
+    if (def.cord) fanPeg(w.bullets[w.bullets.length - 1]!, def, i);
+    if (prize) payOut(w.bullets[w.bullets.length - 1]!, prize);
+    // One round, one dart on the floor.
+    if (def.fetch && i === 0) w.bullets[w.bullets.length - 1]!.fetch = def.fetch;
     if (def.pressure) {
       const b = w.bullets[w.bullets.length - 1]!;
       b.power = power;
@@ -3348,7 +3395,8 @@ function updateWeapon(w: World, input: Input): void {
     }
     // One round, one disc back (not one for each extra bullet of the pull).
     // (Only the Videoclub's own: with Devolución Gratuita the bullets come back, but spent.)
-    if (i === 0 && ws.base.bullets?.recall) w.bullets[w.bullets.length - 1]!.refund = true;
+    // (And the Dardos', M14 (v3): with it they go back to the hand instead of to the floor.)
+    if (i === 0 && (ws.base.bullets?.recall || (def.fetch && def.bullets?.recall))) w.bullets[w.bullets.length - 1]!.refund = true;
     if (rested) {
       const b = w.bullets[w.bullets.length - 1]!;
       b.damage *= standby.mul;
@@ -3366,10 +3414,11 @@ function updateWeapon(w: World, input: Input): void {
       b.limited = true;
     }
   }
+  if (def.cord) tiePegs(w.bullets.slice(-pellets), def.cord.mul);
   p.vx -= Math.cos(p.aim) * def.recoil * power;
   p.vy -= Math.sin(p.aim) * def.recoil * power;
   const how = { ...(lastOne ? { limited: true } : {}), ...(urgent > 1 ? { urgent: true } : {}), ...(def.pressure ? { power } : {}), ...(def.spin ? { spin: ws.spin ?? 0 } : {}) };
-  w.events.push({ type: 'shot', x: mx, y: my, angle: p.aim, weapon: def.id, ...how });
+  w.events.push({ type: 'shot', x: mx, y: my, angle: p.aim, weapon: def.id, ...how, ...(prize ? { prize: prize.id } : {}) });
   if (chase && --chase.left <= 0) delete p.complaint;
   // Contestador Automático: when it is ready, this shot is recorded to be played back.
   const echo = playerPerks(p).echo;
@@ -3457,10 +3506,12 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     if (b.life <= 0 && b.recall && !b.returning) turnBack(b);
     if (b.life <= 0) {
       if (b.pop) popBullet(w, b, born);
+      if (b.fetch) dropDart(w, b);
       w.events.push({ type: 'bulletFade', x: b.x, y: b.y });
       continue;
     }
     b.age += dt;
+    if (b.far && !b.stuck) growFar(b, dt);
     if (b.accel) b.speed = Math.min(b.maxSpeed ?? Infinity, Math.max(10, b.speed + b.accel * dt));
     // Curving in the air, or going up and coming back down (its speed goes through nought and below).
     if (b.curl) b.dir += b.curl * dt;
@@ -3577,13 +3628,14 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
       }
       if (b.owner === 'player') {
         for (const en of w.enemies) {
-          if (isDead(en) || en.state === 'gone' || b.hits?.includes(en.id)) continue;
+          if (b.tied || isDead(en) || en.state === 'gone' || b.hits?.includes(en.id)) continue;
           const hb = dummyHurtBox(en);
           if (b.x + b.r > hb.x && b.x - b.r < hb.x + hb.w && b.y + b.r > hb.y && b.y - b.r < hb.y + hb.h) {
             // A shredder swallows what comes at its front: no damage, no knockback, the bullet is gone.
             const side = shredSide(en, angle);
             if (side === 'front' && en.state !== 'dying') {
               shredBullet(w, en, b.x, b.y);
+              delete b.fetch;
               alive = false;
               break;
             }
@@ -3595,7 +3647,8 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             }
             // A boss between phases shrugs bullets off (they still stop on it); a shredder's bin takes double.
             const back = side === 'back' && en.def.brain.kind === 'shredder' ? en.def.brain.backMul : 1;
-            const damage = en.state === 'roar' ? 0 : b.damage * takenScale(en) * back * markScale(en) * escalateScale(w, b, en);
+            let damage = en.state === 'roar' ? 0 : b.damage * takenScale(en) * back * markScale(en) * escalateScale(w, b, en);
+            if (b.focus && damage > 0) damage *= scanScale(w, b, en.id);
             en.hitT = damage > 0 ? 0.12 : 0.04;
             en.damageTaken += damage;
             en.lastHit = angle;
@@ -3640,13 +3693,14 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         if (!alive) break;
         sweepBricks(w, b.x, fy, b.r, angle);
         for (const d of w.dummies) {
-          if (b.hits?.includes(d.id)) continue;
+          if (b.tied || b.hits?.includes(d.id)) continue;
           const hb = dummyHurtBox(d);
           if (b.x + b.r > hb.x && b.x - b.r < hb.x + hb.w && b.y + b.r > hb.y && b.y - b.r < hb.y + hb.h) {
             d.hitT = 0.12;
-            d.damageTaken += b.damage;
+            const damage = b.damage * (b.focus ? scanScale(w, b, d.id) : 1);
+            d.damageTaken += damage;
             d.leanV += Math.cos(angle) * b.knockback * 0.06;
-            w.events.push({ type: 'hit', x: b.x, y: b.y, angle, damage: b.damage, target: d.id, ...(b.crit ? { crit: true } : {}) });
+            w.events.push({ type: 'hit', x: b.x, y: b.y, angle, damage, target: d.id, ...(b.crit ? { crit: true } : {}) });
             if (b.tag) stickLabel(w, b, d);
             if (b.arc) arcFrom(w, b, d);
             if (b.pull) pullTo(w, b.pull, d);
@@ -3660,8 +3714,10 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
       }
     }
     if (alive) keep.push(b);
+    else if (b.fetch) dropDart(w, b);
   }
   w.bullets = [...keep, ...born].filter((b) => !b.cut);
+  sweepCords(w);
 }
 
 /** Radius (px) of a popped piece, how near the hand a disc is caught, and how it comes back: it
@@ -3764,7 +3820,7 @@ function arcFrom(w: World, b: Bullet, first: Enemy | Dummy): void {
 }
 
 /** Glitter, starch: a hit that leaves `en` slower for a while (the strongest wins). */
-function slowDown(en: Enemy, slow: NonNullable<Bullet['slow']>): void {
+export function slowDown(en: Enemy, slow: NonNullable<Bullet['slow']>): void {
   en.slowMul = (en.slowT ?? 0) > 0 ? Math.min(en.slowMul ?? 1, slow.mul) : slow.mul;
   en.slowT = Math.max(en.slowT ?? 0, slow.time);
   if (en.slowMul !== slow.mul) return;
@@ -3773,7 +3829,7 @@ function slowDown(en: Enemy, slow: NonNullable<Bullet['slow']>): void {
 }
 
 /** The middle of what can be hit of an enemy or a dummy. */
-function middleOf(o: Enemy | Dummy): { x: number; y: number } {
+export function middleOf(o: Enemy | Dummy): { x: number; y: number } {
   const hb = dummyHurtBox(o);
   return { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
 }
@@ -3800,7 +3856,7 @@ function pullTo(w: World, pull: NonNullable<BulletBehaviour['pull']>, to: Enemy 
 }
 
 /** Datáfono sin Contacto: a hit opens a plan of instalments on `t`. */
-function openPlan(b: Bullet, t: Enemy | Dummy): void {
+export function openPlan(b: Bullet, t: Enemy | Dummy): void {
   const owe = b.owe!;
   (t.plans ??= []).push({ left: owe.times, damage: b.damage * owe.mul });
   // All of its plans are charged together, on the same day of the month.
@@ -3978,6 +4034,10 @@ function replyAll(w: World, b: Bullet, en: Enemy, born: Bullet[]): void {
     delete piece.pull;
     delete piece.quench;
     delete piece.owe;
+    delete piece.focus;
+    delete piece.fetch;
+    delete piece.cord;
+    delete piece.tied;
     born.push(piece);
   }
   w.events.push({ type: 'replyAll', x: b.x, y: b.y, angles, ...(b.urgent ? { urgent: true } : {}) });
@@ -5255,7 +5315,7 @@ export function peelLabels(t: { tags?: number; tagT?: number }): void {
  * on it. The `need`-th in a row goes off, «Rebajado»: `mul` times the bullet's damage to every
  * enemy and dummy within the radius of the target's middle (the target too), and the labels go.
  */
-function stickLabel(w: World, b: Bullet, target: Enemy | Dummy): void {
+export function stickLabel(w: World, b: Bullet, target: Enemy | Dummy): void {
   const tag = b.tag!;
   const hb = dummyHurtBox(target);
   const cx = hb.x + hb.w / 2;
@@ -6189,6 +6249,7 @@ export function step(w: World, input: Input): void {
     w.pendingBullets = [];
   }
   chargePlans(w);
+  updateDarts(w);
   updateProps(w);
   if (!paused) updateSlides(w);
   if (!paused) {
@@ -6280,6 +6341,7 @@ export function worldHash(w: World): string {
   for (const c of w.conveyors) parts.push(c.id, c.dirX, c.t.toFixed(3));
   for (const d of w.crates) parts.push(d.id, d.t.toFixed(3));
   for (const s of w.steam) parts.push(s.id, s.x.toFixed(2), s.t.toFixed(3));
+  for (const d of w.darts) parts.push(d.id, d.x.toFixed(2), d.t.toFixed(3));
   if (w.lift) parts.push(w.lift.x.toFixed(2), w.lift.y.toFixed(2), w.won ? 'won' : 'lift');
   if (w.finale) parts.push(w.finale.t.toFixed(3), w.won ? 'won' : 'finale');
   return parts.join('|');

@@ -166,7 +166,8 @@ test('los modificadores valen para todas las armas que lleva', () => {
 
 test('en la planta, las armas salen de los cofres (no sueltas) y cambian con la semilla', () => {
   const found = new Set<string>();
-  for (let i = 0; i < 80; i++) {
+  // (As many floors as it takes: the more weapons there are, the longer each one takes to turn up.)
+  for (let i = 0; i < 80 || (i < 600 && found.size < weaponsUpTo(1).length); i++) {
     const w = createWorld({ seed: `tesoro${i}`, floor: true });
     w.noDamage = true;
     const f = w.floor!;
@@ -227,6 +228,12 @@ test('cada arma gana claramente en algo y pierde en otra cosa (nota del humano)'
     'apaga balas': (id) => WEAPONS[id]!.bullets?.quench ?? 0,
     nube: (id) => WEAPONS[id]!.lob?.cloud.life ?? 0,
     'a plazos': (id) => WEAPONS[id]!.bullets?.owe?.times ?? 0,
+    // M14 (v3): the line, the price, the darts, the distance and the jackpot.
+    cuerda: (id) => WEAPONS[id]!.cord?.fanDeg ?? 0,
+    'sube el precio': (id) => (WEAPONS[id]!.bullets?.focus?.step ?? 0) * (WEAPONS[id]!.bullets?.focus?.max ?? 0),
+    'se recoge': (id) => WEAPONS[id]!.fetch?.time ?? 0,
+    'de lejos': (id) => WEAPONS[id]!.bullets?.far?.mul ?? 0,
+    premio: (id) => Math.max(0, ...(WEAPONS[id]!.reels ?? []).map((r) => r.count)),
     'daño por bala': (id) => WEAPONS[id]!.damage,
     recarga: (id) => -WEAPONS[id]!.reloadTime,
   };

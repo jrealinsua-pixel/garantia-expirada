@@ -9,6 +9,7 @@ import { HUB, ROOMS } from '../../src/data/rooms.ts';
 import { paintRoom } from '../../src/art/room.ts';
 import { GUNS } from './armas-nuevo.ts';
 import * as V2 from './armas-v2.ts';
+import * as V3 from './armas-v3.ts';
 import * as BL from './balas-nuevo.ts';
 import * as BE from './balas-enemigas-nuevo.ts';
 import * as FX from './efectos-nuevo.ts';
@@ -287,6 +288,14 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'bala-polvo': two(BL.makePowder()),
     'bala-taper': two(BL.makeLunchBox()),
     'bala-recibo': two(BL.makeReceipt()),
+    'bala-pinza': two(BL.makePeg()),
+    'bala-codigo': two(BL.makeBarcode()),
+    'bala-dardo': two(BL.makeDart()),
+    'bala-capsula': two(BL.makeCapsule()),
+    'bala-moneda': two(BL.makeCoin()),
+    'dardo-suelo': { canvas: BL.makeFloorDart(), frameW: BL.DART_W, frameH: BL.DART_H },
+    colada: { canvas: V3.makeWashing(), frameW: V3.WASH_W, frameH: V3.WASH_H },
+    rodillos: { canvas: strip(V3.makeReels()), frameW: V3.REEL_W, frameH: V3.REEL_H },
     'nube-taper': { canvas: strip(V2.makeStink()), frameW: V2.STINK_W, frameH: V2.STINK_H },
     'recibo-plazos': { canvas: strip(V2.makeDue()), frameW: V2.DUE_W, frameH: V2.DUE_H },
     'bala-roja': two(BL.makeRedBall()),

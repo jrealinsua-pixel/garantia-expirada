@@ -5,7 +5,7 @@
 // empty room in front of it.
 import { Canvas, type RGBA } from '../../src/art/canvas.ts';
 import { GLOW, GLOW2 } from '../../src/art/lib.ts';
-import { MATERIALS as M, SHINE, mix } from '../../src/art/paleta.ts';
+import { INK, MATERIALS as M, SHINE, mix } from '../../src/art/paleta.ts';
 
 export const BULLET_FRAMES = 2;
 
@@ -159,6 +159,56 @@ export const makeReceipt = (): Canvas =>
     ['..111....11..', '.144411114411', '14r4r4444r431', '13444r4r44431', '.1333333r3331', '..1111133311.', '......1111...'],
     ['......1111...', '..11114444111', '.1444r4r44441', '134r44444r431', '13334r4r33331', '.13331111331.', '..111....11..'],
   ], { ...HOT, r: M.rojo[2]! });
+
+/** The Tendedero's (M14 (v3)): a wooden peg flying mouth first, snapping. */
+export const makePeg = (): Canvas =>
+  sheet([
+    ['.1111....1.', '1333322221.', '.2222334521', '...12551...', '.2222334521', '1333322221.', '.1111....1.'],
+    ['...........', '1111111111.', '13333334521', '.1222552221', '13333334521', '1111111111.', '...........'],
+  ], HOT);
+
+/** The Lector's: a bar code in a flash of light. */
+export const makeBarcode = (): Canvas =>
+  sheet([
+    ['2.2..2.2.', '3231.3231', '454235452', '555245552', '454235452', '3231.3231', '2.2..2.2.'],
+    ['.2.2..2.2', '1323.1323', '254532454', '255542555', '254532454', '1323.1323', '.2.2..2.2'],
+  ], HOT);
+
+/** The Dardos': the stick and the sucker in front, wobbling. */
+export const makeDart = (): Canvas =>
+  sheet([
+    ['.2.........11..', '121.......1331.', '.122222221344r.', '3344444443345r1', '.122222221344r.', '121.......1331.', '.2.........11..'],
+    ['1.2.......11...', '121......1331..', '.122222221344r.', '3344444443345r1', '.122222221344r.', '121......1331..', '1.2.......11...'],
+  ], { ...HOT, r: GLOW2 });
+
+/** One of them on the floor, waiting: upright on its sucker, and the glint that says «pick me up». */
+export const DART_W = 11;
+export const DART_H = 16;
+export const makeFloorDart = (): Canvas =>
+  sheet([
+    [
+      '...........', '....i.i....', '...i2i2i...', '...i3i3i...', '....i3i....', '....i4i....', '....i3i....', '....i3i....',
+      '....i3i....', '....i2i....', '...iipii...', '..ipqPPi...', '.ipqPPPPi..', 'ipPPPPQQQi.', '.iiiiiiii..', '...........',
+    ],
+    [
+      '...........', '....i.i....', '...i5i5i...', '...i5i5i...', '....i5i....', '....i5i....', '....i4i....', '....i4i....',
+      '....i3i....', '....i3i....', '...iipii...', '..iqqPPi...', '.iqqPPPPi..', 'ipPPPPQQQi.', '.iiiiiiii..', '...........',
+    ],
+  ], { ...HOT, i: INK, p: M.rosa[0]!, q: SHINE, P: M.rosa[2]!, Q: M.rosa[4]! });
+
+/** The Tubo's: the capsule of the pneumatic post, felt rings at both ends and somebody's memo inside. */
+export const makeCapsule = (): Canvas =>
+  sheet([
+    ['..11111111111..', '.1221333312211.', '122314444r13221', '233344455r13342', '122314444r13221', '.1221333312211.', '..11111111111..'],
+    ['..11111111111..', '.1221333312211.', '1223144r4413221', '2333445r5513342', '1223144r4413221', '.1221333312211.', '..11111111111..'],
+  ], { ...HOT, r: M.rojo[2]! });
+
+/** The Tragaperras': a coin, face on and side on. */
+export const makeCoin = (): Canvas =>
+  sheet([
+    ['..11111..', '.1233321.', '123444321', '134424431', '134244431', '134424431', '123444321', '.1233321.', '..11111..'],
+    ['...111...', '..12321..', '..13431..', '.1134311.', '.1135311.', '.1134311.', '..13431..', '..12321..', '...111...'],
+  ], HOT);
 
 /** The Notificaciones': the bubble with its «!», and the red dot that blinks. */
 export const makeNotice = (): Canvas =>

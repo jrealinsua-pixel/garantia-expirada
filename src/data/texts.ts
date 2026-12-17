@@ -47,6 +47,11 @@ export const RECORDED_LINE = 'Llamada grabada';
 export const MARKDOWN_LINES: readonly string[] = ['Rebajado', 'Rebajado -30 %', 'Rebajado -50 %', 'Rebajado -70 %', 'Rebajado: sin devolución'];
 /** Datáfono sin Contacto (M14 (v2)): over the enemy that falls paying an instalment (one of these, at random). */
 export const REPOSSESSED_LINES: readonly string[] = ['Embargado', 'Pagado el último plazo', 'Impago', 'Saldo insuficiente'];
+/** Lector de Códigos (M14 (v3)): the price over whoever keeps going through the scanner, «n» hits after the first. */
+export const scanPrice = (n: number): string => `${1 + n * 2},99 €`;
+export const SCAN_TOP_LINE = 'Error en caja';
+/** Tragaperras de Bar: the jackpot. */
+export const JACKPOT_LINE = 'Premio sujeto a retención';
 /** Hoja de Reclamaciones (M11 6b2): over the enemy that hurt the toaster, the complaint filed. */
 export const COMPLAINT_LINE = 'Reclamación presentada';
 /** Valoración de Cinco Estrellas (M11 6b2): a star earned, the heart they pay, or the stars wiped by a hit. */

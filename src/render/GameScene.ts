@@ -134,7 +134,11 @@ import { instalmentsLeft, pairUp, spawnEnemy, tapesOf, TIP_FACING, PLAYER_HURT_Y
 import { puddleRuns, type PuddlePart, type PuddleRun } from '../art/charco.ts';
 import { BLAST_FUSE, crushRect, dummyHurtBox, onWater, wetPuddles, zapCentre, zapPhase, type Dummy } from '../sim/world.ts';
 import { PROPS } from '../data/props.ts';
-import { MARKDOWN_LINES, REPOSSESSED_LINES } from '../data/texts.ts';
+import { JACKPOT_LINE, MARKDOWN_LINES, REPOSSESSED_LINES, SCAN_TOP_LINE, scanPrice } from '../data/texts.ts';
+
+/** The frames of `rodillos` by prize (tools/sprites/armas-v3.ts), and the one still turning. */
+const REEL_FRAME: Record<string, number> = { nada: 0, cerezas: 1, campana: 2, siete: 3 };
+const REEL_TURNING = 4;
 
 /** How high a lunch box gets at the top of its arc (px). */
 const LOB_HEIGHT = 34;
@@ -404,6 +408,13 @@ export class GameScene extends Phaser.Scene {
   private gunKick = 0;
   /** The Cafetera's pressure gauge, over the head while the trigger is held. */
   private gauge: Phaser.GameObjects.Graphics | null = null;
+  /** M14 (v3): the Tendedero's lines and the washing on them (by peg), the darts on the floor, and the Tragaperras' reels. */
+  private cordLines: Phaser.GameObjects.Graphics | null = null;
+  private washViews = new Map<number, Phaser.GameObjects.Image[]>();
+  private dartViews = new Map<number, Phaser.GameObjects.Image>();
+  private reelView: Phaser.GameObjects.Image | null = null;
+  /** Which prize they show, and the seconds they have been showing it. */
+  private reel: { prize: string; t: number } | null = null;
   private flashHero = 0;
   /** Giro de cuchillas (M13 (3)): the whirl of blades round a rolling blender. */
   private whirl!: Phaser.GameObjects.Sprite;
@@ -693,6 +704,8 @@ export class GameScene extends Phaser.Scene {
     this.enemySprites = new Map();
     this.labelViews = new Map();
     this.dueViews = new Map();
+    this.washViews = new Map();
+    this.dartViews = new Map();
     this.lobShadows = new Map();
     this.bulletSprites = new Map();
     this.bulletPool = [];
@@ -892,6 +905,9 @@ export class GameScene extends Phaser.Scene {
     this.gun = this.add.image(0, 0, 'arma-secador').setOrigin(GUN_GRIP.x / GUN_W, GUN_GRIP.y / GUN_H);
     this.hand = this.add.image(0, 0, 'mano');
     this.gauge = this.add.graphics().setVisible(false);
+    this.cordLines = this.add.graphics();
+    this.reelView = this.add.image(0, 0, 'rodillos').setOrigin(0.5, 1).setVisible(false);
+    this.reel = null;
     this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(2.5 / 18, 0.5).setVisible(false);
 
     // HUD, fixed to the screen.
@@ -2917,8 +2933,34 @@ export class GameScene extends Phaser.Scene {
             const n = Math.round(1 + 5 * e.power);
             for (let i = 0; i < n; i++) this.puff(e.x + Math.cos(e.angle) * 4 + this.fx.range(-3, 3), e.y + Math.sin(e.angle) * 4 + this.fx.range(-3, 3), 0.25 + 0.3 * e.power);
           } else this.ejectCasing(e.angle);
+          if (e.prize) this.payReels(e.prize, e.x, e.y);
           break;
         }
+        case 'price': {
+          // The scanner beeps, higher each time, and the price goes up over whoever it is.
+          this.sound2.play('bip', { detune: 110 * e.n });
+          if (e.n === 0) break;
+          const tint = e.full ? 0xff7d5c : e.n >= 6 ? 0xf2b233 : 0xffd95a;
+          const text = e.full ? fontText(SCAN_TOP_LINE) : scanPrice(e.n);
+          // One tag for each: the price changes on it, it does not pile up.
+          const tag = this.floats.find((f) => f.key === `precio:${e.target}`);
+          if (tag) {
+            tag.t.setText(text).setTint(tint).setAlpha(1);
+            tag.age = 0;
+            tag.life = 0.6;
+          } else this.floatText(e.x, e.y - 22, text, tint, `precio:${e.target}`, 0, 0.6);
+          break;
+        }
+        case 'dartDown':
+          this.sound2.play('dardoSuelo', { detune: this.fx.range(-200, 200) });
+          this.puff(e.x, e.y, 0.2);
+          break;
+        case 'dartUp':
+          // Back in the gun: a pop, and a higher one if it was a round still to be reloaded.
+          this.sound2.play('dardoCoge', { detune: this.fx.range(-80, 80) + (e.reloading ? 300 : 0) });
+          this.gunKick = Math.max(this.gunKick, 2);
+          for (let i = 0; i < 4; i++) this.spark(e.x, e.y - 6, -Math.PI / 2 + this.fx.range(-0.9, 0.9), this.fx.range(30, 60), 0, i % 2 ? 0xf7b2c0 : 0xffd95a);
+          break;
         case 'press':
           if (e.full) this.sound2.play('presionLista');
           else this.sound2.play('presion');
@@ -5054,6 +5096,106 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < 3; i++) this.puff(e.x + this.fx.range(-10, 10), e.y - this.fx.range(2, 10), 0.5, 0xa6e070);
   }
 
+  /** Tragaperras de Bar: the reels start turning over the toaster's head, and what they pay is heard (and felt). */
+  private payReels(prize: string, x: number, y: number): void {
+    this.reel = { prize, t: 0 };
+    if (prize === 'nada') return;
+    if (prize !== 'siete') {
+      this.sound2.play('premio', { detune: prize === 'campana' ? 400 : 0 });
+      if (prize === 'campana') this.gunKick = 6;
+      return;
+    }
+    this.sound2.play('premioGordo');
+    this.shake(200, 0.008, true);
+    this.hitstop = Math.max(this.hitstop, 0.05);
+    for (let i = 0; i < 18; i++) this.spark(x, y, this.fx.range(0, Math.PI * 2), this.fx.range(60, 150), this.fx.int(0, 2), [0xffd95a, 0xfff6c2, 0xff7d5c][i % 3]);
+    const p = this.world.player;
+    this.floatText(p.x, p.y - p.base.def.look.feetY - 22, fontText(JACKPOT_LINE), 0xffd95a, 'premio', -8, 1.3);
+  }
+
+  /** The reels over the toaster: a moment turning, the prize, and gone (the jackpot stays longer and blinks). */
+  private drawReels(armed: boolean, depth: number, dt: number): void {
+    const v = this.reelView;
+    if (!v) return;
+    const r = this.reel;
+    if (r) r.t += dt;
+    const stay = r?.prize === 'siete' ? 1.2 : 0.75;
+    if (!r || r.t > stay || !armed || !this.world.player.weapon.def.reels) {
+      this.reel = null;
+      v.setVisible(false);
+      return;
+    }
+    const p = this.world.player;
+    const turning = r.t < 0.07;
+    const lit = r.prize === 'siete' && Math.floor(this.time.now / 70) % 2 === 0;
+    v.setVisible(true).setFrame(turning ? REEL_TURNING : REEL_FRAME[r.prize] ?? 0).setDepth(depth + 0.7);
+    v.setPosition(Math.round(p.x), Math.round(p.y - p.base.def.look.feetY - 4 - (turning ? 1 : 0)));
+    v.setAlpha(Math.min(1, (stay - r.t) / 0.15));
+    if (lit) v.setTint(0xffd95a);
+    else v.clearTint();
+  }
+
+  /** Tendedero Extensible: the line between the pegs, sagging, with the washing flapping on it as it opens. */
+  private drawCords(w: World): void {
+    const g = this.cordLines;
+    if (!g) return;
+    g.clear().setDepth(this.world.player.y + 30);
+    const seen = new Set<number>();
+    for (const b of w.bullets) {
+      const to = b.cord ? w.bullets.find((o) => o.id === b.cord!.to) : undefined;
+      if (!to) continue;
+      seen.add(b.id);
+      const len = Math.hypot(to.x - b.x, to.y - b.y);
+      const sag = Math.min(7, len * 0.12);
+      const at = (k: number): { x: number; y: number } => ({ x: b.x + (to.x - b.x) * k, y: b.y + (to.y - b.y) * k + sag * 4 * k * (1 - k) });
+      const n = Math.max(2, Math.ceil(len / 6));
+      // A dark edge under a hot line: it is a bullet like any other of hers.
+      for (const [width, color, dy] of [[3, 0x100d24, 0.5], [1.5, 0xffd95a, 0]] as const) {
+        g.lineStyle(width, color, b.echo ? 0.5 : 1).beginPath().moveTo(b.x, b.y + dy);
+        for (let i = 1; i <= n; i++) g.lineTo(at(i / n).x, at(i / n).y + dy);
+        g.strokePath();
+      }
+      // One garment for every 24 px of line there is, and each pull hangs its own.
+      const wash = this.washViews.get(b.id) ?? [];
+      this.washViews.set(b.id, wash);
+      const pieces = Math.min(4, Math.floor(len / 22));
+      while (wash.length < pieces) wash.push(this.add.image(0, 0, 'colada', (b.id + wash.length * 3) % 4).setOrigin(0.5, 0));
+      wash.forEach((v, i) => {
+        const q = at((i + 1) / (wash.length + 1));
+        v.setVisible(i < pieces).setPosition(Math.round(q.x), Math.round(q.y)).setDepth(this.world.player.y + 31);
+        v.setRotation(Math.sin(b.age * 18 + i * 2) * 0.25 - Math.max(-0.5, Math.min(0.5, b.vx / 400))).setAlpha(b.echo ? 0.5 : 1);
+      });
+    }
+    for (const [id, wash] of this.washViews) {
+      if (seen.has(id)) continue;
+      // The line comes down: whatever was on it falls where it was.
+      for (const v of wash) this.tweens.add({ targets: v, y: v.y + 14, angle: v.angle + 40, alpha: 0, duration: 260, ease: 'Quad.easeIn', onComplete: () => v.destroy() });
+      this.washViews.delete(id);
+    }
+  }
+
+  /** Dardos de Ventosa: the ones on the floor, upright on their sucker, glinting; they blink before they are gone. */
+  private drawDarts(w: World): void {
+    const alive = new Set<number>();
+    for (const d of w.darts) {
+      alive.add(d.id);
+      let v = this.dartViews.get(d.id);
+      if (!v) {
+        v = this.add.image(Math.round(d.x), Math.round(d.y) + 2, 'dardo-suelo').setOrigin(0.5, 1).setDepth(d.y);
+        this.dartViews.set(d.id, v);
+      }
+      // It twangs as it sticks.
+      v.setRotation(Math.sin(d.t * 40) * 0.5 * Math.max(0, 1 - d.t / 0.45));
+      v.setFrame(Math.floor(this.time.now / 160 + d.id) % 6 === 0 ? 1 : 0);
+      v.setAlpha(d.life - d.t < 1.5 && Math.floor((d.life - d.t) * 10) % 2 ? 0.3 : 1);
+    }
+    for (const [id, v] of this.dartViews) {
+      if (alive.has(id)) continue;
+      v.destroy();
+      this.dartViews.delete(id);
+    }
+  }
+
   /** Datáfono: the receipt of what is still to pay, hanging beside whoever owes it. */
   private drawDues(w: World): void {
     const seen = new Set<number>();
@@ -5620,11 +5762,14 @@ export class GameScene extends Phaser.Scene {
     this.muzzle.setVisible(this.muzzleT > 0 && !rolling).setPosition(Math.round(mzx), Math.round(mzy)).setRotation(p.aim).setDepth(p.y + 1);
 
     this.drawGauge(armed, heroDepth);
+    this.drawReels(armed, heroDepth, dt);
     // The Molinillo trembles as it gathers speed.
     if (armed && (p.weapon.spin ?? 0) > 0.3 && Math.floor(this.time.now / 35) % 2) this.gun.y += 1;
 
     this.drawLabels(w);
     this.drawDues(w);
+    this.drawCords(w);
+    this.drawDarts(w);
     // Dummies.
     for (const d of w.dummies) {
       const s = this.dummySprites.get(d.id);
@@ -5892,6 +6037,13 @@ export class GameScene extends Phaser.Scene {
         if (s.texture.key !== 'pegote-plastilina') s.setTexture('pegote-plastilina').setRotation(0).clearTint().setAlpha(1);
         s.setFrame((b.slow?.mul ?? 1) <= 0.5 ? 2 + (Math.floor(this.time.now / 140 + b.id) % 2) : Math.floor(this.time.now / 140 + b.id) % 2);
         size = Math.min(1, b.life / 0.25);
+      }
+      // The Tubo's capsule (M14 (v3)) grows and lets off more sparks the further it gets.
+      if (b.far && !b.stuck) {
+        const k = Math.min(1, (b.flown ?? 0) / b.far.over);
+        size *= 0.8 + 0.5 * k;
+        const back = Math.atan2(-b.vy, -b.vx) + this.fx.range(-0.4, 0.4);
+        if (this.fx.chance(dt * (8 + 50 * k))) this.spark(b.x - b.vx * 0.02, b.y - b.vy * 0.02, back, this.fx.range(10, 40), k >= 1 ? 1 : 0, k >= 1 ? 0xfff6c2 : 0xff9a3a);
       }
       // Contestador Automático: and a smaller one.
       if (b.echo) size *= 0.8;

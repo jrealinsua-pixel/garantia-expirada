@@ -52,10 +52,36 @@ export interface WeaponDef {
    * leaving a cloud (Steam) that hurts `cloud.damage` every `cloud.tick` s, for `cloud.life` s.
    */
   lob?: { radius: number; cloud: { r: number; life: number; damage: number; tick: number } };
+  /**
+   * Two pegs and a line (the Tendedero Extensible, M14 (v3)): the pellets of a pull open out `fanDeg`
+   * degrees apart, and the line between each one and the next hurts everyone it sweeps, once, with
+   * `mul` of a peg's damage. A peg that stops (a wall, an enemy) takes its lines down with it.
+   */
+  cord?: { fanDeg: number; mul: number };
+  /**
+   * Its rounds stay on the floor where they end for `time` s (the Dardos de Ventosa, M14 (v3)): walking
+   * within `reach` px of one puts it back in the magazine or, while reloading, saves its share of the
+   * reload. A finished reload brings them all back.
+   */
+  fetch?: { time: number; reach: number };
+  /** Every pull comes out one of these (the Tragaperras de Bar, M14 (v3)), by `weight`. */
+  reels?: readonly ReelPrize[];
   /** What its bullets do besides flying straight (from items; see src/sim/mods.ts). */
   bullets?: BulletBehaviour;
   /** How it looks and sounds (render only): held sprite, bullet sprite, shot sound. */
   look: WeaponLook;
+}
+
+/** What a pull of the Tragaperras pays: `count` coins `fanDeg` apart (360: all round), each with `mul` of the damage. */
+export interface ReelPrize {
+  id: 'nada' | 'cerezas' | 'campana' | 'siete';
+  weight: number;
+  count: number;
+  fanDeg: number;
+  mul: number;
+  /** Enemies each coin goes through, and how many times its size it is. */
+  pierce?: number;
+  size?: number;
 }
 
 export interface WeaponLook {
@@ -152,6 +178,13 @@ export interface BulletBehaviour {
    * `every` s, each with `mul` of its damage. Every hit opens its own plan: they add up.
    */
   owe?: { times: number; every: number; mul: number };
+  /**
+   * Lector de Códigos (M14 (v3)): each hit in a row on the same enemy does `step` more of the damage,
+   * `max` times at most; another enemy, or `time` s without a hit, and the count starts again.
+   */
+  focus?: { step: number; max: number; time: number };
+  /** Tubo Neumático: the damage grows with the distance flown, up to `mul` times at `over` px. */
+  far?: { mul: number; over: number };
 }
 
 /**

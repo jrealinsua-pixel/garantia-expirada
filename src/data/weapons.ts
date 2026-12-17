@@ -472,12 +472,135 @@ export const WEAPONS: Record<string, WeaponDef> = {
     bullets: { owe: { times: 4, every: 0.5, mul: 0.3 } },
     look: { sprite: 'arma-datafono', bullet: 'bala-recibo', turn: true, sound: 'datafono', shake: 0.0012 },
   },
+  /**
+   * M14 (v3), floor 1: two pegs that open out with a line between them, the washing still on it. The line
+   * goes through everyone it sweeps. Wins against a row of them; loses in a room full of furniture (a peg
+   * that stops takes the line down) and on reach.
+   */
+  tendedero: {
+    id: 'tendedero',
+    name: 'Tendedero Extensible',
+    description: 'Dos pinzas y la colada por medio. La comunidad solo prohíbe la fachada.',
+    fireRate: 2,
+    cord: { fanDeg: 30, mul: 2.5 },
+    magazine: 8,
+    reloadTime: 1.6,
+    spreadDeg: 3,
+    bulletSpeed: 250,
+    bulletLife: 0.86,
+    damage: 0.95,
+    bulletRadius: 2.5,
+    recoil: 25,
+    knockback: 45,
+    pellets: 2,
+    look: { sprite: 'arma-tendedero', bullet: 'bala-pinza', turn: true, sound: 'tendedero', shake: 0.0018 },
+  },
+  /**
+   * M14 (v3), floor 2: a barcode scanner. The same item again and again goes up in price: every hit in a
+   * row does more. Wins on whoever lasts (the bosses); loses against a crowd, where the count never climbs,
+   * and whenever it has to stop.
+   */
+  lector: {
+    id: 'lector',
+    level: 2,
+    name: 'Lector de Códigos',
+    description: 'Cada vez que lo pasa, el precio sube. Error en caja. Siempre a favor de la caja.',
+    fireRate: 6,
+    magazine: 18,
+    reloadTime: 1.5,
+    spreadDeg: 3,
+    bulletSpeed: 440,
+    bulletLife: 0.6,
+    damage: 0.66,
+    bulletRadius: 2,
+    recoil: 5,
+    knockback: 8,
+    pellets: 1,
+    bullets: { focus: { step: 0.15, max: 10, time: 1.4 } },
+    look: { sprite: 'arma-lector', bullet: 'bala-codigo', turn: true, sound: 'lector', shake: 0.0009 },
+  },
+  /**
+   * M14 (v3), floor 3 (the toy shop): sucker darts that stay on the floor and have to be picked up. Wins
+   * for whoever dares to go and get them (there is no reloading then); loses for whoever does not: six
+   * darts and the second longest reload.
+   */
+  dardos: {
+    id: 'dardos',
+    level: 3,
+    name: 'Dardos de Ventosa',
+    description: 'Incluye seis dardos. Los seis están debajo del sofá. A partir de 3 años.',
+    fireRate: 2.8,
+    fetch: { time: 8, reach: 15 },
+    magazine: 6,
+    reloadTime: 2.1,
+    spreadDeg: 4,
+    bulletSpeed: 350,
+    bulletLife: 0.66,
+    damage: 2.3,
+    bulletRadius: 2.5,
+    recoil: 22,
+    knockback: 55,
+    pellets: 1,
+    look: { sprite: 'arma-dardos', bullet: 'bala-dardo', turn: true, sound: 'dardo', shake: 0.0016 },
+  },
+  /**
+   * M14 (v3), floor 4 (the offices): capsules from the pneumatic post that hit harder the further they
+   * have flown. Wins from the other end of the room; loses on anyone who has got close.
+   */
+  tubo: {
+    id: 'tubo',
+    level: 4,
+    name: 'Tubo Neumático',
+    description: 'Correo interno de 1974. Cuanto más lejos va, más urgente es. Al de al lado, por favor, se le habla.',
+    fireRate: 2.2,
+    magazine: 7,
+    reloadTime: 1.5,
+    spreadDeg: 3,
+    bulletSpeed: 390,
+    bulletLife: 1,
+    damage: 1.4,
+    bulletRadius: 3.5,
+    recoil: 40,
+    knockback: 50,
+    pellets: 1,
+    bullets: { far: { mul: 2.8, over: 260 } },
+    look: { sprite: 'arma-tubo', bullet: 'bala-capsula', turn: true, flash: 'vapor', sound: 'tubo', shake: 0.0022 },
+  },
+  /**
+   * M14 (v3): only the reward of «Don de gentes» (helping three visitors). Every pull is a spin: nearly
+   * half pay one coin, the rest three, a fat one that goes through, or the jackpot all round. Wins on
+   * luck (and on the jackpot in a crowd); loses on never knowing what is coming.
+   */
+  tragaperras: {
+    id: 'tragaperras',
+    name: 'Tragaperras de Bar',
+    description: 'La casa siempre gana. Por una vez, la casa la lleva usted en la mano.',
+    fireRate: 2.6,
+    reels: [
+      { id: 'nada', weight: 46, count: 1, fanDeg: 0, mul: 1 },
+      { id: 'cerezas', weight: 30, count: 3, fanDeg: 9, mul: 0.8 },
+      { id: 'campana', weight: 17, count: 1, fanDeg: 0, mul: 2.8, pierce: 3, size: 1.8 },
+      { id: 'siete', weight: 7, count: 14, fanDeg: 360, mul: 1.3 },
+    ],
+    magazine: 10,
+    reloadTime: 1.5,
+    spreadDeg: 4,
+    bulletSpeed: 310,
+    bulletLife: 0.8,
+    damage: 1.2,
+    bulletRadius: 3,
+    recoil: 20,
+    knockback: 35,
+    pellets: 1,
+    look: { sprite: 'arma-tragaperras', bullet: 'bala-moneda', sound: 'tragaperras', shake: 0.0018 },
+  },
 };
 
 /** Weapons the toaster can find, in the order a floor hands them out (seeded shuffle). */
 export const FINDABLE_WEAPONS: readonly string[] = [
   'grapadora', 'plancha', 'megafono', 'etiquetadora', 'soldador', 'mando', 'palomitera', 'videoclub', 'ladron', 'chicles', 'cafetera',
   'molinillo', 'imanes', 'extintor', 'taper', 'datafono',
+  'tendedero', 'lector', 'dardos', 'tubo', 'tragaperras',
 ];
 
 /**

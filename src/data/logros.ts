@@ -15,6 +15,7 @@
  * - found / weapons: different passive items / weapons ever carried.
  * - bosses: different floor bosses beaten (the Servicio Técnico's does not count: it has its own).
  * - dailyStreak: the longest run of daily challenges played on consecutive days.
+ * - visitors: different visitors whose errand has been done (src/data/visitors.ts).
  * - fastFloor: a floor cleared in `n` seconds or less (the only one where less is better).
  */
 export type AchievementStat =
@@ -33,6 +34,7 @@ export type AchievementStat =
   | 'weapons'
   | 'bosses'
   | 'dailyStreak'
+  | 'visitors'
   | 'fastFloor';
 
 export interface AchievementDef {
@@ -76,6 +78,8 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     reward: { kind: 'objeto', id: 'tarjeta' } },
   { id: 'cliente-fiel', name: 'Cliente fiel', text: 'Juega el reto del día 3 días seguidos.', quip: 'Le enviaremos más ofertas. Muchas más.', stat: 'dailyStreak', n: 3,
     reward: { kind: 'objeto', id: 'cookies' } },
+  { id: 'don-de-gentes', name: 'Don de gentes', text: 'Ayuda a 3 visitas distintas.', quip: 'Le han puesto de ejemplo. Sin subida.', stat: 'visitors', n: 3,
+    reward: { kind: 'arma', id: 'tragaperras' } },
   { id: 'montaje-expres', name: 'Montaje exprés', text: 'Limpia una planta en 4 minutos o menos.', quip: 'Sobraron tornillos. Siempre sobran.', stat: 'fastFloor', n: 240,
     reward: { kind: 'objeto', id: 'llave-allen' } },
   { id: 'incidencia-cerrada', name: 'Incidencia cerrada', text: 'Gana una partida.', quip: 'Sin resolver. Pero cerrada.', stat: 'victories', n: 1,

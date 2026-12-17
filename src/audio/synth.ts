@@ -118,6 +118,18 @@ export const SFX: Record<string, SfxParams> = {
   taperCae: { wave: 'noise', freq: 1100, freqEnd: 260, attack: 0.001, sustain: 0.06, decay: 0.2, volume: 0.32, lowpass: 0.55, vibrato: 0.3, vibratoSpeed: 26 },
   datafono: { wave: 'square', freq: 1760, freqEnd: 1760, attack: 0.001, sustain: 0.03, decay: 0.03, volume: 0.08, duty: 0.5 },
   plazo: { wave: 'square', freq: 1180, freqEnd: 880, attack: 0.001, sustain: 0.02, decay: 0.05, volume: 0.08, duty: 0.25 },
+  // M14 (v3): the line unreeling; the scanner's beep (its pitch climbs with the price); the dart and its
+  // sucker, off the floor and on it; the capsule out of the tube; the coin, and what the reels pay.
+  tendedero: { wave: 'triangle', freq: 620, freqEnd: 260, attack: 0.002, sustain: 0.03, decay: 0.09, volume: 0.22, vibrato: 0.3, vibratoSpeed: 55 },
+  lector: { wave: 'noise', freq: 5200, freqEnd: 3600, attack: 0.001, sustain: 0.01, decay: 0.03, volume: 0.1, lowpass: 0.7 },
+  bip: { wave: 'square', freq: 980, freqEnd: 980, attack: 0.001, sustain: 0.035, decay: 0.02, volume: 0.07, duty: 0.5 },
+  dardo: { wave: 'triangle', freq: 300, freqEnd: 780, attack: 0.001, sustain: 0.02, decay: 0.07, volume: 0.24, crush: 2 },
+  dardoSuelo: { wave: 'triangle', freq: 210, freqEnd: 150, attack: 0.001, sustain: 0.01, decay: 0.04, volume: 0.14 },
+  dardoCoge: { wave: 'sine', freq: 420, freqEnd: 1150, attack: 0.001, sustain: 0.01, decay: 0.06, volume: 0.22 },
+  tubo: { wave: 'noise', freq: 900, freqEnd: 3600, attack: 0.006, sustain: 0.05, decay: 0.12, volume: 0.24, lowpass: 0.45 },
+  tragaperras: { wave: 'square', freq: 1320, freqEnd: 1980, attack: 0.001, sustain: 0.015, decay: 0.06, volume: 0.1, duty: 0.25 },
+  premio: { wave: 'square', freq: 1050, freqEnd: 2100, attack: 0.001, sustain: 0.07, decay: 0.12, volume: 0.1, duty: 0.25, vibrato: 0.12, vibratoSpeed: 40 },
+  premioGordo: { wave: 'square', freq: 1400, freqEnd: 2400, attack: 0.001, sustain: 0.4, decay: 0.35, volume: 0.13, duty: 0.25, vibrato: 0.35, vibratoSpeed: 22 },
   rebajado: { wave: 'square', freq: 2350, freqEnd: 2300, attack: 0.001, sustain: 0.05, decay: 0.28, volume: 0.13, duty: 0.25, vibrato: 0.03, vibratoSpeed: 30 },
   vaporGolpe: { wave: 'square', freq: 150, freqEnd: 50, attack: 0.001, sustain: 0.03, decay: 0.1, volume: 0.24, duty: 0.5 },
   // Changing weapon (a holster click) and finding one (a little fanfare).

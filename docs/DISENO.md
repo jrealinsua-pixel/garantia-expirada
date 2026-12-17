@@ -812,6 +812,23 @@ Detalles: el Táper no atraviesa ni rebota (va por el aire), pero frena, pega et
 en palomitas y deja saltar la corriente si un objeto lo dice (con la Devolución Gratuita no vuelve: lo que cae, cae), y balas más grandes son una nube más grande; su nube es la misma pieza que el vapor de la Plancha (`World.steam`).
 A quien no se puede herir (un jefe rugiendo) no se le cobra: queda a deber.
 
+Armas de M14 (v3), una para cada una de las cuatro primeras plantas y un premio.
+
+| Arma | Planta | Su regla | Gana en | Pierde en |
+| --- | --- | --- | --- | --- |
+| Tendedero Extensible | 1 | Dos pinzas que se abren con una cuerda en medio: la cuerda hiere una vez a todos los que barre | Filas y grupos | Salas con muebles: la pinza que se para tira la cuerda |
+| Lector de Códigos | 2 | Cada golpe seguido al mismo hace un 15 % más, hasta +150 %; con otro, o 1,4 s sin acertar, vuelve a empezar | Los que aguantan: jefes | Grupos, y cada recarga |
+| Dardos de Ventosa | 3 | Se quedan 8 s en el suelo; pisarlos los devuelve al cargador o, recargando, ahorra su parte | Quien va a por ellos no recarga | Seis dardos y una recarga larga |
+| Tubo Neumático | 4 | El daño crece con lo volado, de ×1 a ×2,8 a los 260 px | La otra punta de la sala | Cuerpo a cuerpo |
+| Tragaperras de Bar | premio | Cada tirada paga: 46 % una moneda, 30 % tres, 17 % una gorda que atraviesa a tres, 7 % catorce en corro | La suerte | No saber qué viene |
+
+Detalles: mientras hay cuerda, las pinzas pasan de largo (hiere la cuerda); suelta, la que queda es una bala corriente. Con
+una bala más por disparo hay dos cuerdas, que no pegan dos veces al mismo. La boca de la Destructora y el escudo del
+Asistente rompen la cuerda. Con la Devolución Gratuita los dardos vuelven a la mano. La Tragaperras es el premio de «Don
+de gentes» (ayudar a tres visitas distintas). La repetición del Contestador nunca lleva premio: siempre una moneda.
+Medido con `npm run armas` (60 salas y 20 Neveras; el Secador, 17,2 s y 80 %): tendedero 15,9 s y 90 %, lector 16,3 s y 95 %,
+dardos 13,7 s y 95 %, tubo 15,4 s y 100 %, tragaperras 13,2 s y 95 %.
+
 Atención al Cliente se ve a la primera (M11 (1)): linóleo azul institucional con una línea
 amarilla pintada en el suelo («Siga la línea») que no lleva a ninguna parte, colas de postes con
 cinta, filas de sillas de espera atornilladas al suelo como obstáculos, mostradores de ventanilla
@@ -954,7 +971,7 @@ con la frase de cada una (el campo `why`), una vez que el jugador haya llevado l
   o una partida con ella encima. Lo que falta sale como una silueta oscura «Sin catalogar», con
   una pista de cómo ficharlo. El perfil cuenta las bajas de cada tipo (`Profile.killed`), que
   servirán también para los logros.
-- **Los logros, «Méritos del cliente»** (M14 l1–l2): 19 en `src/data/logros.ts`, cada uno mira un
+- **Los logros, «Méritos del cliente»** (M14 l1–l2): 20 en `src/data/logros.ts`, cada uno mira un
   solo número del perfil (bajas de un mismo modelo, jefes vencidos sin perder vida desde su
   entrada, sinergias encendidas alguna vez, plantas, una planta en 4 minutos, retos del día
   seguidos, el final de verdad, ganar con los cinco…). Se ganan para siempre al guardar una planta

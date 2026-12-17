@@ -59,6 +59,8 @@ export function modifierLines(m: Modifier): EffectLine[] {
   if (b?.pop) out.push({ text: `Las balas revientan en ${b.pop.count} palomitas más`, good: true });
   if (b?.arc) out.push({ text: `La corriente salta a ${b.arc.jumps === 1 ? 'un enemigo' : `${b.arc.jumps} enemigos`} más`, good: true });
   if (b?.rise) out.push({ text: `Cada rebote: daño +${Math.round(b.rise.step * 100)} %`, good: true });
+  if (b?.focus) out.push({ text: `Golpes seguidos al mismo: daño +${Math.round(b.focus.step * 100)} % cada uno`, good: true });
+  if (b?.far) out.push({ text: `Cuanto más lejos llega la bala, más daño: hasta ×${round1(b.far.mul)}`, good: true });
   if (b?.recall) out.push({ text: 'Las balas atraviesan a todos y vuelven', good: true });
   const k = m.perks;
   if (k?.standby) out.push({ text: `Tras ${String(k.standby.time).replace('.', ',')} s sin disparar, la siguiente: daño ×${String(k.standby.mul).replace('.', ',')}`, good: true });
@@ -159,7 +161,15 @@ export function weaponProfile(w: WeaponDef): WeaponProfile {
   // The Datáfono's instalments are always collected; of the Táper's cloud, two thirds of what it has in it,
   // four whiffs (it is also hurt on landing).
   const later = alpha * (w.bullets?.owe ? w.bullets.owe.times * w.bullets.owe.mul : 0) + (w.lob ? w.lob.cloud.damage * 4 : 0);
-  const perShot = alpha * (w.bullets?.recall ? 2 : 1) + later + (tag ? (w.damage * tag.mul) / tag.need : 0);
+  // M14 (v3): of the Tendedero, the line; of the Lector, the mean price over a magazine on the same one;
+  // of the Tubo, half way; of the Tragaperras, the mean prize (of several coins at once, half hit).
+  const focus = w.bullets?.focus;
+  const climbing = focus ? Array.from({ length: w.magazine }, (_, i) => 1 + focus.step * Math.min(i, focus.max)).reduce((a, b) => a + b, 0) / w.magazine : 1;
+  const far = w.bullets?.far ? (1 + w.bullets.far.mul) / 2 : 1;
+  const spins = w.reels?.reduce((n, p) => n + p.weight, 0) ?? 1;
+  const luck = w.reels?.reduce((n, p) => n + (p.weight / spins) * p.mul * (p.fanDeg >= 360 ? 2 : p.count > 1 ? p.count / 2 + 0.5 : 1), 0) ?? 1;
+  const direct = w.cord ? w.damage * w.cord.mul * (w.pellets - 1) : alpha * climbing * far * luck;
+  const perShot = direct * (w.bullets?.recall ? 2 : 1) + later + (tag ? (w.damage * tag.mul) / tag.need : 0);
   return {
     dps: (perShot * w.magazine) / (magazineSeconds + w.reloadTime),
     burst: (perShot * w.magazine) / magazineSeconds,
@@ -199,6 +209,14 @@ export function weaponLines(w: WeaponDef): EffectLine[] {
     ...(w.bullets?.quench ? [{ text: 'Su polvo apaga las balas que toca', good: true }] : []),
     ...(w.lob ? [{ text: `Vuela por encima de todo y apesta ${round1(w.lob.cloud.life)} s`, good: true }] : []),
     ...(w.bullets?.owe ? [{ text: `Y ${w.bullets.owe.times} plazos del ${Math.round(w.bullets.owe.mul * 100)} % del daño cada uno`, good: true }] : []),
+    // M14 (v3): and five more.
+    ...(w.cord ? [{ text: 'La cuerda barre a todos los que pilla en medio', good: true }] : []),
+    ...(w.bullets?.focus
+      ? [{ text: `Seguidos al mismo: +${Math.round(w.bullets.focus.step * 100)} % cada vez (tope +${Math.round(w.bullets.focus.step * w.bullets.focus.max * 100)} %)`, good: true }]
+      : []),
+    ...(w.fetch ? [{ text: 'Recoge los dardos del suelo y no recargas', good: true }] : []),
+    ...(w.bullets?.far ? [{ text: `Cuanto más lejos, más daño: hasta ×${round1(w.bullets.far.mul)}`, good: true }] : []),
+    ...(w.reels ? [{ text: `Cada tirada: una, tres, una gorda o ${Math.max(...w.reels.map((p) => p.count))} monedas`, good: true }] : []),
     ...(w.pressure ? [{ text: `Mantén pulsado ${round1(w.pressure.time)} s y suelta: daño máximo`, good: true }] : []),
     // The labeller: bursts, and the label that goes off.
     ...(w.burst ? [{ text: `En ráfagas de ${w.burst.shots}${w.bullets?.tag ? ` · la ${ORDINALS[w.bullets.tag.need] ?? String(w.bullets.tag.need)} estalla` : ''}`, good: true }] : []),

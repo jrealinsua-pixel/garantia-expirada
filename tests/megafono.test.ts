@@ -39,8 +39,8 @@ test('el Megáfono es de la planta 5: no sale en las de abajo y sí en Atención
   for (let level = 1; level <= 4; level++) assert.ok(!weaponsUpTo(level).includes('megafono'), `planta ${level}`);
   assert.ok(weaponsUpTo(5).includes('megafono'));
   // The floors below hand out what they always did, in the same order.
-  // (M14 (l4b): plus the two prize weapons, which once earned turn up from floor 1; (v1) and (v2): and the Palomitera and the Molinillo.)
-  assert.deepEqual(weaponsUpTo(1), ['grapadora', 'plancha', 'soldador', 'mando', 'palomitera', 'molinillo']);
+  // (M14 (l4b): plus the two prize weapons, which once earned turn up from floor 1; (v1) and (v2): the Palomitera, the Molinillo and, (v3), the Tendedero and the Tragaperras.)
+  assert.deepEqual(weaponsUpTo(1), ['grapadora', 'plancha', 'soldador', 'mando', 'palomitera', 'molinillo', 'tendedero', 'tragaperras']);
   const w = createWorld({ seed: 'megafono-planta', floor: true, level: 5 });
   assert.ok(w.floor!.weapons.includes('megafono'));
   assert.ok(!createWorld({ seed: 'megafono-planta', floor: true, level: 4 }).floor!.weapons.includes('megafono'));
@@ -57,8 +57,8 @@ test('en el papel: atraviesa a todos y empuja más que nada; corto alcance, y da
   const close = new Set(['plancha', 'picahielos', 'almidon', 'palomitera', 'videoclub', 'extintor']);
   assert.ok(others.every((d) => close.has(d.id) || weaponProfile(M).range < weaponProfile(d).range / 2));
   assert.ok(weaponProfile(M).range < weaponProfile(WEAPONS.plancha!).range * 1.15);
-  // (A peppercorn of the Molinillo's, M14 (v2), does less still: there are thirteen a second.)
-  assert.ok(others.every((d) => d.id === 'molinillo' || M.damage < d.damage));
+  // (A peppercorn of the Molinillo's, M14 (v2), does less still: there are thirteen a second. So does the first beep of the Lector's, M14 (v3): then the price goes up.)
+  assert.ok(others.every((d) => d.id === 'molinillo' || d.id === 'lector' || M.damage < d.damage));
   assert.ok(others.every((d) => M.fireRate < d.fireRate));
   // Still an upgrade on the starting dryer, per second, and never over the cap of the balance test.
   assert.ok(weaponProfile(M).dps > weaponProfile(WEAPONS.secador!).dps && weaponProfile(M).dps < 7);

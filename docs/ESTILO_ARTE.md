@@ -1180,3 +1180,17 @@ silueta propia (lo mide `estilo-a13`).
   el borde tramado (con luz en diagonal parecía una sandía), y tres hilos en ese que suben. Va debajo de todos.
 - **`recibo-plazos`** (9×15): el recibo que cuelga de quien debe; un renglón por plazo pendiente.
 - Lo que va por el aire lleva su sombra en el suelo y crece un poco en lo alto del arco.
+
+### Las armas de M14 (v3) (`tools/sprites/armas-nuevo.ts`, `balas-nuevo.ts`, `armas-v3.ts`)
+
+- **`arma-tendedero`**: carrete blanco y azul con la manivela roja y una pinza de madera abierta por boca. **`arma-lector`**:
+  cuña amarilla con la ventana encendida en rojo y el cable arrancado. **`arma-dardos`**: naranja y violeta, de
+  juguete, con la ventosa rosa asomando. **`arma-tubo`**: latón con bridas, manómetro encima y la cápsula por la rendija.
+  **`arma-tragaperras`**: mueble rojo con tres rodillos, la palanca cian detrás y la bandeja dorada por boca.
+- **Balas**, naranjas y amarillas: `bala-pinza`, `bala-codigo`, `bala-dardo`, `bala-capsula` (crece con lo que vuela) y `bala-moneda`.
+- **La cuerda** es una línea amarilla con borde de tinta que se comba, con una prenda de `colada` (9×10: camiseta, calcetín,
+  calzoncillo y paño) cada 22 px; al romperse, la ropa cae.
+- **`dardo-suelo`** (11×16): de pie sobre la ventosa, con un brillo de vez en cuando; tiembla al clavarse y parpadea antes de irse.
+- **`rodillos`** (31×13): lo que ha pagado la tirada, encima de la cabeza; un fotograma girando y el marco dorado en el premio gordo.
+- El precio del Lector es **una sola etiqueta** por enemigo, que cambia de cifra: dos a la vez no se leían.
+- Para mirar cualquier hoja suelta ampliada sobre el suelo: `node tools/ver-hojas.ts salida.png 5 arma-tubo 'bala-*'`.

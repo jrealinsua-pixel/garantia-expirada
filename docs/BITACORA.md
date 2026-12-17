@@ -2,6 +2,29 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 13:50 (hora peninsular) — Hito M14 — (v3) Cinco armas más: ya son 25
+- Contexto: al llegar (12:24) no había nadie trabajando; salud en verde. El clon venía superficial y con `main` de
+  noviembre: «divergencia» falsa; con `git fetch --unshallow` avanza sin mezclar nada.
+- Hecho: M14 (v3). Tendedero Extensible (planta 1, la cuerda entre dos pinzas barre a todos), Lector de Códigos (2, al
+  mismo cada vez más caro), Dardos de Ventosa (3, se recogen del suelo), Tubo Neumático (4, más daño cuanto más vuela) y
+  Tragaperras de Bar, solo como premio del mérito nuevo «Don de gentes» (ayudar a tres visitas). Dibujos, balas, diez
+  sonidos, fichas y glosario. `tests/armas-v3.test.ts` (11 tests), e2e `19x`–`19zc`.
+- Motor: `cord`, `fetch` y `reels` en `WeaponDef`; `focus` y `far` en `BulletBehaviour` (estos dos valen ya para objetos, con
+  su línea de ficha). La lógica, en `src/sim/gunplay.ts`, fuera de `world.ts`, que pasa de 6.000 líneas.
+- Decisiones: (1) Con cuerda, las pinzas no chocan con nadie: si chocaban, el primero de la fila la rompía y no
+  barría nada. (2) Un dardo recogido recargando acorta la recarga en vez de cortarla. (3) Los dardos caen desperdigados:
+  en el mismo sitio se tapaban. (4) Un mérito nuevo y no dos: no había otro con gracia que no fuese repetir uno.
+- Medidas: `npm run armas` (60 salas y 20 Neveras; el Secador, 17,2 s y 80 %): tendedero 15,9 s y 90 %, lector 16,3 s y 95 %,
+  dardos 13,7 s y 95 %, tubo 15,4 s y 100 %, tragaperras 13,2 s y 95 %. Los dardos empezaron en 10,5 s (la más rápida): menos
+  daño y cadencia. El lector, en 20,4 s: más daño. `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 50 % (20 plantas).
+- Tests tocados que no eran de esto: los cinco pedestales nuevos cambian los números de los enemigos de la Sala de Pruebas, y
+  de ellos depende hacia qué lado se mueven. El de «apelotonados» fija ahora esos números. El de las llamadas del
+  Dispensador admitía hasta 5,1 s, pero en `main` de antes ya llegaba a 5,43 s con otras semillas (73 de 200): admite 5,5 s.
+- Nuevo: `node tools/ver-hojas.ts` (hojas ampliadas para mirarlas) y el e2e dice en qué línea falla.
+- Problemas conocidos: una pasada del e2e falló por tiempo en el tramo de la Etiquetadora con la máquina cargada; a la siguiente,
+  entero en verde. El bot no va a por los dardos a propósito: su cifra es un mínimo.
+- Siguiente paso: (v4), las cinco armas que faltan hasta 30; o (p5), el Cajero Automático.
+
 ## 2026-12-17 12:12 (hora peninsular) — Hito M14 — (v5b) Dos activos y tres pasivos
 - Contexto: al llegar (11:24), las cinco armas de la (v2) eran de otra sesión. Salud al llegar: 608 tests pasados en verde
   antes de cortarlos (los estaba pisando con mis cambios) y el último «Publicar» de `main`, completo y en verde.

@@ -665,6 +665,36 @@
     "frameH": 14,
     "frames": 1
   },
+  "arma-tendedero": {
+    "file": "arma-tendedero.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-lector": {
+    "file": "arma-lector.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-dardos": {
+    "file": "arma-dardos.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-tubo": {
+    "file": "arma-tubo.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
+  "arma-tragaperras": {
+    "file": "arma-tragaperras.png",
+    "frameW": 22,
+    "frameH": 14,
+    "frames": 1
+  },
   "sello-merito": {
     "file": "sello-merito.png",
     "frameW": 26,
@@ -1252,6 +1282,54 @@
     "frameW": 13,
     "frameH": 7,
     "frames": 2
+  },
+  "bala-pinza": {
+    "file": "bala-pinza.png",
+    "frameW": 11,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-codigo": {
+    "file": "bala-codigo.png",
+    "frameW": 9,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-dardo": {
+    "file": "bala-dardo.png",
+    "frameW": 15,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-capsula": {
+    "file": "bala-capsula.png",
+    "frameW": 15,
+    "frameH": 7,
+    "frames": 2
+  },
+  "bala-moneda": {
+    "file": "bala-moneda.png",
+    "frameW": 9,
+    "frameH": 9,
+    "frames": 2
+  },
+  "dardo-suelo": {
+    "file": "dardo-suelo.png",
+    "frameW": 11,
+    "frameH": 16,
+    "frames": 2
+  },
+  "colada": {
+    "file": "colada.png",
+    "frameW": 9,
+    "frameH": 10,
+    "frames": 4
+  },
+  "rodillos": {
+    "file": "rodillos.png",
+    "frameW": 31,
+    "frameH": 13,
+    "frames": 5
   },
   "nube-taper": {
     "file": "nube-taper.png",

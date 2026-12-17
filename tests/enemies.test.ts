@@ -344,6 +344,8 @@ test('los enemigos que andan no se meten unos dentro de otros (la polilla vuela 
   w.player.y = ROW3;
   const pile = w.enemies.filter((e) => ['mando', 'batidora', 'aspirador'].includes(e.def.id));
   assert.equal(pile.length, 5);
+  // Which way each one weaves goes by its id, and that by how much there is in the room: fixed here.
+  pile.forEach((en, i) => (en.id = 9000 + i));
   for (const en of pile) {
     en.x = 260;
     en.y = 5 * 24 + 12;
