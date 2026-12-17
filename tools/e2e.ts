@@ -9,6 +9,8 @@ import { serve } from './lib/serve.ts';
 import { weaponsV2 } from './e2e-armas.ts';
 import { weaponsV3 } from './e2e-armas-v3.ts';
 import { speaker } from './e2e-altavoz.ts';
+import { music } from './e2e-musica.ts';
+import { edges } from './e2e-bordes.ts';
 import { weaponsV4 } from './e2e-armas-v4.ts';
 import { waitingRoom } from './e2e-espera.ts';
 import { gamepadRun } from './e2e-mando.ts';
@@ -1036,6 +1038,9 @@ try {
 
   // M14 (v7b): the smart speaker.
   await speaker(page, url, shot);
+  // M14e: the songs, heard for real (tools/e2e-musica.ts).
+  await music(page, url);
+  await edges(page, url, shot);
 
   // M10 (4a): the wind-up robot: running and bouncing (a fan of nuts on each bounce), run down
   // with its line over it, and winding itself up.

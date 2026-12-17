@@ -179,6 +179,8 @@ export class PauseScene extends Phaser.Scene {
       snd.setVolume(settings().volume / 10);
       snd.setMusicVolume(settings().music / 10);
       snd.playMusic('planta');
+      snd.setFight(0);
+      snd.prepareSongs(['planta', 'mostrador']);
       const unlock = (): void => snd.unlock();
       this.input.on('pointerdown', unlock);
       this.input.keyboard?.on('keydown', unlock);

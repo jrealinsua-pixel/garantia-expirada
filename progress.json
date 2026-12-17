@@ -1,7 +1,7 @@
 {
-  "actualizado": "2026-12-17T18:15:00+01:00",
+  "actualizado": "2026-12-17T18:35:00+01:00",
   "version": "0.2.0",
-  "hito_actual": "M14d",
+  "hito_actual": "M14f",
   "hitos": [
     {
       "id": "M0",
@@ -137,6 +137,20 @@
       "total": 3
     },
     {
+      "id": "M14e",
+      "nombre": "La banda sonora",
+      "estado": "hecho",
+      "hechas": 4,
+      "total": 4
+    },
+    {
+      "id": "M14f",
+      "nombre": "Difícil, pero justo",
+      "estado": "en_curso",
+      "hechas": 2,
+      "total": 3
+    },
+    {
       "id": "M15",
       "nombre": "Versión de escritorio (lo último)",
       "estado": "pendiente",
@@ -151,13 +165,18 @@
     "armas": 31,
     "objetos": 80,
     "plantillas_sala": 109,
-    "tests": 1492,
-    "tests_ok": 1492,
+    "tests": 1505,
+    "tests_ok": 1505,
     "partidas_bot": 200,
     "fallos_bot": 0,
-    "lineas_codigo": 48118
+    "lineas_codigo": 51900
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T18:35:00+01:00",
+      "hito": "M14e",
+      "resumen": "La banda sonora: una canción por planta y por jefe de planta, el Mostrador, la tienda, el Servicio Técnico y el final, con una capa que entra en las peleas. Y M14f (f1) y (f2): flechas en el borde por quien va a atacar fuera de la pantalla, y el parte de baja dice quién te ha dado. 1505 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T18:15:00+01:00",
       "hito": "M14d",
@@ -1777,6 +1796,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/flechas.png",
+      "pie": "M14f (f1): flechas en el borde; la roja, quien va a atacar fuera de la pantalla"
+    },
+    {
+      "archivo": "capturas/parte-golpes.png",
+      "pie": "M14f (f2): el parte de baja dice quién te ha dado y cuántas veces"
+    },
+    {
       "archivo": "capturas/retomar.png",
       "pie": "M14d: la partida a medias espera en la portada"
     },
@@ -1791,17 +1818,9 @@
     {
       "archivo": "capturas/altavoz-contesta.png",
       "pie": "M14 (v7b): y su respuesta, tres ondas de balas"
-    },
-    {
-      "archivo": "capturas/cajero.png",
-      "pie": "M14 (p5): el Cajero Automático, la quinta visita, ofrece un plazo fijo"
-    },
-    {
-      "archivo": "capturas/raqueta.png",
-      "pie": "M14 (v4): la Raqueta Matamoscas golpea en arco y devuelve las balas"
     }
   ],
-  "proximo": "M14e, la banda sonora, la tiene otra sesión. Después, M15: la versión de escritorio (el mando y la partida guardada ya están).",
+  "proximo": "M14f (f3), balas más fáciles de distinguir, la tiene la sesión de las 17:24; M15, la versión de escritorio, la de las 18:24. Hace falta que el humano escuche la música nueva y diga qué le parece.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1832,8 +1851,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17 17:24 (hora peninsular)",
-      "tarea": "M14e, hito nuevo: la banda sonora (una canción por planta, por jefe de planta, Mostrador, tienda, piso secreto y finales; toca src/audio/music.ts, src/render/audio.ts y pocas líneas de GameScene, PauseScene y FinalScene)",
-      "desde": "2026-12-17T17:35:00+01:00"
+      "tarea": "M14f (f3), balas enemigas más fáciles de distinguir: una opción nueva (settings.ts, la lista de opciones de PauseScene) y el dibujo de las balas en GameScene",
+      "desde": "2026-12-17T18:35:00+01:00"
     },
     {
       "sesion": "2026-12-17 18:24 (hora peninsular)",

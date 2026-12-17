@@ -1247,6 +1247,8 @@ export interface World {
   kills: number;
   /** The same, by enemy id (M14 glosario): what the profile adds up for the glossary and the achievements. */
   killsBy: Record<string, number>;
+  /** Hits the toaster has taken on this floor, by what dealt them (DownCause.by): the report tells (M14f (f2)). */
+  hurtsBy: Record<string, number>;
   /** Synergies switched on at some point of this floor (M14 logros), in the order they came. */
   synergiesSeen: string[];
   /** Bosses beaten on this floor without the player losing life since their entrance (M14 logros). */
@@ -1596,6 +1598,7 @@ export function createWorld(opts: WorldOptions): World {
     nextId,
     kills: 0,
     killsBy: {},
+    hurtsBy: {},
     synergiesSeen: [],
     flawless: [],
     helped: [],
@@ -5374,6 +5377,7 @@ export function hurtPlayer(w: World, damage: number, source: number, dirX: numbe
   const extra = covered > 0 ? { covered, shield: p.shield, ...(bySurge > 0 ? { surge: p.surge } : {}) } : {};
   w.events.push({ type: 'hurt', x: p.x, y: p.y - PLAYER_HURT_Y, damage, hp: p.hp, dirX, dirY, source, ...extra });
   w.hurtSinceIntro = true;
+  w.hurtsBy[cause.by] = (w.hurtsBy[cause.by] ?? 0) + 1;
   recordCaller(w, source);
   fileComplaint(w, source);
   // Valoración de Cinco Estrellas: a hit wipes the stars (and this room will not give one).

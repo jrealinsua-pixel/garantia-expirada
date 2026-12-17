@@ -286,6 +286,37 @@ export interface DownReportInfo {
   seconds: number;
   kills: number;
   coupons: number;
+  /** Who hit it on this floor (hurtLine), if it is to be told. */
+  hurts?: string;
+}
+
+/** Label of the line with who hit it (M14f (f2)), and what there is no name for. */
+export const REPORT_HURTS = 'Golpes';
+const HURTS_REST = 'Otros';
+/** What hits without being an enemy. */
+const HURT_NAMES: Record<string, string> = { regleta: 'Regleta', cinta: 'Cinta', clausula: 'Cláusula', maniqui: 'Maniquí' };
+
+/**
+ * «Bombilla 3 · Polilla 1 · Otros 2»: who hit it and how many times, the worst first, as many as `fits`
+ * says there is room for. `name` gives an enemy's name, if it is one; here only its first word is used
+ * (the surnames are for the glossary).
+ */
+export function hurtLine(hurts: Readonly<Record<string, number>>, name: (id: string) => string | undefined, fits: (text: string) => boolean): string {
+  const by = new Map<string, number>();
+  let total = 0;
+  for (const [id, n] of Object.entries(hurts)) {
+    total += n;
+    const who = name(id)?.replace(/^(El|La|Los|Las) /, '').split(' ')[0] ?? HURT_NAMES[id];
+    if (who) by.set(who, (by.get(who) ?? 0) + n);
+  }
+  const named = [...by].map(([who, n]) => ({ who, n })).sort((a, b) => b.n - a.n);
+  for (let k = named.length; k >= 0; k--) {
+    const rest = total - named.slice(0, k).reduce((sum, h) => sum + h.n, 0);
+    const parts = [...named.slice(0, k).map((h) => `${h.who} ${h.n}`), ...(rest > 0 ? [`${HURTS_REST} ${rest}`] : [])];
+    const line = parts.join(' · ');
+    if (k === 0 || fits(line)) return line;
+  }
+  return '';
 }
 
 /**
@@ -297,6 +328,7 @@ export function downReport(info: DownReportInfo, pick: (n: number) => number, wh
     { label: 'Unidad', text: who.unit },
     { label: 'Causa', text: downCause(info.by, info.how) },
     { label: '', text: who.coverage[pick(who.coverage.length)]! },
+    ...(info.hurts ? [{ label: REPORT_HURTS, text: info.hurts }] : []),
     { label: 'Sala', text: info.room },
     { label: who.lifeLabel, text: `${clock(info.seconds)} · Bajas: ${info.kills} · Cupones: ${info.coupons}` },
     { label: 'Recomendación del fabricante', text: who.advice[pick(who.advice.length)]! },

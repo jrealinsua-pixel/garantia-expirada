@@ -28,6 +28,7 @@ muestra junto a cada hito; si un hito se desvía mucho, se corrige aquí y allí
 | M14 · Más contenido | 30 | De ~5 armas, ~50 objetos y ~22 enemigos a 30/80/30, más 2 jefes |
 | M14b · Notas del 13 de noviembre | 22 | Vida, economía, cofres, corazones, bidones, mesas, saltar, hitboxes; enemigos (5) y jefes (2) únicos; escenarios (3) |
 | M14c · Arte nuevo | 26 | Guía nueva, herramientas, entrada de arte de fuera, personajes, enemigos, jefes, suelos, props, efectos, interfaz, luz |
+| M14e · La banda sonora | hecho | Terminado el 17 de diciembre, en una sesión |
 | M15 · Escritorio | 6 | Empaquetado, guardado en disco y flujo de instaladores |
 | **Quedan** (13 de noviembre) | **~100** | **~130 con un 30 % de margen**. M14b y M14c suman 48 sesiones, un 77 % más que las 62 que quedaban (el humano pidió al menos un 50 % más) |
 
@@ -1194,19 +1195,34 @@ pasar a la versión de escritorio. La partida dura ya cinco plantas, y hasta aho
 **Criterios de aceptación:** se puede dejar una partida a medias y seguirla otro día; se puede jugar entera con un mando,
 del menú al parte, sin que nada nombre una tecla; y ninguna arma ni objeto gana o pierde partidas por sí solo.
 
-## M14e · La banda sonora
+## M14e · La banda sonora (hecho)
 
 Hito nuevo (2026-12-17). El juego tiene cinco plantas, un piso secreto y once jefes, y solo dos canciones: la del
 almacén suena igual en la Juguetería que en Atención al Cliente, en el Mostrador y en el final.
 
-- [ ] (m1) El motor: compases de tres o cuatro, más voces (caja de música, órgano), eco, notas desafinadas, más
+- [x] (m1) El motor: compases de tres o cuatro, más voces (caja de música, órgano), eco, notas desafinadas, más
   percusión y dos capas por canción (en calma y en pelea) que suenan a la vez y se mezclan según lo que pase en la sala.
-- [ ] (m2) Una canción por planta, todas con la misma sintonía de la empresa escondida dentro.
-- [ ] (m3) Una canción de jefe por planta, con una segunda capa que entra cuando el jefe se enfada.
-- [ ] (m4) El Mostrador, la tienda, el piso secreto y el final, y dos sintonías cortas: planta superada y parte de baja.
+- [x] (m2) Una canción por planta, todas con la misma sintonía de la empresa escondida dentro.
+- [x] (m3) Una canción de jefe por planta, con una segunda capa que entra cuando el jefe se enfada.
+- [x] (m4) El Mostrador, la tienda, el piso secreto y el final, y dos sintonías cortas: planta superada y parte de baja.
 
 **Criterios de aceptación:** ninguna planta suena como otra; al entrar en pelea la música lo nota y al limpiar la sala
 se calma, sin cortes ni tirones; y preparar las canciones no frena el juego.
+
+## M14f · Difícil, pero justo
+
+Hito nuevo (2026-12-17). El humano quiere un juego difícil de verdad; para que lo sea sin enfadar, cada golpe tiene que
+haberse podido ver venir.
+
+- [x] (f1) Lo que pasa fuera de la pantalla: una flecha roja en el borde señala a quien va a atacar sin que se le vea, y
+  cuando quedan tres enemigos o menos, una amarilla a los que no se ven (nadie tiene que ir a buscar al último).
+- [x] (f2) De qué has muerto: el parte de baja dice quién te ha dado en la planta y cuántas veces («Golpes: Webcam 3 ·
+  Fotocopiadora 2 · Otros 1»), el peor primero.
+- [ ] (f3) Opciones para ver mejor: balas enemigas con contorno reforzado y colores que distinga quien no ve bien el
+  rojo y el verde.
+
+**Criterios de aceptación:** ningún ataque llega de alguien a quien no se haya podido ver o que no esté señalado, y el
+parte de baja dice qué hay que esquivar mejor la próxima vez.
 
 ## M15 · Versión de escritorio (lo último)
 

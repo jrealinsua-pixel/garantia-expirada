@@ -17,7 +17,7 @@ import { SHOPKEEPER } from '../src/data/shop.ts';
 import { CHARACTER_DOWNS } from '../src/data/bajas.ts';
 import { DOWN_ADVICE, DOWN_CAUSE_DEFAULT, DOWN_CAUSES, DOWN_COVERAGE, DOWN_HINT, DOWN_STAMP, DOWN_TITLE, downReport } from '../src/data/texts.ts';
 import { REPORT_MENU_HINT, WIN_HINT, WIN_HINT_NEXT, WIN_NEXT, WIN_NOTES, WIN_STAMP, WIN_TITLE, winReport } from '../src/data/texts.ts';
-import { formContentBottom, formLayout, stampBox } from '../src/render/form.ts';
+import { formContentBottom, fitLines, formLayout, stampBox } from '../src/render/form.ts';
 
 /** Everything that opens a description window: name, kind, description and effect lines. */
 function cards(): { name: string; kind: string; description: string; effects: string[] }[] {
@@ -136,6 +136,9 @@ test('letreros, sinergias y bocadillos de la caja, a doble tamaño, caben en la 
   }
 });
 
+/** The longest there is room for on one line. */
+const LONG_HURTS = 'Fotocopiadora 9 · Destructora 9 · Otros 9';
+
 /** Every report there can be: each cause, excuse and advice, the longest room names, both forms. */
 function reports(): { lines: { label: string; text: string }[]; title: string; hint: string; stamp: string }[] {
   const rooms = Object.values(ROOMS).map((r) => r.name).sort((a, b) => textWidth(b) - textWidth(a)).slice(0, 3);
@@ -146,7 +149,7 @@ function reports(): { lines: { label: string; text: string }[]; title: string; h
   for (const room of rooms) {
     for (let i = 0; i < Math.max(DOWN_COVERAGE.length, DOWN_ADVICE.length); i++) {
       for (const cause of causes) {
-        const lines = downReport({ by: 'x', how: 'bullet', room, seconds: 5999, kills: 999, coupons: 999 }, (n) => i % n);
+        const lines = downReport({ by: 'x', how: 'bullet', room, seconds: 5999, kills: 999, coupons: 999, hurts: LONG_HURTS }, (n) => i % n);
         lines[1] = { label: lines[1]!.label, text: cause };
         out.push({ lines, title: DOWN_TITLE, hint: hintDown, stamp: DOWN_STAMP });
       }
@@ -156,7 +159,7 @@ function reports(): { lines: { label: string; text: string }[]; title: string; h
     for (const who of Object.values(CHARACTER_DOWNS)) {
       for (let i = 0; i < Math.max(who.coverage.length, who.advice.length); i++) {
         for (const cause of longCauses) {
-          const lines = downReport({ by: 'x', how: 'bullet', room, seconds: 5999, kills: 999, coupons: 999 }, (n) => i % n, who);
+          const lines = downReport({ by: 'x', how: 'bullet', room, seconds: 5999, kills: 999, coupons: 999, hurts: LONG_HURTS }, (n) => i % n, who);
           lines[1] = { label: lines[1]!.label, text: cause };
           out.push({ lines, title: DOWN_TITLE, hint: hintDown, stamp: DOWN_STAMP });
         }
@@ -191,7 +194,10 @@ test('los partes a doble tamaño caben enteros en la pantalla, sin salirse ni pi
   let fading = 0;
   let total = 0;
   for (const scale of [1, 2]) {
-    for (const r of reports()) {
+    for (const whole of reports()) {
+      // (What does not fit at double size is left out: the excuse under the cause.)
+      const r = { ...whole, lines: fitLines(whole.lines, whole.title, 'Exp. 9999', whole.hint, scale) };
+      assert.ok(scale > 1 || r.lines.length === whole.lines.length, 'a tamaño normal cabe todo');
       const f = formLayout(r.lines, r.title, 'Exp. 9999', r.hint, scale, r.stamp);
       const what = `${r.title} (${r.lines.map((l) => l.text).join(' | ')}) a ×${scale}`;
       assert.ok(inside({ x: f.x, y: f.y, w: f.w, h: f.h }, { x: 0, y: 0, w: HUD_W, h: HUD_H }), `se sale de la pantalla: ${what}`);
