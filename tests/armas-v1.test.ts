@@ -59,7 +59,7 @@ test('v1: cinco armas más, cada una desde su planta, con sprites, sonido y una 
     const d = WEAPONS[id]!;
     assert.ok(FINDABLE_WEAPONS.includes(id), id);
     assert.ok(weaponsUpTo(level).includes(id) && (level === 1 || !weaponsUpTo(level - 1).includes(id)), `${id}: planta ${level}`);
-    for (const k of [d.look.sprite, d.look.bullet, d.look.piece]) assert.ok(!k || keys.has(k), String(k));
+    for (const k of [d.look.sprite, d.look.bullet, 'bala-palomita']) assert.ok(keys.has(k), k);
     assert.ok(SFX[d.look.sound], d.look.sound);
     const lines = weaponLines(d).map((l) => l.text);
     assert.ok(lines.length === 3 && lines.every((l) => l.length <= 48), `${id}: ${lines.join(' / ')}`);

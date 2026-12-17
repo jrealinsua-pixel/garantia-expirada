@@ -256,7 +256,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
     knockback: 35,
     pellets: 1,
     bullets: { pop: { count: 6, mul: 0.35, life: 0.32, speed: 190 } },
-    look: { sprite: 'arma-palomitera', bullet: 'bala-maiz', piece: 'bala-palomita', sound: 'palomitera', shake: 0.002 },
+    look: { sprite: 'arma-palomitera', bullet: 'bala-maiz', sound: 'palomitera', shake: 0.002 },
   },
   /**
    * M14 (v1), floor 2: discs that go through everyone and come back, hurting twice. Three of them:

@@ -2551,6 +2551,24 @@ try {
   const carried = await page.evaluate<number>('window.__GE__.scene.world.player.items.length');
   if (carried !== 5) throw new Error(`La tostadora lleva ${carried} objetos en vez de 5`);
   console.log(`Objetos: recogido ${item} en el tesoro; build de prueba con ${carried} objetos.`);
+  // M14 (v5a): the new weapons' rules on the stapler: staples that pop, jump and come back.
+  await page.goto(`${url}?semilla=e2e-v5a&sala=sala-pruebas`);
+  await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+  await page.evaluate(`(() => { const g = window.__GE__; const w = g.scene.world; w.noDamage = true; w.player.x = 330; w.player.y = 276;
+    for (const id of ['enganche-farola', 'canica-perdida', 'modo-reposo', 'devolucion-gratuita', 'palomitas-microondas']) g.giveItem(id); })()`);
+  await page.waitForTimeout(1200);
+  await shot('20d-objeto-v5a.png');
+  await page.evaluate(`window.__GE__.scene.controls.override = { aimX: 520, aimY: 330, fire: true }`);
+  await page.waitForFunction('window.__GE__.scene.world.bullets.some((b) => b.returning)', undefined, { timeout: 5000 })
+    .catch(() => { throw new Error('Devolución Gratuita: las balas no vuelven'); });
+  await shot('20e-devolucion.png');
+  await page.evaluate('window.__GE__.scene.controls.override = null');
+  await tapKeys('Escape', 'ArrowDown', 'Enter');
+  await tapKeys('ArrowDown', 'ArrowDown');
+  await page.waitForTimeout(250);
+  await shot('20f-inventario-v5a.png');
+  await tapKeys('Escape', 'Escape');
+  console.log('Objetos nuevos: palomitas, enganche, canica, reposo y devolución en el inventario, y las balas vuelven.');
 
   // M5: active items. Pick one up in the treasure room, then in the test room put everything on
   // hold with the Música de Espera and wipe a pattern with the Encuesta (Q).

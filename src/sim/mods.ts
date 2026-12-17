@@ -85,10 +85,17 @@ export function bulletBehaviour(mods: readonly Modifier[]): BulletBehaviour | nu
     }
     if (b.wave && (!out.wave || b.wave.amp > out.wave.amp)) out.wave = { ...b.wave };
     if (b.tag && (!out.tag || b.tag.mul > out.tag.mul)) out.tag = { ...b.tag };
-    if (b.pop && (!out.pop || b.pop.count > out.pop.count)) out.pop = { ...b.pop };
+    if (b.pop) {
+      const o = out.pop ?? { count: 0, mul: 0, life: 0, speed: 0 };
+      out.pop = { count: o.count + b.pop.count, mul: Math.max(o.mul, b.pop.mul), life: Math.max(o.life, b.pop.life), speed: Math.max(o.speed, b.pop.speed) };
+    }
     if (b.recall && (!out.recall || b.recall.speed > out.recall.speed)) out.recall = { ...b.recall };
-    if (b.arc && (!out.arc || b.arc.jumps > out.arc.jumps)) out.arc = { ...b.arc };
-    if (b.rise && (!out.rise || b.rise.step > out.rise.step)) out.rise = { ...b.rise };
+    if (b.arc) {
+      const o = out.arc ?? { jumps: 0, range: 0, mul: 0 };
+      out.arc = { jumps: o.jumps + b.arc.jumps, range: Math.max(o.range, b.arc.range), mul: Math.max(o.mul, b.arc.mul) };
+    }
+    // Bounces that hit harder: the biggest step, for all the bounces of both.
+    if (b.rise) out.rise = { step: Math.max(out.rise?.step ?? 0, b.rise.step), max: (out.rise?.max ?? 0) + b.rise.max };
   }
   return Object.keys(out).length ? out : null;
 }
@@ -102,6 +109,7 @@ export function perksOf(mods: readonly Modifier[]): Required<Perks> {
     chargeMul: 1, expiredChests: 0,
     queue: { start: 1, step: 0, every: 1, max: 1 }, echo: { every: 0, delay: 0, mul: 0 }, recorded: { time: 0, mul: 1 },
     complaint: { shots: 0, turnDeg: 0 }, escalate: false, echoPierce: 0, stars: { need: 0, hp: 0 },
+    standby: { time: 0, mul: 1 },
   };
   for (const m of mods) {
     out.charge += m.perks?.charge ?? 0;
@@ -122,6 +130,8 @@ export function perksOf(mods: readonly Modifier[]): Required<Perks> {
     out.trial ||= !!m.perks?.trial;
     out.discount = Math.max(out.discount, m.perks?.discount ?? 0);
     out.urgent = Math.max(out.urgent, m.perks?.urgent ?? 1);
+    const sb = m.perks?.standby;
+    if (sb && sb.mul > out.standby.mul) out.standby = { ...sb };
     const ra = m.perks?.replyAll;
     if (ra && ra.chance > out.replyAll.chance) out.replyAll = { ...ra };
     out.chain ||= !!m.perks?.chain;

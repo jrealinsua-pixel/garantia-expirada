@@ -103,6 +103,8 @@ export interface Player {
    */
   toasts?: number;
   toastPrimed?: boolean;
+  /** Modo Reposo (Perks.standby): seconds since its last shot. */
+  restT?: number;
   /**
    * El Becario Eterno's «Experiencia demostrable» (CharacterDef.ability): points earned, whether
    * this room has hurt it, and the share of a coupon owed to it («Sin remunerar», carried over).
@@ -326,6 +328,8 @@ export interface Bullet {
   /** Player bullets that hit harder with each bounce (BulletBehaviour.rise), and the bounces counted so far. */
   rise?: NonNullable<BulletBehaviour['rise']>;
   rises?: number;
+  /** Player bullets: the first after a rest with Modo Reposo (its damage is already multiplied). */
+  rested?: boolean;
   /** Player bullets fired with pressure (WeaponDef.pressure): how full it was (0–1). */
   power?: number;
   /** Id of the enemy (or 'maniqui') that fired it, for the cause in the sick-leave report. */
@@ -990,6 +994,8 @@ export type SimEvent =
   | { type: 'pop'; x: number; y: number; count: number }
   | { type: 'arc'; points: { x: number; y: number }[] }
   | { type: 'caught'; x: number; y: number; weapon: string }
+  /** Modo Reposo: it has rested enough, the next shot is the strong one. */
+  | { type: 'rested'; x: number; y: number }
   /** A weapon that builds up pressure: it starts (`full` in `time` s), and it is full. */
   | { type: 'press'; full: boolean; time: number }
   /** Mascota Virtual: fed one level (`level` up to `max`), or starved back to 0 by a hit (`was` the level it had). */
@@ -2990,6 +2996,12 @@ function updateWeapon(w: World, input: Input): void {
   if (p.rushT) p.rushT = Math.max(0, p.rushT - DT);
   updateQueue(w);
   updateEcho(w);
+  const standby = playerPerks(p).standby;
+  if (standby.mul > 1 && w.room.kind !== 'hub') {
+    const was = p.restT ?? 0;
+    p.restT = was + DT;
+    if (was < standby.time && p.restT >= standby.time) w.events.push({ type: 'rested', x: p.x, y: p.y - HAND_HEIGHT });
+  }
   if (ws.reload > 0) {
     ws.reload -= DT;
     if (ws.reload <= 0) {
@@ -3058,6 +3070,9 @@ function updateWeapon(w: World, input: Input): void {
   // Pósit de Urgente: the first shot after a roll (every pellet of it).
   const urgent = p.urgent ? playerPerks(p).urgent : 1;
   delete p.urgent;
+  // Modo Reposo: the first shot after long enough without one (a reload counts as a rest).
+  const rested = standby.mul > 1 && (p.restT ?? 0) >= standby.time;
+  delete p.restT;
   // Hoja de Reclamaciones: this pull chases whoever hurt the toaster, while it is still there.
   const chase = complaintTarget(w);
   for (let i = 0; i < def.pellets; i++) {
@@ -3092,7 +3107,13 @@ function updateWeapon(w: World, input: Input): void {
       if (power >= 1 && def.pressure.pierce) b.pierce = (b.pierce ?? 0) + def.pressure.pierce;
     }
     // One round, one disc back (not one for each extra bullet of the pull).
-    if (i === 0 && def.bullets?.recall) w.bullets[w.bullets.length - 1]!.refund = true;
+    // (Only the Videoclub's own: with Devolución Gratuita the bullets come back, but spent.)
+    if (i === 0 && ws.base.bullets?.recall) w.bullets[w.bullets.length - 1]!.refund = true;
+    if (rested) {
+      const b = w.bullets[w.bullets.length - 1]!;
+      b.damage *= standby.mul;
+      b.rested = true;
+    }
     if (urgent > 1) {
       const b = w.bullets[w.bullets.length - 1]!;
       b.damage *= urgent;

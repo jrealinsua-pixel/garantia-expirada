@@ -56,7 +56,12 @@ export function modifierLines(m: Modifier): EffectLine[] {
   if (b?.stick?.slow) out.push({ text: `Los pegotes frenan un ${Math.round((1 - b.stick.slow.mul) * 100)} % a quien los pisa`, good: true });
   if (b?.crit) out.push({ text: `${Math.round(b.crit.chance * 100)} % de balas con daño ×${String(b.crit.mul).replace('.', ',')}`, good: true });
   if (b?.wave) out.push({ text: 'Las balas van en tirabuzón', good: true });
+  if (b?.pop) out.push({ text: `Las balas revientan en ${b.pop.count} palomitas más`, good: true });
+  if (b?.arc) out.push({ text: `La corriente salta a ${b.arc.jumps === 1 ? 'un enemigo' : `${b.arc.jumps} enemigos`} más`, good: true });
+  if (b?.rise) out.push({ text: `Cada rebote: daño +${Math.round(b.rise.step * 100)} %`, good: true });
+  if (b?.recall) out.push({ text: 'Las balas atraviesan a todos y vuelven', good: true });
   const k = m.perks;
+  if (k?.standby) out.push({ text: `Tras ${String(k.standby.time).replace('.', ',')} s sin disparar, la siguiente: daño ×${String(k.standby.mul).replace('.', ',')}`, good: true });
   if (k?.charge) out.push({ text: `+${k.charge} ${k.charge === 1 ? 'pila' : 'pilas'} por sala limpia`, good: true });
   if (k?.coupons) out.push({ text: `${Math.round(k.coupons * 100)} % de bajas con un cupón más`, good: true });
   if (k?.rollClear) out.push({ text: 'La voltereta corta balas', good: true });

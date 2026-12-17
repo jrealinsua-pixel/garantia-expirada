@@ -67,14 +67,14 @@ function reach(w: World): number {
 
 // ---------- The items as content ----------
 
-test('hay 60 objetos pasivos (19 de la planta 1, ocho de ellos solo como premio; 11 de la 2, 10 de la 3, 10 de la 4 y 10 de la 5) con nombre corto, descripción en el tono del juego y sprite', () => {
+test('hay 65 objetos pasivos (20 de la planta 1, ocho de ellos solo como premio; 12 de la 2, 11 de la 3, 11 de la 4 y 11 de la 5) con nombre corto, descripción en el tono del juego y sprite', () => {
   const keys = new Set(Object.keys(JSON.parse(readFileSync(new URL('../public/assets/sprites.json', import.meta.url), 'utf8')) as object));
   const defs = Object.values(ITEMS);
-  assert.equal(defs.length, 60);
-  assert.equal(defs.filter((d) => (d.level ?? 1) === 2).length, 11);
-  assert.equal(defs.filter((d) => d.level === 3).length, 10);
-  assert.equal(defs.filter((d) => d.level === 4).length, 10);
-  assert.equal(defs.filter((d) => d.level === 5).length, 10);
+  assert.equal(defs.length, 65);
+  assert.equal(defs.filter((d) => (d.level ?? 1) === 2).length, 12);
+  assert.equal(defs.filter((d) => d.level === 3).length, 11);
+  assert.equal(defs.filter((d) => d.level === 4).length, 11);
+  assert.equal(defs.filter((d) => d.level === 5).length, 11);
   assert.deepEqual([...FINDABLE_ITEMS].sort(), Object.keys(ITEMS).sort());
   const names = new Set<string>();
   for (const d of defs) {
@@ -351,7 +351,8 @@ test('ningún objeto es obligatorio: ninguno multiplica el daño por segundo de 
     // And none is worse for every weapon (pellets aside, which paper cannot weigh against spread;
     // nor the rush after a reload of Pilas No Incluidas, measured in objetos-planta3.test.ts; nor
     // the Bola Antiestrés, which trades trigger speed for a longer breather after each hit).
-    if (it.mod.perks?.rush || it.mod.perks?.hurtIframes) continue;
+    // Nor, M14 (v5a), what popcorn and current do to the others, or a rest between shots.
+    if (it.mod.perks?.rush || it.mod.perks?.hurtIframes || it.mod.perks?.standby || it.mod.bullets?.pop || it.mod.bullets?.arc) continue;
     assert.ok(Math.max(...gains) >= 0.99, `${it.id} empeora todas las armas`);
   }
 });
@@ -359,7 +360,7 @@ test('ningún objeto es obligatorio: ninguno multiplica el daño por segundo de 
 test('los objetos de la planta 2 solo salen desde la planta 2; la planta 1 reparte los de siempre', async () => {
   const { itemsUpTo } = await import('../src/data/items.ts');
   const own = Object.values(ITEMS).filter((d) => d.level === 2).map((d) => d.id);
-  assert.equal(own.length, 11);
+  assert.equal(own.length, 12);
   assert.deepEqual(itemsUpTo(1).sort(), Object.values(ITEMS).filter((d) => (d.level ?? 1) === 1).map((d) => d.id).sort());
   assert.deepEqual(itemsUpTo(2).sort(), Object.values(ITEMS).filter((d) => (d.level ?? 1) <= 2).map((d) => d.id).sort());
   assert.deepEqual(itemsUpTo(3).sort(), Object.values(ITEMS).filter((d) => (d.level ?? 1) <= 3).map((d) => d.id).sort());
