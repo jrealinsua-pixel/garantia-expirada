@@ -216,3 +216,107 @@ export function makeFichador(): Canvas[] {
     return p.outline();
   });
 }
+
+export const MOCHILA_W = 36;
+export const MOCHILA_H = 48;
+
+/**
+ * La Mochila de Reparto: a delivery rider's thermal bag, a lime-green cube with reflective bands,
+ * walking on its own in somebody else's trainers. The helmet sits crooked on the lid, the zip is the
+ * mouth and the straps hang like arms with nothing to do.
+ */
+export function makeMochila(): Canvas[] {
+  return [0, 1].map((talk) => {
+    const p = new Paint(MOCHILA_W, MOCHILA_H);
+    // Legs and trainers.
+    for (const x of [12, 21]) {
+      p.rect(x, 38, 3, 6, 'goma', 3);
+      p.rect(x, 38, 1, 6, 'goma', 1);
+      p.rect(x - 1, 43, 6, 3, 'rojo', 2);
+      p.rect(x - 1, 43, 4, 1, 'rojo', 1);
+      p.rect(x - 1, 45, 6, 1, 'crema', 1);
+    }
+    const y = 15 + talk;
+    const h = 24 - talk;
+    const { fx } = box34(p, 3, y, 22, h, 5, 'verde', { top: [1, 2], side: [4, 4], front: [1, 2, 3] });
+    const w = 22;
+    // The flap over the front, with its seam; the zip runs under it.
+    p.rect(fx, y + 2, w, 1, 'verde', 3);
+    // Reflective bands: one across, one down the side.
+    p.rect(fx, y + h - 6, w, 3, 'acero', 1);
+    p.rect(fx, y + h - 6, w, 1, 'acero', 0);
+    p.rect(fx, y + h - 3, w, 1, 'verde', 4);
+    for (let i = 0; i < 5; i++) p.rect(3 + i, y - 4 + i + h - 8, 1, 3, 'acero', 3);
+    // Eyes: half shut, with bags under them.
+    for (const ex of [fx + 3, fx + 13]) {
+      p.rect(ex, y + 5, 6, 6, 'crema', 0);
+      if (talk) {
+        p.rect(ex, y + 5, 6, 5, 'verde', 2);
+        p.rect(ex, y + 9, 6, 1, 'verde', 5);
+      } else {
+        p.rect(ex, y + 5, 6, 3, 'verde', 3);
+        p.rect(ex, y + 7, 6, 1, 'verde', 5);
+        p.rect(ex + 2, y + 8, 3, 3, 'pantalla', 5);
+        p.raw(ex + 2, y + 8, SHINE);
+      }
+      p.rect(ex + 1, y + 12, 4, 1, 'verde', 4);
+    }
+    // The zip: shut, a line of teeth; open, a mouth with the foil lining inside.
+    const m = talk ? 4 : 1;
+    for (let j = 0; j < m; j++) for (let i = 0; i < 12; i++) p.raw(fx + 5 + i, y + 14 + j, INK);
+    for (let i = 0; i < 12; i += 2) {
+      p.px(fx + 5 + i, y + 13, 'laton', 1);
+      p.px(fx + 6 + i, y + 14 + m, 'laton', 2);
+    }
+    if (talk) p.rect(fx + 8, y + 16, 6, 2, 'acero', 2);
+    p.rect(fx + 17, y + 14, 2, 3, 'laton', 1);
+    // A sticker of a star rating: one and a half.
+    p.rect(fx + 1, y + h - 5, 1, 1, 'amarillo', 2);
+    // The straps, hanging: one each side, with the buckle undone.
+    for (let i = 0; i < 13; i++) {
+      const sway = i > 8 ? 1 : 0;
+      p.rect(fx + w + sway, y + 6 + i, 2, 1, 'goma', i < 2 ? 1 : 3);
+      p.rect(1 - (i > 8 ? 1 : 0) + 1, y + 5 + i, 2, 1, 'goma', 4);
+    }
+    p.rect(fx + w, y + 19, 4, 2, 'acero', 2);
+    // The helmet, a size too small, tipped to one side; its vents and the strap.
+    const hy = y - 4;
+    const helmet = new Paint(MOCHILA_W, MOCHILA_H);
+    helmet.ellipsoid(fx + 9, hy + 1, 9, 8, 'crema', { dither: 0.15 });
+    for (let yy = hy; yy < MOCHILA_H; yy++) for (let x = 0; x < MOCHILA_W; x++) helmet.erase(x, yy);
+    p.stamp(helmet, 0, 0);
+    p.rect(fx, hy, 18, 2, 'goma', 2);
+    p.rect(fx, hy, 18, 1, 'goma', 1);
+    for (const i of [4, 8, 12]) p.rect(fx + i, hy - 5, 2, 3, 'goma', 4);
+    p.rect(fx + 18, hy, 3, 1, 'goma', 2);
+    return p.outline();
+  });
+}
+
+export const PEDIDO_W = 20;
+export const PEDIDO_H = 18;
+
+/** The Mochila's order, carried on the head: a brown paper bag with its ticket stapled on; as new, dented and crushed. */
+export function makePedido(): Canvas[] {
+  return [0, 1, 2].map((dents) => {
+    const p = new Paint(PEDIDO_W, PEDIDO_H);
+    const top = 3 + dents * 2;
+    const h = 17 - top;
+    for (let y = top; y < 17; y++) {
+      const bulge = dents ? Math.round(Math.sin(((y - top) / h) * Math.PI) * dents) : 0;
+      const lean = dents === 2 && y < top + 4 ? 1 : 0;
+      for (let x = 4 - bulge + lean; x < 16 + bulge + lean; x++) p.px(x, y, 'carton', x < 7 - bulge ? 1 : x > 13 ? 3 : 2);
+    }
+    // The folded top, and the creases it has gathered.
+    p.rect(4 + (dents === 2 ? 1 : 0), top, 12, 2, 'carton', 1);
+    p.rect(4 + (dents === 2 ? 1 : 0), top + 2, 12, 1, 'carton', 4);
+    for (let i = 0; i < dents * 4; i++) p.px(5 + ((i * 5) % 11), top + 4 + ((i * 3) % Math.max(1, h - 5)), 'carton', 4);
+    // The ticket.
+    p.rect(7, top + 1, 5, 6, 'crema', 0);
+    for (const j of [2, 4]) p.rect(8, top + 1 + j, 3, 1, 'crema', 3);
+    // Something is dripping.
+    if (dents) p.rect(12, 14, 3, 2, 'oxido', 1);
+    if (dents === 2) p.rect(6, 13, 3, 3, 'oxido', 2);
+    return p.outline();
+  });
+}

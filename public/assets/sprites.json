@@ -1637,6 +1637,18 @@
     "frameH": 46,
     "frames": 2
   },
+  "visita-mochila": {
+    "file": "visita-mochila.png",
+    "frameW": 36,
+    "frameH": 48,
+    "frames": 2
+  },
+  "pedido": {
+    "file": "pedido.png",
+    "frameW": 20,
+    "frameH": 18,
+    "frames": 3
+  },
   "visita-regalo": {
     "file": "visita-regalo.png",
     "frameW": 40,
@@ -2119,6 +2131,12 @@
   },
   "objeto-lazo-reutilizado": {
     "file": "objeto-lazo-reutilizado.png",
+    "frameW": 16,
+    "frameH": 16,
+    "frames": 1
+  },
+  "objeto-casco-talla-unica": {
+    "file": "objeto-casco-talla-unica.png",
     "frameW": 16,
     "frameH": 16,
     "frames": 1

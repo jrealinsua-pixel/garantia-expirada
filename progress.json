@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T10:10:00+01:00",
+  "actualizado": "2026-12-17T10:55:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -142,15 +142,20 @@
     "enemigos": 29,
     "jefes": 11,
     "armas": 15,
-    "objetos": 63,
+    "objetos": 64,
     "plantillas_sala": 109,
-    "tests": 1360,
-    "tests_ok": 1360,
+    "tests": 1361,
+    "tests_ok": 1361,
     "partidas_bot": 100,
     "fallos_bot": 0,
     "lineas_codigo": 44168
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T10:55:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (p4): la Mochila de Reparto, una visita nueva de las plantas 3 a 5. Te pone un pedido en la cabeza para la sala del jefe, y al tercer golpe se estropea. Paga con el Casco de Talla Única y se queda en la Sala de Espera. 1361 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T10:10:00+01:00",
       "hito": "M14",
@@ -1715,6 +1720,14 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/mochila-pedido.png",
+      "pie": "M14 (p4): el pedido de la Mochila de Reparto, ya abollado, camino del jefe"
+    },
+    {
+      "archivo": "capturas/sala-de-espera.png",
+      "pie": "M14 (p4): la Sala de Espera, con las cuatro visitas"
+    },
+    {
       "archivo": "capturas/espera-envoltorio.png",
       "pie": "M14 (p3): el Regalo, en la Sala de Espera, cambia el primer ticket por un objeto a elegir"
     },
@@ -1729,17 +1742,9 @@
     {
       "archivo": "capturas/arma-ladron.png",
       "pie": "M14 (v1): la corriente del Ladrón salta a dos más"
-    },
-    {
-      "archivo": "capturas/arma-cafetera.png",
-      "pie": "M14 (v1): la Cafetera a tope de presión"
-    },
-    {
-      "archivo": "capturas/visitas.png",
-      "pie": "M14 (p1): el Buzón pide tres salas sin un rasguño; el Reloj, contrarreloj"
     }
   ],
-  "proximo": "En curso: M14 (v5a), (p4) y (v2). Libre: M14 (v7), el enemigo que falta y que el bot use las armas nuevas.",
+  "proximo": "En curso (otra sesión): ver «en_curso». Libre: M14 (p5), el Cajero Automático con un arma de premio.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1772,11 +1777,6 @@
       "sesion": "2026-12-17T08:24",
       "tarea": "M14 variedad (v5a): cinco objetos que combinan con las armas nuevas (src/data/items.ts, mods, iconos)",
       "desde": "2026-12-17T10:05:00+01:00"
-    },
-    {
-      "sesion": "2026-12-17T09:24",
-      "tarea": "M14 (p4): una visita más con un encargo de otra clase, la Mochila de Reparto (src/data/visitors.ts, src/sim/visitors.ts, tools/sprites/visitas.ts)",
-      "desde": "2026-12-17T10:12:00+01:00"
     },
     {
       "sesion": "2026-12-17T10:24",

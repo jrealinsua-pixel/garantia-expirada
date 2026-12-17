@@ -19,7 +19,7 @@ interface Page {
 }
 
 const PROFILE = {
-  runs: 7, downs: 5, bosses: { 'nevera-suprema': 2, 'router-wifi': 1 }, visitors: ['buzon', 'regalo', 'fichador'],
+  runs: 7, downs: 5, bosses: { 'nevera-suprema': 2, 'router-wifi': 1 }, visitors: ['buzon', 'regalo', 'fichador', 'mochila'],
   times: { 1: 201, 2: 318, 3: 402 }, suggestions: ['limpieza'], found: { items: ['pila', 'manual', 'regleta', 'tarjeta', 'cinta'], actives: [], weapons: [] },
 };
 
@@ -57,6 +57,12 @@ export async function waitingRoom(
   await shot('69e-espera-envoltorio.png');
   const prep = await page.evaluate<{ gift?: string; suggestion?: string }>('window.__GE__.scene.world.prep');
   if (!prep.gift || !prep.suggestion) throw new Error(`La Sala de Espera no apunta lo elegido: ${JSON.stringify(prep)}`);
+  // (The Mochila, sitting there too, only talks: no panel.)
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'mochila'); w.player.x = c.x + 34; w.player.y = c.y + 22; })()");
+  await page.waitForTimeout(400);
+  await tapKeys('KeyF');
+  await page.waitForTimeout(600);
+  await shot('69g-espera-mochila.png');
   await throughHub();
   await page.waitForTimeout(900);
   await shot('69f-espera-en-la-partida.png');
@@ -64,6 +70,27 @@ export async function waitingRoom(
     return w.player.items[0] === '${prep.gift}' && w.player.tickets === 0 && w.suggestion?.id === '${prep.suggestion}'; })()`);
   if (!got) throw new Error('Lo elegido en la Sala de Espera no sale con la partida');
   console.log('Sala de Espera: las marcas del Reloj, la sugerencia del Buzón y el envoltorio del Regalo salen con la partida.');
+  // M14 (p4): the Mochila's parcel rides on the toaster's head, takes two blows and gets to the boss's room.
+  await hub(JSON.stringify({ ...PROFILE, visitors: ['buzon'] }));
+  await page.goto(`${url}?semilla=visita&planta=3&visita=mochila`);
+  await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; const c = w.room.stations[0]; w.player.x = c.x - 30; w.player.y = c.y + 26; })()");
+  await page.waitForTimeout(1200);
+  await tapKeys('KeyF');
+  await page.waitForTimeout(700);
+  await shot('68f-visita-mochila.png');
+  await page.evaluate('window.__GE__.scene.world.floor.visit.rooms = 2');
+  await page.keyboard.down('a');
+  await page.waitForTimeout(350);
+  await shot('68g-visita-pedido-abollado.png');
+  await page.keyboard.up('a');
+  await page.evaluate(`(() => { const s = window.__GE__.scene; const w = s.world; w.noDamage = true;
+    w.room.kind = 'boss'; })()`);
+  await page.waitForFunction("window.__GE__.scene.world.pickups.some((k) => k.item === 'casco-talla-unica')", undefined, { timeout: 4000 })
+    .catch(() => { throw new Error('Entregado el pedido, no aparece el casco'); });
+  await page.waitForTimeout(500);
+  await shot('68h-visita-pedido-entregado.png');
+  console.log('La Mochila: el pedido en la cabeza, abollado y entregado.');
   await hub(before);
 }
 

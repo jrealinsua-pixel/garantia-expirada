@@ -1138,6 +1138,7 @@ llevas. Al cumplirlo, el premio aparece **allí donde estés**: nadie tiene que 
 | **Buzón de Sugerencias**: de hierro, mostaza, con un papel de caramelo en la boca. Nadie lo ha abierto nunca. | 1 a 5 | Desde la tercera partida | Tres salas seguidas sin un rasguño (un golpe y vuelta a empezar), para poder escribir una opinión buena | Carta Certificada: atraviesa a un enemigo y llega más lejos, pero más despacio |
 | **Regalo sin Ticket**: regalado seis veces, sin abrir ninguna. Quiere devolverse a sí mismo. | 2 a 5 | Tras vencer a un jefe | Un ticket de compra (un cofre que no abrirás) | Lazo Reutilizado: un corazón más, y el parpadeo tras un golpe dura más |
 | **Reloj de Fichar**: un ojo enorme y una ficha por lengua. Treinta años contando minutos ajenos. | 2 a 5 | Tras ayudar al Buzón | Tres salas limpias en menos de 15 segundos cada una, seguidas o no | Horas Extra: más daño, cadencia y paso, por un corazón de máximo |
+| **Mochila de Reparto**: una bolsa térmica verde con un casco torcido. Su repartidor lo dejó en marzo; los pedidos siguen entrando. | 3 a 5 | Tras vencer a dos jefes distintos | Llevar un pedido en la cabeza hasta la sala del jefe: al tercer golpe se estropea y hay que volver a por otro | Casco de Talla Única: uno de cada seis golpes no hace daño, pero apunta un poco peor |
 
 El Regalo no vuelve a salir: ya está devuelto (es el primero de la cola, que no se mueve).
 

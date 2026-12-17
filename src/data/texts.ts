@@ -743,6 +743,7 @@ export const INTERACT_VERBS = {
   buzon: 'Hablar',
   regalo: 'Hablar',
   fichador: 'Hablar',
+  mochila: 'Hablar',
 } as const;
 export const interactPrompt = (k: KeyWords, verb: string): string => `${k.interact.own}: ${verb}`;
 export const archiveHint = (k: KeyWords): string => `${k.interact.own}: pasar hoja`;
@@ -752,6 +753,9 @@ export const docFoundLine = (kind: string): string => `${kind}: al archivador`;
 export const errandCount = (n: number, of: number): string => `Encargo: ${n} de ${of}`;
 export const ERRAND_LOST = 'Encargo: vuelta a empezar';
 export const ERRAND_MISSED = 'Esta sala no cuenta';
+// The Mochila's parcel: it took a blow, or the last one (there is another waiting at the entrance).
+export const PARCEL_DENTED = 'Pedido abollado';
+export const PARCEL_LOST = 'Pedido devuelto. Hay otro en la entrada';
 
 // The Sala de Espera's panels (M14 (p3), src/render/espera.ts).
 /** The Reloj de Fichar: the best time of each floor. */
@@ -785,3 +789,6 @@ export const SUGGESTION_DONE = 'Sugerencia atendida. No siente precedente.';
 export const SUGGESTION_LOST = 'Sugerencia archivada sin leer';
 /** What the interact button does at each one in the waiting room, once it has said its piece. */
 export const WAITING_VERBS = { buzon: 'Leer la sugerencia', regalo: 'Elegir envoltorio', fichador: 'Ver las marcas' } as const;
+export type WaitingId = keyof typeof WAITING_VERBS;
+/** Whether a visitor has a panel in the waiting room (the rest only talk). */
+export const hasPanel = (id: string): id is WaitingId => id in WAITING_VERBS;

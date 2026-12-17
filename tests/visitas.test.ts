@@ -10,7 +10,7 @@ import { VISITOR_CHANCE, VISITORS, visitorLocked, type VisitorId } from '../src/
 import { deedsOf } from '../src/sim/achievements.ts';
 import { stationPages } from '../src/sim/dialogue.ts';
 import { emptyProfile, parseProfile, recordFloor, recordRun, type Profile } from '../src/sim/profile.ts';
-import { pickVisit, visitorPool, visitPages, type VisitorPool } from '../src/sim/visitors.ts';
+import { carrying, errandBoxes, pickVisit, visitorPool, visitPages, type VisitorPool } from '../src/sim/visitors.ts';
 import { createWorld, DT, enterRoom, hurtPlayer, interactable, nextFloor, NO_INPUT, step, type World } from '../src/sim/world.ts';
 
 const ALL: VisitorPool = { fresh: VISITORS.map((v) => v.id), back: [] };
@@ -60,7 +60,7 @@ test('visitas: los datos se sostienen (objeto propio, textos que caben, plantas,
     rewards.add(v.reward);
     assert.ok(PROPS[v.prop]);
     assert.ok(v.levels[0] >= 1 && v.levels[1] <= 5);
-    const pages = [...v.ask, ...v.askAgain, ...v.waiting, ...v.thanks, ...v.hub.again, ...v.hub.lines.flatMap((l) => l.pages)];
+    const pages = [...v.ask, ...v.askAgain, ...(v.retry ?? []), ...v.waiting, ...v.thanks, ...v.hub.again, ...v.hub.lines.flatMap((l) => l.pages)];
     for (const p of pages) {
       assert.ok(p.length <= DIALOGUE_PAGE_MAX, `«${p}» no cabe`);
       assert.ok(!p.includes('!'), `«${p}»: sin exclamaciones`);
@@ -170,6 +170,40 @@ test('regalo: acepta un ticket, uno solo, y deja el lazo delante', () => {
   assert.equal(poor.floor!.visit!.state, 'encargo');
 });
 
+test('mochila: el pedido va en la cabeza hasta la sala del jefe; al tercer golpe se pierde y hay que volver a por otro', () => {
+  const w = entrance('mochila', { level: 3 });
+  const v = w.floor!.visit!;
+  const hit = (): string[] => {
+    w.noDamage = false;
+    w.player.invulnerable = 0;
+    w.player.hp = w.player.def.maxHp;
+    w.events = [];
+    assert.ok(hurtPlayer(w, 1, -1, 1, 0));
+    return w.events.flatMap((e) => (e.type === 'errand' ? [e.step] : []));
+  };
+  assert.equal(carrying(v), false);
+  assert.deepEqual(hit(), [], 'sin pedido, los golpes no cuentan');
+  assert.deepEqual(talk(w), ['ask']);
+  assert.ok(carrying(v));
+  assert.deepEqual(errandBoxes(v), { total: 3, on: 3 });
+  assert.deepEqual([hit(), hit()], [['dent'], ['dent']]);
+  assert.deepEqual(errandBoxes(v), { total: 3, on: 1 });
+  assert.deepEqual(hit(), ['lost']);
+  assert.equal(carrying(v), false);
+  assert.ok(visitPages(v, 'ask', 0)[0]!.startsWith('Pedido devuelto'));
+  assert.deepEqual(talk(w), ['ask']);
+  clearOne(w);
+  assert.ok(carrying(v), 'limpiar salas ni suma ni resta');
+  enterRoom(w, w.floor!.layout.rooms.find((r) => r.kind === 'boss')!.id, 'S');
+  step(w, NO_INPUT);
+  assert.ok(carrying(v), 'durante la presentación del jefe, aún no');
+  for (let i = 0; i < 900 && w.intro; i++) step(w, NO_INPUT);
+  step(w, NO_INPUT);
+  assert.equal(v.state, 'hecho');
+  assert.ok(w.pickups.some((k) => k.item === 'casco-talla-unica'));
+  assert.deepEqual(w.helped, ['mochila']);
+});
+
 test('visitas: las que vuelven pagan con un ticket', () => {
   const w = entrance('buzon', { visitors: { fresh: [], back: ['buzon'] } });
   assert.ok(visitPages(w.floor!.visit!, 'ask', 0)[0]!.startsWith('La opinión de la otra vez'));
@@ -190,7 +224,7 @@ test('visitas: su objeto no sale en ningún sitio hasta cumplir el encargo, y la
   for (let i = 0; i < 3; i++) clearOne(w);
   w.won = true;
   const up = nextFloor(w)!;
-  assert.deepEqual(up.visitors?.fresh, ['regalo', 'fichador']);
+  assert.deepEqual(up.visitors?.fresh, ['regalo', 'fichador', 'mochila']);
 });
 
 test('visitas: el perfil se queda con quien ayudas, y habla en el Mostrador', () => {
