@@ -1729,7 +1729,7 @@
       "pie": "M14 (j5): la Fuente de Agua de Oficina en combate"
     }
   ],
-  "proximo": "M14 (p3): que las visitas de la Sala de Espera sirvan para algo entre partidas. Libre también: (p4), dos visitas más, o más armas y objetos, en tandas.",
+  "proximo": "En curso (otra sesión): cinco armas nuevas. Libre: M14 (p3), que las visitas de la Sala de Espera sirvan para algo entre partidas; (p4), dos visitas más; o más objetos, en tandas.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1757,5 +1757,11 @@
     },
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
-  "en_curso": []
+  "en_curso": [
+    {
+      "sesion": "2026-12-17T08:24",
+      "tarea": "M14 variedad (v1): cinco armas nuevas (de 10 a 15): src/data/weapons.ts, balas, sprites, sonidos",
+      "desde": "2026-12-17T08:35:00+01:00"
+    }
+  ]
 }
