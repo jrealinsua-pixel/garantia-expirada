@@ -46,7 +46,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "executableName": "garantia-expirada"
     },
     "nsis": {
       "oneClick": false,
@@ -92,9 +93,9 @@
           ]
         }
       ],
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "executableName": "garantia-expirada"
     },
-    "publish": null,
-    "executableName": "garantia-expirada"
+    "publish": null
   }
 }

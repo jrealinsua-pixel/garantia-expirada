@@ -131,3 +131,9 @@ test('el icono: cuadrado, con las esquinas al aire y la tostadora dentro', () =>
   const colours = new Set(cv.p.flat().filter((c) => c[3] > 0).map((c) => c.join()));
   assert.ok(colours.size > 25, `solo ${colours.size} colores`);
 });
+
+test('en macOS el programa se llama como dice su ficha: con otro nombre no encuentra sus procesos y no arranca', () => {
+  const b = (JSON.parse(readFileSync(join(ROOT, 'escritorio/package.json'), 'utf8')) as { build: Record<string, unknown> & { mac: object; win: object; linux: object } }).build;
+  assert.ok(!('executableName' in b) && !('executableName' in b.mac));
+  assert.ok('executableName' in b.win && 'executableName' in b.linux);
+});
