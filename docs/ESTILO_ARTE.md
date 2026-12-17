@@ -422,6 +422,22 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   empresa** en vinilo al que le falta una letra y otra se descuelga. **Armarios de cubículo** dentro de
   la sala: tapa con lo que alguien dejó encima y frente de tela con algo clavado, nunca lo mismo que
   el vecino.
+- **Planta 5, Atención al Cliente** (M14c (a8f), `src/art/atencion-nuevo.ts`): materiales nuevos
+  **`linoleo`** (el azul petróleo del suelo) y **`servicio`** (la pintura «Azul Servicio» y todo lo que
+  se pintó con ella, más gris). **Linóleo** liso en rollos de dos casillas, con la soldadura entre
+  rollos (ranura y cordón con luz) y pocas vetas, flojas y sin dirección común: más marcadas y todas
+  hacia el mismo lado, parecía que llovía. Variantes: **tacones**, **quemaduras**, **bulto** de humedad
+  (solo su borde de luz y el de sombra: con volumen entero parecía una pelota con la que tropezar),
+  **remiendo** de otro azul con su cinta y **huellas** de «espere aquí» (sin círculo alrededor: con
+  él eran una cara). **Muros** de azulejo de 12 px con su brillo, alguno caído. Rodapié: el linóleo que
+  sube en curva, con su remate de acero. **Expositores** de folletos con un solo bolsillo lleno. Techo
+  de lamas con altavoces y una lama descolgada. **Pared del fondo**, la sala de espera: **ventanillas**
+  (persiana y «CERRADO», «VUELVO», «PAUSA» o «SIGUIENTE», a veces con luz por debajo; o la cabina con
+  la silla vacía o alguien de espaldas con cascos), **sillas** en bancada (una falta, otra la guarda un
+  abrigo) y `THINGS`: la máquina de turnos, el buzón de sugerencias montado sobre una trituradora, el
+  teléfono descolgado, la planta, la máquina de agua de lechuga y la fuente. Bajo los carteles solo
+  van sillas. **Mostradores** de dentro: mampara con reflejos y agujeros, y delante el número, la
+  tarjeta o la flecha a otro mostrador, por su sitio en la fila.
 - **Lo que no cambia**: tres cuartos mirando a la derecha, manos flotantes sin brazos, piernas
   cortas con zapatos propios, cabeza grande con actitud (párpados caídos, cejas hacia dentro),
   2 o 3 detalles con chiste por personaje (la pegatina del −70 %, la tostada quemada que humea),

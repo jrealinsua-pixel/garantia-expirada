@@ -1036,7 +1036,11 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     falso techo sobre los muros, rodapié con cajas de suelo, radiadores y pósters, la pared del fondo
     por tramos (archivo, ventanas con gente que sigue trabajando, muebles de oficina, valores en
     vinilo), plafones fluorescentes y los armarios de cubículo; `tests/estilo-a8e.test.ts`.
-  - [ ] (a8f) Planta 5, Atención al Cliente.
+  - [x] (a8f) Planta 5, Atención al Cliente. Hecho el 2026-12-17 en `src/art/atencion-nuevo.ts`
+    (materiales nuevos `linoleo` y `servicio`): linóleo en rollos y sus cinco variantes, azulejo en los
+    muros, rodapié en curva, expositores de folletos, techo de lamas con altavoces, la sala de espera
+    de la pared del fondo (ventanillas, sillas, seis trastos) y los mostradores con mampara;
+    `tests/estilo-a8f.test.ts`.
   - [ ] (a8g) Planta 6, el Taller de Reacondicionado.
   - [ ] (a8h) Las puertas (huecos, marcos y persianas) de todas las plantas.
 - [ ] (a9) Props y decoración de cada planta (con M14b (h11)).

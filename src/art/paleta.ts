@@ -154,6 +154,13 @@ export const MATERIALS = {
   pladur: r('#9b969e', '#74707a', '#54515c', '#3b3943', '#2c2a34', '#222029', '#1c1a28'),
   /** M14c (a8e): the blue-grey felt of cubicles and office chairs: shadows to indigo. */
   fieltro: r('#a3aec6', '#7986a3', '#5b6784', '#454f6a', '#353c55', '#272c42', '#1b1c30'),
+  /**
+   * M14c (a8f): the institutional linoleum of Atención al Cliente: a petrol blue, greener than the
+   * warehouse's plates, shadows to navy.
+   */
+  linoleo: r('#86a9b8', '#587d91', '#3c6076', '#2a4b5e', '#223d50', '#1b2d40', '#132032'),
+  /** M14c (a8f): the paint called «Azul Servicio» and everything painted with it: greyer than the linoleum. */
+  servicio: r('#a3b9c6', '#708a9b', '#4c6577', '#35495b', '#263645', '#1b2735', '#121a28'),
 } as const;
 
 export type Material = keyof typeof MATERIALS;

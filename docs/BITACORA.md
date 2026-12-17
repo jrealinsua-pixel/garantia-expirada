@@ -2,6 +2,25 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 01:40 (hora peninsular) — Hito M14c — (a8f) Atención al Cliente con el estilo nuevo
+- Contexto: segunda tarea de la misma sesión, después de la (a8e).
+- Hecho: M14c (a8f), en `src/art/atencion-nuevo.ts` (lo usa `src/art/room.ts` en la planta 5; el
+  archivo viejo conserva la decoración del suelo, el eslogan, los relojes y la pantalla de turnos).
+  Materiales nuevos `linoleo` y `servicio`. Detalle en `docs/ESTILO_ARTE.md`.
+  `tests/estilo-a8f.test.ts` (6 tests).
+- Decisiones: (1) La pared del fondo se amuebla **después** de colgar carteles, eslogan, pantalla y
+  relojes: lo alto esquiva su sitio y debajo solo van sillas, así nada se tapa. (2) Tres cosas
+  cambiadas al verlas en la sala: las vetas del linóleo parecían lluvia, el bulto de humedad una
+  pelota y las huellas dentro de un círculo una cara. (3) El extintor y los avisos ya no caen encima
+  de un expositor de folletos.
+- Medidas: la simulación no cambia: bot, 0 fallos. 1259 tests en verde; `npm run e2e` entero en
+  verde (miradas las capturas de la planta 5 en partida).
+- Problemas conocidos: en las salas con eslogan caben pocas ventanillas. Los trastos del suelo siguen
+  con el dibujo viejo ((a9)).
+- Siguiente paso: M14c (a8g), el Taller: es la última planta que no es `fresh` en `src/art/room.ts`;
+  al pasarla se pueden borrar el ruido de píxeles, la sombra `D.wallShadow` y los pozos de luz
+  viejos, y las funciones de muros y fondo que ya nadie usa en `oficinas.ts` y `atencion.ts`.
+
 ## 2026-12-17 01:20 (hora peninsular) — Hito M14c — (a8e) Las Oficinas con el estilo nuevo
 - Contexto: al llegar (00:24), la (a11c) era de otra sesión; cogí la (a8e), que no comparte archivos
   con ella. Salud al llegar: todo en verde.
