@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T10:10:00+01:00",
+  "actualizado": "2026-12-17T10:51:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -142,15 +142,20 @@
     "enemigos": 29,
     "jefes": 11,
     "armas": 15,
-    "objetos": 63,
+    "objetos": 68,
     "plantillas_sala": 109,
-    "tests": 1360,
-    "tests_ok": 1360,
+    "tests": 1366,
+    "tests_ok": 1366,
     "partidas_bot": 100,
     "fallos_bot": 0,
-    "lineas_codigo": 44168
+    "lineas_codigo": 44794
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T10:51:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v5a): cinco objetos nuevos que llevan las reglas de las armas nuevas a cualquier arma: balas que acaban en palomitas, corriente que salta, rebotes que pegan más, un disparo fuerte tras descansar y balas que vuelven. 1366 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T10:10:00+01:00",
       "hito": "M14",
@@ -1715,6 +1720,10 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/objetos-v5a.png",
+      "pie": "M14 (v5a): Palomitas, Enganche, Canica, Reposo y Devolución (y el Lazo, al lado)"
+    },
+    {
       "archivo": "capturas/espera-envoltorio.png",
       "pie": "M14 (p3): el Regalo, en la Sala de Espera, cambia el primer ticket por un objeto a elegir"
     },
@@ -1733,13 +1742,9 @@
     {
       "archivo": "capturas/arma-cafetera.png",
       "pie": "M14 (v1): la Cafetera a tope de presión"
-    },
-    {
-      "archivo": "capturas/visitas.png",
-      "pie": "M14 (p1): el Buzón pide tres salas sin un rasguño; el Reloj, contrarreloj"
     }
   ],
-  "proximo": "En curso: M14 (v5a), (p4) y (v2). Libre: M14 (v7), el enemigo que falta y que el bot use las armas nuevas.",
+  "proximo": "En curso (otras sesiones): M14 (p4), la Mochila de Reparto, y (v2), cinco armas más. Libre: (v5b), cinco objetos más, con uno o dos activos.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1768,11 +1773,6 @@
     "calendario": "Con una sesión por hora sin parones, la primera versión jugable (M6) llegaría en medio día o un día, la versión pulida (M7) ya está, y el juego completo con escritorio (M15) en unos 6–8 días. Si las sesiones se espacian por los créditos (unas 10 al día), unas 2–3 semanas. El margen del 30 % cubre arreglos, notas del humano y sorpresas."
   },
   "en_curso": [
-    {
-      "sesion": "2026-12-17T08:24",
-      "tarea": "M14 variedad (v5a): cinco objetos que combinan con las armas nuevas (src/data/items.ts, mods, iconos)",
-      "desde": "2026-12-17T10:05:00+01:00"
-    },
     {
       "sesion": "2026-12-17T09:24",
       "tarea": "M14 (p4): una visita más con un encargo de otra clase, la Mochila de Reparto (src/data/visitors.ts, src/sim/visitors.ts, tools/sprites/visitas.ts)",

@@ -2,6 +2,22 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 10:51 (hora peninsular) — Hito M14 — (v5a) Cinco objetos que combinan con las armas nuevas
+- Contexto: segunda tarea de la misma sesión, después de la (v1).
+- Hecho: M14 (v5a), de 63 a 68 objetos y activos: Palomitas de Microondas (planta 1), Enganche a la Farola (2), Canica
+  Perdida (3), Modo Reposo (4) y Devolución Gratuita (5, de los buenos). `tests/objetos-v5a.test.ts` (6 tests),
+  e2e `20d`–`20f`. La Canica con el Manual en Chino es pareja nueva en `src/data/complements.ts`.
+- Motor: `pop`, `arc` y `rise` de varias fuentes se suman (antes ganaba la mayor); `Perks.standby`, nuevo.
+- Decisiones: (1) Son las reglas de las armas (v1) en pequeño, para cualquier arma: las sinergias salen solas, sin
+  cartel. (2) Todos quitan algo. (3) Con Devolución Gratuita las balas vuelven gastadas: si devolvieran la
+  munición, la Grapadora no recargaría nunca. (4) Recargar cuenta como reposo: premia a las armas lentas.
+- Medidas (bot, 20 Neveras y 40 salas por objeto con secador, grapadora y plancha): ninguno se sale; con el Secador,
+  la jefa cae entre el 80 % y el 95 % de las veces (90 % sin nada) y las salas van de 13,4 a 16 s (15,9 sin
+  nada). `bot`, 200 partidas, 0 fallos. 1366 tests en verde; `npm run e2e` entero en verde antes de integrar la (p3).
+- Problemas conocidos: en las 20 plantas completas del bot la planta 1 sale al 50 % (antes, 60 %): son dos partidas
+  de veinte y la baraja ha cambiado, así que puede ser ruido. Vigilarlo en la próxima sesión.
+- Siguiente paso: la (v2) y la (p4) las tienen otras sesiones. Libre: (v5b), cinco objetos más, con uno o dos activos.
+
 ## 2026-12-17 10:10 (hora peninsular) — Hito M14 — (p3) Las visitas de la Sala de Espera sirven para algo
 - Contexto: al llegar (09:24), las cinco armas nuevas eran de otra sesión. Salud al llegar: todo en verde.
 - Hecho: M14 (p3). Tras contar lo suyo, cada visita abre un panel: el Reloj, las mejores marcas por planta y de
