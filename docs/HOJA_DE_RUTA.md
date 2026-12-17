@@ -1177,16 +1177,20 @@ de imagen (o él) deje sprites que el juego adapte a la paleta.
     Hechas las dos el 2026-12-16 en `tools/sprites/armas-nuevo.ts`: las diez a 22 × 14, con la mano
     y la boca donde estaban. Sus balas van en la (a10).
 
-## M14d · Lo que le falta a una partida larga
+## M14d · Lo que le falta a una partida larga (hecho)
 
 Hito nuevo (2026-12-17). M14 llena el juego de cosas; este repasa lo que se echa en falta al jugarlo entero, antes de
 pasar a la versión de escritorio. La partida dura ya cinco plantas, y hasta ahora cerrar la pestaña la borraba.
 
-- [ ] (c1) Guardar la partida: al entrar en cada planta se guarda la partida, y la portada ofrece retomarla desde la
-  entrada de esa planta. Se borra al acabar, para bien o para mal, o al empezar otra.
-- [ ] (c2) Mando completo: los textos que nombran teclas nombran los botones del mando cuando se juega con él, vibración
-  (con su opción) y una ayuda de puntería discreta para el stick.
-- [ ] (c3) Repaso de M14 entero: medir las cinco plantas con las 31 armas y los 80 objetos, y corregir lo que sobresalga.
+- [x] (c1) Guardar la partida: al entrar en cada planta se guarda la partida, y la portada ofrece retomarla desde la
+  entrada de esa planta. Se borra al acabar, para bien o para mal, o al empezar otra. Hecho el 2026-12-17:
+  `src/sim/checkpoint.ts`, `keepRun` en `src/render/save.ts`, `tests/partida-guardada.test.ts`, e2e `74a`–`74d` (solos:
+  `node tools/e2e-partida.ts`).
+- [x] (c2) Mando completo: los textos que nombran teclas nombran los botones del mando cuando se juega con él, vibración
+  (con su opción) y una ayuda de puntería discreta para el stick. Hecho el 2026-12-17: `src/render/device.ts`,
+  `src/render/aim.ts`, `tests/mando-juego.test.ts`, e2e `75a`–`75e` (solos: `node tools/e2e-mando.ts`).
+- [x] (c3) Repaso de M14 entero: medir las cinco plantas con las 31 armas y los 80 objetos, y corregir lo que sobresalga.
+  Hecho el 2026-12-17: solo sobresalía la Regleta Sin Tierra (ahora quita algo más de cadencia). Cifras en la bitácora.
 
 **Criterios de aceptación:** se puede dejar una partida a medias y seguirla otro día; se puede jugar entera con un mando,
 del menú al parte, sin que nada nombre una tecla; y ninguna arma ni objeto gana o pierde partidas por sí solo.
@@ -1212,7 +1216,8 @@ haberse podido ver venir.
 
 - [x] (f1) Lo que pasa fuera de la pantalla: una flecha roja en el borde señala a quien va a atacar sin que se le vea, y
   cuando quedan tres enemigos o menos, una amarilla a los que no se ven (nadie tiene que ir a buscar al último).
-- [ ] (f2) De qué has muerto: en el parte de baja, quién te ha quitado cada corazón de la sala final, con su dibujo.
+- [x] (f2) De qué has muerto: el parte de baja dice quién te ha dado en la planta y cuántas veces («Golpes: Webcam 3 ·
+  Fotocopiadora 2 · Otros 1»), el peor primero.
 - [ ] (f3) Opciones para ver mejor: balas enemigas con contorno reforzado y colores que distinga quien no ve bien el
   rojo y el verde.
 
@@ -1222,5 +1227,5 @@ parte de baja dice qué hay que esquivar mejor la próxima vez.
 ## M15 · Versión de escritorio (lo último)
 
 - [ ] Empaquetado con Tauri (o Electron) para Windows, macOS y Linux.
-- [ ] Guardado en disco, pantalla completa, soporte de mando completo.
+- [ ] Guardado en disco y pantalla completa. (El mando y la partida guardada ya están: M14d.)
 - [ ] Flujo de GitHub Actions que genera los instaladores.

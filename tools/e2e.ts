@@ -13,6 +13,8 @@ import { music } from './e2e-musica.ts';
 import { edges } from './e2e-bordes.ts';
 import { weaponsV4 } from './e2e-armas-v4.ts';
 import { waitingRoom } from './e2e-espera.ts';
+import { gamepadRun } from './e2e-mando.ts';
+import { keptRun } from './e2e-partida.ts';
 import { itemsV5b, itemsV6 } from './e2e-objetos.ts';
 import { CHARACTERS } from '../src/data/characters.ts';
 import { ROSTER } from '../src/data/unlocks.ts';
@@ -375,6 +377,8 @@ try {
 
   // Damage: an enemy bullet at the toaster takes half a heart and leaves it blinking.
   // (From the left, or from the right if a box stands in the way on the left: it would stop it.)
+  // A run kept by an earlier stretch (M14d (c1)) would be first on the title's menu.
+  const noKeptRun = (): Promise<unknown> => page.evaluate("localStorage.removeItem('garantia-expirada/partida')");
   const bulletAt = (dx: number): string => `(() => { const w = window.__GE__.scene.world; const p = w.player; const y = p.y - 9;
     const blocked = (x0, x1) => w.room.props.some((pr) => pr.box.y <= y && y <= pr.box.y + pr.box.h && pr.box.x < Math.max(x0, x1) && pr.box.x + pr.box.w > Math.min(x0, x1));
     const s = blocked(p.x - ${dx}, p.x) ? -1 : 1;
@@ -2866,6 +2870,7 @@ try {
   console.log('Texto grande: ventana de descripción, sinergia después, nombre de sala, bocadillo de la caja, parte de baja, inventario y tarjeta de la jefa.');
 
   // M6: the title screen. Credits, then a run; from the pause, back to the title.
+  await noKeptRun();
   await page.goto(url);
   await page.waitForFunction("window.__GE_PHASER__ && window.__GE_PHASER__.scene.isActive('title')", undefined, { timeout: 20000 });
   await page.waitForTimeout(500);
@@ -2885,7 +2890,8 @@ try {
   console.log('Portada: créditos, partida nueva y vuelta a la portada desde la pausa.');
 
   // M6: the record. A run on a floor ends with the toaster down; the title's history shows it.
-  await tapKeys('Enter');
+  // (The run just left is waiting, first on the menu: another one is asked for, and confirmed.)
+  await tapKeys('ArrowDown', 'Enter', 'ArrowDown', 'Enter');
   await throughHub();
   await page.waitForTimeout(400);
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; w.player.hp = 1; w.player.invulnerable = 0; w.player.rollT = -1; })()`);
@@ -2908,6 +2914,7 @@ try {
   await page.evaluate(`localStorage.setItem('garantia-expirada/perfil', JSON.stringify({
     runs: 3, downs: 2, kills: 40, killed: { aspirador: 12, microondas: 9, bombilla: 6, polilla: 8, batidora: 4, 'nevera-suprema': 1 },
     bosses: { 'nevera-suprema': 1 }, causes: { 'mando:bullet': 1 }, found: { items: [], actives: [], weapons: ['secador', 'grapadora', 'plancha'] } }))`);
+  await noKeptRun();
   await page.goto(url);
   await page.waitForFunction("window.__GE_PHASER__ && window.__GE_PHASER__.scene.isActive('title')", undefined, { timeout: 20000 });
   await page.waitForTimeout(400);
@@ -2939,6 +2946,7 @@ try {
     runs: 7, downs: 0, floorsCleared: 4, kills: 312, killed: { aspirador: 64, microondas: 40 }, coupons: 120, bosses: { 'nevera-suprema': 2, 'router-wifi': 1 },
     synergies: ['sobrecarga'], flawless: ['nevera-suprema'], achievements: ['venta-cruzada', 'ni-un-aranazo'], unseen: ['ni-un-aranazo'],
     found: { items: ['pila', 'resistencia'], actives: [], weapons: ['secador', 'grapadora'] } }))`);
+  await noKeptRun();
   await page.goto(url);
   await page.waitForFunction("window.__GE_PHASER__ && window.__GE_PHASER__.scene.isActive('title')", undefined, { timeout: 20000 });
   await page.waitForTimeout(400);
@@ -2991,6 +2999,7 @@ try {
   const yesterday = await page.evaluate<string>(dayKeyJs(1));
   await page.evaluate(`localStorage.setItem('garantia-expirada/perfil', JSON.stringify({ runs: 2, dailies: {
     '${yesterday}': { tries: 1, level: 1, won: false, seconds: 95, kills: 7 }, '${today}': { tries: 1, level: 2, won: false, seconds: 412, kills: 38 } } }))`);
+  await noKeptRun();
   await page.goto(url);
   await page.waitForFunction("window.__GE_PHASER__ && window.__GE_PHASER__.scene.isActive('title')", undefined, { timeout: 20000 });
   await page.waitForTimeout(400);
@@ -3178,6 +3187,11 @@ try {
   await weaponsV2(page, url, shot);
   await weaponsV3(page, url, shot);
   await weaponsV4(page, url, shot);
+  // M14d: the run kept between visits and the gamepad. (Their runs stay out of the record of the rest.)
+  const record = await page.evaluate<string | null>("localStorage.getItem('garantia-expirada/perfil')");
+  await keptRun(page, url, shot, tapKeys);
+  await gamepadRun(page, url, shot);
+  await page.evaluate(`localStorage.setItem('garantia-expirada/perfil', ${JSON.stringify(record ?? '{}')})`);
   await waitingRoom(page, url, shot, tapKeys, throughHub);
   // The board opens its panel: the Batidora is unlocked (the Nevera fell), the rest are silhouettes.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'tablon'); w.player.x = c.x; w.player.y = c.y + 6; })()`);

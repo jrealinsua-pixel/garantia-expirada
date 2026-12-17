@@ -268,6 +268,11 @@ export function clock(seconds: number): string {
 export const REPORT_GEAR = 'Equipaje';
 /** Under the reports, next to the main hint. */
 export const REPORT_MENU_HINT = 'Esc: menú principal';
+/** The same hints (DOWN_HINT, WIN_HINT…) as `k` has them: with a gamepad, its buttons. */
+export const reportHint = (hint: string, k: KeyWords): string => {
+  const back = k.pad ? REPORT_MENU_HINT.replace('Esc', k.pad.back) : REPORT_MENU_HINT;
+  return `${k.pad ? hint.replace('R o clic', k.pad.again) : hint} · ${back}`;
+};
 
 /** The cause line for a report, from what took the player down. */
 export function downCause(by: string, how: 'bullet' | 'contact'): string {
@@ -292,13 +297,19 @@ const HURTS_REST = 'Otros';
 const HURT_NAMES: Record<string, string> = { regleta: 'Regleta', cinta: 'Cinta', clausula: 'Cláusula', maniqui: 'Maniquí' };
 
 /**
- * «Bombilla de Bajo Consumo 3 · Polilla Fiel 1 · Otros 2»: who hit it and how many times, the worst first, as
- * many as `fits` says there is room for. `name` gives an enemy's name, if it is one.
+ * «Bombilla 3 · Polilla 1 · Otros 2»: who hit it and how many times, the worst first, as many as `fits`
+ * says there is room for. `name` gives an enemy's name, if it is one; here only its first word is used
+ * (the surnames are for the glossary).
  */
 export function hurtLine(hurts: Readonly<Record<string, number>>, name: (id: string) => string | undefined, fits: (text: string) => boolean): string {
-  const known = Object.entries(hurts).map(([id, n]) => ({ who: name(id) ?? HURT_NAMES[id], n })).filter((h) => h.n > 0);
-  const named = known.filter((h): h is { who: string; n: number } => h.who !== undefined).sort((a, b) => b.n - a.n);
-  const total = known.reduce((sum, h) => sum + h.n, 0);
+  const by = new Map<string, number>();
+  let total = 0;
+  for (const [id, n] of Object.entries(hurts)) {
+    total += n;
+    const who = name(id)?.replace(/^(El|La|Los|Las) /, '').split(' ')[0] ?? HURT_NAMES[id];
+    if (who) by.set(who, (by.get(who) ?? 0) + n);
+  }
+  const named = [...by].map(([who, n]) => ({ who, n })).sort((a, b) => b.n - a.n);
   for (let k = named.length; k >= 0; k--) {
     const rest = total - named.slice(0, k).reduce((sum, h) => sum + h.n, 0);
     const parts = [...named.slice(0, k).map((h) => `${h.who} ${h.n}`), ...(rest > 0 ? [`${HURTS_REST} ${rest}`] : [])];
@@ -335,7 +346,7 @@ export interface DownWording {
 const TOASTER_WORDING: DownWording = { unit: DOWN_UNIT, lifeLabel: 'Vida útil', coverage: DOWN_COVERAGE, advice: DOWN_ADVICE };
 
 /** Over the goods lift when it is ready to go down after the boss. */
-export const LIFT_LINE = 'Montacargas a la planta 2 · Carga máxima: una tostadora';
+export const liftLine = (level: number): string => `Montacargas a la planta ${level} · Carga máxima: una tostadora`;
 /** Over the Servicio Técnico's lift (M12 (2)) when it is ready to go up, with the appointment. */
 export const SERVICE_LIFT_LINE = 'Servicio Técnico Oficial · Solo con cita previa';
 /** Over the fallen Centralita with the appointment: the run is won, and there is more. */
@@ -453,6 +464,17 @@ export interface KeyWords {
   swap: { own: string; all: string };
   use: { own: string; all: string };
   interact: { own: string; all: string };
+  /** Playing with a gamepad (M14d (c2)): the rest of its buttons (with the keyboard, they are always the same). */
+  pad?: PadWords;
+}
+export interface PadWords {
+  aim: string;
+  fire: string;
+  /** After a report: go on. */
+  again: string;
+  /** In the menus: accept and go back (after a report, to the title). */
+  confirm: string;
+  back: string;
 }
 export const DEFAULT_KEY_WORDS: KeyWords = {
   move: { own: 'WASD', all: 'WASD o flechas' },
@@ -464,7 +486,8 @@ export const DEFAULT_KEY_WORDS: KeyWords = {
 };
 
 /** The line of controls under the first room (and the test room's extra keys). */
-export const controlsHint = (k: KeyWords): string => `${k.move.own} mover · ratón apuntar · clic disparar · ${k.roll.own} rodar · ${k.reload.own} recargar`;
+export const controlsHint = (k: KeyWords): string =>
+  `${k.move.own} mover · ${k.pad ? k.pad.aim : 'ratón'} apuntar · ${k.pad ? k.pad.fire : 'clic'} disparar · ${k.roll.own} rodar · ${k.reload.own} recargar`;
 export const CONTROLS_HINT = controlsHint(DEFAULT_KEY_WORDS);
 /** In the Mostrador nothing is shot: how to move, and where the run starts. */
 export const hubHint = (k: KeyWords): string => `${k.move.own} mover · ${k.interact.own} hablar · la cinta de «Mercancía devuelta» empieza la partida`;
@@ -473,7 +496,7 @@ export const TEST_ROOM_HINT = '1-5 balas enemigas';
 export const RELOADING = 'Recargando';
 
 /** How to change weapon, shown the first time the toaster carries more than one. */
-export const swapHint = (k: KeyWords): string => `${k.swap.own} o rueda del ratón: cambiar de arma`;
+export const swapHint = (k: KeyWords): string => `${k.swap.own}${k.pad ? '' : ' o rueda del ratón'}: cambiar de arma`;
 export const SWAP_HINT = swapHint(DEFAULT_KEY_WORDS);
 /** Over a weapon just found (one at random). */
 export const WEAPON_FOUND_LINES: readonly string[] = [
@@ -536,7 +559,7 @@ export const CHEST_OPEN_LINES: readonly string[] = [
 /** Second line of the description window: what kind of thing was picked up. */
 export const ITEM_KIND_PASSIVE = 'Objeto pasivo · se queda contigo';
 export const itemKindActive = (k: KeyWords): string => `Objeto activo · se usa con ${k.use.own}`;
-export const itemKindWeapon = (k: KeyWords): string => `Arma · ${k.swap.own} o rueda para cambiar`;
+export const itemKindWeapon = (k: KeyWords): string => `Arma · ${k.swap.own}${k.pad ? '' : ' o rueda'} para cambiar`;
 export const ITEM_KIND_ACTIVE = itemKindActive(DEFAULT_KEY_WORDS);
 export const ITEM_KIND_WEAPON = itemKindWeapon(DEFAULT_KEY_WORDS);
 
@@ -561,6 +584,8 @@ export const OPTION_LABELS = {
   volume: 'Volumen de efectos',
   music: 'Volumen de música',
   fullscreen: 'Pantalla completa',
+  rumble: 'Vibración del mando',
+  aimAssist: 'Ayuda de puntería (mando)',
   shake: 'Temblor de cámara',
   flashes: 'Destellos suaves',
   bigText: 'Texto grande',
@@ -570,6 +595,7 @@ export const OPTION_LABELS = {
 export const KEYS_TITLE = 'Teclas';
 export const KEYS_SUB = 'Cambio de titularidad de las teclas. Sin coste adicional.';
 export const KEYS_WAITING = 'Pulse la tecla nueva. Esc: cancelar.';
+export const keysWaiting = (k: KeyWords): string => (k.pad ? KEYS_WAITING.replace('Esc', k.pad.back) : KEYS_WAITING);
 export const KEYS_RESERVED = 'Esa tecla es de la pausa. Elija otra.';
 export const KEYS_RESET = 'Restablecer de fábrica';
 export const KEYS_NONE = 'Sin tecla';
@@ -588,23 +614,40 @@ export const CONFIRM_TITLE = '¿Pedir otra unidad?';
 export const CONFIRM_TEXT = 'La unidad actual irá al punto limpio. Lo que lleva, también.';
 export const CONFIRM_MENU = { yes: 'Sí, al punto limpio', no: 'No, que aguante' } as const;
 export const CONTROLS_TITLE = 'Controles';
+export interface PadButtons {
+  a: string;
+  b: string;
+  x: string;
+  y: string;
+  lb: string;
+  rb: string;
+  lt: string;
+  rt: string;
+  start: string;
+}
+export const PAD_BUTTONS: PadButtons = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', start: 'Start' };
 export const CONTROLS_HEADERS = ['Teclado y ratón', 'Mando'] as const;
-/** Action, keyboard and mouse, pad. */
-export const controlsRows = (k: KeyWords): readonly (readonly [string, string, string])[] => [
+/** Action, keyboard and mouse, pad (`b`: what its buttons are called). */
+export const controlsRows = (k: KeyWords, b: PadButtons = PAD_BUTTONS): readonly (readonly [string, string, string])[] => [
   ['Mover', k.move.all, 'Stick izquierdo'],
   ['Apuntar', 'Ratón', 'Stick derecho'],
-  ['Disparar', 'Clic izquierdo', 'RT o RB'],
-  ['Rodar', k.roll.all, 'A o LT'],
-  ['Recargar', k.reload.all, 'X'],
-  ['Cambiar de arma', `${k.swap.all} o rueda`, 'Y'],
-  ['Objeto activo', k.use.all, 'B'],
-  ['Hablar, comprar, abrir', k.interact.all, 'LB'],
-  ['Pausa', 'Esc o P', 'Start'],
+  ['Disparar', 'Clic izquierdo', `${b.rt} o ${b.rb}`],
+  ['Rodar', k.roll.all, `${b.a} o ${b.lt}`],
+  ['Recargar', k.reload.all, b.x],
+  ['Cambiar de arma', `${k.swap.all} o rueda`, b.y],
+  ['Objeto activo', k.use.all, b.b],
+  ['Hablar, comprar, abrir', k.interact.all, b.lb],
+  ['Pausa', 'Esc o P', b.start],
 ];
 export const CONTROLS_ROWS = controlsRows(DEFAULT_KEY_WORDS);
 export const MENU_HINT = 'Flechas o WASD: elegir · Intro o espacio: aceptar · Esc: volver';
+export const menuHint = (k: KeyWords): string => (k.pad ? `Cruceta: elegir · ${k.pad.confirm}: aceptar · ${k.pad.back}: volver` : MENU_HINT);
 export const QUIT_TITLE = '¿Salir al menú principal?';
 export const QUIT_TEXT = 'Esta partida se perderá. Como su garantía.';
+/** Leaving a run that is kept (M14d (c1)): it waits at the entrance of this floor. */
+export const quitKeptText = (level: number): string => `Tu expediente te esperará a la entrada de la planta ${level}.`;
+/** Leaving the Mostrador, where there is nothing to lose. */
+export const QUIT_HUB_TEXT = 'Aún no has reclamado nada. Nadie te echará de menos.';
 export const QUIT_MENU = { yes: 'Sí, salir', no: 'No, sigo' } as const;
 export const PAUSE_QUIT = 'Salir al menú principal';
 
@@ -618,6 +661,14 @@ export const TITLE_MENU = {
   controls: 'Controles',
   credits: 'Créditos',
 } as const;
+/** Going on with the run that was left halfway (M14d (c1)), first on the title's menu when there is one. */
+export const resumeLabel = (level: number): string => `Retomar expediente · Planta ${level}`;
+/** Said at the entrance of the floor it goes on from. */
+export const RESUME_LINE = 'Expediente retomado · Le atendemos por donde lo dejó';
+/** A new run while another one is waiting. */
+export const RESTART_TITLE = '¿Otra reclamación?';
+export const restartText = (level: number): string => `Al pisar la cinta, tu expediente de la planta ${level} irá a la trituradora.`;
+export const RESTART_MENU = { yes: 'Sí, empezar de cero', no: 'No, retomo el otro' } as const;
 export const TITLE_FOOTER = 'Megamarket Outlet · Almacén de devoluciones';
 export const CREDITS_TITLE = 'Créditos';
 /** Who made it (the engine's line is added by the title screen: data files may not name it). Every outside resource is listed in CREDITOS.md. */
@@ -656,6 +707,7 @@ export const GLOSSARY_UNKNOWN_WEAPON = 'Termina una planta o una partida con ell
 export const glossaryCount = (n: number, boss: boolean): string =>
   boss ? (n === 1 ? 'Derrotado una vez' : n > 1 ? `Derrotado ${n} veces` : 'Te ha derrotado, de momento') : n > 0 ? `Desmontados: ${n}` : 'Te ha desmontado, de momento';
 export const GLOSSARY_HINT = 'Arriba y abajo: elegir · Izquierda y derecha: cambiar de pestaña · Esc: volver';
+export const glossaryHint = (k: KeyWords): string => (k.pad ? GLOSSARY_HINT.replace('Esc', k.pad.back) : GLOSSARY_HINT);
 /** The achievements' tab (M14 (l2)): how far along one is, and what an unearned one says under it. */
 export const meritProgress = (done: number, needed: number, earned: boolean): string =>
   earned ? 'Conseguido' : needed > 1 ? `Llevas ${done} de ${needed}` : 'Sin conseguir';

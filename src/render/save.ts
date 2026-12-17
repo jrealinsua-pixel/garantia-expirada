@@ -1,5 +1,6 @@
 // The player's record (src/sim/profile.ts), kept in the browser between games. If storage is
 // missing or fails, the game goes on with an empty record that lasts until the page is closed.
+import { parseCheckpoint, type Checkpoint } from '../sim/checkpoint.ts';
 import type { DailyResult } from '../sim/daily.ts';
 import { emptyProfile, parseProfile, recordDailyRun, recordEnding, recordFloor, recordRun, seenAchievements, type FloorResult, type Profile, type RunResult } from '../sim/profile.ts';
 
@@ -83,4 +84,31 @@ export function saveSeenAchievements(): Profile {
     // Private mode or blocked storage: kept in memory only.
   }
   return current;
+}
+
+const RUN_KEY = 'garantia-expirada/partida';
+/** The run under way (M14d (c1)); undefined: not read yet. */
+let run: Checkpoint | null | undefined;
+
+/** The run that can be gone on with, at the entrance of the floor it was on, or null. */
+export function savedRun(): Checkpoint | null {
+  if (run === undefined) {
+    try {
+      run = parseCheckpoint(window.localStorage.getItem(RUN_KEY));
+    } catch {
+      run = null;
+    }
+  }
+  return run;
+}
+
+/** Keeps the run as it stands at the entrance of a floor (over any other); null: it is over, nothing to keep. */
+export function keepRun(c: Checkpoint | null): void {
+  run = c;
+  try {
+    if (c) window.localStorage.setItem(RUN_KEY, JSON.stringify(c));
+    else window.localStorage.removeItem(RUN_KEY);
+  } catch {
+    // Private mode or blocked storage: kept in memory only.
+  }
 }

@@ -12,7 +12,7 @@ import { SYNERGIES } from '../src/data/synergies.ts';
 import { ROOMS } from '../src/data/rooms.ts';
 import { activeLines, modifierLines, weaponLines } from '../src/data/describe.ts';
 import { inventoryBatteries } from '../src/data/texts.ts';
-import { DOORS_OPEN_LINES, ITEM_KIND_ACTIVE, ITEM_KIND_PASSIVE, ITEM_KIND_WEAPON, LIFT_LINE, RESTOCK_LINE, SWAP_HINT, SYNERGY_LINE } from '../src/data/texts.ts';
+import { DOORS_OPEN_LINES, ITEM_KIND_ACTIVE, ITEM_KIND_PASSIVE, ITEM_KIND_WEAPON, liftLine, RESTOCK_LINE, SWAP_HINT, SYNERGY_LINE } from '../src/data/texts.ts';
 import { SHOPKEEPER } from '../src/data/shop.ts';
 import { CHARACTER_DOWNS } from '../src/data/bajas.ts';
 import { DOWN_ADVICE, DOWN_CAUSE_DEFAULT, DOWN_CAUSES, DOWN_COVERAGE, DOWN_HINT, DOWN_STAMP, DOWN_TITLE, downReport } from '../src/data/texts.ts';
@@ -119,7 +119,7 @@ test('el nombre de cada sala, a doble tamaño, cabe arriba en tres líneas como 
 });
 
 test('letreros, sinergias y bocadillos de la caja, a doble tamaño, caben en la pantalla', () => {
-  for (const t of [SWAP_HINT, RESTOCK_LINE, LIFT_LINE, ...DOORS_OPEN_LINES]) {
+  for (const t of [SWAP_HINT, RESTOCK_LINE, liftLine(2), ...DOORS_OPEN_LINES]) {
     const lines = wrapLines(t, HUD_W - 40, 2);
     assert.ok(lines.length <= 2, `«${t}» ocupa ${lines.length} líneas`);
     for (const l of lines) assert.ok(textWidth(l) * 2 <= HUD_W - 40, `«${l}» no cabe`);
@@ -137,7 +137,7 @@ test('letreros, sinergias y bocadillos de la caja, a doble tamaño, caben en la 
 });
 
 /** The longest there is room for on one line. */
-const LONG_HURTS = 'Fotocopiadora de Planta 9 · Otros 9';
+const LONG_HURTS = 'Fotocopiadora 9 · Destructora 9 · Otros 9';
 
 /** Every report there can be: each cause, excuse and advice, the longest room names, both forms. */
 function reports(): { lines: { label: string; text: string }[]; title: string; hint: string; stamp: string }[] {

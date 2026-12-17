@@ -1,6 +1,7 @@
 // The player's options, kept in the browser between games (localStorage; if it is not there or
 // it fails, the defaults). The pause menu changes them; the game scene reads them.
 import { copyKeymap, DEFAULT_KEYMAP, keyNames, parseKeymap, type KeyMap } from './keymap.ts';
+import { device, padWords } from './device.ts';
 import type { KeyWords } from '../data/texts.ts';
 
 export interface Settings {
@@ -17,13 +18,16 @@ export interface Settings {
    * the room's name) at double size. The HUD's numbers stay as they are.
    */
   bigText: boolean;
+  /** The gamepad shakes with the camera's shakes, and its stick leans towards whoever is almost in line (M14d (c2)). */
+  rumble: boolean;
+  aimAssist: boolean;
   /** Which key does what (see keymap.ts). */
   keys: KeyMap;
   /** What the layout-dependent keys typed when they were chosen (code → character), for their names. */
   keyLabels: Record<string, string>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { volume: 7, music: 6, shake: true, flashes: true, bigText: false, keys: DEFAULT_KEYMAP, keyLabels: {} };
+export const DEFAULT_SETTINGS: Settings = { volume: 7, music: 6, shake: true, flashes: true, bigText: false, rumble: true, aimAssist: true, keys: DEFAULT_KEYMAP, keyLabels: {} };
 
 /** How many times its own size the reading text is drawn (1, or 2 with «Texto grande»). */
 export function readScale(s: Pick<Settings, 'bigText'>): number {
@@ -52,6 +56,8 @@ export function parseSettings(raw: string | null): Settings {
     if (typeof o.shake === 'boolean') s.shake = o.shake;
     if (typeof o.flashes === 'boolean') s.flashes = o.flashes;
     if (typeof o.bigText === 'boolean') s.bigText = o.bigText;
+    if (typeof o.rumble === 'boolean') s.rumble = o.rumble;
+    if (typeof o.aimAssist === 'boolean') s.aimAssist = o.aimAssist;
     if (o.keys !== undefined) s.keys = parseKeymap(o.keys);
     if (o.keyLabels && typeof o.keyLabels === 'object') {
       for (const [k, v] of Object.entries(o.keyLabels as Record<string, unknown>)) {
@@ -89,8 +95,13 @@ export function saveSettings(change: Partial<Settings>): Settings {
   return s;
 }
 
-/** How the texts name the keys right now (after Opciones › Teclas). */
+/** How the texts name the keys right now (after Opciones › Teclas), or the pad's buttons while one is in use. */
 export function keyWords(): KeyWords {
+  return device() === 'pad' ? padWords() : keyboardWords();
+}
+
+/** The keyboard's, whatever is in use (the controls screen lists both). */
+export function keyboardWords(): KeyWords {
   const s = settings();
   return keyNames(s.keys, s.keyLabels);
 }

@@ -16,9 +16,9 @@ import { WeaponsV4View } from './armas-v4.ts';
 import { activeLines, modifierLines, weaponLines, type EffectLine } from '../data/describe.ts';
 import { WEAPONS } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, ITEMS } from '../data/items.ts';
-import { INTERACT_VERBS, interactPrompt, REPORT_MENU_HINT } from '../data/texts.ts';
+import { INTERACT_VERBS, interactPrompt, reportHint } from '../data/texts.ts';
 import { ACTIVE_LINES, DAILY_GIFT_KIND, dailyReportLine, itemKindActive, ITEM_KIND_PASSIVE, itemKindWeapon, NO_CHARGE_LINE, POINTLESS_LINES, walletFeeLine, faultLine } from '../data/texts.ts';
-import { BOSS_CARD_SKIP, BOSS_CARD_SUBTITLE, BOSS_DOWN_LINE, BOSS_DOWN_STAMP, bossPhaseLabel, HEART_LINE, LIFT_LINE, SERVICE_LIFT_LINE, SERVICE_WON_LINE } from '../data/texts.ts';
+import { BOSS_CARD_SKIP, BOSS_CARD_SUBTITLE, BOSS_DOWN_LINE, BOSS_DOWN_STAMP, bossPhaseLabel, HEART_LINE, liftLine, RESUME_LINE, SERVICE_LIFT_LINE, SERVICE_WON_LINE } from '../data/texts.ts';
 import { SPECIAL_HEARTS } from '../data/hearts.ts';
 import { SURGE_HIT_LINE, SURGE_LINE, TURBO_END_LINE } from '../data/texts.ts';
 import { characterDown } from '../data/bajas.ts';
@@ -165,7 +165,10 @@ import { Banda } from './banda.ts';
 import { drawEdges, edgeMarks } from './bordes.ts';
 import { Controls } from './input.ts';
 import { keyWords, readScale, screenFlashAlpha, settings, SOFT_FLASH_TINT } from './settings.ts';
-import { profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun } from './save.ts';
+import { keepRun, profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun, savedRun } from './save.ts';
+import { inSight, type Target } from './aim.ts';
+import { device, rumble, type Device } from './device.ts';
+import { checkpointOf, resumeRun } from '../sim/checkpoint.ts';
 import { dailyGift, startDaily } from '../sim/daily.ts';
 import { chatarreroHere, stationPages } from '../sim/dialogue.ts';
 import { carrying, errandBoxes, termLeft, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
@@ -399,6 +402,11 @@ const SCANNER_TIP = { x: 53, y: 49 } as const;
 /** Share of her cord's warning (BossBrain.cord) it takes to fly out and go into the wall. */
 const CORD_PLUG_AT = 0.6;
 
+/** Enemies the stick's help says nothing about: away, coming apart, or still passing for something else. */
+const NO_AIM: ReadonlySet<string> = new Set(['gone', 'dying', 'lurk']);
+/** Ms after the fade before a resumed run says so. */
+const RESUME_SAY = 900;
+
 export class GameScene extends Phaser.Scene {
   world!: World;
   controls!: Controls;
@@ -613,6 +621,8 @@ export class GameScene extends Phaser.Scene {
   /** The Mostrador's moving parts (null in any other room). */
   private hubViews: HubViews | null = null;
   private mapG: Phaser.GameObjects.Graphics | null = null;
+  /** What the controls hint was written for: keys or buttons. */
+  private hinted: Device = 'keys';
   /** Where the camera looks instead of the player (a boss's entrance), or null. */
   private camFocus: { x: number; y: number } | null = null;
   /** The boss entrance's letterbox bars and texts, removed when it ends. */
@@ -677,7 +687,15 @@ export class GameScene extends Phaser.Scene {
   /** The daily challenge being played (its day, «AAAA-MM-DD»; M14 (r1)), kept on restart: R tries the same one again. */
   private daily: string | null = null;
 
-  init(data: { sala?: string; hub?: boolean; daily?: string } | undefined): void {
+  /** Started from the title's «Retomar» (M14d (c1)): the saved run, at the entrance of its floor. Only once: the next restart is a room or a new run. */
+  private resuming = false;
+  /** The floor upstairs, laid out (and saved) as soon as this one is won; goOn walks into it. */
+  private upstairs: World | null = null;
+
+  init(data: { sala?: string; hub?: boolean; daily?: string; resume?: boolean } | undefined): void {
+    this.resuming = !!data?.resume;
+    // (Phaser hands the same data over on every restart.)
+    if (data) delete data.resume;
     this.startSala = data?.sala ?? null;
     this.hubMode = !!data?.hub;
     this.daily = data?.daily ?? null;
@@ -782,6 +800,8 @@ export class GameScene extends Phaser.Scene {
     const offTheBelt = this.freshRun || (!!this.daily && !carried);
     this.slip = null;
     this.slipFire = false;
+    this.upstairs = null;
+    const leftHub = this.freshRun && !!carried;
     if (!carried || this.freshRun) {
       this.freshRun = false;
       // A new run: nothing beaten yet, nothing written in the record.
@@ -801,10 +821,18 @@ export class GameScene extends Phaser.Scene {
     const forcedVisit = visitId ? { visit: visitId } : {};
     const asked = params.get('personaje');
     const character = asked && CHARACTERS[asked] ? asked : exhibited(profile());
+    const resumed = !carried && this.resuming ? savedRun() : null;
+    this.resuming = false;
     if (carried) {
       // Walked through a door: same run, next room. The controls hint was read already.
       this.world = carried;
       this.hintT = 0;
+    } else if (resumed) {
+      this.world = resumeRun(resumed);
+      this.runBosses = [...resumed.bosses];
+      this.runRecorded = resumed.recorded;
+      this.runBefore = { seconds: resumed.seconds, kills: resumed.kills };
+      this.time.delayedCall(RESUME_SAY, () => this.sayBanner(RESUME_LINE, 2600));
     } else if (this.hubMode) {
       // The Mostrador de Devoluciones: where every run starts and ends. The Chatarrero comes once a boss has fallen.
       // The unlocked characters' starting weapons go with every run that leaves from here (weaponPool).
@@ -825,6 +853,8 @@ export class GameScene extends Phaser.Scene {
       const service = level === SERVICE_LEVEL || params.get('cita') === '1' || profile().service;
       this.world = createWorld({ seed: params.get('semilla') ?? `planta-${Date.now().toString(36)}`, floor: true, level, service, character, ...unlocksOf(profile()), ...forcedBoss, ...forcedVisit });
     }
+    // A run out of the Mostrador is kept from its first floor on (the last one's place is taken).
+    if (leftHub) this.keep(this.world);
     const seed = this.world.floor ? `${this.world.seed}:${this.world.floor.current}` : this.world.seed;
     this.controls = new Controls(this);
     const unlock = (): void => this.sound2.unlock();
@@ -1565,7 +1595,7 @@ export class GameScene extends Phaser.Scene {
   private showForm(all: { label: string; text: string }[], look: { title: string; color: number; light: number; stamp: string; hint: string }): void {
     const w = this.world;
     const ref = `Exp. ${String(1000 + ((w.tick * 7919) % 9000)).padStart(4, '0')}`;
-    const hintText = `${look.hint} · ${REPORT_MENU_HINT}`;
+    const hintText = reportHint(look.hint, keyWords());
     const lines = fitLines(all, look.title, ref, hintText, readScale(settings()));
     const F = formLayout(lines, look.title, ref, hintText, readScale(settings()), look.stamp);
     // A description window still up (something picked up a moment before) would show through the form.
@@ -2321,6 +2351,35 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
+   * Writes the run down as it stands in `w`, at the entrance of a floor (M14d (c1)). Only runs out of
+   * the Mostrador: the daily challenge is for one sitting, and links and the practice room are not runs.
+   */
+  private keep(w: World | null, before = this.runBefore): void {
+    if (!this.hubMode) return;
+    keepRun(w ? checkpointOf(w, { ...before, bosses: this.runBosses, recorded: this.runRecorded }) : null);
+  }
+
+  /**
+   * A floor is done: the next one is laid out and kept right away, with this one already added up
+   * (leaving on the report must not mean playing the floor again). Nothing upstairs: the run is over.
+   */
+  private climb(): void {
+    const w = this.world;
+    this.upstairs = nextFloor(w);
+    this.keep(this.upstairs, this.tally());
+  }
+
+  /** Whether the run being played is the one kept for later (what the pause menu says on leaving). */
+  isKept(): boolean {
+    return this.hubMode && !!this.world.floor && savedRun()?.seed === this.world.seed;
+  }
+
+  /** Seconds and kills of the run so far, this floor's included. */
+  private tally(): { seconds: number; kills: number } {
+    return { seconds: this.runBefore.seconds + this.world.tick * DT, kills: this.runBefore.kills + this.world.kills };
+  }
+
+  /**
    * The run is over: it goes into the player's record (only runs on a floor; the practice room
    * and the single rooms of the tests do not count).
    */
@@ -2418,6 +2477,8 @@ export class GameScene extends Phaser.Scene {
 
   /** A camera shake, unless the player turned them off in the options. */
   private shake(ms: number, intensity: number, force?: boolean): void {
+    // (The gamepad shakes with it, also with the camera still: each has its own option.)
+    if (settings().rumble) rumble(ms, intensity);
     if (settings().shake) this.cameras.main.shake(ms, intensity, force);
   }
 
@@ -2436,10 +2497,9 @@ export class GameScene extends Phaser.Scene {
    * toaster (same run); anything else starts a new unit.
    */
   private goOn(): void {
-    const next = this.world.won ? nextFloor(this.world) : null;
-    if (next) {
-      this.runBefore = { seconds: this.runBefore.seconds + this.world.tick * DT, kills: this.runBefore.kills + this.world.kills };
-      this.carry = next;
+    if (this.world.won && this.upstairs) {
+      this.runBefore = this.tally();
+      this.carry = this.upstairs;
     }
     this.scene.restart();
   }
@@ -2878,6 +2938,10 @@ export class GameScene extends Phaser.Scene {
     // Fading out to the next room: the picture freezes (the world is already in the next room)
     // and the simulation waits for the new scene.
     if (this.leaving) return;
+    if (device() !== this.hinted) {
+      this.hinted = device();
+      this.refreshHint();
+    }
     if (this.controls.padPause()) {
       this.openPause();
       return;
@@ -2895,7 +2959,7 @@ export class GameScene extends Phaser.Scene {
       let steps = 0;
       while (this.acc >= DT && steps < 5) {
         const p = this.world.player;
-        const input = this.controls.read({ bodyX: p.x, bodyY: p.y - BODY_HEIGHT });
+        const input = this.controls.read({ bodyX: p.x, bodyY: p.y - BODY_HEIGHT, targets: () => this.aimTargets() });
         // The shot that put the return slip away is not a shot: the trigger counts once let go.
         if (this.slipFire) {
           if (input.fire) input.fire = false;
@@ -4311,6 +4375,7 @@ export class GameScene extends Phaser.Scene {
           this.downT = 0;
           this.downCause = e.cause;
           this.recordRun('down');
+          this.keep(null);
           this.banda.hush(0.8);
           this.time.delayedCall(1100, () => this.sound2.jingle('baja'));
           this.hitstop = 0.3;
@@ -4491,6 +4556,8 @@ export class GameScene extends Phaser.Scene {
           if (e.service) {
             // The fifth floor with the appointment (M12 (2)): the run is won now, whatever comes upstairs.
             this.recordRun('floor');
+            const kept = this.hubMode ? savedRun() : null;
+            if (kept) keepRun({ ...kept, recorded: true });
           }
           break;
         case 'liftReady':
@@ -4498,13 +4565,14 @@ export class GameScene extends Phaser.Scene {
           if (this.liftView) this.liftView.s.setFrame(1);
           // The Servicio Técnico's: once «Liquidación total» is gone, the run is said to be won.
           if (this.world.lift?.service) this.floatText(e.x, e.y - 58, fontText(SERVICE_WON_LINE), 0x58b45a, 'service', -8, 3.2);
-          this.setBanner(this.world.lift?.service ? SERVICE_LIFT_LINE : LIFT_LINE).setTint(this.world.lift?.service ? 0x58b45a : 0x69dbd8).setAlpha(1);
+          this.setBanner(this.world.lift?.service ? SERVICE_LIFT_LINE : liftLine(this.world.level + 1)).setTint(this.world.lift?.service ? 0x58b45a : 0x69dbd8).setAlpha(1);
           this.tweens.killTweensOf(this.banner);
           this.tweens.add({ targets: this.banner, alpha: 0, delay: 3200, duration: 600, onComplete: () => this.banner.setTint(0xf6c431) });
           break;
         case 'floorDone':
           this.winT = 0;
           this.recordRun('floor');
+          this.climb();
           if (e.final && this.world.level >= SERVICE_LEVEL) {
             // The Servicio Técnico's last floor: the true ending (the run was recorded at the Centralita).
             const p = this.world.player;
@@ -5504,6 +5572,13 @@ export class GameScene extends Phaser.Scene {
     return sized(this.banner, 8 * scale).setText(wrapLines(fontText(text), VIEW_W - 40, scale).join('\n'));
   }
 
+  /** A banner that comes up and goes away on its own after `ms`. */
+  private sayBanner(text: string, ms: number): void {
+    this.tweens.killTweensOf(this.banner);
+    this.setBanner(text).setAlpha(1);
+    this.tweens.add({ targets: this.banner, alpha: 0, delay: ms, duration: 600 });
+  }
+
   /**
    * Opens the description window: the sprite at double size on the left; the name, what kind of
    * thing it is, its description and what it does (green what it gives, red what it takes) on
@@ -5775,7 +5850,8 @@ export class GameScene extends Phaser.Scene {
       if (this.downT > DOWN_REPORT && this.downPanel.length === 0) this.showDownPanel();
       if (this.canAskNewUnit()) {
         const pressed = this.controls.read({ bodyX: p.x, bodyY: p.y }).reload;
-        if (!pressed) this.downArmed = true;
+        if (this.controls.padBack()) this.scene.start('title');
+        else if (!pressed) this.downArmed = true;
         else if (this.downArmed) this.goOn();
       }
     }
@@ -5809,7 +5885,8 @@ export class GameScene extends Phaser.Scene {
       } else if (this.winT > WIN_REPORT && this.downPanel.length === 0) this.showWinPanel();
       if (this.canAskNewUnit()) {
         const pressed = this.controls.read({ bodyX: p.x, bodyY: p.y }).reload;
-        if (!pressed) this.downArmed = true;
+        if (this.controls.padBack()) this.scene.start('title');
+        else if (!pressed) this.downArmed = true;
         else if (this.downArmed) this.goOn();
       }
     }
@@ -7475,6 +7552,20 @@ export class GameScene extends Phaser.Scene {
       }
       this.gunIcon.setPosition(l.gun.x, l.gun.y);
     }
+  }
+
+  /** Who the stick may lean towards: everyone awake, in sight and not yet beaten (the mannequins too). */
+  private aimTargets(): Target[] {
+    const w = this.world;
+    const from = { x: w.player.x, y: w.player.y - BODY_HEIGHT };
+    const out: Target[] = [];
+    for (const t of [...w.enemies, ...w.dummies]) {
+      if ('state' in t && (isDead(t) || NO_AIM.has(t.state))) continue;
+      const b = dummyHurtBox(t);
+      const at = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+      if (inSight(w.room, TILE, from, at)) out.push(at);
+    }
+    return out;
   }
 
   /** The controls hint, with the keys as they are now (Opciones › Teclas may have changed them). */

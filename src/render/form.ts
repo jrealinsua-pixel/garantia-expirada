@@ -96,6 +96,11 @@ export function formLayout(lines: { label: string; text: string }[], title: stri
   // goes down the right-hand side to the free spot nearest the gear row.
   let st = { x: w - 66, y: h - 45 };
   let stampFades = false;
+  if (!big && stamp) {
+    // With a line more than usual the advice comes down to it: it lands a little lower, off the words.
+    const touches = (): boolean => texts.some((t) => t.role === 'advice' && boxesOverlap({ ...stampBox(stamp, st), x: st.x - 40 }, { x: t.x, y: t.y, w: textWidth(t.text), h: FONT_LINE - 3 }));
+    for (let i = 0; i < 8 && touches(); i++) st.y++;
+  }
   if (big && stamp) {
     const box = stampBox(stamp, { x: 0, y: 0 });
     const gearEnd = 10 + labelW + 12 + 9 * 17;
@@ -131,7 +136,7 @@ export function formLayout(lines: { label: string; text: string }[], title: stri
 }
 
 /** Px a value has on one line of the form, in the font's own pixels. */
-export const valueWidth = (scale: number): number => (scale > 1 ? 140 : SMALL.w - 76 - 12);
+export const valueWidth = (scale: number): number => (scale > 1 ? 176 : SMALL.w - 76 - 12);
 
 /**
  * The report's lines that fit on the form: at double size there is not always room for all of it,
