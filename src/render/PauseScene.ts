@@ -415,9 +415,9 @@ export class PauseScene extends Phaser.Scene {
         { kind: 'toggle', id: 'shake', label: OPTION_LABELS.shake, value: s.shake },
         { kind: 'toggle', id: 'flashes', label: OPTION_LABELS.flashes, value: !s.flashes },
         { kind: 'toggle', id: 'bigText', label: OPTION_LABELS.bigText, value: s.bigText },
+        { kind: 'action', id: 'keys', label: OPTION_LABELS.keys },
         { kind: 'toggle', id: 'rumble', label: OPTION_LABELS.rumble, value: s.rumble },
         { kind: 'toggle', id: 'aimAssist', label: OPTION_LABELS.aimAssist, value: s.aimAssist },
-        { kind: 'action', id: 'keys', label: OPTION_LABELS.keys },
         { kind: 'action', id: 'back', label: PAUSE_MENU.back },
       ]);
     } else if (screen === 'keys') {
