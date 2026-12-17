@@ -90,6 +90,8 @@ export interface WeaponState {
   reload: number;
   /** Weapons that fire in bursts (WeaponDef.burst): shots of the current burst already fired. */
   burstN?: number;
+  /** Weapons that build up pressure (WeaponDef.pressure): seconds the trigger has been held. */
+  press?: number;
 }
 
 export interface Player {
@@ -119,7 +121,7 @@ export interface Player {
   queueLevel?: number;
   /** Contestador Automático (Perks.echo): seconds before the next shot is recorded, and the shot waiting to be played back. */
   echoCd?: number;
-  echo?: { t: number; aim: number };
+  echo?: { t: number; aim: number; power?: number };
   /** Hoja de Reclamaciones (Perks.complaint): the enemy that last hurt the toaster, and the pulls left that chase it. */
   complaint?: { target: number; left: number };
   /** Valoración de Cinco Estrellas (Perks.stars): stars earned so far, and whether this room has hurt the toaster. */
@@ -310,6 +312,20 @@ export interface Bullet {
   stuck?: boolean;
   /** Player bullets of the Etiquetadora: they leave a label on what they hurt (BulletBehaviour.tag). */
   tag?: NonNullable<BulletBehaviour['tag']>;
+  /** Player bullets that pop into pieces where they end (BulletBehaviour.pop), and the pieces themselves. */
+  pop?: NonNullable<BulletBehaviour['pop']>;
+  piece?: boolean;
+  /** Player bullets that come back (BulletBehaviour.recall); on its way back; its round goes back into the magazine. */
+  recall?: NonNullable<BulletBehaviour['recall']>;
+  returning?: boolean;
+  refund?: boolean;
+  /** Player bullets whose current jumps between enemies (BulletBehaviour.arc). */
+  arc?: NonNullable<BulletBehaviour['arc']>;
+  /** Player bullets that hit harder with each bounce (BulletBehaviour.rise), and the bounces counted so far. */
+  rise?: NonNullable<BulletBehaviour['rise']>;
+  rises?: number;
+  /** Player bullets fired with pressure (WeaponDef.pressure): how full it was (0–1). */
+  power?: number;
   /** Id of the enemy (or 'maniqui') that fired it, for the cause in the sick-leave report. */
   by?: string;
   /** Enemy bullets: the instance that fired it (Llamada Grabada marks it when the bullet hurts). */
@@ -736,7 +752,7 @@ export const BRICK_RADIUS = 5;
 export type SimEvent =
   /** The interact button at a station of the Mostrador: it talks (or opens its panel). */
   | { type: 'interact'; station: StationKind }
-  | { type: 'shot'; x: number; y: number; angle: number; weapon: string; limited?: boolean; urgent?: boolean }
+  | { type: 'shot'; x: number; y: number; angle: number; weapon: string; limited?: boolean; urgent?: boolean; power?: number }
   /** Responder a Todos: a bullet split at (x, y) into pieces flying off at `angles`. */
   | { type: 'replyAll'; x: number; y: number; angles: number[]; urgent?: boolean }
   | { type: 'hit'; x: number; y: number; angle: number; damage: number; target: number; crit?: boolean }
@@ -968,6 +984,12 @@ export type SimEvent =
   | { type: 'chest'; x: number; y: number; opened: boolean; tickets: number; item?: string; tier?: ChestTier; allen?: boolean }
   /** Plastilina Mezclada: a bullet stuck where it hit (`slows`: with Manualidades). */
   | { type: 'stick'; x: number; y: number; slows: boolean }
+  /** M14 (v1): a kernel pops; the current jumps from the first point on; a disc is back in the hand. */
+  | { type: 'pop'; x: number; y: number; count: number }
+  | { type: 'arc'; points: { x: number; y: number }[] }
+  | { type: 'caught'; x: number; y: number; weapon: string }
+  /** A weapon that builds up pressure: it starts (`full` in `time` s), and it is full. */
+  | { type: 'press'; full: boolean; time: number }
   /** Mascota Virtual: fed one level (`level` up to `max`), or starved back to 0 by a hit (`was` the level it had). */
   | { type: 'pet'; level: number; max: number; x: number; y: number; was?: number }
   /** Mando con Vibración: hurt, the toaster shakes out a ring of its own bullets. */
@@ -2006,6 +2028,7 @@ export function selectWeapon(w: World, slot: number, found = false): void {
   const i = ((slot % n) + n) % n;
   if (i === p.slot && !found) return;
   p.weapon.reload = 0;
+  delete p.weapon.press;
   p.slot = i;
   p.weapon = p.arsenal[i]!;
   p.weapon.reload = 0;
@@ -2599,6 +2622,15 @@ function shotBehaviour(b: BulletBehaviour | undefined): Partial<Bullet> {
   if (b.stick) out.stick = b.stick;
   if (b.wave) out.wave = b.wave;
   if (b.tag) out.tag = b.tag;
+  if (b.pop) out.pop = b.pop;
+  if (b.arc) out.arc = b.arc;
+  if (b.rise) out.rise = b.rise;
+  if (b.recall) {
+    // It goes through everyone and never stays stuck: it has to come back.
+    out.recall = b.recall;
+    out.pierce = STUCK_PIERCE;
+    delete out.stick;
+  }
   return out;
 }
 
@@ -2870,6 +2902,8 @@ function updateEcho(w: World): void {
   p.echo.t -= DT;
   if (p.echo.t > 1e-9) return;
   const aim = p.echo.aim;
+  // A shot let go before it was full is played back just as weak.
+  const power = p.echo.power ?? 1;
   delete p.echo;
   if (w.over || w.room.kind === 'hub') return;
   const def = p.weapon.def;
@@ -2888,8 +2922,8 @@ function updateEcho(w: World): void {
       vy: Math.sin(a) * def.bulletSpeed,
       r: def.bulletRadius,
       life: def.bulletLife,
-      damage: def.damage * mul * shotScale(w),
-      knockback: def.knockback * mul,
+      damage: def.damage * mul * shotScale(w) * power,
+      knockback: def.knockback * mul * power,
       color: 'red',
       age: 0,
       dir: a,
@@ -2942,17 +2976,33 @@ function updateWeapon(w: World, input: Input): void {
   }
   if (input.reload && ws.ammo < def.magazine) {
     ws.burstN = 0;
+    delete ws.press;
     ws.reload = def.reloadTime;
     primeToast(p, ws);
     w.events.push({ type: 'reloadStart', time: def.reloadTime });
     return;
   }
-  if (!input.fire || isRolling(p) || ws.cooldown > 0) return;
+  // With pressure, letting go is what fires (once there is any).
+  if ((!input.fire && !ws.press) || isRolling(p) || ws.cooldown > 0) return;
   if (ws.ammo <= 0) {
+    delete ws.press;
     ws.reload = def.reloadTime;
     primeToast(p, ws);
     w.events.push({ type: 'empty' }, { type: 'reloadStart', time: def.reloadTime });
     return;
+  }
+  let power = 1;
+  if (def.pressure) {
+    const full = pressTime(ws);
+    if (input.fire) {
+      const was = ws.press ?? 0;
+      ws.press = was + DT;
+      if (was === 0) w.events.push({ type: 'press', full: false, time: full });
+      else if (was < full && ws.press >= full) w.events.push({ type: 'press', full: true, time: def.pressure.hold });
+      if (ws.press < full + def.pressure.hold) return;
+    }
+    power = def.pressure.min + (1 - def.pressure.min) * Math.min(1, (ws.press ?? 0) / full);
+    delete ws.press;
   }
   // The limited-edition sticker: the last bullet of the magazine (before it goes down).
   const lastOne = ws.ammo === 1 && def.bullets?.last ? def.bullets.last : undefined;
@@ -2985,8 +3035,8 @@ function updateWeapon(w: World, input: Input): void {
       vy: Math.sin(a) * def.bulletSpeed,
       r: def.bulletRadius,
       life: def.bulletLife,
-      damage: (isCrit ? def.damage * crit.mul : def.damage) * shotScale(w),
-      knockback: def.knockback,
+      damage: (isCrit ? def.damage * crit.mul : def.damage) * shotScale(w) * power,
+      knockback: def.knockback * power,
       color: 'red',
       age: 0,
       dir: a,
@@ -2997,6 +3047,14 @@ function updateWeapon(w: World, input: Input): void {
       ...(isCrit ? { crit: true } : {}),
       ...(chase ? { chase: chase.target, chaseTurn: playerPerks(p).complaint.turnDeg } : {}),
     });
+    if (def.pressure) {
+      const b = w.bullets[w.bullets.length - 1]!;
+      b.power = power;
+      b.r *= 0.5 + 0.5 * power;
+      if (power >= 1 && def.pressure.pierce) b.pierce = (b.pierce ?? 0) + def.pressure.pierce;
+    }
+    // One round, one disc back (not one for each extra bullet of the pull).
+    if (i === 0 && def.bullets?.recall) w.bullets[w.bullets.length - 1]!.refund = true;
     if (urgent > 1) {
       const b = w.bullets[w.bullets.length - 1]!;
       b.damage *= urgent;
@@ -3009,14 +3067,14 @@ function updateWeapon(w: World, input: Input): void {
       b.limited = true;
     }
   }
-  p.vx -= Math.cos(p.aim) * def.recoil;
-  p.vy -= Math.sin(p.aim) * def.recoil;
-  w.events.push({ type: 'shot', x: mx, y: my, angle: p.aim, weapon: def.id, ...(lastOne ? { limited: true } : {}), ...(urgent > 1 ? { urgent: true } : {}) });
+  p.vx -= Math.cos(p.aim) * def.recoil * power;
+  p.vy -= Math.sin(p.aim) * def.recoil * power;
+  w.events.push({ type: 'shot', x: mx, y: my, angle: p.aim, weapon: def.id, ...(lastOne ? { limited: true } : {}), ...(urgent > 1 ? { urgent: true } : {}), ...(def.pressure ? { power } : {}) });
   if (chase && --chase.left <= 0) delete p.complaint;
   // Contestador Automático: when it is ready, this shot is recorded to be played back.
   const echo = playerPerks(p).echo;
   if (echo.every > 0 && (p.echoCd ?? 0) <= 0 && !p.echo) {
-    p.echo = { t: echo.delay, aim: p.aim };
+    p.echo = { t: echo.delay, aim: p.aim, ...(def.pressure ? { power } : {}) };
     p.echoCd = echo.every;
     w.events.push({ type: 'echo', played: false, x: mx, y: my, angle: p.aim, weapon: def.id });
   }
@@ -3087,7 +3145,9 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     // A boss on hold: its bullets go in slow motion (and still hurt).
     const dt = b.owner === 'enemy' ? DT * enemyScale : DT;
     b.life -= dt;
+    if (b.life <= 0 && b.recall && !b.returning) turnBack(b);
     if (b.life <= 0) {
+      if (b.pop) popBullet(w, b, born);
       w.events.push({ type: 'bulletFade', x: b.x, y: b.y });
       continue;
     }
@@ -3115,6 +3175,16 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     }
     // Cold air bends the player's bullets out of the cone.
     if (b.owner === 'player' && !b.stuck && windBend(w, b, dt)) homing = true;
+    // A disc on its way back: straight for the hand, faster and faster, until it is caught.
+    if (b.returning) {
+      const hand = gunPivot(w.player);
+      if (Math.hypot(hand.x - b.x, hand.y - b.y) < CATCH_REACH) {
+        catchDisc(w, b);
+        continue;
+      }
+      b.dir = Math.atan2(hand.y - b.y, hand.x - b.x);
+      homing = true;
+    }
     if (b.wave || b.accel || b.curl || b.ebb || homing) {
       const side = b.wave ? b.wave.amp * 2 * Math.PI * b.wave.freq * Math.cos(2 * Math.PI * b.wave.freq * b.age) : 0;
       b.vx = Math.cos(b.dir) * b.speed - Math.sin(b.dir) * side;
@@ -3143,7 +3213,7 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
       const angle = Math.atan2(b.vy, b.vx);
       const fy = b.y + b.h;
       const prop = isWallAt(w.room, b.x, fy) ? null : bulletProp(w, b.x, fy, b.vx, b.vy);
-      if (!b.stuck && (prop || isWallAt(w.room, b.x, fy))) {
+      if (!b.stuck && !b.returning && (prop || isWallAt(w.room, b.x, fy))) {
         // A prop that can blow up takes the hit (an enemy bullet counts for little); so does a tipped table.
         const hit = b.owner === 'player' ? b.damage : ENEMY_PROP_DAMAGE;
         if (prop?.def.hp && !(prop.def.crumble && b.owner !== 'player')) damageProp(w, prop, hit);
@@ -3151,6 +3221,11 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         else if (prop?.def.topple) pushShelf(w, prop, hit, b.vx, b.vy);
         if (b.bounce && b.bounce > 0) {
           bounceBullet(w, b);
+          if (b.rise && (b.rises ?? 0) < b.rise.max) {
+            const n = b.rises ?? 0;
+            b.damage *= (1 + b.rise.step * (n + 1)) / (1 + b.rise.step * n);
+            b.rises = n + 1;
+          }
           w.events.push({ type: 'bulletWall', x: b.x, y: b.y, angle, bounced: true });
           continue;
         }
@@ -3159,6 +3234,16 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         if (b.owner === 'player' && b.stick) {
           stickBullet(w, b, dt);
           break;
+        }
+        if (b.owner === 'player' && (b.recall || b.pop)) {
+          // Back to just outside what it hit: from there it comes back, or pops.
+          b.x -= (b.vx * dt) / 2;
+          b.y -= (b.vy * dt) / 2;
+          if (b.recall) {
+            turnBack(b);
+            break;
+          }
+          popBullet(w, b, born);
         }
         alive = false;
         break;
@@ -3220,7 +3305,9 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             if (damage > 0) replyAll(w, b, en, born);
             if (damage > 0) learnHit(w, en, angle);
             if (b.tag && damage > 0) stickLabel(w, b, en);
+            if (b.arc && damage > 0) arcFrom(w, b, en);
             if (pierces(b, en.id)) continue;
+            if (b.pop) popBullet(w, b, born, en.id);
             alive = false;
             break;
           }
@@ -3252,7 +3339,9 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
             d.leanV += Math.cos(angle) * b.knockback * 0.06;
             w.events.push({ type: 'hit', x: b.x, y: b.y, angle, damage: b.damage, target: d.id, ...(b.crit ? { crit: true } : {}) });
             if (b.tag) stickLabel(w, b, d);
+            if (b.arc) arcFrom(w, b, d);
             if (pierces(b, d.id)) continue;
+            if (b.pop) popBullet(w, b, born, d.id);
             alive = false;
             break;
           }
@@ -3262,6 +3351,109 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
     if (alive) keep.push(b);
   }
   w.bullets = [...keep, ...born].filter((b) => !b.cut);
+}
+
+/** Radius (px) of a popped piece, how near the hand a disc is caught, and how it comes back: it
+ * sets off at this speed and gains this much (px/s²), for this long at most (s). */
+export const POP_RADIUS = 2.5;
+const CATCH_REACH = 9;
+const RETURN_START = 60;
+const RETURN_ACCEL = 900;
+const RETURN_LIFE = 4;
+
+/** Seconds of trigger to fill weapon `ws`'s pressure: faster with whatever makes it fire faster. */
+export function pressTime(ws: WeaponState): number {
+  return ws.def.pressure ? (ws.def.pressure.time * ws.base.fireRate) / ws.def.fireRate : 0;
+}
+
+/** Videoclub a Domicilio: the disc turns round; from now on it goes for the hand and can hit everyone again. */
+function turnBack(b: Bullet): void {
+  b.returning = true;
+  b.life = RETURN_LIFE;
+  b.maxSpeed = b.speed * b.recall!.speed;
+  b.speed = RETURN_START;
+  b.accel = RETURN_ACCEL;
+  b.pierce = STUCK_PIERCE;
+  delete b.hits;
+  delete b.seek;
+  delete b.wave;
+  delete b.chase;
+}
+
+/** The disc is back: one more round in the weapon that threw it, and no need to go on reloading it. */
+function catchDisc(w: World, b: Bullet): void {
+  const ws = w.player.arsenal.find((o) => o.base.id === b.weapon);
+  if (b.refund && ws && ws.ammo < ws.def.magazine) {
+    ws.ammo++;
+    if (ws.reload > 0) {
+      ws.reload = 0;
+      w.player.toastPrimed = false;
+    }
+  }
+  w.events.push({ type: 'caught', x: b.x, y: b.y, weapon: b.weapon ?? '' });
+}
+
+/** Palomitera de Fiesta: the kernel pops into a ring of popcorn that spares whoever it hit. */
+function popBullet(w: World, b: Bullet, born: Bullet[], hit?: number): void {
+  const pop = b.pop!;
+  for (let i = 0; i < pop.count; i++) {
+    const a = b.dir + (2 * Math.PI * (i + 0.5)) / pop.count;
+    born.push({
+      id: w.nextId++,
+      owner: 'player',
+      x: b.x,
+      y: b.y,
+      vx: Math.cos(a) * pop.speed,
+      vy: Math.sin(a) * pop.speed,
+      r: POP_RADIUS,
+      life: pop.life,
+      damage: b.damage * pop.mul,
+      knockback: b.knockback * pop.mul,
+      color: 'red',
+      age: 0,
+      dir: a,
+      speed: pop.speed,
+      h: b.h,
+      weapon: b.weapon,
+      piece: true,
+      ...(hit !== undefined ? { hits: [hit] } : {}),
+    });
+  }
+  w.events.push({ type: 'pop', x: b.x, y: b.y, count: pop.count });
+}
+
+/** Ladrón de Cinco Tomas: the current goes on from `first` to the nearest one it has not been through, jump by jump. */
+function arcFrom(w: World, b: Bullet, first: Enemy | Dummy): void {
+  const arc = b.arc!;
+  const middle = (o: Enemy | Dummy): { x: number; y: number } => {
+    const hb = dummyHurtBox(o);
+    return { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
+  };
+  const points = [middle(first)];
+  const been = new Set([first.id]);
+  let damage = b.damage;
+  for (let j = 0; j < arc.jumps; j++) {
+    const from = points[points.length - 1]!;
+    let next: Enemy | Dummy | null = null;
+    let best = arc.range;
+    for (const o of [...w.enemies.filter((en) => !isDead(en) && !['gone', 'dying', 'roar', 'lurk'].includes(en.state)), ...w.dummies]) {
+      if (been.has(o.id)) continue;
+      const m = middle(o);
+      const d = Math.hypot(m.x - from.x, m.y - from.y);
+      if (d < best) {
+        best = d;
+        next = o;
+      }
+    }
+    if (!next) break;
+    been.add(next.id);
+    points.push(middle(next));
+    damage *= arc.mul;
+    next.hitT = 0.12;
+    if ('state' in next) next.damageTaken = Math.min(next.def.hp, next.damageTaken + damage * takenScale(next) * markScale(next));
+    else next.damageTaken += damage;
+  }
+  if (points.length > 1) w.events.push({ type: 'arc', points });
 }
 
 /** Reply-all pieces fly for this long (s), at the bullet's speed, and are this size next to it. */
@@ -3317,6 +3509,11 @@ function replyAll(w: World, b: Bullet, en: Enemy, born: Bullet[]): void {
     };
     delete piece.limited;
     delete piece.seekFrom;
+    delete piece.pop;
+    delete piece.arc;
+    delete piece.recall;
+    delete piece.returning;
+    delete piece.refund;
     born.push(piece);
   }
   w.events.push({ type: 'replyAll', x: b.x, y: b.y, angles, ...(b.urgent ? { urgent: true } : {}) });
@@ -5317,7 +5514,7 @@ function hurtRing(w: World, n: number): void {
     const a = off + (i / n) * Math.PI * 2;
     w.pendingBullets.push({
       id: w.nextId++, owner: 'player', x: p.x, y, vx: Math.cos(a) * HURT_RING_SPEED, vy: Math.sin(a) * HURT_RING_SPEED,
-      r: def.bulletRadius, life: HURT_RING_LIFE, damage: def.damage, knockback: def.knockback, color: 'red', age: 0, dir: a,
+      r: def.bulletRadius, life: HURT_RING_LIFE, damage: def.damage * (def.pressure?.min ?? 1), knockback: def.knockback, color: 'red', age: 0, dir: a,
       speed: HURT_RING_SPEED, h: HAND_HEIGHT, weapon: def.id,
     });
   }

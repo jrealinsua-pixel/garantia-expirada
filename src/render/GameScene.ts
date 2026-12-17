@@ -130,7 +130,7 @@ import {
   BODY_HEIGHT,
 } from '../sim/world.ts';
 import { dropHeart, dropTicket, giveActive, giveItem, interactable, placeChest, setCharacter, type DownCause, type Enemy, type SimEvent, type World } from '../sim/world.ts';
-import { pairUp, spawnEnemy, tapesOf, TIP_FACING, PLAYER_HURT_Y, type HeartKind, type Player } from '../sim/world.ts';
+import { pairUp, spawnEnemy, tapesOf, TIP_FACING, PLAYER_HURT_Y, POP_RADIUS, pressTime, type HeartKind, type Player } from '../sim/world.ts';
 import { puddleRuns, type PuddlePart, type PuddleRun } from '../art/charco.ts';
 import { BLAST_FUSE, crushRect, dummyHurtBox, onWater, wetPuddles, zapCentre, zapPhase, type Dummy } from '../sim/world.ts';
 import { PROPS } from '../data/props.ts';
@@ -388,6 +388,8 @@ export class GameScene extends Phaser.Scene {
   private gun!: Phaser.GameObjects.Image;
   private hand!: Phaser.GameObjects.Image;
   private gunKick = 0;
+  /** The Cafetera's pressure gauge, over the head while the trigger is held. */
+  private gauge: Phaser.GameObjects.Graphics | null = null;
   private flashHero = 0;
   /** Giro de cuchillas (M13 (3)): the whirl of blades round a rolling blender. */
   private whirl!: Phaser.GameObjects.Sprite;
@@ -855,6 +857,7 @@ export class GameScene extends Phaser.Scene {
     this.lowBattery = this.add.image(0, 0, 'bateria-baja').setVisible(false);
     this.gun = this.add.image(0, 0, 'arma-secador').setOrigin(GUN_GRIP.x / GUN_W, GUN_GRIP.y / GUN_H);
     this.hand = this.add.image(0, 0, 'mano');
+    this.gauge = this.add.graphics().setVisible(false);
     this.muzzle = this.add.image(0, 0, 'fogonazo', 0).setOrigin(2.5 / 18, 0.5).setVisible(false);
 
     // HUD, fixed to the screen.
@@ -2630,9 +2633,45 @@ export class GameScene extends Phaser.Scene {
             this.sound2.play('vaporGolpe');
             this.gunKick = 5;
             for (let i = 0; i < 3; i++) this.puff(e.x + Math.cos(e.angle) * 4, e.y + Math.sin(e.angle) * 4, 0.4);
+          } else if (e.power !== undefined) {
+            // The Cafetera: the fuller, the harder it kicks and the more steam it lets out.
+            this.gunKick = 2 + 5 * e.power;
+            if (e.power >= 1) {
+              this.sound2.play('vaporGolpe');
+              this.shake(110, 0.008, true);
+            }
+            const n = Math.round(1 + 5 * e.power);
+            for (let i = 0; i < n; i++) this.puff(e.x + Math.cos(e.angle) * 4 + this.fx.range(-3, 3), e.y + Math.sin(e.angle) * 4 + this.fx.range(-3, 3), 0.25 + 0.3 * e.power);
           } else this.ejectCasing(e.angle);
           break;
         }
+        case 'press':
+          if (e.full) this.sound2.play('presionLista');
+          else this.sound2.play('presion');
+          break;
+        case 'pop':
+          // A kernel pops: a soft bang and crumbs of popcorn.
+          this.sound2.play('palomita', { detune: this.fx.range(-250, 250) });
+          this.burst('impacto-pared', e.x, e.y, 0.12, 85001, this.fx.int(0, 1) * (Math.PI / 4));
+          for (let i = 0; i < 4; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(30, 80), this.fx.int(0, 2), i % 2 ? 0xfffbea : 0xffd95a);
+          break;
+        case 'arc': {
+          // The current jumps: an orange bolt with a white core, not the cyan of what hurts you.
+          this.sound2.play('arco', { detune: this.fx.range(-200, 200) });
+          const g = this.add.graphics().setDepth(85002);
+          for (let i = 1; i < e.points.length; i++) {
+            const [a, b] = [e.points[i - 1]!, e.points[i]!];
+            this.bolt(g, a.x, a.y, b.x, b.y, 0xff9a3a);
+          }
+          this.tweens.add({ targets: g, alpha: 0, duration: 170, ease: 'Quad.easeIn', onComplete: () => g.destroy() });
+          break;
+        }
+        case 'caught':
+          // The disc slots back in: a click, a glint and a nudge of the gun.
+          this.sound2.play('discoVuelta', { detune: this.fx.range(-100, 100) });
+          this.gunKick = Math.max(this.gunKick, 2);
+          for (let i = 0; i < 3; i++) this.spark(e.x, e.y, this.fx.range(0, Math.PI * 2), this.fx.range(20, 50), 0, 0xffd95a);
+          break;
         case 'hit': {
           if (e.damage <= 0) {
             // Bounced off a boss between phases: a dry clink and no number.
@@ -4263,7 +4302,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** A zigzag bolt from (x0, y0) to (x1, y1) in eight steps, glow under a white core. */
-  private bolt(g: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: number, y1: number): void {
+  private bolt(g: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: number, y1: number, glow = 0x69dbd8): void {
     const steps = 8;
     const dx = x1 - x0;
     const dy = y1 - y0;
@@ -4275,9 +4314,37 @@ export class GameScene extends Phaser.Scene {
       const off = i === 0 || i === steps ? 0 : this.fx.range(-6, 6);
       pts.push(new Phaser.Math.Vector2(x0 + (dx * i) / steps + nx * off, y0 + (dy * i) / steps + ny * off));
     }
-    g.lineStyle(3, 0x69dbd8, 0.6).strokePoints(pts);
+    g.lineStyle(3, glow, 0.6).strokePoints(pts);
     g.lineStyle(1, 0xffffff, 1).strokePoints(pts);
-    for (let i = 0; i < 4; i++) this.spark(x1, y1, this.fx.range(0, Math.PI * 2), this.fx.range(40, 100), 0, 0x69dbd8);
+    for (let i = 0; i < 4; i++) this.spark(x1, y1, this.fx.range(0, Math.PI * 2), this.fx.range(40, 100), 0, glow);
+  }
+
+  /**
+   * The Cafetera's gauge: it fills over the head while the trigger is held, yellow to red; full, it
+   * blinks, the gun trembles and steam escapes, until the valve gives in.
+   */
+  private drawGauge(armed: boolean, depth: number): void {
+    const p = this.world.player;
+    const ws = p.weapon;
+    const g = this.gauge;
+    if (!g) return;
+    const on = armed && !!ws.press && !!ws.def.pressure;
+    g.setVisible(on);
+    if (!on) return;
+    const k = Math.min(1, ws.press! / pressTime(ws));
+    const full = k >= 1;
+    const x = Math.round(p.x) - 10;
+    const y = Math.round(p.y - p.base.def.look.feetY - 7);
+    g.clear().setDepth(depth + 0.7);
+    g.fillStyle(0x100d24, 1).fillRect(x, y, 20, 5);
+    g.fillStyle(0x3e3f62, 1).fillRect(x + 1, y + 1, 18, 3);
+    const blink = full && Math.floor(this.time.now / 60) % 2 === 0;
+    g.fillStyle(blink ? 0xfff6e0 : full ? 0xe44a3f : k > 0.6 ? 0xf2b233 : 0xffd95a, 1).fillRect(x + 1, y + 1, Math.max(1, Math.round(18 * k)), 3);
+    if (full) {
+      this.gun.x += this.fx.int(-1, 1);
+      this.gun.y += this.fx.int(-1, 1);
+      if (this.fx.chance(0.35)) this.puff(this.gun.x + this.fx.range(-4, 4), this.gun.y - 5, 0.25);
+    }
   }
 
   /** A Regleta shorts out (its blast): a blue-white bang, bolts all round, a scorch and smoke. */
@@ -5147,6 +5214,8 @@ export class GameScene extends Phaser.Scene {
     this.muzzle.setFrame(this.muzzleKind * 2 + (this.muzzleT < MUZZLE_TIME * 0.4 ? 1 : 0)).setScale(1, this.shots % 2 ? 1 : -1);
     this.muzzle.setVisible(this.muzzleT > 0 && !rolling).setPosition(Math.round(mzx), Math.round(mzy)).setRotation(p.aim).setDepth(p.y + 1);
 
+    this.drawGauge(armed, heroDepth);
+
     this.drawLabels(w);
     // Dummies.
     for (const d of w.dummies) {
@@ -5316,7 +5385,7 @@ export class GameScene extends Phaser.Scene {
       let s = this.bulletSprites.get(b.id);
       if (!s) {
         const look = b.owner === 'player' ? WEAPONS[b.weapon ?? '']?.look : undefined;
-        const tex = b.toast ? 'despiece' : b.owner === 'player' ? look?.bullet ?? 'bala-jugador' : BULLET_TEXTURES[b.color];
+        const tex = b.toast ? 'despiece' : b.owner === 'player' ? (b.piece ? look?.piece : look?.bullet) ?? 'bala-jugador' : BULLET_TEXTURES[b.color];
         s = this.bulletPool.pop()?.setTexture(tex).setVisible(true).setAlpha(1).setRotation(0) ?? this.add.image(b.x, b.y, tex);
         // The Tostadora's slices of toast: golden or burnt (frames of the bits she breaks into).
         if (b.toast) s.setFrame(b.toast === 'burnt' ? 1 : 0);
@@ -5334,7 +5403,7 @@ export class GameScene extends Phaser.Scene {
       const wdef = b.owner === 'player' ? WEAPONS[b.weapon ?? ''] : undefined;
       // An enemy bullet is always drawn bigger than what it hits with (M14b (h8)): its drawing
       // reaches at least ENEMY_BULLET_DRAWN times its hit radius, so a near miss looks like one.
-      let size = b.owner === 'player' ? b.r / (wdef?.bulletRadius ?? PLAYER_BULLET_R) : Math.max(1, (b.r * ENEMY_BULLET_DRAWN) / (Math.min(s.frame.width, s.frame.height) / 2));
+      let size = b.owner === 'player' ? b.r / (b.piece ? POP_RADIUS : wdef?.bulletRadius ?? PLAYER_BULLET_R) : Math.max(1, (b.r * ENEMY_BULLET_DRAWN) / (Math.min(s.frame.width, s.frame.height) / 2));
       s.setPosition(Math.round(b.x), Math.round(b.y)).setDepth(b.y + 20);
       if (b.toast) {
         // A slice tumbles as it flies; the burnt one leaves a trail of smoke.
@@ -5344,6 +5413,11 @@ export class GameScene extends Phaser.Scene {
           if (this.fx.chance(dt * 40)) this.puff(b.x - b.vx * 0.02, b.y - b.vy * 0.02, 0.55, 0x8a8f9c);
           if (this.fx.chance(dt * 25)) this.spark(b.x, b.y, this.fx.range(0, Math.PI * 2), this.fx.range(10, 30), 0, 0xff8a3a);
         }
+      }
+      // The Videoclub's discs leave a glint behind on their way back, and the Chicles' a spark for
+      // each bounce they have behind them.
+      if ((b.returning || (b.rises ?? 0) > 0) && this.fx.chance(dt * (b.returning ? 30 : 12 * b.rises!))) {
+        this.spark(b.x - b.vx * 0.02, b.y - b.vy * 0.02, this.fx.range(0, Math.PI * 2), this.fx.range(5, 20), 1, b.returning ? 0xffd95a : 0xff9a3a);
       }
       if (wdef?.look.turn) s.setRotation(Math.atan2(b.vy, b.vx));
       const swell = wdef?.look.swell;

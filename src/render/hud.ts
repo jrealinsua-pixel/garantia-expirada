@@ -251,7 +251,8 @@ export function cardLayout(name: string, kind: string, description: string, effe
     else y += line;
   });
   if (scale > 1 && effects.length) y += line;
-  const h = Math.max(48, y + 3);
+  // As much air under the last line as over the first one.
+  const h = Math.max(48, y + (scale > 1 ? 3 : 5));
   const wellH = Math.min(h, 52) - 10;
   return { w, h, size: 8 * scale, name: nameAt, kind: kindAt, desc: descAt, effects: placed, well: { x: 5, y: 5, w: 38, h: wellH }, icon: { x: 24, y: Math.min(h, 52) / 2 + 1 } };
 }

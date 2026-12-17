@@ -1,4 +1,4 @@
-// M14c (a13): the ten weapons in the new style (tools/sprites/armas-nuevo.ts).
+// M14c (a13): the weapons in the new style (tools/sprites/armas-nuevo.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Canvas } from '../src/art/canvas.ts';
@@ -14,7 +14,7 @@ import { allSheets } from '../tools/sprites/build.ts';
 const guns = Object.entries(GUNS).map(([key, make]) => [key, make()] as const);
 const solid = (cv: Canvas, x: number, y: number): boolean => cv.get(x, y)[3] === 255;
 
-test('estilo a13: las diez armas del juego tienen su dibujo nuevo, todas del mismo tamaño', () => {
+test('estilo a13: todas las armas del juego tienen su dibujo nuevo, todas del mismo tamaño', () => {
   assert.deepEqual(Object.values(WEAPONS).map((w) => w.look.sprite).sort(), Object.keys(GUNS).sort());
   const sheets = allSheets();
   for (const [key, cv] of guns) {

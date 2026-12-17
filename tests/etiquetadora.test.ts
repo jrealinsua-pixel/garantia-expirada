@@ -65,7 +65,8 @@ test('la Etiquetadora es de la planta 5, con su sprite, sus balas y su etiqueta 
 });
 
 test('en el papel: el estallido es lo que cuenta; poco daño por etiqueta y el cargador que menos dura', () => {
-  const others = Object.values(WEAPONS).filter((d) => d.id !== 'etiquetadora');
+  // (The Videoclub, M14 (v1), holds even less: three discs, but they come back.)
+  const others = Object.values(WEAPONS).filter((d) => d.id !== 'etiquetadora' && d.id !== 'videoclub');
   // Each label alone: about half the dryer's shot (the stapler's staples stay the weakest).
   assert.ok(E.damage <= WEAPONS.secador!.damage * 0.55 && E.damage > WEAPONS.grapadora!.damage, 'daño por etiqueta');
   assert.ok(others.every((d) => weaponProfile(E).magazineSeconds < weaponProfile(d).magazineSeconds), 'segundos de cargador');

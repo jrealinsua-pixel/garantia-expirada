@@ -299,6 +299,146 @@ export function makeMando(): Canvas {
   });
 }
 
+/**
+ * Palomitera de Fiesta: the striped paper tub of the cinema with the popcorn heaped over the rim, and
+ * a steel chute bolted to one side, its mouth glowing.
+ */
+export function makePalomitera(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '...1001.011.........',
+      '.011201101211.......',
+      '1002110210012.......',
+      'RwwRRwwRRwwRR.......',
+      'rwWrrwWrrwWrrAABb...',
+      'rwWrrwWrrwWrrBBCcyz.',
+      'rwWrrwWrrwWrrCCDdoyz',
+      '.sWSssWSssWSsDDEeoy.',
+      '.sWSssWSssWSsEEFf...',
+      '..sSSssSSss.........',
+      '........bcd.........',
+      '........cde.........',
+    ], {
+      ...COMMON, '0': ['crema', 0], '1': ['amarillo', 0], '2': ['amarillo', 2],
+      R: ['rojo', 1], r: ['rojo', 2], s: ['rojo', 3], S: ['rojo', 4], w: ['esmalte', 0], W: ['esmalte', 2],
+      y: ['amarillo', 1], z: ['amarillo', 0], o: ['amarillo', 2],
+    });
+  });
+}
+
+/**
+ * Videoclub a Domicilio: a disc player from the corner shop: violet plastic, the clock that nobody ever
+ * set and the membership sticker, with a disc, all its rainbow, half out of the slot.
+ */
+export function makeVideoclub(): Canvas {
+  return gun((p) => {
+    // The disc, half out: dark rim, silver, and a wedge of colours across it.
+    for (let y = 1; y <= 12; y++) {
+      for (let x = 10; x <= 20; x++) {
+        const d = Math.hypot(x - 14.7, y - 6);
+        if (d > 5.3) continue;
+        const a = Math.atan2(y - 6, x - 14.7);
+        if (d < 1.1) p.px(x, y, 'goma', 4);
+        else if (d < 2.1) p.px(x, y, 'acero', 3);
+        else if (a > -1.25 && a < -0.75) p.px(x, y, 'amarillo', 0);
+        else if (a >= -0.75 && a < -0.25) p.px(x, y, 'fucsia', 1);
+        else if (a >= -0.25 && a < 0.3) p.px(x, y, 'cian', 2);
+        else if (a >= 0.3 && a < 0.8) p.px(x, y, 'verde', 1);
+        else p.px(x, y, 'acero', d > 4.4 ? 3 : a < -1.2 ? 0 : 2);
+      }
+    }
+    pixels(p, 1, 3, [
+      '.0000000000..',
+      '011111111112.',
+      '1kkkkk1YYy123',
+      '1kgGgk1yYy233',
+      '2kkkkk22222aa',
+      '233333333334.',
+      '.4444444444..',
+    ], { ...COMMON, ...tones('violeta'), k: ['pantalla', 5], g: ['verde', 0], G: ['verde', 2], Y: ['amarillo', 1], y: ['rojo', 2] });
+    pixels(p, 8, 10, ['bcd', 'bcd', 'cde'], COMMON);
+  });
+}
+
+/**
+ * Ladrón de Cinco Tomas: the white multi-plug with three more plugged into it, one scorched socket, and
+ * two bare copper ends at the front with the spark between them.
+ */
+export function makeLadron(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '...aab..............',
+      '...bbc..rrs.........',
+      '..abbcd.rRs...L.....',
+      '.0000000000001.L....',
+      '011111111111122LLy..',
+      '1kk1kk1kk11111233.yz',
+      '1kk1kk1qq122222..zz.',
+      '222222qQQq222334.yz.',
+      '3333333q33333344Lly.',
+      '.4444444444444.l....',
+      '.......3444...l.....',
+      '........344.........',
+    ], {
+      ...COMMON, ...tones('esmalte'), k: ['goma', 4], q: ['quemada', 1], Q: ['quemada', 3], r: ['rojo', 2], R: ['rojo', 1], s: ['rojo', 4],
+      L: ['laton', 1], l: ['laton', 2], y: ['amarillo', 1], z: ['amarillo', 0],
+    });
+  });
+}
+
+/**
+ * Máquina de Chicles: the glass globe full of gumballs on its red iron base, with the coin slot and
+ * the chute they roll out of, one already on its way.
+ */
+export function makeChicles(): Canvas {
+  return gun((p) => {
+    pixels(p, 4, 9, ['2333333334', '...bcd....', '...bcd....', '...cde....'], { ...COMMON, ...tones('rojo') });
+    // The globe, and the gumballs inside, packed.
+    p.ellipsoid(6.5, 5, 5, 4.6, 'vidrio', { dither: 0 });
+    pixels(p, 2, 2, [
+      '...........',
+      '..1.......',
+      '.1.rR.yY..',
+      'vVRgGryYaA',
+      'vVrgGvVraA',
+      '.yYaAvVrR.',
+      '..Y.Ag.G..',
+    ].map((r) => r.padEnd(10, '.').slice(0, 10)), {
+      '1': ['vidrio', 0], r: ['rojo', 1], R: ['rojo', 2], y: ['amarillo', 1], Y: ['amarillo', 2], g: ['verde', 1], G: ['verde', 3],
+      v: ['violeta', 1], V: ['violeta', 3], a: ['azul', 1], A: ['azul', 3],
+    });
+    // Lid on top, collar, and the chute.
+    pixels(p, 4, 0, ['......', '.0112.'], tones('rojo'));
+    pixels(p, 11, 5, ['..00.....', '.011122..', '011122112', '1DE222oyo', '2EF333yoo', '.3344433.'], { ...COMMON, ...tones('rojo'), o: ['amarillo', 2], y: ['amarillo', 0] });
+  });
+}
+
+/**
+ * Cafetera de 19 Bares: chrome all over, the pressure gauge on top with its needle in the red, the
+ * group with its black handle (that is the grip) and the spout, steaming.
+ */
+export function makeCafetera(): Canvas {
+  return gun((p) => {
+    pixels(p, 1, 1, [
+      '....ewww............',
+      '...ewwwrw...........',
+      '...ewkrww...ab......',
+      '.AAewwwwe...cd......',
+      'ABBBeeeeBBBBAE......',
+      'BCCCCCCCCCCCCBE.....',
+      'BCttTTTttCCCCCEaab..',
+      'CDtTtttTtDDDDDFbcoq.',
+      'DEEEEEEEEEEEEEFccoy.',
+      '.FFFFFbcdFFFFF......',
+      '......bcd...........',
+      '......cdee..........',
+    ], {
+      ...COMMON, w: ['esmalte', 0], k: ['goma', 5], r: ['rojo', 2], t: ['rojo', 3], T: ['rojo', 1],
+      o: ['teca', 1], q: ['teca', 3], y: ['amarillo', 1],
+    });
+  });
+}
+
 /** Every weapon's drawing, by the key of its sheet. */
 export const GUNS: Record<string, () => Canvas> = {
   'arma-secador': makeSecador,
@@ -311,4 +451,9 @@ export const GUNS: Record<string, () => Canvas> = {
   'arma-notificaciones': makeNotificaciones,
   'arma-soldador': makeSoldador,
   'arma-mando': makeMando,
+  'arma-palomitera': makePalomitera,
+  'arma-videoclub': makeVideoclub,
+  'arma-ladron': makeLadron,
+  'arma-chicles': makeChicles,
+  'arma-cafetera': makeCafetera,
 };

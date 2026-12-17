@@ -1148,3 +1148,20 @@ un muelle suelto saltando del techo. No se reacondiciona: conserva sus colores e
   «Rebajado» es un aro amarillo con otro rojo dentro, del tamaño del estallido, chispas amarillas
   y rojas, trocitos de papel y el texto en amarillo.
 
+### Las armas de M14 (v1) (`tools/sprites/armas-nuevo.ts`, `balas-nuevo.ts`)
+
+Mismas reglas que las otras diez: 22×14, la boca a la derecha, la empuñadura en las columnas 8–10 y una
+silueta propia (lo mide `estilo-a13`).
+
+- **`arma-palomitera`**: el cubo de cartón a rayas rojas y blancas con las palomitas rebosando y un tubo de
+  acero atornillado. **`arma-videoclub`**: lector de plástico violeta con el reloj sin poner en hora y un
+  disco, con su arcoíris, a medio salir. **`arma-ladron`**: el enchufe múltiple blanco, con dos cosas
+  más enchufadas encima, una toma chamuscada y dos puntas de cobre con la chispa en medio.
+  **`arma-chicles`**: el globo de cristal lleno de bolas sobre su base roja. **`arma-cafetera`**: cromada,
+  con el manómetro encima (la aguja, en rojo) y el grupo negro goteando café.
+- **Balas**, naranjas y amarillas como todas las tuyas: `bala-maiz` (grano que da vueltas), `bala-palomita` (lo que
+  suelta: `look.piece`), `bala-disco` (el brillo da la vuelta), `bala-chispazo`, `bala-chicle` y `bala-cafe` (la
+  única con marrón dentro: el café va detrás y la espuma delante).
+- **El salto de la corriente** es un rayo naranja con el centro blanco: el cian es de lo que te hace daño.
+- **La presión** se ve encima de la cabeza: una barra de 20×5 que pasa de amarilla a roja; llena, parpadea, el
+  arma tiembla y echa vapor.

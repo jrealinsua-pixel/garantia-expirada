@@ -53,7 +53,7 @@ test('la ventana de descripción normal no cambia con el texto grande apagado', 
     const n = wrapLines(c.description, CARD_WIDTH - 50 - 8).length;
     assert.equal(L.w, CARD_WIDTH);
     assert.equal(L.size, 8);
-    assert.equal(L.h, Math.max(48, 28 + n * 10 + 5 + c.effects.length * 10 + 3), `${c.name}: alto de antes`);
+    assert.equal(L.h, Math.max(48, 28 + n * 10 + 5 + c.effects.length * 10 + 5), `${c.name}: alto de antes`);
     assert.deepEqual([L.name.y, L.kind.y, L.desc.y], [6, 16, 28]);
   }
 });

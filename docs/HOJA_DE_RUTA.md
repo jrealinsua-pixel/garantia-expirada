@@ -572,7 +572,21 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
 
 ## M14 · Más contenido y rejugabilidad
 
-- [ ] Mucha variedad: hasta 30 armas, 80 objetos, 30 enemigos y 8 jefes en total.
+- [ ] Mucha variedad: hasta 30 armas, 80 objetos, 30 enemigos y 8 jefes en total. (Jefes: 11, hecho.)
+  Partida en tandas el 2026-12-17; cada arma u objeto tiene que hacer algo que no haga ningún otro.
+  - [x] (v1) Cinco armas (de 10 a 15): la Palomitera de Fiesta (planta 1), el Videoclub a Domicilio y el
+    Ladrón de Cinco Tomas (2), la Máquina de Chicles (3) y la Cafetera de 19 Bares (4). Hecho el
+    2026-12-17: `pop`, `recall`, `arc` y `rise` en `BulletBehaviour` y `pressure` en `WeaponDef`;
+    `tests/armas-v1.test.ts`, e2e `19k`–`19q`.
+  - [ ] (v2) Cinco armas más (de 15 a 20), dos de ellas para las plantas 4 y 5. La Sala de Pruebas ya
+    no tiene sitio: habrá que hacerla más grande o poner más pedestales.
+  - [ ] (v3) Cinco armas más (de 20 a 25), una o dos como premio de un mérito nuevo.
+  - [ ] (v4) Cinco armas más (de 25 a 30).
+  - [ ] (v5) Diez objetos (de 60 a 70), pensando en las armas nuevas (rebotes, saltos, presión, discos):
+    con sinergias directas e indirectas.
+  - [ ] (v6) Diez objetos más (de 70 a 80).
+  - [ ] (v7) Los enemigos que falten hasta 30, y que el bot use las armas nuevas (hoy, en la planta, solo
+    cambia entre secador, grapadora y plancha).
 - [x] Salas especiales raras, retos diarios con semilla fija.
   - [x] (r1) El reto del día: una partida al día con la semilla fija, la misma para todos (la
     Tostadora, sin desbloqueos, con un regalo del día), en la portada como «Boletín de ofertas del
