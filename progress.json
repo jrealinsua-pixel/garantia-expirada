@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T14:55:00+01:00",
+  "actualizado": "2026-12-17T15:30:00+01:00",
   "version": "0.2.0",
   "hito_actual": "M14",
   "hitos": [
@@ -141,16 +141,21 @@
     "personajes": 5,
     "enemigos": 29,
     "jefes": 11,
-    "armas": 25,
+    "armas": 30,
     "objetos": 80,
     "plantillas_sala": 109,
-    "tests": 1440,
-    "tests_ok": 1440,
+    "tests": 1461,
+    "tests_ok": 1461,
     "partidas_bot": 200,
     "fallos_bot": 0,
     "lineas_codigo": 46794
   },
   "sesiones": [
+    {
+      "fecha": "2026-12-17T15:30:00+01:00",
+      "hito": "M14",
+      "resumen": "M14 (v4): las cinco armas que faltaban, ya son 30. Una raqueta matamoscas que devuelve las balas, despertadores que se quedan pegados y estallan todos al recargar, un yoyó que va adonde apuntes sin soltar el gatillo, un puntero láser que rebota y un teléfono que cuelga a quien está casi acabado. 1461 tests, bot y e2e en verde."
+    },
     {
       "fecha": "2026-12-17T14:55:00+01:00",
       "hito": "M14",
@@ -1750,6 +1755,18 @@
   ],
   "capturas": [
     {
+      "archivo": "capturas/raqueta.png",
+      "pie": "M14 (v4): la Raqueta Matamoscas golpea en arco y devuelve las balas"
+    },
+    {
+      "archivo": "capturas/despertador.png",
+      "pie": "M14 (v4): los despertadores se quedan pegados y, al recargar, estallan todos"
+    },
+    {
+      "archivo": "capturas/puntero.png",
+      "pie": "M14 (v4): el Puntero Láser llega en el acto y rebota en la pared"
+    },
+    {
       "archivo": "capturas/dron.png",
       "pie": "M14 (v6): el Dron de Reparto dispara solo y el Satélite da vueltas parando balas"
     },
@@ -1760,21 +1777,9 @@
     {
       "archivo": "capturas/vendo.png",
       "pie": "M14 (v6): Vendo por No Usar convierte lo que sobra en cupones"
-    },
-    {
-      "archivo": "capturas/tendedero.png",
-      "pie": "M14 (v3): el Tendedero Extensible: la cuerda, con la colada puesta, barre a los tres de una pasada"
-    },
-    {
-      "archivo": "capturas/tubo.png",
-      "pie": "M14 (v3): el Tubo Neumático: la cápsula crece cuanto más lejos llega"
-    },
-    {
-      "archivo": "capturas/tragaperras.png",
-      "pie": "M14 (v3): la Tragaperras de Bar: tres sietes, catorce monedas en corro"
     }
   ],
-  "proximo": "Libre: M14 (v7b), el Altavoz Inteligente, el enemigo que falta hasta 30; o (p5), el Cajero Automático con un arma de premio.",
+  "proximo": "Libre: M14 (v7b), el Altavoz Inteligente, el enemigo que falta hasta 30.",
   "bloqueos": [],
   "estimacion": {
     "fecha": "2026-11-13",
@@ -1805,8 +1810,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17 14:24 (hora peninsular)",
-      "tarea": "M14 (v4): las cinco armas que faltan hasta 30. Toca src/data/weapons.ts, src/data/types.ts, src/sim/gunplay.ts, sprites de armas y balas",
-      "desde": "2026-12-17T14:26:00+01:00"
+      "tarea": "M14 (p5): el Cajero Automático y su Hucha de Cerdito. Toca src/data/visitors.ts, src/sim/visitors.ts, src/data/weapons.ts",
+      "desde": "2026-12-17T15:35:00+01:00"
     }
   ]
 }

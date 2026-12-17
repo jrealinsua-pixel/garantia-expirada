@@ -2,6 +2,30 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 15:30 (hora peninsular) — Hito M14 — (v4) Las cinco armas que faltaban: ya son 30
+- Contexto: al llegar (14:24), la (v7a) era de otra sesión y tocaba el bot; cogí la (v4). Salud al llegar: `check`, 1433 tests,
+  build y bot en verde, medidos en una copia aparte. El clon venía superficial: `git fetch --unshallow` y avanza solo.
+- Hecho: M14 (v4), una por planta: Raqueta Matamoscas (1, golpea en arco y devuelve las balas), Despertador con Repetición
+  (2, se quedan pegados y estallan todos al recargar), Yoyó de Campeonato (3, sin soltar el gatillo va adonde apuntes), Puntero
+  Láser de Reunión (4, un rayo que rebota) y Teléfono de Góndola (5, cuelga a quien está casi acabado). Dibujos, balas,
+  nueve sonidos, fichas y glosario. `tests/armas-v4.test.ts` (13 tests), e2e `19zd`–`19zj`.
+- Motor: `swing`, `snooze`, `leash` y `ray` en `WeaponDef` y `cutoff` en `BulletBehaviour` (este vale ya para objetos), en
+  `src/sim/gunplay-v4.ts`; efectos en `src/render/armas-v4.ts`. Las balas se crean como las de cualquier arma y luego se convierten:
+  por eso les vale todo lo que añaden los objetos.
+- Decisiones: (1) El rayo es una bala que hace todo su camino en un tic: rebota, atraviesa y se pega como las demás. (2) El Yoyó vuela
+  por encima de los muebles, pero no entra en las paredes. (3) El Teléfono no remata a los jefes: por debajo del 30 % les pega
+  ×1,5. (4) Los seis estallidos del Despertador son círculos que se van enseguida: con la nube de los bidones tapaban a todos.
+- Medidas (`npm run armas -- --solo …`, opción nueva; 60 salas y 20 Neveras; el Secador, 17,2 s y 80 %): raqueta 19,2 s y 95 %,
+  despertador 12,8 s y 95 %, yoyó 15,3 s y 75 %, puntero 14,7 s y 80 %, teléfono 15,5 s y 80 %. La raqueta empezó ganando el 100 % y
+  con menos golpes que nadie: ahora devuelve menos daño y el golpe dura menos.
+  `bot`, 200 partidas, 0 fallos; la planta 1 se gana el 60 % (20 plantas; antes, con la (v7a), el 65 %).
+- Tests tocados que no eran de esto: la Sala de Pruebas tiene una fila más de pedestales, y el de la fotocopiadora dependía de
+  su altura: ahora fija el sitio.
+- Al integrar llegó la (v7a): el bot valora ya las cinco (`crowdShare`). 1461 tests y `npm run e2e` enteros en verde. Una pasada anterior del e2e
+  falló en la Política con los tests y el bot corriendo a la vez: a solas, en verde. No lanzar las tres cosas juntas (dos núcleos).
+- Problemas conocidos: el bot no sabe que la Raqueta devuelve balas ni guía el Yoyó a propósito: verlas jugando.
+- Siguiente paso: (p5), el Cajero Automático; o (v7b), el Altavoz Inteligente.
+
 ## 2026-12-17 14:55 (hora peninsular) — Hito M14 — (v7a) El bot usa todas las armas
 - Contexto: segunda tarea de la misma sesión, después de la (v6). Partida la (v7) en dos: el bot (hecho) y el enemigo
   que falta hasta 30 (v7b, con la idea apuntada en la hoja de ruta: el Altavoz Inteligente).
