@@ -10,6 +10,7 @@ import { weaponsV2 } from './e2e-armas.ts';
 import { weaponsV3 } from './e2e-armas-v3.ts';
 import { weaponsV4 } from './e2e-armas-v4.ts';
 import { waitingRoom } from './e2e-espera.ts';
+import { gamepadRun } from './e2e-mando.ts';
 import { keptRun } from './e2e-partida.ts';
 import { itemsV5b, itemsV6 } from './e2e-objetos.ts';
 import { CHARACTERS } from '../src/data/characters.ts';
@@ -3172,6 +3173,7 @@ try {
   await weaponsV4(page, url, shot);
   await waitingRoom(page, url, shot, tapKeys, throughHub);
   await keptRun(page, url, shot, tapKeys);
+  await gamepadRun(page, url, shot);
   // The board opens its panel: the Batidora is unlocked (the Nevera fell), the rest are silhouettes.
   await page.evaluate(`(() => { const w = window.__GE__.scene.world; const c = w.room.stations.find((s) => s.kind === 'tablon'); w.player.x = c.x; w.player.y = c.y + 6; })()`);
   await page.waitForTimeout(150);

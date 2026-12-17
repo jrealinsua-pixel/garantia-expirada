@@ -16,7 +16,7 @@ import { WeaponsV4View } from './armas-v4.ts';
 import { activeLines, modifierLines, weaponLines, type EffectLine } from '../data/describe.ts';
 import { WEAPONS } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, ITEMS } from '../data/items.ts';
-import { INTERACT_VERBS, interactPrompt, REPORT_MENU_HINT } from '../data/texts.ts';
+import { INTERACT_VERBS, interactPrompt, reportHint } from '../data/texts.ts';
 import { ACTIVE_LINES, DAILY_GIFT_KIND, dailyReportLine, itemKindActive, ITEM_KIND_PASSIVE, itemKindWeapon, NO_CHARGE_LINE, POINTLESS_LINES, walletFeeLine, faultLine } from '../data/texts.ts';
 import { BOSS_CARD_SKIP, BOSS_CARD_SUBTITLE, BOSS_DOWN_LINE, BOSS_DOWN_STAMP, bossPhaseLabel, HEART_LINE, liftLine, RESUME_LINE, SERVICE_LIFT_LINE, SERVICE_WON_LINE } from '../data/texts.ts';
 import { SPECIAL_HEARTS } from '../data/hearts.ts';
@@ -161,6 +161,8 @@ import { Sound } from './audio.ts';
 import { Controls } from './input.ts';
 import { keyWords, readScale, screenFlashAlpha, settings, SOFT_FLASH_TINT } from './settings.ts';
 import { keepRun, profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun, savedRun } from './save.ts';
+import { inSight, type Target } from './aim.ts';
+import { device, rumble, type Device } from './device.ts';
 import { checkpointOf, resumeRun } from '../sim/checkpoint.ts';
 import { dailyGift, startDaily } from '../sim/daily.ts';
 import { chatarreroHere, stationPages } from '../sim/dialogue.ts';
@@ -394,6 +396,8 @@ const SCANNER_TIP = { x: 53, y: 49 } as const;
 /** Share of her cord's warning (BossBrain.cord) it takes to fly out and go into the wall. */
 const CORD_PLUG_AT = 0.6;
 
+/** Enemies the stick's help says nothing about: away, coming apart, or still passing for something else. */
+const NO_AIM: ReadonlySet<string> = new Set(['gone', 'dying', 'lurk']);
 /** Ms after the fade before a resumed run says so. */
 const RESUME_SAY = 900;
 
@@ -608,6 +612,8 @@ export class GameScene extends Phaser.Scene {
   /** The Mostrador's moving parts (null in any other room). */
   private hubViews: HubViews | null = null;
   private mapG: Phaser.GameObjects.Graphics | null = null;
+  /** What the controls hint was written for: keys or buttons. */
+  private hinted: Device = 'keys';
   /** Where the camera looks instead of the player (a boss's entrance), or null. */
   private camFocus: { x: number; y: number } | null = null;
   /** The boss entrance's letterbox bars and texts, removed when it ends. */
@@ -1576,7 +1582,7 @@ export class GameScene extends Phaser.Scene {
   private showForm(lines: { label: string; text: string }[], look: { title: string; color: number; light: number; stamp: string; hint: string }): void {
     const w = this.world;
     const ref = `Exp. ${String(1000 + ((w.tick * 7919) % 9000)).padStart(4, '0')}`;
-    const hintText = `${look.hint} · ${REPORT_MENU_HINT}`;
+    const hintText = reportHint(look.hint, keyWords());
     const F = formLayout(lines, look.title, ref, hintText, readScale(settings()), look.stamp);
     // A description window still up (something picked up a moment before) would show through the form.
     const c = this.card;
@@ -2457,6 +2463,8 @@ export class GameScene extends Phaser.Scene {
 
   /** A camera shake, unless the player turned them off in the options. */
   private shake(ms: number, intensity: number, force?: boolean): void {
+    // (The gamepad shakes with it, also with the camera still: each has its own option.)
+    if (settings().rumble) rumble(ms, intensity);
     if (settings().shake) this.cameras.main.shake(ms, intensity, force);
   }
 
@@ -2916,6 +2924,10 @@ export class GameScene extends Phaser.Scene {
     // Fading out to the next room: the picture freezes (the world is already in the next room)
     // and the simulation waits for the new scene.
     if (this.leaving) return;
+    if (device() !== this.hinted) {
+      this.hinted = device();
+      this.refreshHint();
+    }
     if (this.controls.padPause()) {
       this.openPause();
       return;
@@ -2933,7 +2945,7 @@ export class GameScene extends Phaser.Scene {
       let steps = 0;
       while (this.acc >= DT && steps < 5) {
         const p = this.world.player;
-        const input = this.controls.read({ bodyX: p.x, bodyY: p.y - BODY_HEIGHT });
+        const input = this.controls.read({ bodyX: p.x, bodyY: p.y - BODY_HEIGHT, targets: () => this.aimTargets() });
         // The shot that put the return slip away is not a shot: the trigger counts once let go.
         if (this.slipFire) {
           if (input.fire) input.fire = false;
@@ -5810,7 +5822,8 @@ export class GameScene extends Phaser.Scene {
       if (this.downT > DOWN_REPORT && this.downPanel.length === 0) this.showDownPanel();
       if (this.canAskNewUnit()) {
         const pressed = this.controls.read({ bodyX: p.x, bodyY: p.y }).reload;
-        if (!pressed) this.downArmed = true;
+        if (this.controls.padBack()) this.scene.start('title');
+        else if (!pressed) this.downArmed = true;
         else if (this.downArmed) this.goOn();
       }
     }
@@ -5844,7 +5857,8 @@ export class GameScene extends Phaser.Scene {
       } else if (this.winT > WIN_REPORT && this.downPanel.length === 0) this.showWinPanel();
       if (this.canAskNewUnit()) {
         const pressed = this.controls.read({ bodyX: p.x, bodyY: p.y }).reload;
-        if (!pressed) this.downArmed = true;
+        if (this.controls.padBack()) this.scene.start('title');
+        else if (!pressed) this.downArmed = true;
         else if (this.downArmed) this.goOn();
       }
     }
@@ -7508,6 +7522,20 @@ export class GameScene extends Phaser.Scene {
       }
       this.gunIcon.setPosition(l.gun.x, l.gun.y);
     }
+  }
+
+  /** Who the stick may lean towards: everyone awake, in sight and not yet beaten (the mannequins too). */
+  private aimTargets(): Target[] {
+    const w = this.world;
+    const from = { x: w.player.x, y: w.player.y - BODY_HEIGHT };
+    const out: Target[] = [];
+    for (const t of [...w.enemies, ...w.dummies]) {
+      if ('state' in t && (isDead(t) || NO_AIM.has(t.state))) continue;
+      const b = dummyHurtBox(t);
+      const at = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+      if (inSight(w.room, TILE, from, at)) out.push(at);
+    }
+    return out;
   }
 
   /** The controls hint, with the keys as they are now (Opciones › Teclas may have changed them). */

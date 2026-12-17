@@ -19,7 +19,7 @@ import {
   KEYS_RESET,
   KEYS_SUB,
   KEYS_TITLE,
-  KEYS_WAITING,
+  keysWaiting,
   CONTROLS_TITLE,
   CREDITS_LINES,
   INVENTORY_BEFORE,
@@ -33,7 +33,7 @@ import {
   INVENTORY_WEAPON,
   inventoryBatteries,
   CREDITS_TITLE,
-  MENU_HINT,
+  menuHint,
   OPTION_LABELS,
   OPTIONS_TITLE,
   PAUSE_LINES,
@@ -67,7 +67,8 @@ import { DAILY_FOOT, DAILY_MENU, DAILY_START, DAILY_SUB, DAILY_TITLE, dailyLines
 import { profile, savedRun, saveSeenAchievements } from './save.ts';
 import { SYNERGIES } from '../data/synergies.ts';
 import { Menu, type MenuItem, type MenuResult } from './menu.ts';
-import { keyWords, saveSettings, settings } from './settings.ts';
+import { keyboardWords, keyWords, saveSettings, settings } from './settings.ts';
+import { device, type Device, PAD, padNames, readPad, rumble, useKeys } from './device.ts';
 import { ACTIONS, copyKeymap, DEFAULT_KEYMAP, keyLabel, rebind, RESERVED_KEYS, type Action } from './keymap.ts';
 import { cardLayout, INVENTORY, inventoryCardAt } from './hud.ts';
 import { card, groove, panel, scrollBar, selected, UI, well } from './ventana.ts';
@@ -85,6 +86,9 @@ const CREAM = UI.cream;
 const GREY = UI.grey;
 
 type Screen = 'main' | 'daily' | 'history' | 'glossary' | 'inventory' | 'options' | 'keys' | 'controls' | 'credits' | 'confirmNew' | 'confirmQuit' | 'confirmRestart';
+
+/** A direction of the pad held down: ms to the first repeat, and between the next ones. */
+const PAD_REPEAT = { first: 380, next: 95 };
 
 /** Where each first-screen action sits, so going back from a screen lands on what opened it. */
 const PAUSE_ITEMS: MenuItem[] = [
@@ -137,6 +141,10 @@ export class PauseScene extends Phaser.Scene {
   /** Pad buttons and stick direction held last frame (so a press counts once). */
   private padPrev: boolean[] = [];
   private padDirPrev = 0;
+  /** When a direction held down moves the cursor again (ms). */
+  private padRepeat = 0;
+  /** What the hints on screen were written for. */
+  private hinted: Device = 'keys';
   /** Title screen: the toaster standing in front of the warehouse. */
   private hero: Phaser.GameObjects.Image | null = null;
   /** The glossary's open tab (enemies or weapons). */
@@ -161,7 +169,7 @@ export class PauseScene extends Phaser.Scene {
     this.padPrev = [];
     this.padDirPrev = 0;
     // The pad button that opened the menu is still down: it does not count.
-    const pad = this.pad();
+    const pad = readPad();
     if (pad) this.padPrev = pad.buttons.map((b) => b.pressed);
     const snd = this.game_.sound2;
     if (this.mode === 'title') {
@@ -179,7 +187,11 @@ export class PauseScene extends Phaser.Scene {
       snd.duckMusic(true);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => snd.duckMusic(false));
     }
-    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => this.key(e.code, e.key));
+    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
+      useKeys();
+      this.key(e.code, e.key);
+    });
+    this.input.on('pointerdown', useKeys);
     this.show('main');
   }
 
@@ -248,6 +260,12 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private back(): void {
+    if (this.waiting) {
+      // (With the pad's button: it has no key to give.)
+      this.waiting = null;
+      this.show('keys', this.menu.index);
+      return;
+    }
     if (this.screen === 'keys') {
       this.show('options', this.optionIndex('keys'));
       return;
@@ -303,6 +321,10 @@ export class PauseScene extends Phaser.Scene {
       } else if (r.id === 'shake') saveSettings({ shake: r.value as boolean });
       else if (r.id === 'flashes') saveSettings({ flashes: !(r.value as boolean) });
       else if (r.id === 'bigText') saveSettings({ bigText: r.value as boolean });
+      else if (r.id === 'rumble') {
+        saveSettings({ rumble: r.value as boolean });
+        if (r.value) rumble(220, 0.014);
+      } else if (r.id === 'aimAssist') saveSettings({ aimAssist: r.value as boolean });
       else if (r.id === 'fullscreen') {
         try {
           if (r.value) this.scale.startFullscreen();
@@ -393,6 +415,8 @@ export class PauseScene extends Phaser.Scene {
         { kind: 'toggle', id: 'shake', label: OPTION_LABELS.shake, value: s.shake },
         { kind: 'toggle', id: 'flashes', label: OPTION_LABELS.flashes, value: !s.flashes },
         { kind: 'toggle', id: 'bigText', label: OPTION_LABELS.bigText, value: s.bigText },
+        { kind: 'toggle', id: 'rumble', label: OPTION_LABELS.rumble, value: s.rumble },
+        { kind: 'toggle', id: 'aimAssist', label: OPTION_LABELS.aimAssist, value: s.aimAssist },
         { kind: 'action', id: 'keys', label: OPTION_LABELS.keys },
         { kind: 'action', id: 'back', label: PAUSE_MENU.back },
       ]);
@@ -439,6 +463,7 @@ export class PauseScene extends Phaser.Scene {
   private paint(): void {
     for (const o of this.objs) o.destroy();
     this.objs = [];
+    this.hinted = device();
     if (this.screen === 'inventory') {
       this.paintInventory();
       return;
@@ -491,13 +516,13 @@ export class PauseScene extends Phaser.Scene {
       confirmRestart: RESTART_TITLE,
     };
     const history = this.screen === 'history' ? this.historyRows() : this.screen === 'daily' ? this.dailyRows() : [];
-    const keysSub = this.waiting ? KEYS_WAITING : this.keysNote || KEYS_SUB;
+    const keysSub = this.waiting ? keysWaiting(keyWords()) : this.keysNote || KEYS_SUB;
     const subs: Partial<Record<Screen, string>> = {
       history: HISTORY_SUB, daily: DAILY_SUB, main: this.subtitle, confirmNew: CONFIRM_TEXT, keys: keysSub,
       confirmQuit: this.screen === 'confirmQuit' ? this.quitText() : '', confirmRestart: restartText(savedRun()?.level ?? 1),
     };
     const sub = titleMain ? '' : subs[this.screen] ?? '';
-    const rows = this.screen === 'controls' ? controlsRows(keyWords()).length + 1 : this.screen === 'credits' ? CREDITS.length : history.length;
+    const rows = this.screen === 'controls' ? controlsRows(keyboardWords()).length + 1 : this.screen === 'credits' ? CREDITS.length : history.length;
     let h = 44 + (sub ? 12 : 0) + (rows ? rows * 11 + 8 : 0) + this.menu.items.length * 13 + 18;
     let w = this.screen === 'controls' || this.screen === 'credits' || this.screen === 'history' || this.screen === 'daily' ? 360 : PANEL_W;
     // The window's title, twice the size where there is room for it.
@@ -536,7 +561,7 @@ export class PauseScene extends Phaser.Scene {
       text(c2, y, CONTROLS_HEADERS[0], GREY, 0);
       text(c3, y, CONTROLS_HEADERS[1], GREY, 0);
       y += 11;
-      for (const [a, k, p] of controlsRows(keyWords())) {
+      for (const [a, k, p] of controlsRows(keyboardWords(), padNames())) {
         text(c1, y, a, CREAM, 0);
         text(c2, y, k, 0xf4f1e8, 0);
         text(c3, y, p, 0x69dbd8, 0);
@@ -577,11 +602,11 @@ export class PauseScene extends Phaser.Scene {
     });
     // How to use it, along the bottom of the panel (on the title, under it).
     if (titleMain) {
-      text(cx, VIEW_H - 24, MENU_HINT, GREY);
+      text(cx, VIEW_H - 24, menuHint(keyWords()), GREY);
       text(6, VIEW_H - 11, TITLE_FOOTER, 0x5a627c, 0);
       const v = `v${__VERSION__}`;
       text(VIEW_W - 6 - textWidth(v), VIEW_H - 11, v, 0x5a627c, 0);
-    } else text(tc, y0 + h - 14, MENU_HINT, GREY);
+    } else text(tc, y0 + h - 14, menuHint(keyWords()), GREY);
   }
 
   /**
@@ -715,7 +740,7 @@ export class PauseScene extends Phaser.Scene {
     const on = this.menu.index === back;
     const b = text(VIEW_W / 2, y0 + H - 26, (on ? '» ' : '') + PAUSE_MENU.back + (on ? ' «' : ''), on ? GOLD : CREAM, 0.5);
     b.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.back());
-    text(VIEW_W / 2, y0 + H - 14, MENU_HINT, GREY, 0.5);
+    text(VIEW_W / 2, y0 + H - 14, menuHint(keyWords()), GREY, 0.5);
   }
 
   /**
@@ -788,31 +813,33 @@ export class PauseScene extends Phaser.Scene {
     });
   }
 
-  private pad(): Gamepad | null {
-    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
-    for (const p of pads) if (p && p.connected) return p;
-    return null;
-  }
-
   update(time: number): void {
     // The toaster on the title screen bobs a little, as if it still had a spring in it.
     if (this.hero) this.hero.setY(VIEW_H - 30 - (Math.sin(time / 500) > 0.6 ? 3 : 0));
     // The pad: d-pad or left stick to choose, A to accept, B to go back, Start to continue.
-    const pad = this.pad();
+    const pad = readPad();
+    // The hints name what is in hands: the keys or the buttons.
+    if (device() !== this.hinted) this.paint();
     if (!pad) return;
     const now = pad.buttons.map((b) => b.pressed);
     const hit = (i: number): boolean => !!now[i] && !this.padPrev[i];
     const ay = pad.axes[1] ?? 0;
     const ax = pad.axes[0] ?? 0;
-    const dir = now[12] || ay < -0.6 ? -1 : now[13] || ay > 0.6 ? 1 : now[14] || ax < -0.6 ? -2 : now[15] || ax > 0.6 ? 2 : 0;
-    if (dir !== this.padDirPrev && dir !== 0) {
+    const dir = now[PAD.up] || ay < -0.6 ? -1 : now[PAD.down] || ay > 0.6 ? 1 : now[PAD.left] || ax < -0.6 ? -2 : now[PAD.right] || ax > 0.6 ? 2 : 0;
+    // Held down, it repeats, as a key does (the glossary is long).
+    if (dir !== this.padDirPrev) this.padRepeat = time + PAD_REPEAT.first;
+    const again = dir === this.padDirPrev && time >= this.padRepeat;
+    if (again) this.padRepeat = time + PAD_REPEAT.next;
+    if (dir !== 0 && !this.waiting && (dir !== this.padDirPrev || again)) {
       if (Math.abs(dir) === 1) this.move(dir);
       else this.side(Math.sign(dir));
     }
     this.padDirPrev = dir;
-    if (hit(0)) this.apply(this.menu.confirm());
-    else if (hit(1)) this.back();
-    else if (hit(9)) {
+    if (hit(PAD.b)) this.back();
+    else if (this.waiting) {
+      // Waiting for a key: only the keyboard has those.
+    } else if (hit(PAD.a)) this.apply(this.menu.confirm());
+    else if (hit(PAD.start)) {
       if (this.mode === 'pause') this.resume();
       else this.apply(this.menu.confirm());
     }

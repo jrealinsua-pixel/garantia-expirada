@@ -15,6 +15,7 @@ import type { CharacterLook } from '../data/types.ts';
 import type { GameScene } from './GameScene.ts';
 import { readScale, settings } from './settings.ts';
 import { floorLight, glowCanvas, hex, vignetteCanvas } from '../art/luz.ts';
+import { PAD } from './device.ts';
 import { addCanvasTexture, face, FONT } from './textures.ts';
 
 const W = 480;
@@ -111,7 +112,7 @@ export class FinalScene extends Phaser.Scene {
       if (['Space', 'Enter', 'NumpadEnter', 'Escape', 'KeyF', 'KeyE'].includes(e.code)) this.skip();
     });
     const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
-    this.padPrev = [...pads].some((p) => p?.buttons[0]?.pressed);
+    this.padPrev = [...pads].some((p) => [PAD.a, PAD.rb, PAD.rt].some((i) => p?.buttons[i]?.pressed));
     (window as unknown as { __GE_FINAL__: FinalScene }).__GE_FINAL__ = this;
   }
 
@@ -327,7 +328,7 @@ export class FinalScene extends Phaser.Scene {
     const dt = Math.min(0.05, deltaMs / 1000);
     this.armed = Math.max(0, this.armed - dt);
     const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
-    const pad = [...pads].some((p) => p?.buttons[0]?.pressed);
+    const pad = [...pads].some((p) => [PAD.a, PAD.rb, PAD.rt].some((i) => p?.buttons[i]?.pressed));
     if (pad && !this.padPrev) this.skip();
     this.padPrev = pad;
     if (this.leaving) return;

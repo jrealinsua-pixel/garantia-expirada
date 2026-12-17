@@ -2,9 +2,16 @@
 import type { Input } from '../sim/world.ts';
 import { PATTERNS } from '../data/patterns.ts';
 import { actionOf, type Action } from './keymap.ts';
+import { assistAim, type Target } from './aim.ts';
+import { DEADZONE, device, PAD, readPad, useKeys } from './device.ts';
 import { settings } from './settings.ts';
 
-const DEADZONE = 0.22;
+/** How far in front of the body a stick aims with nobody there (px). */
+export const STICK_REACH = 60;
+/** The mouse has to move this much to take the aim back from the pad (px): a nudged table is not a hand. */
+const MOUSE_WAKES = 3;
+/** The stick's last aim: for the whole page, like the device (a door does not turn the toaster round). */
+let stickAim = 0;
 
 /**
  * Keys held down right now (KeyboardEvent.code), for the whole page and not per scene: walking
@@ -27,6 +34,8 @@ export interface AimSource {
   /** Player body centre in world space, for stick aiming. */
   bodyX: number;
   bodyY: number;
+  /** Who a stick may lean towards (src/render/aim.ts); nobody by default. */
+  targets?: () => readonly Target[];
 }
 
 export class Controls {
@@ -43,9 +52,10 @@ export class Controls {
   private prevPadInteract = false;
   private prevPadUse = false;
   private lastWheel = -1e9;
-  private lastStickAim = { x: 1, y: 0 };
   /** 'mouse' or 'pad': whichever was used last decides the aim and the crosshair. */
-  mode: 'mouse' | 'pad' = 'mouse';
+  get mode(): 'mouse' | 'pad' {
+    return device() === 'pad' ? 'pad' : 'mouse';
+  }
   /** Set by tests / bots to drive the game without real devices. */
   override: Partial<Input> | null = null;
 
@@ -59,6 +69,7 @@ export class Controls {
     // The keys are read by what they do (Opciones › Teclas can change them), from the options.
     kb.on('keydown', (e: KeyboardEvent) => {
       this.held.add(e.code);
+      useKeys();
       if (e.repeat) return;
       const a = actionOf(settings().keys, e.code);
       if (a === 'roll') this.rollQueued = true;
@@ -87,24 +98,33 @@ export class Controls {
     });
     scene.input.mouse?.disableContextMenu();
     scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.mode = 'mouse';
+      useKeys();
       if (p.rightButtonDown()) this.rollQueued = true;
     });
-    scene.input.on('pointermove', () => (this.mode = 'mouse'));
+    scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (Math.hypot(p.x - p.prevPosition.x, p.y - p.prevPosition.y) >= MOUSE_WAKES) useKeys();
+    });
   }
 
   private pad(): Gamepad | null {
-    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
-    for (const p of pads) if (p && p.connected) return p;
-    return null;
+    return readPad();
   }
 
   private prevPadStart = true;
+  private prevPadBack = true;
+
+  /** The pad's «back» button was just pressed (after a report, it goes to the title, as Esc does). */
+  padBack(): boolean {
+    const down = !!this.pad()?.buttons[PAD.b]?.pressed;
+    const hit = down && !this.prevPadBack;
+    this.prevPadBack = down;
+    return hit;
+  }
 
   /** The pad's Start button was just pressed (it opens the pause menu). */
   padPause(): boolean {
     const pad = this.pad();
-    const down = !!pad?.buttons[9]?.pressed;
+    const down = !!pad?.buttons[PAD.start]?.pressed;
     const hit = down && !this.prevPadStart;
     this.prevPadStart = down;
     return hit;
@@ -150,35 +170,31 @@ export class Controls {
       const rx = pad.axes[2] ?? 0;
       const ry = pad.axes[3] ?? 0;
       const btn = (i: number): boolean => !!pad.buttons[i]?.pressed;
-      if (Math.hypot(rx, ry) > DEADZONE) {
-        this.mode = 'pad';
-        const l = Math.hypot(rx, ry);
-        this.lastStickAim = { x: rx / l, y: ry / l };
-      }
-      // Standard mapping: 0 A, 2 X, 4 LB, 5 RB, 6 LT, 7 RT.
-      if (btn(7) || btn(5)) {
-        fire = true;
-        this.mode = 'pad';
-      }
-      const padRoll = btn(0) || btn(6);
+      const padFire = btn(PAD.rt) || btn(PAD.rb);
+      if (padFire) fire = true;
+      if (Math.hypot(rx, ry) > DEADZONE) stickAim = Math.atan2(ry, rx);
+      // The right stick let go and nothing being fired: it looks where it walks.
+      else if (!padFire && Math.hypot(ax, ay) > DEADZONE) stickAim = Math.atan2(ay, ax);
+      const padRoll = btn(PAD.a) || btn(PAD.lt);
       if (padRoll && !this.prevPadRoll) roll = true;
       this.prevPadRoll = padRoll;
-      if (btn(2)) reload = true;
+      if (btn(PAD.x)) reload = true;
       // Y: next weapon.
-      const padSwap = btn(3);
+      const padSwap = btn(PAD.y);
       if (padSwap && !this.prevPadSwap) swap = 1;
       this.prevPadSwap = padSwap;
       // LB: interact (talk, buy, open a chest).
-      const padInteract = btn(4);
+      const padInteract = btn(PAD.lb);
       if (padInteract && !this.prevPadInteract) interact = true;
       this.prevPadInteract = padInteract;
       // B: active item.
-      const padUse = btn(1);
+      const padUse = btn(PAD.b);
       if (padUse && !this.prevPadUse) use = true;
       this.prevPadUse = padUse;
       if (this.mode === 'pad') {
-        aimX = src.bodyX + this.lastStickAim.x * 60;
-        aimY = src.bodyY + this.lastStickAim.y * 60;
+        const to = assistAim(src.bodyX, src.bodyY, stickAim, settings().aimAssist && src.targets ? src.targets() : [], STICK_REACH);
+        aimX = to.x;
+        aimY = to.y;
       }
     }
     const input: Input = { moveX: mx, moveY: my, aimX, aimY, fire, roll, reload };

@@ -10,7 +10,7 @@ import { WEAPONS } from '../data/weapons.ts';
 import { weaponStatRows } from '../data/describe.ts';
 import { ACHIEVEMENTS } from '../data/logros.ts';
 import {
-  GLOSSARY_HINT,
+  glossaryHint,
   GLOSSARY_SUB,
   GLOSSARY_TABS,
   GLOSSARY_TITLE,
@@ -29,6 +29,7 @@ import {
 import { rewardName } from '../sim/achievements.ts';
 import { GLOSSARY_TAB_ORDER, type GlossaryEntry, type GlossaryTab } from '../sim/glossary.ts';
 import { INVENTORY } from './hud.ts';
+import { keyWords } from './settings.ts';
 import { fillGauge, GAUGE, gaugeTube, groove, panel, scrollBar, selected, UI, well } from './ventana.ts';
 import { FONT } from './textures.ts';
 
@@ -203,6 +204,6 @@ export function paintGlossary(scene: Phaser.Scene, objs: Phaser.GameObjects.Game
   const on = v.index === n;
   const b = text(cx, y0 + H - 26, (on ? '» ' : '') + PAUSE_MENU.back + (on ? ' «' : ''), on ? GOLD : CREAM, 0.5);
   b.setInteractive({ useHandCursor: true }).on('pointerdown', () => v.back());
-  text(cx, y0 + H - 14, GLOSSARY_HINT, GREY, 0.5);
+  text(cx, y0 + H - 14, glossaryHint(keyWords()), GREY, 0.5);
 }
 
