@@ -71,6 +71,11 @@ function sideFrame(en: Enemy, now: number): number {
   if (a.spit !== undefined && en.state === 'fire' && en.turn?.state === 'lost') return a.spit;
   // Talking: the Centralita reading out her voice menu, or saying she is putting you through.
   if (a.talk && ((en.menu && !en.menu.rained) || en.deptMark)) return a.talk[Math.floor(now / (a.talkMs ?? 160)) % a.talk.length]! + shift;
+  // Rolled up, or rolling (BossBrain.scroll).
+  if (a.scroll && en.scroll && en.scroll.mode !== 'open' && en.state === 'idle') {
+    if (en.scroll.mode !== 'roll') return a.scroll.half;
+    return a.scroll.roll[Math.floor(en.moved / 12) % a.scroll.roll.length]!;
+  }
   const pose = attackPose(en);
   if (pose !== undefined) return pose;
   // A model at the end of a leg of its catwalk (BossBrain.catwalk): its pose.

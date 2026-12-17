@@ -102,6 +102,15 @@ export const CHAIR_LINE = 'Mantenga la distancia de seguridad';
 /** The Fuente spilling some of its water for the first time (BossBrain.slosh), and its empty bottle about to roll. */
 export const SPILL_LINE = 'Suelo mojado. Avisado queda.';
 export const BOTTLE_LINE = 'Envase retornable';
+/** The Política de Devoluciones laying its clauses (M14 (j6)): one at random, over its head. */
+export const CLAUSE_LINES: readonly string[] = [
+  'Cláusula 7: esta zona no admite devoluciones',
+  'Cláusula 12: queda prohibido estar aquí',
+  'Cláusula 14.b: véase la cláusula 14.b',
+  'Cláusula 22: el suelo es propiedad de la empresa',
+];
+/** Rolling itself up for the first time (BossBrain.scroll). */
+export const SCROLL_LINE = 'Documento en trámite';
 /** The Centralita plugging her cord into the wall for the first time (BossBrain.cord). */
 export const CORD_LINE = 'Un momento, le conecto';
 /** The Trituradora marking its first run on its tracks (BossBrain.treads). */
@@ -199,6 +208,8 @@ export const DOWN_CAUSES: Record<string, { bullet?: string; contact?: string }> 
   cinta: { contact: 'Procesado en cadena sin cita previa' },
   'fuente-agua': { bullet: 'Hidratación corporativa, en la cara', contact: 'Arrollado en una conversación de pasillo' },
   'garrafa-vacia': { bullet: 'Última gota de una garrafa', contact: 'Atropellado por un envase retornable' },
+  'politica-devoluciones': { bullet: 'Letra pequeña, leída demasiado cerca', contact: 'Arrollado por un contrato' },
+  clausula: { contact: 'Cláusula sin leer, pisada' },
   'silla-director': { contact: 'Atropello por silla de dirección sin director' },
   repetidor: { bullet: 'Señal repetida', contact: 'Tropiezo con un repetidor' },
   'consola-coleccionista': { bullet: 'Cartucho de edición limitada', contact: 'Atropellado por contenido exclusivo' },

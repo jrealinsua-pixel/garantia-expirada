@@ -11,6 +11,7 @@ import { SYNERGIES } from '../data/synergies.ts';
 import { bossWarnSpot, isRunDown, shredBullet, shredSide, updateEnemies } from './enemies.ts';
 import { PATTERNS } from '../data/patterns.ts';
 import { conveyorPush, layRoomBelts, updateConveyors, type Conveyor } from './conveyors.ts';
+import { updateClauses, type Clause } from './clauses.ts';
 import { updateCrates, type CrateDrop, type CrateState } from './crates.ts';
 import { Rng } from './rng.ts';
 import { pickFloorBoss } from './bosses.ts';
@@ -268,6 +269,8 @@ export interface Bullet {
   /** It flies in an arc (rad/s), or goes out and falls back (its speed as fired, and s to the top): see Common in patterns.ts. */
   curl?: number;
   ebb?: { speed: number; at: number };
+  /** An asterisk's note (Pause.note): the spot on the floor it will go for. */
+  note?: { x: number; y: number };
   homing?: Homing;
   /** It stops halfway and aims again (Pause); `resumed` once it has set off again. */
   pause?: Pause;
@@ -552,6 +555,12 @@ export interface Enemy {
   handoff?: { relay: number; t: number; warn: number };
   /** Whether it has hopped to a relay before (the first hop says so). */
   hopped?: boolean;
+  /**
+   * The Política rolling itself up (BossBrain.scroll): what it is doing, seconds at it, the way it
+   * rolls and px left; and whether its last clauses went down the room or across.
+   */
+  scroll?: { mode: 'open' | 'furl' | 'roll' | 'unfurl'; t: number; ux: number; uy: number; left: number };
+  clauseDown?: boolean;
   /** The Fuente sloshing about (BossBrain.slosh): how far into this swell (0–1), and swells since it last spilt. */
   sloshT?: number;
   sloshN?: number;
@@ -773,6 +782,11 @@ export type SimEvent =
   /** The Router starts a hop to one of its relays (BossBrain.handoff), and makes it. */
   | { type: 'handoffWarn'; boss: number; relay: number; x: number; y: number; tx: number; ty: number; time: number; first: boolean }
   | { type: 'handoff'; boss: number; relay: number; x: number; y: number; tx: number; ty: number }
+  /** The Política rolls itself up, sets off rolling, and unrolls again (BossBrain.scroll). */
+  | { type: 'scroll'; boss: number; x: number; y: number; mode: 'furl' | 'roll' | 'unfurl'; dirX: number; dirY: number }
+  /** Clauses marked across the room, and one coming into force (src/sim/clauses.ts). */
+  | { type: 'clauses'; boss: number; down: boolean; count: number; warn: number }
+  | { type: 'clauseIn'; x: number; y: number }
   /** The Fuente's water comes to the end of a swell (BossBrain.slosh); `spill`: some went over the side. */
   | { type: 'slosh'; boss: number; x: number; y: number; dirX: number; spill: boolean }
   /** A boss walking by pivots lands the corner it swung (BossBrain.waddle): `side` 1 right, -1 left. */
@@ -1049,6 +1063,8 @@ export interface World {
   conveyors: Conveyor[];
   /** Stacks of crates on their way down (src/sim/crates.ts): the Trituradora's, M12 (4c). */
   crates: CrateDrop[];
+  /** Strips of contract closing the floor (M14 (j6), src/sim/clauses.ts). */
+  clauses: Clause[];
   /** Suela caliente (M13 (4), the Plancha de Vapor): the puffs of steam she leaves as she walks. */
   steam: Steam[];
   events: SimEvent[];
@@ -1374,6 +1390,7 @@ export function createWorld(opts: WorldOptions): World {
     ink: [],
     conveyors: [],
     crates: [],
+    clauses: [],
     steam: [],
     events: [],
     nextId,
@@ -1714,6 +1731,7 @@ export function enterRoom(w: World, id: number, via: Dir): void {
   w.ink = [];
   w.conveyors = [];
   w.crates = [];
+  w.clauses = [];
   w.steam = [];
   layRoomBelts(w);
   w.enemies = [];
@@ -2227,9 +2245,14 @@ export function playerFeetBox(p: { x: number; y: number }, r: number): Rect {
   return { x: p.x - r, y: p.y - 3, w: r * 2, h: 4 };
 }
 
+/** The Política rolled up (BossBrain.scroll), px. */
+const SCROLL_HURT = { w: 52, h: 24 };
+
 export function dummyHurtBox(d: Dummy | Enemy): Rect {
   // A hopping envelope (or stamp) is hit where it is drawn, up in the air.
   const up = 'brain' in d.def && (d.def.brain.kind === 'hopper' || d.def.brain.kind === 'phone' || d.def.brain.kind === 'stamper') ? enemyAltitude(d as Enemy) : 0;
+  // Rolled up, the Política lies on the floor: it is hit where the roll is.
+  if ('scroll' in d && d.scroll?.mode === 'roll') return { x: d.x - SCROLL_HURT.w / 2, y: d.y - SCROLL_HURT.h, ...SCROLL_HURT };
   return { x: d.x + d.def.hurt.x, y: d.y + d.def.hurt.y - up, w: d.def.hurt.w, h: d.def.hurt.h };
 }
 
@@ -3104,8 +3127,8 @@ function updateBullets(w: World, held = false, enemyScale = 1): void {
         b.vy = 0;
       } else {
         const p = w.player;
-        const tx = p.x + p.vx * b.pause.lead;
-        const ty = p.y - PLAYER_HURT_Y + p.vy * b.pause.lead;
+        const tx = b.note ? b.note.x : p.x + p.vx * b.pause.lead;
+        const ty = b.note ? b.note.y - PLAYER_HURT_Y : p.y - PLAYER_HURT_Y + p.vy * b.pause.lead;
         b.dir = Math.atan2(ty - b.y, tx - b.x);
         b.vx = Math.cos(b.dir) * b.speed;
         b.vy = Math.sin(b.dir) * b.speed;
@@ -4136,6 +4159,7 @@ function updateEmitters(w: World): void {
       if (s.maxSpeed) b.maxSpeed = s.maxSpeed;
       if (s.homing) b.homing = s.homing;
       if (s.pause) b.pause = s.pause;
+      if (s.pause?.note) b.note = { x: w.player.x, y: w.player.y };
       if (s.shootable) b.shootable = true;
       if (s.bounce) b.bounce = s.bounce;
       if (s.curl) b.curl = (s.curl * Math.PI) / 180;
@@ -4648,6 +4672,7 @@ export function clearEnemyFire(w: World): void {
   w.emitters = [];
   for (const f of w.frost) if (f.t < 0) points.push({ x: f.x, y: f.y, color: f.product !== undefined || f.brick !== undefined ? 'red' : 'ice' });
   w.frost = w.frost.filter((f) => f.t >= 0);
+  w.clauses = [];
   w.events.push({ type: 'fireCleared', points });
 }
 
@@ -5436,7 +5461,10 @@ export function step(w: World, input: Input): void {
   // Enemies that fell during their own update (a boss's relays when it reboots or goes down).
   reapEnemies(w);
   if (!paused) updateConveyors(w);
-  if (!paused) updateCrates(w);
+  if (!paused) {
+    updateCrates(w);
+    updateClauses(w);
+  }
   if (input.interact && !w.over) interact(w);
   updatePickups(w);
   updateRestock(w);

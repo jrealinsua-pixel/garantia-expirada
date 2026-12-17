@@ -100,6 +100,7 @@ test('variado: no se repite el mismo chiste en dos sitios', () => {
     'El Director de Recursos Inhumanos',
     'La Fuente de Agua de Oficina',
     'La Centralita',
+    'La Política de Devoluciones',
     'La Trituradora',
     // The Mostrador's NPCs are also its props.
     'Caja de Devoluciones',

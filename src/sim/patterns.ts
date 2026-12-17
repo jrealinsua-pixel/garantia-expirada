@@ -32,10 +32,13 @@ import type { Rng } from './rng.ts';
  * with a white «%», fluttering.
  * `glug` and `cone` are the Fuente de Agua's (M14 (j5)): fat gulps of water with a bubble of air in
  * them, wobbling; and paper cone cups, white with a red rim, tumbling point over brim.
+ * `letter` and `asterisk` are the Política de Devoluciones' (M14 (j6)): the small print, tiny red
+ * letters; and fat red asterisks, turning, that stop and go where their note says.
  */
 export type BulletColor =
   | 'red' | 'cyan' | 'ice' | 'card' | 'invoice' | 'nut' | 'confetti' | 'accessory' | 'sticker' | 'strip' | 'sheet' | 'ink' | 'bizcard' | 'slide' | 'cut' | 'ticket' | 'steel' | 'bubble' | 'help'
-  | 'call' | 'note' | 'plug' | 'cord' | 'screw' | 'spring' | 'key' | 'foam' | 'sock' | 'drop' | 'file' | 'cartridge' | 'fakecoupon' | 'glug' | 'cone';
+  | 'call' | 'note' | 'plug' | 'cord' | 'screw' | 'spring' | 'key' | 'foam' | 'sock' | 'drop' | 'file' | 'cartridge' | 'fakecoupon' | 'glug' | 'cone'
+  | 'letter' | 'asterisk';
 
 /**
  * «Escribiendo…»: at `at` s it stops in mid-air for `wait` s, then sets off again (at its speed)
@@ -45,6 +48,8 @@ export interface Pause {
   at: number;
   wait: number;
   lead: number;
+  /** «(*) Ver nota» (the Política's asterisks): it sets off instead for where the player was when it was fired, marked on the floor. */
+  note?: true;
 }
 
 /** Turns towards the player at up to `turnDeg` degrees per second for its first `time` seconds. */

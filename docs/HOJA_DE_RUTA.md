@@ -589,7 +589,7 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
       cambio de cupones por tickets), elegida al azar entre las raras. Hecho el 2026-11-12: el
       Sorteo de Fidelización (tres rascas de 5 cupones; `RAFFLE_PRIZES` en `src/data/shop.ts`),
       e2e `60c`–`60d`. Más salas raras (un PNJ, un desafío) pueden venir con los PNJs de M14.
-- [ ] Jefes al azar: cada planta elige entre varios jefes (la planta 1, la Nevera u otros tres).
+- [x] Jefes al azar: cada planta elige entre varios jefes (la planta 1, la Nevera u otros tres).
   (Nota del humano del 2026-10-30.) Primero un jefe más por planta (cinco nuevos, diseñados en
   «Jefes al azar» de `docs/DISENO.md`); después, si sale bien, más para la planta 1.
   - [x] (j1) Cada planta elige su jefe de una lista con la semilla (`FLOOR_BOSS_POOLS` en
@@ -618,8 +618,14 @@ misma silueta. Con la (7c) hecha el 2026-11-12, M13 terminado.
     (`ebb`) y balas en curva (`curl`), el paso a oleadas (`BossBrain.slosh`), salpicones que mojan
     (`BossSpitAttack.puddle`) y charcos que se secan; todos los charcos resbalan (`PUDDLE_GRIP`). El
     bot la mide; glosario y créditos. `tests/fuente.test.ts`, e2e `66a`–`66h`.
-  - [ ] (j6) Planta 5: la Política de Devoluciones.
-  - [ ] (j7) El glosario, los logros y los créditos con los jefes nuevos; el bot mide cada uno.
+  - [x] (j6) Planta 5: la Política de Devoluciones. Hecho el 2026-12-17: `politica-devoluciones` (letra
+    `Ù`), `tools/sprites/politica.ts`; nuevos en los datos: cláusulas que cierran franjas
+    (`BossClauseAttack`, `src/sim/clauses.ts`), balas que van a su nota (`Pause.note`) y enrollarse para
+    cambiar de sitio (`BossBrain.scroll`). `tests/politica.test.ts`, e2e `67a`–`67g`.
+  - [x] (j7) El glosario, los logros y los créditos con los jefes nuevos; el bot mide cada uno. Hecho el
+    2026-12-17, jefe a jefe (cada uno entró con lo suyo): los logros cuentan los jefes de todas las
+    listas (`FLOOR_BOSSES` en `src/sim/achievements.ts`), y lo vigilan `tests/glosario.test.ts`,
+    `tests/final.test.ts` y `tests/logros.test.ts`.
 - [x] Glosario de enemigos y armas descubiertos, en el Mostrador o en la pausa.
   - [x] (g1) El perfil cuenta las bajas de cada tipo de enemigo (`Profile.killed`, `World.killsBy`):
     un enemigo está «descubierto» cuando ha caído una vez. Hecho el 2026-11-12, `tests/glosario.test.ts`.

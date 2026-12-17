@@ -898,6 +898,23 @@ export interface BossSummonAttack {
   pose?: number;
 }
 
+/**
+ * «Cláusulas» (the Política de Devoluciones, M14 (j6)): strips of contract `size` px wide unroll across
+ * the room or down it, by turns: `count` of them down (one fewer across), one over the player, at
+ * least `gap` px of free floor between two. `telegraph` s later they apply: for `life` s whoever walks
+ * on one is hurt (src/sim/clauses.ts).
+ */
+export interface BossClauseAttack {
+  kind: 'clauses';
+  count: number;
+  size: number;
+  gap: number;
+  life: number;
+  telegraph: number;
+  weight: number;
+  pose?: number;
+}
+
 /** What every boss attack can carry besides its own fields. */
 export interface BossAttackCommon {
   /**
@@ -909,7 +926,7 @@ export interface BossAttackCommon {
 
 export type BossAttack = (
   | BossPatternAttack | BossFrostAttack | BossSpitAttack | BossDropAttack | BossRunwayAttack | BossStampAttack | BossMenuAttack
-  | BossRainAttack | BossFolderAttack | BossSyncAttack | BossSummonAttack
+  | BossRainAttack | BossFolderAttack | BossSyncAttack | BossSummonAttack | BossClauseAttack
 ) & BossAttackCommon;
 
 /**
@@ -1082,6 +1099,14 @@ export interface BossBrain {
    * step, still at its ends). A phase may swing wider and quicker (BossPhase.waddle).
    */
   waddle?: { angle: number; step: number };
+  /**
+   * «Se enrolla» (the Política de Devoluciones, M14 (j6)): after each attack it stands open for `open` s,
+   * drifting at `drift` of its speed, rolls itself up (`furl` s, the way it will go marked on the
+   * floor), rolls `push` times the phase's walking speed to a spot of its circle round the toaster,
+   * `arc` degrees further round (random, either way), and unrolls there (`furl` s). Rolled up it
+   * attacks nothing.
+   */
+  scroll?: { open: number; drift: number; furl: number; push: number; arc: [number, number] };
   /**
    * «Oleaje» (the Fuente de Agua, M14 (j5)): the water in its bottle drags it about: it follows its
    * walk (bossRoam) in swells of `period` s: first a surge forward, up to `push` times its speed, and
@@ -1690,6 +1715,8 @@ export interface EnemyAnim {
   /** Hoppers: the frame crouching before a hop, and the one in the air. */
   crouch?: number;
   jump?: number;
+  /** Rolled up (BossBrain.scroll): half rolled, and rolling (one every `stepPx` px). */
+  scroll?: { half: number; roll: readonly number[] };
   /** Frame shown while stunned or run down (the wind-up robot with its key still). */
   stun?: number;
   /**

@@ -239,7 +239,7 @@ export function makeFuente(look: Look): Canvas {
   b.rect(FX + 3, FY + 33, 11, 7, 'amarillo', 1);
   b.rect(FX + 3, FY + 33, 11, 1, 'amarillo', 0);
   b.rect(FX + 12, FY + 39, 2, 1, 'amarillo', 3);
-  ['#..#.###', '##.#.#.#', '#.##.#.#', '#..#.###'].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') b.raw(FX + 5 + x, FY + 34 + y, INK); }));
+  // (Its «NO» is drawn apart, makeNota: mirrored with the body it would not read.)
   // A coffee ring somebody left, and scuffs at the foot.
   for (const [x, y] of [[18, 37], [19, 38], [21, 38], [22, 37]] as const) b.px(FX + x, FY + y, 'beige', 4);
   for (const [x, y] of [[FX + 1, FY + FH - 2], [FX + FW - 4, FY + FH - 2], [FX - 4, FY + FH - 6]] as const) b.px(x, y, 'oxido', 2);
@@ -283,6 +283,15 @@ export function makeFuente(look: Look): Canvas {
     for (const [x, y] of [[18, 20], [20, 24], [17, 28]] as const) put(Math.round(CX - 2 - s * x), y + d, drop);
   }
   return out;
+}
+
+/** Where the «NO» of its note goes in the frame (EnemyAnim.badge), and its size. */
+export const NOTA = { x: FX + 5, y: FY + 34, w: 8, h: 4 } as const;
+
+export function makeNota(): Canvas {
+  const p = new Paint(NOTA.w, NOTA.h);
+  ['#..#.###', '##.#.#.#', '#.##.#.#', '#..#.###'].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') p.raw(x, y, INK); }));
+  return p.cv;
 }
 
 const REST: Look = { bottle: 'full', act: 'rest', lean: 0, air: 0, bob: 0, lift: 0, stride: 0 };

@@ -441,6 +441,33 @@ antes de irse), y nunca hay más de seis.
 - Causa de baja: «Hidratación corporativa, en la cara» o «Arrollado en una conversación de pasillo»; la
   garrafa, «Atropellado por un envase retornable».
 
+#### La Política de Devoluciones (planta 5, hecha en M14 (j6))
+
+«Devolución en 14 días. Hábiles. Del año que viene.» Jefa de planta de Atención al Cliente, la otra que
+puede salir en lugar de la Centralita (la semilla elige, más o menos a medias), en su misma sala. Un
+contrato del tamaño de un armario que cuelga de su propio rollo: el título hace de frente, los ojos miran
+por encima de unas gafas de media luna, la boca es la línea de puntos donde se firma (con la X y una firma
+que nadie recuerda haber hecho) y lo demás es letra pequeña. Chistes: el lacre de medalla, el cerco del café
+de quien dejó de leer, el clip de la página 47 y, en las condiciones particulares, las notas adhesivas que
+enmiendan lo pactado, el subrayador y el lacre roto. 144 de vida (la Centralita, 148).
+
+**Cómo se mueve: se enrolla.** Entre ataque y ataque se recoge (0,34 s, con una línea de puntos rojos por
+donde va a ir), rueda como un tubo a 4,6 veces su paso hasta otro sitio alrededor de la tostadora y se
+despliega. Enrollada no ataca, atropella, y se le da donde está el rollo (bajo y ancho).
+
+- **Condiciones generales** (toda la vida): **letra pequeña**, tres anillos de letras diminutas y lentas con
+  huecos entre palabra y palabra; **asteriscos**, que se abren en abanico, se paran y van todos a donde dice
+  su nota: el sitio donde estabas al lanzarlos, marcado en el suelo con un «*»; y **cláusulas**: franjas de
+  contrato que se desenrollan por la sala, a lo largo o a lo ancho por turnos, una siempre bajo ti. Avisan 1 s
+  y están en vigor 2,6 s: quien las pisa andando pierde medio corazón; rodando se cruzan, y las balas pasan
+  por encima. Entre dos siempre queda sitio (62 px). Cada 10–13 s alguien la lee («Leyendo las condiciones...
+  1 %»): se queda quieta, halagada, y recibe un 50 % más: la ventana para pegarle.
+- **Condiciones particulares** (desde la mitad): «Hemos cambiado las condiciones. Si sigue vivo, las acepta.»
+  Renglones de letras leídos a la cara, la letra pequeña en espiral, dos tandas de asteriscos con dos notas
+  y una cláusula más.
+- Causa de baja: «Letra pequeña, leída demasiado cerca», «Arrollado por un contrato» o, en una
+  cláusula, «Cláusula sin leer, pisada».
+
 ## Mecánicas
 
 ### Control

@@ -136,7 +136,7 @@ export type CreditLine = { kind: 'title' | 'heading' | 'name' | 'note'; text: st
 /** The bosses, in the order they are met (floor 1 to the Servicio Técnico). */
 const BOSS_ORDER = [
   'nevera-suprema', 'lavadora-eco', 'router-wifi', 'nube-almacenamiento', 'muneco-moda', 'consola-coleccionista',
-  'director-rrhh', 'fuente-agua', 'centralita', 'trituradora',
+  'director-rrhh', 'fuente-agua', 'centralita', 'politica-devoluciones', 'trituradora',
 ] as const;
 
 /**

@@ -11,6 +11,7 @@ import { PATTERNS } from '../data/patterns.ts';
 import { EXPIRED_PRODUCTS, PROPS } from '../data/props.ts';
 import { patternDuration } from './patterns.ts';
 import { inConveyor, layFloorBelt } from './conveyors.ts';
+import { layClauses } from './clauses.ts';
 import { startCrates, tickCrates } from './crates.ts';
 import { normalize, overlaps, type Rect } from './vec.ts';
 import { BACK_WALL_ROWS, isWallAt, TILE, wallRectsNear } from './room.ts';
@@ -1617,6 +1618,7 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
     delete en.catTo;
     delete en.lagGhost;
     delete en.cord;
+    delete en.scroll;
     if (en.tread) {
       en.tread.mode = 'turn';
       en.tread.t = 0;
@@ -1718,13 +1720,16 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
       } else if (b.treads) {
         ({ x: walkX, y: walkY } = treadWalk(w, en, b.treads, phase.walkSpeed * rage, rage, true));
         glided = true;
+      } else if (b.scroll) {
+        ({ x: walkX, y: walkY } = scrollWalk(w, en, b, b.scroll, phase.walkSpeed * rage, phase.keep, rage));
+        glided = en.scroll?.mode === 'roll';
       } else if (b.slosh) ({ x: walkX, y: walkY } = sloshWalk(w, en, b.slosh, bossRoam(w, en, b, phase.walkSpeed * rage, phase.keep)));
       else ({ x: walkX, y: walkY } = waddleWalk(w, en, b, phase, bossRoam(w, en, b, phase.walkSpeed * rage, phase.keep)));
       // Lagging, it snaps to its ghost now and then (BossBrain.lag).
       if (b.lag) updateLag(w, en, b.lag);
       // Gone quiet: its lights blank, it stops dead and takes more (BossPhase.mute). Only between
       // attacks, so a sweep is never cut short and the silence is never under a hail of bullets.
-      if (phase.mute && en.muteIn !== undefined && en.muteIn <= 0 && !w.over) {
+      if (phase.mute && en.muteIn !== undefined && en.muteIn <= 0 && !w.over && (en.scroll?.mode ?? 'open') === 'open') {
         en.muteIn = w.rng.range(phase.mute.every[0], phase.mute.every[1]);
         // Gone quiet mid-haul, she lets go of her cord and stops dead.
         if (en.cord) {
@@ -1743,7 +1748,8 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
         break;
       }
       // On its way over to the end of the belt it attacks nothing.
-      if (en.t * rage >= en.until && !w.over && (!en.rail || en.rail.on)) {
+      // (Nor rolled up: the Política has to have moved and opened out again.)
+      if (en.t * rage >= en.until && !w.over && (!en.rail || en.rail.on) && (!b.scroll || scrollReady(en))) {
         const i = phase.cycle ? ((en.attack ?? -1) + 1) % phase.attacks.length : pickAttack(w, phase.attacks, en.attack, phase.seasons ? en.season : undefined);
         en.attack = i;
         const a = phase.attacks[i]!;
@@ -1822,6 +1828,10 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
           }
           w.events.push({ type: 'rain', boss: en.id, cols: a.cols });
           enter(en, 'fire', a.telegraph + patternDuration(def) + 0.3);
+        } else if (a.kind === 'clauses') {
+          // «Cláusulas»: strips of contract across the room, in force when the warning ends.
+          layClauses(w, en, a);
+          enter(en, 'fire', a.telegraph + 0.35);
         } else if (a.kind === 'sync') {
           // «Sincronizando…»: it stops to fill its bar; hurting it enough meanwhile breaks it.
           en.syncFrom = en.damageTaken;
@@ -2052,6 +2062,8 @@ function updateBoss(w: World, en: Enemy, b: BossBrain): void {
     const moved = Math.hypot(en.x - ox, en.y - oy);
     en.moved += moved;
     if (glided && b.glide) iceTrail(w, en, b.glide, moved);
+    // Rolled into something: it unrolls right there (BossBrain.scroll).
+    if (en.scroll?.mode === 'roll' && (hit.hitX || hit.hitY) && moved < fast * DT * 0.4) en.scroll.left = 0;
     // Hauling herself into something: she lets go (BossBrain.cord).
     if (b.cord && en.cord && en.cord.t >= en.cord.warn && (hit.hitX || hit.hitY)) letGoCord(w, en, b.cord, rage, true);
     // Driving: px of its run left; into a wall, it stops dead and pivots again (BossBrain.treads).
@@ -2603,6 +2615,68 @@ function waddleWalk(w: World, en: Enemy, b: BossBrain, phase: BossPhase, want: {
   const sn = Math.sin(a);
   return { x: (want.x * c - want.y * sn) * k, y: (want.x * sn + want.y * c) * k };
 }
+
+/** Whether the Política has rolled over to a new spot and opened out again since its last attack (BossBrain.scroll). */
+const scrollReady = (en: Enemy): boolean => en.scroll?.mode === 'open' && en.scroll.left < 0;
+
+/**
+ * «Se enrolla» (BossBrain.scroll): its velocity this tick, between attacks: open and drifting; rolling
+ * itself up; rolling to its new spot; unrolling. `left` is px of the roll to go, −1 once it is done (it
+ * stays open then until its next attack, which starts the round over).
+ */
+function scrollWalk(w: World, en: Enemy, b: BossBrain, sc: NonNullable<BossBrain['scroll']>, speed: number, keep: number, rage: number): { x: number; y: number } {
+  // A new rest (its attack is over): the round starts over.
+  if (!en.scroll || (en.t <= DT && en.scroll.mode === 'open')) en.scroll = { mode: 'open', t: 0, ux: 0, uy: 0, left: 0 };
+  const s = en.scroll;
+  const p = w.player;
+  s.t += DT;
+  const next = (mode: 'furl' | 'roll' | 'unfurl' | 'open'): void => {
+    s.mode = mode;
+    s.t = 0;
+    if (mode !== 'open') w.events.push({ type: 'scroll', boss: en.id, x: en.x, y: en.y, mode, dirX: s.ux, dirY: s.uy });
+  };
+  if (s.mode === 'open') {
+    if (s.left === 0 && s.t >= sc.open / rage && !w.over) {
+      // Where to: further round its circle (flattened, like bossRoam's), where it fits.
+      const at = Math.atan2((en.y - p.y) / ROLL_FLAT, en.x - p.x);
+      const side = w.rng.chance(0.5) ? 1 : -1;
+      let best = { x: en.x, y: en.y, d: 0 };
+      for (const way of [side, -side]) {
+        const a = at + way * w.rng.range(sc.arc[0], sc.arc[1]) * DEG;
+        const to = freeSpot(w, p.x + Math.cos(a) * keep, p.y + Math.sin(a) * keep * ROLL_FLAT, en.def.footRadius + 2);
+        const d = Math.hypot(to.x - en.x, to.y - en.y);
+        if (d > best.d) best = { ...to, d };
+        if (d > ROLL_MIN) break;
+      }
+      const d = best.d || 1;
+      s.ux = (best.x - en.x) / d;
+      s.uy = (best.y - en.y) / d;
+      s.left = Math.max(1, best.d);
+      next('furl');
+    }
+    const want = bossRoam(w, en, b, speed * sc.drift, keep);
+    return want;
+  }
+  if (s.mode === 'furl') {
+    if (s.t >= sc.furl) next('roll');
+    return { x: 0, y: 0 };
+  }
+  if (s.mode === 'unfurl') {
+    if (s.t >= sc.furl) {
+      next('open');
+      s.left = -1;
+    }
+    return { x: 0, y: 0 };
+  }
+  const v = speed * sc.push * Math.min(1, 0.4 + s.t * 4);
+  s.left -= v * DT;
+  if (s.left <= 0) next('unfurl');
+  return { x: s.ux * v, y: s.uy * v };
+}
+
+/** Vertical squash of the circle it rolls round (the screen is wider than tall), and the shortest roll worth rolling up for (px). */
+const ROLL_FLAT = 0.7;
+const ROLL_MIN = 60;
 
 /** Share of a swell that goes forward (BossBrain.slosh); the rest is the backwash. */
 export const SURGE = 0.62;

@@ -28,7 +28,7 @@ const frames = (key: string): Canvas[] => {
 const pixels = (cv: Canvas): Array<{ x: number; y: number; c: RGBA }> => cv.p.flatMap((row, y) => row.map((c, x) => ({ x, y, c }))).filter((p) => p.c[3] > 0);
 
 test('estilo a10c: cada color de bala tiene su hoja y el juego recorre justo los fotogramas que hay', () => {
-  assert.equal(TEXTURES.size, 34);
+  assert.equal(TEXTURES.size, 36);
   for (const [color, key] of TEXTURES) {
     assert.ok(sheets[key], `${color}: falta ${key}`);
     assert.equal(sheets[key]!.canvas.w / sheets[key]!.frameW, ANIM.get(color) ?? 2, `${color} (${key})`);

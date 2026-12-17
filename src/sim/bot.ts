@@ -172,6 +172,16 @@ export function dodge(w: World): Dodge {
     if (p.x < d.box.x - pad || p.x > d.box.x + d.box.w + pad || p.y < d.box.y - pad || p.y > d.box.y + d.box.h + pad) continue;
     out.x += d.out * 1.6;
   }
+  // Clauses (M14 (j6)): off the strip, the short way, once it has seen it; and not onto one in force.
+  for (const c of w.clauses) {
+    if (c.t < BOT_REACTION || c.t > c.warn + c.life - 0.15) continue;
+    const pad = 10;
+    const [v, v0, size] = c.down ? [p.x, c.x, c.w] : [p.y, c.y, c.h];
+    if (v < v0 - pad || v > v0 + size + pad) continue;
+    const way = v < v0 + size / 2 ? -1 : 1;
+    if (c.down) out.x += way * 2;
+    else out.y += way * 2;
+  }
   // A Regleta crackling (M14b (h11a1)): out of its reach before it zaps (once it has seen it).
   if (w.doorsShut) {
     for (const pr of w.room.props) {
@@ -786,6 +796,9 @@ export function crossHub(seed: string, opts: { chatarrero?: boolean; character?:
  * has been marked (s) and whether it is already moving.
  */
 function haulLane(en: Enemy): { ux: number; uy: number; len: number; seen: number; moving: boolean } | null {
+  // The Política rolled up, on its way (BossBrain.scroll).
+  const sc = en.scroll;
+  if (sc && (sc.mode === 'furl' || sc.mode === 'roll')) return { ux: sc.ux, uy: sc.uy, len: Math.max(0, sc.left), seen: sc.mode === 'furl' ? sc.t : 9, moving: sc.mode === 'roll' };
   const c = en.cord;
   if (c) {
     const len = Math.max(0, (c.tx - en.x) * c.ux + (c.ty - en.y) * c.uy);

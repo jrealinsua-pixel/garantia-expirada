@@ -46,6 +46,8 @@ export interface BotReport {
   fuente?: BossReport;
   /** And floor 5's, La Centralita, in her room (M11 5b). */
   centralita?: BossReport;
+  /** Floor 5's other boss, La Política de Devoluciones (M14 (j6)), in the same room. */
+  politica?: BossReport;
   /** And the final boss, La Trituradora, in the Taller de Reacondicionado (M12 (4a)). */
   trituradora?: BossReport;
   /** Whole floors (M3 criterion): see FloorReport. */
@@ -645,6 +647,9 @@ export function runBots(games: number, seconds: number, floors = 0, bosses = 0):
   const centralita = runBoss(bosses, 240, 'jefe-atencion', 5);
   failed += centralita.errors.length;
   errors.push(...centralita.errors);
+  const politica = runBoss(bosses, 240, 'jefe-atencion', 5, 'Ù');
+  failed += politica.errors.length;
+  errors.push(...politica.errors);
   const trituradora = runBoss(bosses, 240, 'jefe-taller', 6);
   failed += trituradora.errors.length;
   errors.push(...trituradora.errors);
@@ -674,6 +679,7 @@ export function runBots(games: number, seconds: number, floors = 0, bosses = 0):
     director: director.report,
     fuente: fuente.report,
     centralita: centralita.report,
+    politica: politica.report,
     trituradora: trituradora.report,
     errores: errors.slice(0, 20),
   };
@@ -759,6 +765,14 @@ if (import.meta.main) {
       `${m.combates} combates contra el Muñeco · gana el ${m.gana} % en ${m.segundos} s (${m.minimo}–${m.maximo} s) · ` +
         `${m.heridas} heridas por combate (${m.heridasFase1} en la fase 1, ${m.heridasFase2} en las rebajas, ${m.heridasFase3} sin caja) · ` +
         `llega a las rebajas el ${m.llegaFase2} %, a los ${m.segundoFase2} s; sale de la caja el ${m.llegaFase3} %, a los ${m.segundoFase3} s`,
+    );
+  }
+  const po = report.politica;
+  if (po?.combates) {
+    console.log(
+      `${po.combates} combates contra la Política · gana el ${po.gana} % en ${po.segundos} s (${po.minimo}–${po.maximo} s) · ` +
+        `${po.heridas} heridas por combate (${po.heridasFase1} en las condiciones generales, ${po.heridasFase2} en las particulares) · ` +
+        `llega a la fase 2 el ${po.llegaFase2} %, a los ${po.segundoFase2} s`,
     );
   }
   const fu = report.fuente;

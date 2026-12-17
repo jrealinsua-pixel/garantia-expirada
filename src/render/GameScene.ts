@@ -33,6 +33,8 @@ import {
   WIND_DOWN_LINE,
   SHRED_JAM_LINE,
   SPILL_LINE,
+  SCROLL_LINE,
+  CLAUSE_LINES,
   BOTTLE_LINE,
   COPY_LINE,
   AC_LINE,
@@ -534,6 +536,8 @@ export class GameScene extends Phaser.Scene {
   private scanned = new Set<number>();
   /** The Consola's lines already said, once each (BossBrain.lag). */
   private lagSaid = new Set<string>();
+  /** The Política's clauses in force, drawn once each. */
+  private clauseViews = new Map<number, Phaser.GameObjects.Graphics>();
   private warnings = 0;
   private charges = 0;
   /** The controls hint (one or two lines, bottom left) for the first seconds of a run. */
@@ -674,6 +678,7 @@ export class GameScene extends Phaser.Scene {
     this.shelfViews = new Map();
     this.shelfShadow = null;
     this.puddleArt = null;
+    this.clauseViews.clear();
     this.puddleGlow = null;
     this.puddleCount = -1;
     this.partitionViews = [];
@@ -3085,6 +3090,26 @@ export class GameScene extends Phaser.Scene {
           }
           break;
         }
+        case 'scroll':
+          // The Política rolls itself up with a rustle, trundles off, and opens out with a snap.
+          this.sound2.play(e.mode === 'roll' ? 'deslizar' : 'carta', { detune: e.mode === 'unfurl' ? -300 : this.fx.range(-100, 300), volume: e.mode === 'roll' ? 0.35 : 0.6 });
+          if (e.mode !== 'furl') for (let i = -1; i <= 1; i++) this.puff(e.x + i * 16, e.y, 0.35);
+          if (e.mode === 'furl' && !this.lagSaid.has(`scroll:${e.boss}`)) {
+            this.lagSaid.add(`scroll:${e.boss}`);
+            this.floatText(e.x, e.y - 84, fontText(SCROLL_LINE), 0xf4f1e8, `scroll:${e.boss}`, -10, 1.2);
+          }
+          break;
+        case 'clauses': {
+          const b = this.world.enemies.find((o) => o.id === e.boss);
+          this.sound2.play('carta', { detune: -600 });
+          if (b) this.floatText(b.x, b.y - 84, fontText(this.fx.pick(CLAUSE_LINES)), 0xf4f1e8, `clause:${e.boss}`, -8, 1.8);
+          break;
+        }
+        case 'clauseIn':
+          // In force: the stamp comes down on it.
+          this.sound2.play('sello', { detune: this.fx.range(-200, 200), volume: 0.6 });
+          this.shake(80, 0.003, true);
+          break;
         case 'slosh':
           // The Fuente's water comes to the end of a swell; now and then some goes over the side.
           this.sound2.play('chof', { detune: this.fx.range(-900, -600), volume: e.spill ? 0.6 : 0.2 });
@@ -3896,6 +3921,8 @@ export class GameScene extends Phaser.Scene {
             if (boss.def.id === 'lavadora-eco') this.sound2.play('motor', { detune: 400 });
             // The Nube: the notification of every app you never opened.
             if (boss.def.id === 'nube-almacenamiento') this.sound2.play('notificacion');
+            // The Política: pages turning.
+            if (boss.def.id === 'politica-devoluciones') for (const ms of [0, 90, 180]) this.time.delayedCall(ms, () => this.sound2.play('carta', { detune: ms * 3 }));
             // The Fuente: the bottle comes off, or goes on, with a glug.
             if (boss.def.id === 'fuente-agua') {
               this.sound2.play('chof', { detune: -500 });
@@ -4903,6 +4930,9 @@ export class GameScene extends Phaser.Scene {
     // Never half out of the room (a boss shouting from against a side wall, M12 (4c)).
     const room = this.world.room;
     if (w + 8 < room.w) x = Math.max(4 + w / 2, Math.min(room.w - 4 - w / 2, x));
+    // Nor half out of the screen, if it was said on it.
+    const v = this.cameras.main.worldView;
+    if (w + 8 < v.width && x > v.x && x < v.right) x = Math.max(v.x + 4 + w / 2, Math.min(v.right - 4 - w / 2, x));
     const box = { x: Math.round(x - w / 2), y: Math.round(y) - h, w, h };
     const placed = this.floats.map((f) => {
       const b = f.t.getBounds();
@@ -6139,9 +6169,91 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * The Política's clauses (src/sim/clauses.ts): while they warn, the strip unrolls, pale, inside its
+   * red dashes; in force, it is paper, print and a red edge; about to expire, it blinks.
+   */
+  private drawClauses(g: Phaser.GameObjects.Graphics): void {
+    const alive = new Set<number>();
+    for (const c of this.world.clauses) {
+      alive.add(c.id);
+      const [x1, y1] = [c.x + c.w, c.y + c.h];
+      if (c.t < c.warn) {
+        const k = c.t / c.warn;
+        const n = Math.round((c.down ? c.h : c.w) * Math.min(1, k * 1.15));
+        g.fillStyle(0xf3ead0, 0.12 + 0.16 * k).fillRect(c.x, c.y, c.down ? c.w : n, c.down ? n : c.h);
+        // The roll it comes out of, running ahead.
+        if (k < 0.87) g.fillStyle(0xf3ead0, 0.9).fillRect(c.down ? c.x : c.x + n, c.down ? c.y + n : c.y, c.down ? c.w : 3, c.down ? 3 : c.h);
+        const on = k < 0.65 || Math.floor(this.time.now / 60) % 2 === 0;
+        g.fillStyle(on ? 0xe0453b : 0xffc1a3, 1);
+        const off = Math.floor(this.time.now / 70) % 8;
+        for (let v = (c.down ? c.y : c.x) - off; v < (c.down ? y1 : x1); v += 8) {
+          const a = Math.max(v, c.down ? c.y : c.x);
+          const l = Math.min(v + 5, c.down ? y1 : x1) - a;
+          if (l <= 0) continue;
+          if (c.down) g.fillRect(c.x, a, 1, l).fillRect(x1 - 1, a, 1, l);
+          else g.fillRect(a, c.y, l, 1).fillRect(a, y1 - 1, l, 1);
+        }
+        continue;
+      }
+      let v = this.clauseViews.get(c.id);
+      if (!v) {
+        v = this.add.graphics().setDepth(-48990);
+        v.fillStyle(0xdccfab, 0.82).fillRect(c.x, c.y, c.w, c.h);
+        v.fillStyle(0xf3ead0, 0.5).fillRect(c.x + 4, c.y + 4, c.w - 8, c.h - 8);
+        // Its small print: words along it.
+        v.fillStyle(0x5e4a55, 0.8);
+        const len = c.down ? c.h : c.w;
+        for (let row = 9; row < (c.down ? c.w : c.h) - 8; row += 6) {
+          for (let i = 8; i < len - 12; ) {
+            const word = 4 + ((i * 7 + row * 13 + c.id) % 11);
+            if (c.down) v.fillRect(c.x + row, c.y + i, 2, word);
+            else v.fillRect(c.x + i, c.y + row, word, 2);
+            i += word + 3;
+          }
+        }
+        v.fillStyle(0xb42f45, 1);
+        if (c.down) v.fillRect(c.x, c.y, 2, c.h).fillRect(x1 - 2, c.y, 2, c.h);
+        else v.fillRect(c.x, c.y, c.w, 2).fillRect(c.x, y1 - 2, c.w, 2);
+        this.clauseViews.set(c.id, v);
+      }
+      const left = c.warn + c.life - c.t;
+      v.setAlpha(left < 0.5 && Math.floor(this.time.now / 70) % 2 === 0 ? 0.35 : 1);
+    }
+    for (const [id, v] of this.clauseViews) {
+      if (alive.has(id)) continue;
+      v.destroy();
+      this.clauseViews.delete(id);
+    }
+    // The spots the asterisks' notes point at: a red asterisk on the floor, one per volley.
+    const seen = new Set<string>();
+    for (const b of this.world.bullets) {
+      if (!b.note || b.resumed) continue;
+      const x = Math.round(b.note.x);
+      const y = Math.round(b.note.y);
+      if (seen.has(`${x},${y}`)) continue;
+      seen.add(`${x},${y}`);
+      const on = Math.floor(this.time.now / 80) % 2 === 0;
+      pixelEllipse(g, x, y + 1, 13, 8, 0x0e0c16);
+      pixelEllipse(g, x, y, 13, 8, on ? 0xe0453b : 0xffc1a3);
+      g.fillStyle(0xe0453b, 1).fillRect(x - 5, y, 11, 1).fillRect(x - 3, y - 2, 2, 1).fillRect(x + 2, y - 2, 2, 1).fillRect(x - 3, y + 2, 2, 1).fillRect(x + 2, y + 2, 2, 1);
+    }
+    // Where the Política is going to roll: dots along the way.
+    for (const en of this.world.enemies) {
+      const s = en.scroll;
+      if (!s || s.mode !== 'furl') continue;
+      for (let i = 20; i < s.left; i += 8) {
+        const x = Math.round(en.x + s.ux * i);
+        const y = Math.round(en.y + s.uy * i);
+        g.fillStyle(0x0e0c16, 0.7).fillRect(x - 1, y - 1, 4, 3).fillStyle(0xe0453b, 1).fillRect(x, y, 2, 1);
+      }
+    }
+  }
+
   private drawWarnings(): void {
     const g = this.warn;
     g.clear();
+    this.drawClauses(g);
     this.scanned.clear();
     // The Router's hop to a relay (BossBrain.handoff): a dashed line between the two that fills in,
     // and a ring closing on the relay where it will come out.
@@ -6825,10 +6937,11 @@ const BULLET_TEXTURES: Record<BulletColor, string> = {
   call: 'bala-llamada', note: 'nota-espera', plug: 'bala-clavija', cord: 'bala-cable',
   screw: 'bala-tornillo', spring: 'bala-muelle', key: 'bala-tecla', foam: 'bala-espuma', sock: 'bala-calcetin', drop: 'bala-gota', file: 'bala-archivo',
   cartridge: 'bala-cartucho', fakecoupon: 'bala-cupon-falso', glug: 'bala-burbuja', cone: 'bala-vaso',
+  letter: 'bala-letra', asterisk: 'bala-asterisco',
 };
 
 /** Bosses that say the line of a new phase calmly, instead of shouting it like a sale (the Muñeco). */
-const CALM_BOSSES: ReadonlySet<string> = new Set(['director-rrhh', 'centralita', 'lavadora-eco', 'nube-almacenamiento', 'fuente-agua']);
+const CALM_BOSSES: ReadonlySet<string> = new Set(['director-rrhh', 'centralita', 'lavadora-eco', 'nube-almacenamiento', 'fuente-agua', 'politica-devoluciones']);
 
 /** How enemy bullets move in the air: ms per frame, frames of a whole turn and, if it has several drawings, how many. */
 const BULLET_FLICKER: readonly [number, number] = [80, 2];
@@ -6839,7 +6952,7 @@ const BULLET_ANIM: Partial<Record<BulletColor, readonly [ms: number, frames: num
   accessory: [45, 8, 2], sticker: [60, 8], screw: [45, 8], key: [90, 4], cartridge: [80, 4], cord: [80, 4],
   // Things that wobble, beat or flap.
   nut: [60, 2], cut: [160, 2], ticket: [160, 2], steel: [110, 2], call: [140, 2], plug: [90, 2], spring: [90, 2], foam: [180, 2], sock: [100, 2],
-  drop: [120, 2], fakecoupon: [130, 2], glug: [130, 2], cone: [65, 8],
+  drop: [120, 2], fakecoupon: [130, 2], glug: [130, 2], cone: [65, 8], asterisk: [60, 4], letter: [1000, 1, 6],
 };
 
 /** The water of a puddle (src/art/charco.ts): colour and how much of the floor it hides. */

@@ -21,6 +21,7 @@ const ARENAS: Record<string, { room: string; level: number; boss?: string }> = {
   'director-rrhh': { room: 'jefe-oficinas', level: 4 },
   'fuente-agua': { room: 'jefe-oficinas', level: 4, boss: 'Ò' },
   centralita: { room: 'jefe-atencion', level: 5 },
+  'politica-devoluciones': { room: 'jefe-atencion', level: 5, boss: 'Ù' },
   trituradora: { room: 'jefe-taller', level: 6 },
 };
 
@@ -79,7 +80,9 @@ for (const def of BOSSES) {
         const pivoted = heading !== undefined && boss.tread !== undefined && Math.abs(boss.tread.heading - heading) > 1e-4;
         // Hauling herself about (the Centralita): her cord in the air is the start of the move.
         const throwing = !!brain.cord && !!boss.cord;
-        if (walked > 0.05 || pivoted || throwing) idleMoving++;
+        // Rolling itself up or out (the Política, M14 (j6)) is part of getting about, too.
+        const folding = boss.scroll?.mode === 'furl' || boss.scroll?.mode === 'unfurl';
+        if (walked > 0.05 || pivoted || throwing || folding) idleMoving++;
       }
       if (boss.tread) {
         // On its tracks its course is where its front points (it pivots on the spot to change it):

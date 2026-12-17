@@ -2566,7 +2566,8 @@ export const FLOOR_BOSS_POOLS: Readonly<Record<number, readonly string[]>> = {
   3: [FLOOR_BOSS_3, 'È'],
   // M14 (j5): or La Fuente de Agua de Oficina (Ò).
   4: [FLOOR_BOSS_4, 'Ò'],
-  5: [FLOOR_BOSS_5],
+  // M14 (j6): or La Política de Devoluciones (Ù).
+  5: [FLOOR_BOSS_5, 'Ù'],
   6: [FLOOR_BOSS_6],
 };
 

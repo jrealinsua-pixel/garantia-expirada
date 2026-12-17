@@ -2,6 +2,28 @@
 
 La entrada más reciente va arriba. Cada sesión añade una.
 
+## 2026-12-17 08:20 (hora peninsular) — Hito M14 — (j6) La Política de Devoluciones, y (j7)
+- Contexto: segunda tarea de la misma sesión, después de la (j5). Con ella, **«Jefes al azar» queda entera**:
+  las plantas 1 a 5 eligen entre dos jefes cada una.
+- Hecho: M14 (j6), el segundo jefe de la planta 5 (`politica-devoluciones`, letra `Ù`,
+  `?sala=jefe-atencion&planta=5&jefe=Ù`): dos fases, 25 fotogramas (`tools/sprites/politica.ts`), glosario, créditos,
+  causas de baja y bot. `tests/politica.test.ts` (7 tests), e2e `67a`–`67g`. Y la (j7), que ya se había ido
+  haciendo jefe a jefe: comprobada y marcada.
+- Motor, reutilizable: cláusulas que cierran franjas del suelo (`src/sim/clauses.ts`), balas que van al sitio
+  que marca su nota (`Pause.note`) y enrollarse para cambiar de sitio (`BossBrain.scroll`).
+- Decisiones: (1) Una cláusula cierra **suelo, no aire**: las balas pasan y rodando se cruza, así que nunca
+  encierra a nadie. (2) Los asteriscos van a donde estabas al lanzarlos, y se ve en el suelo: moverse basta.
+  (3) Las letras son balas diminutas pero con su caja roja: sueltas no se leían como peligro.
+  (4) Enrollada, la caja de golpes es la del rollo.
+- Arreglado: los textos dibujados en un jefe salían del revés al mirar a la izquierda («AƆITILOꟼ»): van en su
+  hoja sin espejar, también el «NO» de la Fuente. Y lo que dice un jefe ya no se corta en el borde de la pantalla.
+- Medidas: `bot`, 200 partidas, 0 fallos. La Política: gana el 63 % en 113 s y 4,1 heridas (la Centralita, 57 %
+  en 132 s y 4,6). Tests en verde; `npm run e2e` entero en verde (miradas sus siete capturas).
+- Problemas conocidos: en el glosario la Política sale sin título (el dibujo es solo el cuerpo, como con la
+  placa de la Centralita). El contrato pisado no hace ruido propio.
+- Siguiente paso: los PNJs los tiene otra sesión desde las 07:36. Libre: la variedad de M14 (10 de 30 armas, 60 de
+  80 objetos, 28 de 30 enemigos): habría que partirla en tandas de cinco.
+
 ## 2026-12-17 07:30 (hora peninsular) — Hito M14 — (j5) La Fuente de Agua de Oficina
 - Contexto: al llegar (06:24), la (a14) era de otra sesión; cogí la (j5). Salud al llegar: todo en verde.
 - Hecho: M14 (j5), el segundo jefe de la planta 4 (`fuente-agua`, letra `Ò`, `?sala=jefe-oficinas&planta=4&jefe=Ò`).
