@@ -542,6 +542,25 @@ ahora, a tamaño real sobre su suelo y a 3×), la genera `tools/sprites/prueba-a
   sombra, la de abajo con luz y el reflejo de la lámpara; nunca salen de la elipse que moja.
   Para mirarlo todo junto: `node tools/ver-balas.ts salida.png [clave,clave…]`.
 
+- **Los trastos que se usan** (M14c (a9b), `tools/sprites/props-nuevo.ts` y `estanteria.ts`): lo que
+  estorba, tapa, vuelca o explota en una sala de combate. Las cajas de choque no cambian: el dibujo crece
+  **hacia arriba** (4 px) y a lo ancho sigue siendo el de su caja, para que la bala dé donde parece.
+  - **Regla: lo que explota es rojo y lleva la etiqueta amarilla, en las seis plantas**, y nada más que
+    estorbe es rojo (lo mide `tests/estilo-a9b.test.ts`). Bidón de aceite, batería de SAI hinchada
+    (sustituye al dispensador de agua, que no avisaba de nada), bombona de helio con dos globos, cafetera
+    de la sala de reuniones, buzón de reclamaciones a rebosar y bidón de grasa usada.
+  - **Volumen**: `block()` (tapa clara, canto encendido, frente en tonos medios) y `can()` (cilindro de
+    pie sombreado por columnas, con el pie curvo). Lo pequeño, filas de letras sobre una clave de
+    materiales, como las armas.
+  - **Tres de cada caja** (precintada, frágil, abierta con una pila diminuta y mucho corcho; monitor
+    rajado, con error, con un agujero…) y **dos mesas puestas** por planta: van en fila y la misma cosa
+    repetida cantaba. Las reparte `variantAt()` por casilla, sin azar.
+  - **A medio romper cambia el dibujo**, no solo el tinte: el bidón y la garrafa, agujereados y perdiendo
+    lo suyo; las mesas volcadas, con agujeros de borde astillado y mordiscos en el canto (`battered()`,
+    que solo toca el tablero); la estantería, con una balda colgando y la caja de arriba resbalando.
+  - La **estantería** lleva los mismos aparatos devueltos que la pared del almacén (`LOOSE`).
+  - Se miran con `node tools/ver-props.ts salida.png [clave,prefijo*… [zoom]]`.
+
 ### La interfaz (M14c (a11), `src/render/ventana.ts` y `tools/sprites/interfaz-nuevo.ts`)
 
 Todo lo que no es el mundo es el **panel de mandos de un electrodoméstico viejo**: cristal ahumado

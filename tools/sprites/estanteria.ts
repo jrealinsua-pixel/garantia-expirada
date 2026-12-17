@@ -1,275 +1,252 @@
 // M14b (h11a2): the Estantería Inestable, a tall display rack of returns that goes over when it is
 // shot enough. Standing (whole, and battered), and lying: on its side (to the right; flipped for
 // the left), face down towards the camera (S), on its back away from it (N), and in a heap.
-// Steel uprights, a pegboard back, and on the shelves what people brought back.
-import { Canvas, type RGBA } from '../../src/art/canvas.ts';
-import { BLUE, CARD, CREAM, DSTEEL, K, RED, RUSTR, STEEL, WHITE, YEL, box, outline, ramp } from '../../src/art/lib.ts';
-
-/** The pegboard back: dark grey-brown hardboard with its rows of holes. */
-const PEG = ramp('#8a7a62', '#6b5d49', '#4f4436', '#382f25');
-const MINT = ramp('#c6efd8', '#8fd1ad', '#5fa383', '#3d6e57');
+// Redrawn in M14c (a9b) (docs/ESTILO_ARTE.md, «Los trastos que se usan»): painted steel with
+// perforated uprights, a pegboard back, and on its shelves the same returned appliances as the
+// pallet racks of the warehouse (LOOSE in src/art/almacen-estanterias.ts).
+import type { Canvas } from '../../src/art/canvas.ts';
+import { LOOSE } from '../../src/art/almacen-estanterias.ts';
+import type { Material } from '../../src/art/paleta.ts';
+import { Paint } from '../../src/art/pintor.ts';
+import { pixels } from './armas-nuevo.ts';
+import { block } from './props-nuevo.ts';
 
 /** Standing frame size, and where its feet are (bottom-centre). */
 export const SHELF_W = 26;
 export const SHELF_H = 50;
-
-function pegboard(cv: Canvas, x: number, y: number, w: number, h: number): void {
-  cv.rect(x, y, w, h, PEG[2]!);
-  for (let yy = y + 1; yy < y + h; yy += 3) for (let xx = x + 1 + ((yy - y) % 2); xx < x + w; xx += 3) cv.set(xx, yy, PEG[3]!);
-}
-
-/** A price tag hanging off a shelf's front edge. */
-function tag(cv: Canvas, x: number, y: number): void {
-  cv.rect(x, y, 3, 2, YEL[1]!);
-  cv.set(x, y, YEL[0]!);
-  cv.set(x + 2, y + 1, YEL[2]!);
-}
-
-/** Small things for the shelves (x, y is their bottom-left). */
-const GOODS = {
-  /** A cardboard box, `w` × `h`. */
-  carton(cv: Canvas, x: number, y: number, w: number, h: number): void {
-    box(cv, x, y - h, w, h, CARD);
-    cv.rect(x + Math.floor(w / 2), y - h, 1, h, CARD[0]!);
-  },
-  /** A red kettle, spout to the right. */
-  kettle(cv: Canvas, x: number, y: number): void {
-    box(cv, x, y - 6, 5, 6, RED);
-    cv.rect(x + 1, y - 7, 3, 1, K);
-    cv.set(x + 5, y - 4, RED[2]!);
-    cv.set(x + 6, y - 5, RED[2]!);
-  },
-  /** A mint blender jug. */
-  jug(cv: Canvas, x: number, y: number): void {
-    box(cv, x, y - 8, 4, 6, MINT);
-    cv.rect(x, y - 2, 4, 2, STEEL[3]!);
-    cv.rect(x + 1, y - 9, 2, 1, K);
-  },
-  /** A small blue radio with a dial. */
-  radio(cv: Canvas, x: number, y: number): void {
-    box(cv, x, y - 5, 7, 5, BLUE);
-    cv.set(x + 5, y - 3, WHITE);
-    cv.rect(x + 1, y - 3, 3, 1, BLUE[3]!);
-    cv.set(x + 1, y - 6, STEEL[2]!);
-    cv.set(x + 1, y - 7, STEEL[2]!);
-  },
-  /** A grey microwave, door to the left. */
-  micro(cv: Canvas, x: number, y: number): void {
-    box(cv, x, y - 7, 11, 7, STEEL);
-    cv.rect(x + 1, y - 6, 6, 4, DSTEEL[3]!);
-    cv.set(x + 2, y - 5, DSTEEL[0]!);
-    cv.rect(x + 8, y - 6, 2, 1, RED[1]!);
-    cv.rect(x + 8, y - 4, 2, 1, DSTEEL[2]!);
-  },
-  /** A cream crate with a red «devuelto» stripe. */
-  crate(cv: Canvas, x: number, y: number, w: number): void {
-    box(cv, x, y - 6, w, 6, CREAM);
-    cv.rect(x + 1, y - 4, w - 2, 1, RED[1]!);
-  },
-};
-
-/** The rack itself (uprights, cap, shelves, kick plate) over a pegboard, in a canvas of the standing size. */
-function rack(cv: Canvas, ox: number, battered: boolean): number[] {
-  const top = 8;
-  const bottom = SHELF_H - 2;
-  // The back between the uprights.
-  pegboard(cv, ox + 3, top, 17, bottom - top);
-  // Uprights: the left one shows its dark side, the right one its lit front.
-  cv.rect(ox + 1, top - 1, 2, bottom - top + 1, DSTEEL[1]!);
-  cv.rect(ox + 1, top - 1, 1, bottom - top + 1, DSTEEL[2]!);
-  cv.rect(ox + 20, top - 1, 2, bottom - top + 1, STEEL[1]!);
-  cv.rect(ox + 20, top - 1, 1, bottom - top + 1, STEEL[0]!);
-  // The holes up the uprights.
-  for (let y = top + 1; y < bottom; y += 3) {
-    cv.set(ox + 2, y, DSTEEL[3]!);
-    cv.set(ox + 21, y, STEEL[3]!);
-  }
-  // Cap.
-  cv.rect(ox + 1, top - 2, 21, 2, STEEL[0]!);
-  cv.rect(ox + 1, top - 1, 21, 1, STEEL[2]!);
-  // Shelves: a lit top, a front lip in shadow. A battered one sags in the middle.
-  const shelves = [top + 9, top + 19, top + 29, bottom - 3];
-  shelves.forEach((y, i) => {
-    const sag = battered && i === 1 ? 1 : 0;
-    cv.rect(ox + 1, y, 21, 1, STEEL[0]!);
-    cv.rect(ox + 1, y + 1, 21, 2, STEEL[2]!);
-    if (sag) {
-      cv.rect(ox + 7, y + 1, 9, 1, STEEL[0]!);
-      cv.rect(ox + 7, y + 2, 9, 2, STEEL[2]!);
-    }
-  });
-  // Kick plate and feet.
-  cv.rect(ox + 1, bottom, 21, 2, DSTEEL[2]!);
-  return shelves;
-}
-
-/**
- * Standing: frame 0 whole, with a box too many on top; frame 1 battered (the shelves sagging, a
- * box gone, the top one sliding off, a dent).
- */
-export function makeShelfFrames(): Canvas[] {
-  return [false, true].map((battered) => {
-    const cv = new Canvas(SHELF_W, SHELF_H);
-    const ox = 2;
-    const [s1, s2, s3, s4] = rack(cv, ox, battered);
-    // Top shelf: two boxes and the kettle.
-    GOODS.carton(cv, ox + 3, s1!, 6, 6);
-    GOODS.kettle(cv, ox + 11, s1!);
-    if (!battered) GOODS.carton(cv, ox + 16, s1!, 4, 4);
-    // Second: the blender jug and the radio (the radio slid to the edge once battered).
-    GOODS.jug(cv, ox + 4, s2! + (battered ? 1 : 0));
-    GOODS.radio(cv, ox + (battered ? 14 : 11), s2! + (battered ? 1 : 0));
-    // Third: the crate of returns.
-    GOODS.crate(cv, ox + 3, s3!, 15);
-    // Bottom: the microwave.
-    GOODS.micro(cv, ox + 5, s4!);
-    // On top, the stack that makes it top-heavy: a big box over the edge, a small one on it.
-    if (battered) {
-      // Sliding off to the right, tilted.
-      for (let i = 0; i < 9; i++) cv.rect(ox + 12 + i, 1 + Math.floor(i / 3), 1, 6, i === 0 ? CARD[0]! : i === 8 ? CARD[2]! : CARD[1]!);
-      cv.rect(ox + 16, 2, 1, 6, CARD[0]!);
-    } else {
-      GOODS.carton(cv, ox + 4, 6, 14, 5);
-      GOODS.carton(cv, ox + 9, 1, 7, 4);
-      cv.set(ox + 14, 0, RED[1]!);
-    }
-    // The tags on the shelves, and the sticker on the left upright (yellow: «no apoyarse»).
-    tag(cv, ox + 7, s1! + 1);
-    tag(cv, ox + 15, s2! + 1);
-    tag(cv, ox + 9, s3! + 1);
-    cv.rect(ox + 1, 22, 2, 3, YEL[1]!);
-    cv.set(ox + 1, 23, K);
-    // Rust and a dent where it was knocked.
-    cv.set(ox + 21, 30, RUSTR[1]!);
-    cv.set(ox + 21, 31, RUSTR[2]!);
-    if (battered) {
-      cv.set(ox + 20, 18, STEEL[3]!);
-      cv.set(ox + 21, 19, STEEL[3]!);
-      cv.set(ox + 1, 36, RUSTR[1]!);
-    }
-    return outline(cv);
-  });
-}
-
-/** Lying on its side, top to the right (flipped for the left): 50 × 22, its feet 12 px in from the left, 1 px from the bottom. */
+/** Lying on its side, top to the right (flipped for the left): its feet 12 px in from the left, 1 px from the bottom. */
 export const FALLEN_H_W = 50;
 export const FALLEN_H_H = 22;
-export function makeShelfFallenSide(): Canvas {
-  const cv = new Canvas(FALLEN_H_W, FALLEN_H_H);
-  // The rack on its side: the lower upright along the floor, the upper one its top edge seen from above.
-  const x0 = 2;
-  const x1 = 44;
-  const y0 = 8;
-  const y1 = 18;
-  pegboard(cv, x0, y0 + 2, x1 - x0, y1 - y0 - 2);
-  // Shelves become cross bars, the cap at the right end, the kick plate at the left.
-  for (const x of [x0 + 3, x0 + 13, x0 + 23, x0 + 33]) {
-    cv.rect(x, y0, 2, y1 - y0 + 1, STEEL[2]!);
-    cv.rect(x, y0, 1, y1 - y0 + 1, STEEL[0]!);
-  }
-  cv.rect(x0, y0, 2, y1 - y0 + 1, DSTEEL[2]!);
-  cv.rect(x1, y0 - 1, 2, y1 - y0 + 2, STEEL[1]!);
-  // The top upright (lit) and the bottom one (in shadow, on the floor).
-  cv.rect(x0, y0, x1 - x0 + 2, 2, STEEL[0]!);
-  cv.rect(x0, y0 + 1, x1 - x0 + 2, 1, STEEL[1]!);
-  cv.rect(x0, y1, x1 - x0 + 2, 2, DSTEEL[1]!);
-  // What stayed in: the microwave on its back, the crate, a jug.
-  box(cv, x0 + 5, y0 + 3, 7, 6, STEEL);
-  cv.rect(x0 + 6, y0 + 4, 4, 3, DSTEEL[3]!);
-  box(cv, x0 + 16, y0 + 3, 6, 7, CREAM);
-  cv.rect(x0 + 18, y0 + 4, 1, 5, RED[1]!);
-  box(cv, x0 + 27, y0 + 4, 5, 4, MINT);
-  // What came out at the top: the boxes tumbled past the end, the kettle on its side.
-  box(cv, 43, 13, 6, 6, CARD);
-  cv.rect(45, 13, 1, 6, CARD[0]!);
-  box(cv, 38, 1, 8, 6, CARD);
-  cv.rect(42, 1, 1, 6, CARD[0]!);
-  box(cv, 46, 5, 4, 4, RED);
-  cv.set(47, 4, K);
-  tag(cv, 30, 19);
-  return outline(cv);
-}
-
-/** Lying face down towards the camera (it went over to the south): 22 × 40, its feet 11 px in, 22 px up from the bottom. */
+/** Lying face down towards the camera (it went over to the south): its feet 11 px in, 22 px up from the bottom. */
 export const FALLEN_S_W = 22;
 export const FALLEN_S_H = 40;
-export function makeShelfFallenFront(): Canvas {
-  const cv = new Canvas(FALLEN_S_W, FALLEN_S_H);
-  // The back of it, a slab of pegboard, the kick plate at the top (where its feet were).
-  pegboard(cv, 2, 3, 18, 30);
-  box(cv, 2, 3, 18, 3, DSTEEL);
-  // The uprights down the sides (lit on the left: from above now).
-  cv.rect(1, 3, 2, 31, STEEL[1]!);
-  cv.rect(1, 3, 1, 31, STEEL[0]!);
-  cv.rect(19, 3, 2, 31, DSTEEL[1]!);
-  // A crack across the board, and the brace.
-  for (let i = 0; i < 8; i++) cv.set(6 + i, 16 + Math.floor(i / 2), PEG[3]!);
-  for (let i = 0; i < 14; i++) cv.set(4 + i, 9 + i, PEG[1]!);
-  // The cap, and what came out under it: boxes and the radio sticking out at the bottom.
-  cv.rect(1, 32, 20, 2, STEEL[0]!);
-  box(cv, 0, 34, 7, 5, CARD);
-  box(cv, 9, 35, 8, 4, BLUE);
-  cv.set(14, 36, WHITE);
-  box(cv, 16, 33, 5, 5, CARD);
-  // The «no apoyarse» sticker, upside down by now.
-  cv.rect(17, 10, 2, 3, YEL[1]!);
-  return outline(cv);
-}
-
-/** Lying on its back away from the camera (north): 22 × 42, its feet 11 px in, 1 px from the bottom. */
+/** Lying on its back away from the camera (north): its feet 11 px in, 1 px from the bottom. */
 export const FALLEN_N_W = 22;
 export const FALLEN_N_H = 42;
-export function makeShelfFallenBack(): Canvas {
-  const cv = new Canvas(FALLEN_N_W, FALLEN_N_H);
-  // Seen from above, its front up: the shelves are bars across, the goods lying in between.
-  pegboard(cv, 2, 7, 18, 31);
-  cv.rect(1, 7, 2, 33, DSTEEL[1]!);
-  cv.rect(19, 7, 2, 33, STEEL[1]!);
-  cv.rect(20, 7, 1, 33, STEEL[0]!);
-  for (const y of [9, 17, 25, 33]) {
-    cv.rect(1, y, 20, 2, STEEL[0]!);
-    cv.rect(1, y + 1, 20, 1, STEEL[2]!);
-  }
-  cv.rect(1, 38, 20, 2, DSTEEL[2]!);
-  // In between: the crate, the jug, the microwave (lit tops: we look down on them now).
-  box(cv, 4, 12, 13, 4, CREAM);
-  cv.rect(5, 13, 11, 1, RED[1]!);
-  box(cv, 5, 20, 4, 4, MINT);
-  box(cv, 11, 20, 6, 4, BLUE);
-  box(cv, 5, 28, 11, 4, STEEL);
-  cv.rect(6, 29, 5, 2, DSTEEL[3]!);
-  // The cap at the top, and the boxes that flew off over it.
-  cv.rect(1, 6, 20, 2, STEEL[0]!);
-  box(cv, 2, 0, 8, 6, CARD);
-  cv.rect(5, 0, 1, 6, CARD[0]!);
-  box(cv, 12, 1, 6, 5, RED);
-  cv.rect(13, 0, 3, 1, K);
-  return outline(cv);
-}
-
-/** In a heap where it stood (no room to fall anywhere): 30 × 20, its feet at the bottom-centre. */
+/** In a heap where it stood (no room to fall anywhere): its feet at the bottom-centre. */
 export const HEAP_W = 30;
 export const HEAP_H = 20;
+
+/** Steel painted blue-grey: lighter than any floor's walls, darker than what it carries. */
+const RACK: Material = 'fieltro';
+
+/** The pegboard back: hardboard with its rows of holes, in the dark of the rack. */
+function pegboard(p: Paint, x: number, y: number, w: number, h: number, tone = 4): void {
+  p.rect(x, y, w, h, 'teca', tone);
+  for (let j = 1; j < h; j += 3) for (let i = 1 + ((j % 2) as number); i < w; i += 3) p.px(x + i, y + j, 'teca', tone + 1);
+}
+
+/** Letters of LOOSE's drawings, as materials. */
+const LOOSE_KEY: Record<string, readonly [Material, number]> = {
+  g: ['goma', 2], G: ['goma', 4], k: ['goma', 5], t: ['tostada', 2], y: ['amarillo', 2], r: ['rojo', 3], c: ['cian', 3],
+  a: ['acero', 2], A: ['acero', 4], v: ['vidrio', 2], V: ['vidrio', 4], u: ['vidrio', 5],
+};
+
+/** A returned appliance, its foot on row `y` (exclusive), turned on its side if `lying`. */
+function loose(p: Paint, x: number, y: number, name: string, m: Material, lying = false): void {
+  const rows = LOOSE.find((l) => l.name === name)!.art;
+  const key = { ...LOOSE_KEY, ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((t) => [String(t), [m, t] as const])) };
+  const w = Math.max(...rows.map((r) => r.length));
+  const art = lying ? Array.from({ length: w }, (_, i) => rows.map((r) => r[w - 1 - i] ?? '.').join('')) : rows;
+  pixels(p, x, y - art.length, art, key);
+}
+
+/** A cardboard box with its tape. */
+function carton(p: Paint, x: number, y: number, w: number, d: number, h: number): void {
+  block(p, x, y, w, d, h, 'carton');
+  const t = x + Math.floor(w / 2) - 1;
+  p.rect(t, y, 2, d, 'crema', 1);
+  p.rect(t, y + d, 2, Math.min(3, h - 1), 'crema', 2);
+}
+
+/** A price tag on a shelf's lip. */
+function tag(p: Paint, x: number, y: number): void {
+  pixels(p, x, y, ['yyy', 'zkz'], { y: ['amarillo', 1], z: ['amarillo', 2], k: ['goma', 5] });
+}
+
+const STICKER = ['yy', 'ky', 'yk', 'yy', 'zz'] as const;
+const STICKER_KEY: Record<string, readonly [Material, number]> = { y: ['amarillo', 1], z: ['amarillo', 2], k: ['goma', 5] };
+
+/**
+ * Standing: frame 0 whole, with a box too many on top; frame 1 battered (a shelf hanging, the top
+ * box sliding off, an upright bent, things on their side).
+ */
+export function makeShelfFrames(): Canvas[] {
+  return [false, true].map((hit) => {
+    const p = new Paint(SHELF_W, SHELF_H);
+    const x = 2;
+    const top = 8;
+    const foot = SHELF_H - 1;
+    pegboard(p, x + 2, top, 18, foot - top - 2);
+    // The shadow each shelf throws on the board under it.
+    const shelves = [20, 33, 46] as const;
+    for (const y of [top, ...shelves.slice(0, 2).map((s) => s + 3)]) p.rect(x + 2, y, 18, 2, 'teca', 6);
+    // What is on them.
+    loose(p, x + 3, 20, 'tostadora', 'crema');
+    pixels(p, x + 15, 14, ['.12.', '1223', '1k23', '1223', '2334', '2334'], { 1: ['menta', 1], 2: ['menta', 2], 3: ['menta', 3], 4: ['menta', 4], k: ['goma', 4] });
+    const drop = hit ? 2 : 0;
+    if (hit) loose(p, x + 4, 34, 'radio', 'granate');
+    else {
+      loose(p, x + 3, 33, 'radio', 'granate');
+      pixels(p, x + 16, 28, ['112', '223', '223', '223', '334'], { 1: ['carton', 0], 2: ['carton', 1], 3: ['carton', 2], 4: ['carton', 3] });
+    }
+    loose(p, x + 3, 46, 'monitor', 'beige');
+    if (hit) pixels(p, x + 16, 42, ['.33', '3222', '2333', '3344'], { 2: ['carton', 1], 3: ['carton', 2], 4: ['carton', 3] });
+    else pixels(p, x + 16, 39, ['1222', '2233', '2233', 'rRRq', '2233', '2233', '3344'],
+      { 1: ['abs', 0], 2: ['abs', 1], 3: ['abs', 2], 4: ['abs', 3], r: ['rojo', 1], R: ['rojo', 2], q: ['rojo', 3] });
+    // The shelves: a lit lip, its shade. The middle one, hit, hangs from one side.
+    shelves.forEach((y, i) => {
+      for (let k = 0; k < 20; k++) {
+        const s = y + (hit && i === 1 ? Math.round((k / 19) * drop) : 0);
+        p.px(x + 1 + k, s, RACK, 0);
+        p.px(x + 1 + k, s + 1, RACK, 2);
+        p.px(x + 1 + k, s + 2, RACK, 3);
+      }
+    });
+    // Uprights with their holes: the left one lit, the right one in shade.
+    for (let y = top - 1; y < foot; y++) {
+      const bend = hit && y > 22 && y < 32 ? 1 : 0;
+      p.px(x, y, RACK, 1);
+      p.px(x + 1, y, RACK, y % 3 === 0 ? 5 : 2);
+      p.px(x + 20 + bend, y, RACK, y % 3 === 0 ? 5 : 2);
+      p.px(x + 21 + bend, y, RACK, 4);
+    }
+    // The cap, and on it the stack that makes it top-heavy.
+    p.rect(x, top - 2, 22, 1, RACK, 0);
+    p.rect(x, top - 1, 22, 1, RACK, 2);
+    p.rect(x, foot - 1, 22, 1, RACK, 4);
+    if (hit) {
+      // Sliding off to the right, its flaps open.
+      for (let i = 0; i < 13; i++) {
+        const s = Math.floor(i / 3);
+        p.rect(x + 9 + i, 1 + s, 1, 2, 'carton', 1);
+        p.px(x + 9 + i, 3 + s, 'carton', 0);
+        p.rect(x + 9 + i, 4 + s, 1, 4, 'carton', i > 10 ? 3 : 2);
+      }
+      p.rect(x + 14, 2, 2, 4, 'crema', 2);
+    } else {
+      carton(p, x + 3, 1, 15, 2, 3);
+    }
+    tag(p, x + 6, shelves[0] + 1);
+    tag(p, x + 14, shelves[1] + 1 + drop);
+    tag(p, x + 5, shelves[2] + 1);
+    // «No apoyarse», on the upright.
+    pixels(p, x, 24, STICKER, STICKER_KEY);
+    pixels(p, x + 20, 38, ['o.', 'Oo', '.O'], { o: ['oxido', 1], O: ['oxido', 2] });
+    return p.outline();
+  });
+}
+
+/** A shelf seen as a bar across, upright on the page. */
+function barV(p: Paint, x: number, y: number, h: number): void {
+  p.rect(x, y, 1, h, RACK, 0);
+  p.rect(x + 1, y, 1, h, RACK, 2);
+  p.rect(x + 2, y, 1, h, RACK, 4);
+}
+
+/** On its side: the lower upright along the floor, the upper one its top edge. */
+export function makeShelfFallenSide(): Canvas {
+  const p = new Paint(FALLEN_H_W, FALLEN_H_H);
+  const x0 = 2;
+  const w = 42;
+  pegboard(p, x0, 7, w, 12);
+  p.rect(x0, 8, w, 2, 'teca', 6);
+  // What stayed in, on its back: the monitor, the toaster, a box.
+  loose(p, x0 + 1, 20, 'monitor', 'beige', true);
+  loose(p, x0 + 15, 20, 'tostadora', 'crema', true);
+  carton(p, x0 + 28, 11, 8, 3, 5);
+  for (const x of [x0, x0 + 12, x0 + 24, x0 + 38]) barV(p, x, 7, 12);
+  // The uprights: from above now, the top one lit, the bottom one on the floor.
+  for (let i = 0; i < w; i++) {
+    p.px(x0 + i, 5, RACK, 0);
+    p.px(x0 + i, 6, RACK, i % 3 === 1 ? 5 : 1);
+    p.px(x0 + i, 7, RACK, 3);
+    p.px(x0 + i, 18, RACK, 2);
+    p.px(x0 + i, 19, RACK, i % 3 === 1 ? 6 : 4);
+    p.px(x0 + i, 20, RACK, 5);
+  }
+  pixels(p, x0 + 18, 18, ['yyyyy', 'yykyz'], STICKER_KEY);
+  // What came out past the end.
+  carton(p, 39, 1, 9, 3, 5);
+  carton(p, 43, 11, 6, 3, 5);
+  pixels(p, 35, 17, ['112.', '2233', '3k34', '.44.'], { 1: ['menta', 1], 2: ['menta', 2], 3: ['menta', 3], 4: ['menta', 4], k: ['goma', 4] });
+  return p.outline();
+}
+
+/** Face down towards the camera: its pegboard back, with the cross brace, and what sticks out at the top. */
+export function makeShelfFallenFront(): Canvas {
+  const p = new Paint(FALLEN_S_W, FALLEN_S_H);
+  pegboard(p, 2, 2, 18, 31, 2);
+  // The brace, and the crack where it hit the floor.
+  for (let i = 0; i < 28; i++) {
+    const x = 3 + Math.round((i * 15) / 27);
+    p.px(x, 4 + i, RACK, 1);
+    p.px(x + 1, 4 + i, RACK, 3);
+    p.px(18 - Math.round((i * 15) / 27), 4 + i, RACK, 2);
+  }
+  pixels(p, 4, 17, ['k.......', 'kkk.....', '.1kkk..k', '...1kkkk', '.....11k'], { k: ['teca', 6], 1: ['teca', 0] });
+  for (let y = 2; y < 33; y++) {
+    p.px(1, y, RACK, 0);
+    p.px(2, y, RACK, y % 3 === 0 ? 5 : 2);
+    p.px(19, y, RACK, y % 3 === 0 ? 5 : 3);
+    p.px(20, y, RACK, 4);
+  }
+  p.rect(1, 1, 20, 1, RACK, 0);
+  p.rect(1, 2, 20, 2, RACK, 3);
+  p.rect(1, 32, 20, 1, RACK, 0);
+  p.rect(1, 33, 20, 1, RACK, 3);
+  // Boxes and a radio squashed out at what was the top.
+  carton(p, 1, 33, 8, 2, 4);
+  pixels(p, 9, 34, ['1111111', '12gg223', '2gkkg33', '33gg334', '4444444'], { 1: ['granate', 1], 2: ['granate', 2], 3: ['granate', 3], 4: ['granate', 4], g: ['goma', 2], k: ['goma', 5] });
+  carton(p, 15, 32, 6, 2, 4);
+  pixels(p, 16, 8, ['zz', 'yk', 'ky', 'yy'], STICKER_KEY);
+  return p.outline();
+}
+
+/** On its back, away from the camera: its shelves are bars across and the goods lie in between. */
+export function makeShelfFallenBack(): Canvas {
+  const p = new Paint(FALLEN_N_W, FALLEN_N_H);
+  pegboard(p, 2, 7, 18, 33);
+  loose(p, 4, 40, 'monitor', 'beige');
+  loose(p, 4, 28, 'radio', 'granate');
+  loose(p, 5, 17, 'tostadora', 'crema');
+  for (const y of [7, 17, 28, 38]) {
+    p.rect(1, y, 20, 1, RACK, 0);
+    p.rect(1, y + 1, 20, 1, RACK, 2);
+    p.rect(1, y + 2, 20, 1, RACK, 4);
+  }
+  for (let y = 7; y < 41; y++) {
+    p.px(1, y, RACK, 1);
+    p.px(2, y, RACK, y % 3 === 0 ? 5 : 2);
+    p.px(19, y, RACK, y % 3 === 0 ? 5 : 2);
+    p.px(20, y, RACK, 4);
+  }
+  // The boxes that flew off over its top.
+  carton(p, 2, 1, 9, 3, 5);
+  carton(p, 13, 0, 7, 3, 5);
+  pixels(p, 1, 22, STICKER, STICKER_KEY);
+  return p.outline();
+}
+
+/** In a heap: the uprights crossed, the boards under them, everything else on top. */
 export function makeShelfHeap(): Canvas {
-  const cv = new Canvas(HEAP_W, HEAP_H);
-  const bar = (x0: number, y0: number, x1: number, y1: number, c: RGBA, c2: RGBA): void => {
-    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let i = 0; i <= n; i++) {
-      const x = Math.round(x0 + ((x1 - x0) * i) / n);
-      const y = Math.round(y0 + ((y1 - y0) * i) / n);
-      cv.set(x, y, c);
-      cv.set(x, y + 1, c2);
+  const p = new Paint(HEAP_W, HEAP_H);
+  pegboard(p, 4, 11, 22, 7);
+  p.rect(4, 11, 22, 1, 'teca', 1);
+  const bar = (x0: number, y0: number, x1: number, y1: number): void => {
+    for (let i = 0; i <= x1 - x0; i++) {
+      const y = Math.round(y0 + ((y1 - y0) * i) / (x1 - x0));
+      p.px(x0 + i, y, RACK, 0);
+      p.px(x0 + i, y + 1, RACK, i % 3 === 1 ? 5 : 2);
+      p.px(x0 + i, y + 2, RACK, 4);
     }
   };
-  pegboard(cv, 4, 10, 20, 7);
-  bar(2, 16, 26, 9, STEEL[0]!, STEEL[2]!);
-  bar(3, 8, 27, 15, DSTEEL[1]!, DSTEEL[2]!);
-  bar(6, 17, 22, 17, STEEL[1]!, DSTEEL[2]!);
-  box(cv, 8, 3, 7, 6, CARD);
-  cv.rect(11, 3, 1, 6, CARD[0]!);
-  box(cv, 17, 6, 6, 5, STEEL);
-  box(cv, 2, 11, 5, 5, RED);
-  box(cv, 22, 12, 6, 5, CREAM);
-  cv.rect(23, 14, 4, 1, RED[1]!);
-  return outline(cv);
+  loose(p, 8, 12, 'tostadora', 'crema');
+  bar(1, 8, 28, 15);
+  carton(p, 19, 4, 8, 3, 5);
+  loose(p, 1, 19, 'radio', 'granate');
+  bar(6, 17, 27, 13);
+  pixels(p, 22, 13, ['1222', '2233', 'rRRq', '2233', '3344'], { 1: ['abs', 0], 2: ['abs', 1], 3: ['abs', 2], 4: ['abs', 3], r: ['rojo', 1], R: ['rojo', 2], q: ['rojo', 3] });
+  pixels(p, 15, 14, ['yyyy', 'kyyk'], STICKER_KEY);
+  return p.outline();
 }

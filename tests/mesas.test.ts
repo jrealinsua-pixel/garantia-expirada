@@ -66,8 +66,8 @@ test('la mesa está en los datos: de pie no para balas, se vuelca y aguanta unas
   assert.ok(TABLE.tip && TABLE.tip.hp >= 6 && TABLE.tip.hp <= 10, `aguanta una ráfaga o dos, no una sala entera (${TABLE.tip?.hp})`);
   assert.equal(INTERACT_VERBS.tip, 'Volcar');
   const s = JSON.parse(readFileSync(new URL('../public/assets/sprites.json', import.meta.url), 'utf8')) as Record<string, { frames: number }>;
-  assert.equal(s.mesa?.frames, 5, 'de pie y volcada hacia cada lado');
-  assert.equal(s['mesa-2']?.frames, 5, 'y con el aspecto de la planta 2');
+  assert.equal(s.mesa?.frames, 10, 'de pie y volcada hacia cada lado, entera y astillada');
+  assert.equal(s['mesa-2']?.frames, 10, 'y con el aspecto de la planta 2');
 });
 
 test('de pie, las balas pasan por encima', () => {

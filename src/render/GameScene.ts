@@ -169,6 +169,14 @@ const unlocksOf = (p: Profile): { unlocked: readonly string[]; locked: readonly 
 /** How far above a station's spot of the Mostrador its bubble goes (px; the Caja uses the till's). */
 /** Frame of the `mesa` sheet for each way a tipped table faces (0 is standing). */
 const TABLE_FRAME: Record<TipSide, number> = { N: 1, S: 2, E: 3, W: 4 };
+/** The four tipped drawings, shot to pieces, come five frames after the whole ones (and 5 is another standing table). */
+const TABLE_BATTERED = 5;
+/** The board of each floor's table, for its splinters and planks (the materials of tools/sprites/props-nuevo.ts). */
+const TABLE_WOOD: readonly number[] = [0xd2ad78, 0xdfd9bf, 0xffd95a, 0xc8c2da, 0xf2bf7c, 0xd6965c];
+/** Which of `n` drawings of the same thing stands on a tile: neighbours in a row never match. */
+const variantAt = (x: number, y: number, n: number): number => (Math.floor(x / TILE) + Math.floor(y / TILE) * 2) % n;
+/** Props whose sheet has a second frame, shot through (drawDrums). */
+const LEAKS: ReadonlySet<string> = new Set(['barril', 'garrafa']);
 /** Seconds the table takes to go over (the drawing; the simulation tips it at once). */
 const TIP_ANIM = 0.18;
 const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 34, chatarrero: 34, tablon: 52, archivador: 34, cita: 52 };
@@ -802,8 +810,8 @@ export class GameScene extends Phaser.Scene {
       if (pr.def.tip) {
         // Tables: drawTables changes the frame when they go over.
         const shadow = this.add.image(pr.x, pr.y + 1, shadowTexture(this, 10, 3)).setDepth(-50000);
-        const s = this.add.image(pr.x, pr.y, this.levelKey(key), pr.tipped ? TABLE_FRAME[pr.tipped] : 0).setOrigin(0.5, 1).setDepth(pr.y);
-        this.tableViews.set(`${pr.x},${pr.y}`, { s, shadow, x: pr.x, y: pr.y, jolt: 0, tip: 0, side: pr.tipped });
+        const s = this.add.image(pr.x, pr.y, this.levelKey(key), pr.tipped ? TABLE_FRAME[pr.tipped] : variantAt(pr.x, pr.y, 2) * TABLE_BATTERED).setOrigin(0.5, 1).setDepth(pr.y);
+        this.tableViews.set(`${pr.x},${pr.y}`, { s, shadow, x: pr.x, y: pr.y, jolt: 0, tip: 0, side: pr.tipped, wear: (pr.damage ?? 0) / pr.def.tip.hp });
         continue;
       }
       const view = this.makePropView(pr);
@@ -1665,9 +1673,8 @@ export class GameScene extends Phaser.Scene {
   /** An ordinary prop: its sprite (the floor's look, if it has one) and its shadow. */
   private makePropView(pr: PropInstance): Phaser.GameObjects.Image {
     const look = this.levelKey(pr.def.id);
-    const tex = this.textures.get(look).getSourceImage();
-    const shadow = this.add.image(pr.x, pr.y + 1, shadowTexture(this, Math.max(6, Math.floor(tex.width / 2) - 3), 3)).setDepth(-50000);
-    const img = this.add.image(pr.x, pr.y, look).setOrigin(0.5, 1).setDepth(pr.y);
+    const img = this.add.image(pr.x, pr.y, look, pr.def.id === 'caja' ? variantAt(pr.x, pr.y, 3) : 0).setOrigin(0.5, 1).setDepth(pr.y);
+    const shadow = this.add.image(pr.x, pr.y + 1, shadowTexture(this, Math.max(6, Math.floor(img.width / 2) - 3), 3)).setDepth(-50000);
     if (pr.def.hp) this.drumViews.set(`${pr.x},${pr.y}`, { s: img, shadow, x: pr.x, jolt: 0, smoke: 0 });
     return img;
   }
@@ -4236,11 +4243,14 @@ export class GameScene extends Phaser.Scene {
       v.s.setX(v.x + Math.round(wob));
       if (lit && Math.floor(this.time.now / 50) % 2 === 0) this.whiteOut(v.s);
       else v.s.clearTint();
-      if ((pr.damage ?? 0) >= pr.def.hp / 2) {
+      const battered = (pr.damage ?? 0) >= pr.def.hp / 2;
+      // M14c (a9b): drums and jugs have a second drawing, shot through and leaking.
+      if (LEAKS.has(pr.def.id)) v.s.setFrame(battered ? 1 : 0);
+      if (battered && pr.def.blast) {
         v.smoke -= dt;
         if (v.smoke <= 0) {
           v.smoke = lit ? 0.04 : this.fx.range(0.35, 0.8);
-          this.puff(pr.x + this.fx.range(-3, 3), pr.y - 15, 0.6);
+          this.puff(pr.x + this.fx.range(-3, 3), pr.y - 22, 0.6);
         }
       }
     }
@@ -4259,11 +4269,12 @@ export class GameScene extends Phaser.Scene {
       v.s.setPosition(v.x + Math.round(wob + f.x * 3 * lean), v.y + Math.round(f.y * 2 * lean) - (k > 0 && k <= 0.5 ? 1 : 0));
       v.s.setScale(1, k > 0.5 ? 1 - 0.25 * lean : 1);
       v.s.setAngle(k > 0.5 ? f.x * 25 * lean : 0);
-      // M14b (h6): shot at, it darkens and splits; nearly gone, it flickers so the toaster knows
-      // to find other cover.
+      // M14b (h6): shot at, it darkens a little and splits (M14c (a9b): half way through, the drawing
+      // shot to pieces); nearly gone, it flickers so the toaster knows to find other cover.
       const wear = Math.min(1, v.wear ?? 0);
-      if (wear > 0) {
-        const c = Math.round(255 - 110 * wear);
+      if (wear > 0 && v.side) {
+        v.s.setFrame(TABLE_FRAME[v.side] + (wear >= 0.5 ? TABLE_BATTERED : 0));
+        const c = Math.round(255 - 60 * wear);
         const low = wear >= 0.7 && Math.floor(this.time.now / 140) % 2 === 0;
         v.s.setTint(low ? 0xff9a7a : Phaser.Display.Color.GetColor(c, Math.round(c * 0.9), Math.round(c * 0.85)));
       }
@@ -4392,7 +4403,7 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < 5; i++) this.puff(e.x + this.fx.range(-10, 10), e.y - this.fx.range(2, 10), this.fx.range(0.4, 0.8));
     // A few planks stay on the floor.
     const lv = this.world.level;
-    const wood = lv >= 6 ? 0x86683e : lv >= 5 ? 0xa08458 : lv >= 4 ? 0x84838c : lv >= 3 ? 0xb08a2a : lv > 1 ? 0xa99b74 : 0x7d5a36;
+    const wood = TABLE_WOOD[lv - 1] ?? TABLE_WOOD[0]!;
     for (let i = 0; i < 3; i++) {
       this.add.rectangle(e.x + this.fx.range(-10, 10), e.y - this.fx.range(1, 9), this.fx.int(4, 7), 2, wood, 1).setAngle(this.fx.pick([0, 0, 90, 30, -30])).setDepth(-48990);
     }
@@ -4417,7 +4428,7 @@ export class GameScene extends Phaser.Scene {
   private splinter(x: number, y: number, a: number, tint?: number): void {
     const sp = this.fx.range(30, 80);
     const lv = this.world.level;
-    const wood = lv >= 6 ? 0xa8865a : lv >= 5 ? 0xc8a874 : lv >= 4 ? 0xa8a7b0 : lv >= 3 ? 0xe0b23c : lv > 1 ? 0xd4c79f : 0xa77c4c;
+    const wood = TABLE_WOOD[lv - 1] ?? TABLE_WOOD[0]!;
     const s = this.add.image(x, y, 'chispas', this.fx.int(1, 2)).setTint(tint ?? wood);
     const vz = this.fx.range(40, 90);
     this.particles.push({ s, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.5, z: 4, vz, life: 0.6, maxLife: 0.6, gravity: true, spin: this.fx.range(-10, 10), fade: true, fadeTime: 0.2 });

@@ -14,6 +14,7 @@ import { ITEM_GRIDS, makeItem } from './items.ts';
 import * as UI from './interfaz-nuevo.ts';
 import * as SH from './persianas-nuevo.ts';
 import * as P from './props.ts';
+import * as PN from './props-nuevo.ts';
 import * as NB from './nube.ts';
 import * as CO from './consola.ts';
 import * as MN from './muneco-nuevo.ts';
@@ -33,7 +34,6 @@ import { BECARIO_H, BECARIO_W, makeBecarioHand, makeBecarioSheet } from './becar
 import * as PV from './plancha-vapor.ts';
 import * as DS from './despiece.ts';
 import * as ES from './estanteria.ts';
-import { makeJug } from './garrafa.ts';
 import * as P2 from './planta2-nuevo.ts';
 import * as P3 from './planta3-nuevo.ts';
 import * as P4 from './planta4-nuevo.ts';
@@ -222,47 +222,29 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     'sello-merito': one(makeMeritSeal()),
     'etiqueta-pegada': { canvas: makeStuckLabels(), frameW: 7, frameH: 6 },
     mano: one(P.makeHand()),
-    caja: one(P.makeCaja()),
-    barril: one(P.makeBarril()),
-    carrito: one(P.makeCarrito()),
-    // M14b (h11a1): the Regleta Sobrecargada, the same on every floor: 0 live, 1 resting.
-    regleta: { canvas: strip(P.makeRegletaFrames()), frameW: 24, frameH: 18 },
-    // M14b (h11a2): the Estantería Inestable, the same on every floor: standing (0 whole, 1
-    // battered) and lying (on its side, face down, on its back, in a heap).
+    // M14c (a9b): what stands in the way of a fight, in the new style (props-nuevo.ts): the box
+    // (three of them), the drum (0 whole, 1 shot and leaking), the trolley and the table (0 and 5
+    // standing, tipped to face 1 N, 2 S, 3 E, 4 W, and 6–9 the same four shot to pieces) of each floor.
+    ...Object.fromEntries(
+      ([1, 2, 3, 4, 5, 6] as const).flatMap((n) => {
+        const k = n === 1 ? '' : `-${n}`;
+        return [
+          [`caja${k}`, { canvas: strip(PN.makeBoxFrames(n)), frameW: PN.BOX_W, frameH: PN.BOX_H }],
+          [`barril${k}`, { canvas: strip(PN.makeDrumFrames(n)), frameW: PN.DRUM_W, frameH: PN.DRUM_H }],
+          [`carrito${k}`, one(PN.makeCart(n))],
+          [`mesa${k}`, { canvas: strip(PN.makeTableFrames(n)), frameW: PN.TABLE_W, frameH: PN.TABLE_H }],
+        ];
+      }),
+    ),
+    // The same on every floor: the Regleta Sobrecargada (0 live, 1 resting), the Garrafa de agua (0
+    // full, 1 shot once) and the Estantería Inestable, standing (0 whole, 1 battered) and lying.
+    regleta: { canvas: strip(PN.makeRegletaFrames()), frameW: 24, frameH: 18 },
+    garrafa: { canvas: strip(PN.makeJugFrames()), frameW: 18, frameH: 24 },
     estanteria: { canvas: strip(ES.makeShelfFrames()), frameW: ES.SHELF_W, frameH: ES.SHELF_H },
     'estanteria-caida-lado': one(ES.makeShelfFallenSide()),
     'estanteria-caida-frente': one(ES.makeShelfFallenFront()),
     'estanteria-caida-espalda': one(ES.makeShelfFallenBack()),
     'estanteria-monton': one(ES.makeShelfHeap()),
-    // M14b (h11a3): the Garrafa de agua, the same on every floor.
-    garrafa: one(makeJug()),
-    // Floor 2 (Informática): the same obstacles and shutters with the floor's look (`<id>-2`).
-    'caja-2': one(P.makeMonitorCrt()),
-    'barril-2': one(P.makeWaterCooler()),
-    'carrito-2': one(P.makeOfficeChair()),
-    // Floor 3 (Juguetería): a dolls' house, a helium tank with balloons, a rocking horse.
-    'caja-3': one(P.makeDollhouse()),
-    'barril-3': one(P.makeHeliumTank()),
-    'carrito-3': one(P.makeRockingHorse()),
-    // Floor 4 (Oficinas): a filing cabinet, the coffee urn of the meeting room, a plastic plant.
-    'caja-4': one(P.makeFilingCabinet()),
-    'barril-4': one(P.makeCoffeeUrn()),
-    'carrito-4': one(P.makeOfficePlant()),
-    // Floor 5 (Atención al Cliente): bolted waiting chairs, the complaints box, the wet floor sign.
-    'caja-5': one(P.makeWaitingChairs()),
-    'barril-5': one(P.makeComplaintsBox()),
-    'carrito-5': one(P.makeWetFloorSign()),
-    // Floor 6 (Taller de Reacondicionado): crates of parts, a drum of used grease, a pallet jack.
-    'caja-6': one(P.makePartsCrates()),
-    'barril-6': one(P.makeGreaseDrum()),
-    'carrito-6': one(P.makePalletJack()),
-    // M9b (13b): the table that tips over: 0 standing, tipped to face 1 N, 2 S, 3 E, 4 W.
-    mesa: { canvas: strip(P.makeTableFrames(1)), frameW: 28, frameH: 28 },
-    'mesa-2': { canvas: strip(P.makeTableFrames(2)), frameW: 28, frameH: 28 },
-    'mesa-3': { canvas: strip(P.makeTableFrames(3)), frameW: 28, frameH: 28 },
-    'mesa-4': { canvas: strip(P.makeTableFrames(4)), frameW: 28, frameH: 28 },
-    'mesa-5': { canvas: strip(P.makeTableFrames(5)), frameW: 28, frameH: 28 },
-    'mesa-6': { canvas: strip(P.makeTableFrames(6)), frameW: 28, frameH: 28 },
     // M14c (a10c): the other enemy bullets, what is lobbed, and what lies on the floor.
     ...Object.fromEntries(Object.entries(BE.ENEMY_SHOT_SHEETS).map(([k, [make, frameW, frameH]]) => [k, { canvas: make(), frameW, frameH }])),
     // M14c (a10b): the weapons' bullets and the plain enemy ones, two frames each (balas-nuevo.ts).

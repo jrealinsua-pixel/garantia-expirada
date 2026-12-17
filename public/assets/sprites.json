@@ -584,25 +584,157 @@
   "caja": {
     "file": "caja.png",
     "frameW": 24,
-    "frameH": 24,
-    "frames": 1
+    "frameH": 28,
+    "frames": 3
   },
   "barril": {
     "file": "barril.png",
-    "frameW": 16,
-    "frameH": 24,
-    "frames": 1
+    "frameW": 18,
+    "frameH": 28,
+    "frames": 2
   },
   "carrito": {
     "file": "carrito.png",
     "frameW": 28,
-    "frameH": 24,
+    "frameH": 28,
     "frames": 1
+  },
+  "mesa": {
+    "file": "mesa.png",
+    "frameW": 28,
+    "frameH": 32,
+    "frames": 10
+  },
+  "caja-2": {
+    "file": "caja-2.png",
+    "frameW": 24,
+    "frameH": 28,
+    "frames": 3
+  },
+  "barril-2": {
+    "file": "barril-2.png",
+    "frameW": 18,
+    "frameH": 28,
+    "frames": 2
+  },
+  "carrito-2": {
+    "file": "carrito-2.png",
+    "frameW": 28,
+    "frameH": 28,
+    "frames": 1
+  },
+  "mesa-2": {
+    "file": "mesa-2.png",
+    "frameW": 28,
+    "frameH": 32,
+    "frames": 10
+  },
+  "caja-3": {
+    "file": "caja-3.png",
+    "frameW": 24,
+    "frameH": 28,
+    "frames": 3
+  },
+  "barril-3": {
+    "file": "barril-3.png",
+    "frameW": 18,
+    "frameH": 28,
+    "frames": 2
+  },
+  "carrito-3": {
+    "file": "carrito-3.png",
+    "frameW": 28,
+    "frameH": 28,
+    "frames": 1
+  },
+  "mesa-3": {
+    "file": "mesa-3.png",
+    "frameW": 28,
+    "frameH": 32,
+    "frames": 10
+  },
+  "caja-4": {
+    "file": "caja-4.png",
+    "frameW": 24,
+    "frameH": 28,
+    "frames": 3
+  },
+  "barril-4": {
+    "file": "barril-4.png",
+    "frameW": 18,
+    "frameH": 28,
+    "frames": 2
+  },
+  "carrito-4": {
+    "file": "carrito-4.png",
+    "frameW": 28,
+    "frameH": 28,
+    "frames": 1
+  },
+  "mesa-4": {
+    "file": "mesa-4.png",
+    "frameW": 28,
+    "frameH": 32,
+    "frames": 10
+  },
+  "caja-5": {
+    "file": "caja-5.png",
+    "frameW": 24,
+    "frameH": 28,
+    "frames": 3
+  },
+  "barril-5": {
+    "file": "barril-5.png",
+    "frameW": 18,
+    "frameH": 28,
+    "frames": 2
+  },
+  "carrito-5": {
+    "file": "carrito-5.png",
+    "frameW": 28,
+    "frameH": 28,
+    "frames": 1
+  },
+  "mesa-5": {
+    "file": "mesa-5.png",
+    "frameW": 28,
+    "frameH": 32,
+    "frames": 10
+  },
+  "caja-6": {
+    "file": "caja-6.png",
+    "frameW": 24,
+    "frameH": 28,
+    "frames": 3
+  },
+  "barril-6": {
+    "file": "barril-6.png",
+    "frameW": 18,
+    "frameH": 28,
+    "frames": 2
+  },
+  "carrito-6": {
+    "file": "carrito-6.png",
+    "frameW": 28,
+    "frameH": 28,
+    "frames": 1
+  },
+  "mesa-6": {
+    "file": "mesa-6.png",
+    "frameW": 28,
+    "frameH": 32,
+    "frames": 10
   },
   "regleta": {
     "file": "regleta.png",
     "frameW": 24,
     "frameH": 18,
+    "frames": 2
+  },
+  "garrafa": {
+    "file": "garrafa.png",
+    "frameW": 18,
+    "frameH": 24,
     "frames": 2
   },
   "estanteria": {
@@ -634,138 +766,6 @@
     "frameW": 30,
     "frameH": 20,
     "frames": 1
-  },
-  "garrafa": {
-    "file": "garrafa.png",
-    "frameW": 18,
-    "frameH": 22,
-    "frames": 1
-  },
-  "caja-2": {
-    "file": "caja-2.png",
-    "frameW": 24,
-    "frameH": 24,
-    "frames": 1
-  },
-  "barril-2": {
-    "file": "barril-2.png",
-    "frameW": 16,
-    "frameH": 24,
-    "frames": 1
-  },
-  "carrito-2": {
-    "file": "carrito-2.png",
-    "frameW": 28,
-    "frameH": 24,
-    "frames": 1
-  },
-  "caja-3": {
-    "file": "caja-3.png",
-    "frameW": 24,
-    "frameH": 24,
-    "frames": 1
-  },
-  "barril-3": {
-    "file": "barril-3.png",
-    "frameW": 16,
-    "frameH": 24,
-    "frames": 1
-  },
-  "carrito-3": {
-    "file": "carrito-3.png",
-    "frameW": 28,
-    "frameH": 24,
-    "frames": 1
-  },
-  "caja-4": {
-    "file": "caja-4.png",
-    "frameW": 24,
-    "frameH": 24,
-    "frames": 1
-  },
-  "barril-4": {
-    "file": "barril-4.png",
-    "frameW": 16,
-    "frameH": 24,
-    "frames": 1
-  },
-  "carrito-4": {
-    "file": "carrito-4.png",
-    "frameW": 28,
-    "frameH": 24,
-    "frames": 1
-  },
-  "caja-5": {
-    "file": "caja-5.png",
-    "frameW": 24,
-    "frameH": 24,
-    "frames": 1
-  },
-  "barril-5": {
-    "file": "barril-5.png",
-    "frameW": 16,
-    "frameH": 24,
-    "frames": 1
-  },
-  "carrito-5": {
-    "file": "carrito-5.png",
-    "frameW": 28,
-    "frameH": 24,
-    "frames": 1
-  },
-  "caja-6": {
-    "file": "caja-6.png",
-    "frameW": 24,
-    "frameH": 24,
-    "frames": 1
-  },
-  "barril-6": {
-    "file": "barril-6.png",
-    "frameW": 16,
-    "frameH": 24,
-    "frames": 1
-  },
-  "carrito-6": {
-    "file": "carrito-6.png",
-    "frameW": 28,
-    "frameH": 24,
-    "frames": 1
-  },
-  "mesa": {
-    "file": "mesa.png",
-    "frameW": 28,
-    "frameH": 28,
-    "frames": 5
-  },
-  "mesa-2": {
-    "file": "mesa-2.png",
-    "frameW": 28,
-    "frameH": 28,
-    "frames": 5
-  },
-  "mesa-3": {
-    "file": "mesa-3.png",
-    "frameW": 28,
-    "frameH": 28,
-    "frames": 5
-  },
-  "mesa-4": {
-    "file": "mesa-4.png",
-    "frameW": 28,
-    "frameH": 28,
-    "frames": 5
-  },
-  "mesa-5": {
-    "file": "mesa-5.png",
-    "frameW": 28,
-    "frameH": 28,
-    "frames": 5
-  },
-  "mesa-6": {
-    "file": "mesa-6.png",
-    "frameW": 28,
-    "frameH": 28,
-    "frames": 5
   },
   "bala-tarjeta": {
     "file": "bala-tarjeta.png",
