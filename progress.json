@@ -1827,8 +1827,8 @@
   "en_curso": [
     {
       "sesion": "2026-12-17 16:24 (hora peninsular)",
-      "tarea": "M14d (c1): guardar la partida y retomarla desde la portada. Toca src/render/PauseScene.ts, save.ts, GameScene.ts (inicio y fin de planta) y src/sim/checkpoint.ts (nuevo)",
-      "desde": "2026-12-17T16:50:00+01:00"
+      "tarea": "M14d (c1) y (c2), las dos ya programadas y pasando los tests, y (c3), el repaso de M14 (medido a medias). M14d entero está cogido: para otra sesión, M15 o un hito nuevo",
+      "desde": "2026-12-17T17:20:00+01:00"
     }
   ]
 }
