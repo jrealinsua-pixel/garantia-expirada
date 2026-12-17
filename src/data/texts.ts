@@ -720,8 +720,15 @@ export const INTERACT_VERBS = {
   tablon: 'Mirar',
   archivador: 'Abrir cajón',
   cita: 'Leer la letra pequeña',
+  buzon: 'Hablar',
+  regalo: 'Hablar',
+  fichador: 'Hablar',
 } as const;
 export const interactPrompt = (k: KeyWords, verb: string): string => `${k.interact.own}: ${verb}`;
 export const archiveHint = (k: KeyWords): string => `${k.interact.own}: pasar hoja`;
 /** Over a story document picked up in a secret room (it goes to the archivador). */
 export const docFoundLine = (kind: string): string => `${kind}: al archivador`;
+// A visitor's errand (M14 (p1)), over the toaster: a room counts, a hit undoes the ones it had, a room that did not count.
+export const errandCount = (n: number, of: number): string => `Encargo: ${n} de ${of}`;
+export const ERRAND_LOST = 'Encargo: vuelta a empezar';
+export const ERRAND_MISSED = 'Esta sala no cuenta';

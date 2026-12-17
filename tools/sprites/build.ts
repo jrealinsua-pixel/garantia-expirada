@@ -29,6 +29,7 @@ import * as FN from './final-nuevo.ts';
 import { makeMeritSeal } from './meritos.ts';
 import { makeStuckLabels } from './etiquetadora.ts';
 import * as H from './mostrador-nuevo.ts';
+import * as VS from './visitas.ts';
 import * as MQ from './maquinas-nuevo.ts';
 import * as BV from './batidora-vaso.ts';
 import * as MV from './movil.ts';
@@ -327,6 +328,10 @@ export function allSheets(): Record<string, { canvas: Canvas; frameW: number; fr
     turnos: { canvas: H.makeTicketMachineNuevo(), frameW: H.TURNS_W, frameH: H.TURNS_H },
     archivador: one(H.makeFilingCabinetNuevo()),
     chatarrero: { canvas: H.makeScrapDealerNuevo(), frameW: H.DEALER_W, frameH: H.DEALER_H },
+    // The visitors at a floor's entrance (M14 (p1)).
+    'visita-buzon': { canvas: strip(VS.makeBuzon()), frameW: VS.BUZON_W, frameH: VS.BUZON_H },
+    'visita-regalo': { canvas: strip(VS.makeRegalo()), frameW: VS.REGALO_W, frameH: VS.REGALO_H },
+    'visita-fichador': { canvas: strip(VS.makeFichador()), frameW: VS.FICHADOR_W, frameH: VS.FICHADOR_H },
     tablon: one(H.makeBoardNuevo()),
     'fichas-tablon': { canvas: H.makeBoardFacesNuevo(), frameW: FACE_W, frameH: FACE_H },
     telefono: { canvas: H.makeWallPhoneNuevo(), frameW: H.WALLPHONE_W, frameH: H.WALLPHONE_H },

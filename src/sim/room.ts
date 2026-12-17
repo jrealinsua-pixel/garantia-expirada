@@ -1,4 +1,5 @@
 // Room geometry built from a text template (src/data/rooms.ts).
+import type { VisitorId } from '../data/visitors.ts';
 import { DUMMIES, PROPS, REGLETA_MAX, SHELF_MAX, SPILL_MAX } from '../data/props.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import type { DummyDef, EnemyDef, PropDef, RoomKind, RoomTemplate, SlotEnemy } from '../data/types.ts';
@@ -132,7 +133,7 @@ export const ROOM_BELT_SPEED = 40;
 export const ROOM_BELT_BITE = 16;
 
 /** What can be talked to or looked at in the Mostrador de Devoluciones (the hub). */
-export type StationKind = 'caja' | 'telefono' | 'turnos' | 'chatarrero' | 'tablon' | 'archivador' | 'cita';
+export type StationKind = 'caja' | 'telefono' | 'turnos' | 'chatarrero' | 'tablon' | 'archivador' | 'cita' | VisitorId;
 
 /**
  * A station of the hub. `x, y` is where the toaster's feet go to use it: the bottom-centre of a

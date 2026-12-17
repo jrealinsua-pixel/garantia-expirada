@@ -8,6 +8,7 @@ import { LORE } from '../data/lore.ts';
 import { parseDailies, recordDaily, type DailyRecord, type DailyResult } from './daily.ts';
 import { grantAchievements } from './achievements.ts';
 import { SYNERGIES } from '../data/synergies.ts';
+import { visitorDef } from '../data/visitors.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import { floorOfBoss } from './bosses.ts';
 
@@ -79,6 +80,8 @@ export interface Profile {
   achievements: string[];
   /** Earned achievements the game has not announced yet (the screen clears them with `seenAchievements`). */
   unseen: string[];
+  /** Visitors whose errand has been done (ids, src/data/visitors.ts), in order: they live in the Mostrador (M14 (p1)). */
+  visitors: string[];
 }
 
 /** The last run, as the hub remembers it. */
@@ -119,6 +122,8 @@ export interface RunResult {
   synergies?: readonly string[];
   /** Bosses beaten on the last floor without losing life after their entrance (World.flawless). */
   flawless?: readonly string[];
+  /** Visitors whose errand was done on the last floor (World.helped). */
+  visitors?: readonly string[];
   cause?: { by: string; how: 'bullet' | 'contact' };
   items: readonly string[];
   active?: string;
@@ -152,6 +157,7 @@ export function emptyProfile(): Profile {
     flawless: [],
     achievements: [],
     unseen: [],
+    visitors: [],
   };
 }
 
@@ -173,10 +179,13 @@ export interface FloorResult {
   synergies?: readonly string[];
   /** Bosses beaten on this floor without losing life after their entrance. */
   flawless?: readonly string[];
+  /** Visitors whose errand was done on this floor (World.helped). */
+  visitors?: readonly string[];
 }
 
 /** The synergies and spotless bosses of a floor or a run, into the profile (only ids this version has). */
-function addDeeds(p: Profile, r: { synergies?: readonly string[]; flawless?: readonly string[] }): void {
+function addDeeds(p: Profile, r: { synergies?: readonly string[]; flawless?: readonly string[]; visitors?: readonly string[] }): void {
+  p.visitors = union(p.visitors, (r.visitors ?? []).filter((id) => visitorDef(id)));
   p.synergies = union(p.synergies, (r.synergies ?? []).filter((id) => SYNERGIES[id]));
   p.flawless = union(p.flawless, (r.flawless ?? []).filter((id) => ENEMIES[id]?.boss));
 }
@@ -343,6 +352,7 @@ export function parseProfile(raw: string | null): Profile {
   p.dailies = parseDailies(o.dailies);
   p.synergies = ids(o.synergies);
   p.flawless = ids(o.flawless);
+  p.visitors = ids(o.visitors);
   // Earned ones are kept as saved (even if this version no longer has them), and a save from before
   // the achievements existed gets the ones it has earned, quietly (no flood of announcements).
   p.achievements = ids(o.achievements);

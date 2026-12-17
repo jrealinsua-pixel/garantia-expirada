@@ -530,6 +530,34 @@ export const ITEMS: Record<string, PassiveItemDef> = {
     // Estado: como nuevo (4 bosses unhurt): rolls cut bullets and the blink after a hit lasts longer; rolls again later.
     mod: { id: 'plastico-protector', stats: [{ stat: 'rollCooldown', mul: 1.2 }], perks: { rollClear: true, hurtIframes: 1.5 } },
   },
+  // ---- M14 (p1): what the visitors pay with (src/data/visitors.ts). Out of every deck until their errand is done once ----
+  'carta-certificada': {
+    id: 'carta-certificada',
+    quality: 'buena',
+    name: 'Carta Certificada',
+    description: 'Llega siempre a su destino. Que la lean ya es otro departamento.',
+    sprite: 'objeto-carta-certificada',
+    // Goes through one enemy and reaches further, at the pace of registered post.
+    mod: { id: 'carta-certificada', stats: [{ stat: 'bulletLife', mul: 1.25 }, { stat: 'bulletSpeed', mul: 0.85 }], bullets: { pierce: 1 } },
+  },
+  'lazo-reutilizado': {
+    id: 'lazo-reutilizado',
+    quality: 'buena',
+    name: 'Lazo Reutilizado',
+    description: 'Ha pasado por seis cumpleaños. El regalo, también.',
+    sprite: 'objeto-lazo-reutilizado',
+    // One more heart, and a hit gives a little longer to get away.
+    mod: { id: 'lazo-reutilizado', stats: [{ stat: 'maxHp', add: 2 }], perks: { hurtIframes: 1.25 } },
+  },
+  'horas-extra': {
+    id: 'horas-extra',
+    quality: 'buena',
+    name: 'Horas Extra',
+    description: 'Voluntarias, obligatorias y sin pagar. Se cobran en salud.',
+    sprite: 'objeto-horas-extra',
+    // Everything faster and harder, for one heart.
+    mod: { id: 'horas-extra', stats: [{ stat: 'damage', mul: 1.15 }, { stat: 'fireRate', mul: 1.15 }, { stat: 'speed', mul: 1.05 }, { stat: 'maxHp', add: -2 }] },
+  },
 };
 
 /** Passive items a floor can hand out (seeded shuffle, see planFloor in src/sim/world.ts). */

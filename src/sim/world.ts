@@ -4,6 +4,8 @@ import { budgetCapOf, bulletSpeedOf, floorBossOf, HUB, ROOMS, slotEnemiesOf, tem
 import { FINDABLE_WEAPONS, WEAPONS, weaponsUpTo } from '../data/weapons.ts';
 import { ACTIVE_ITEMS, FINDABLE_ACTIVES, ITEMS, itemsUpTo } from '../data/items.ts';
 import { ENEMIES } from '../data/enemies.ts';
+import { VISITOR_TICKETS, visitorDef, type VisitorId } from '../data/visitors.ts';
+import { hurtOnErrand, newVisit, pickVisit, roomForErrand, type Visit, type VisitorPool } from './visitors.ts';
 import { FINANCE_PRICE, RAFFLE_COUPONS, RAFFLE_PRICE, RAFFLE_PRIZES, SHOP_PRICES, SHOP_SHELVES, type RafflePrize, type ShopGood } from '../data/shop.ts';
 import type { BlowerBrain, BulletBehaviour, CharacterDef, DummyDef, EnemyDef, Modifier, Perks, PropDef, RoomTemplate, SurpriseDef, WeaponDef } from '../data/types.ts';
 import { activeSynergies, moddedCharacter, moddedWeapon, perksOf } from './mods.ts';
@@ -952,6 +954,13 @@ export type SimEvent =
   | { type: 'shop'; x: number; y: number; outcome: 'bought' | 'poor' | 'full' | 'insolvent'; good: PickupKind; price: number; left: number; item?: string; pay?: 'vida' }
   /** A scratch card bought and scratched (M14 (r2b)): what it said (the prize lies in front of the shelf). */
   | { type: 'raffle'; x: number; y: number; prize: RafflePrize }
+  /**
+   * The floor's visitor (M14 (p1)), at its feet (x, y), was spoken to: `ask` (the errand is on now),
+   * `wait` (not done yet) or `done` (it is; a ticket handed over counts as done there and then).
+   */
+  | { type: 'visit'; x: number; y: number; id: VisitorId; step: 'ask' | 'wait' | 'done' }
+  /** Its errand moved on: a room counted, did not (`no`), a hit took the count away (`lost`), or it is done and its prize is out at (x, y). */
+  | { type: 'errand'; id: VisitorId; step: 'cuenta' | 'no' | 'lost' | 'hecho'; rooms: number; x: number; y: number }
   /** The active item was used (`effect` is its effect's type). */
   | { type: 'active'; item: string; effect: string; x: number; y: number }
   /** Q with an active item that cannot be used now (not charged, or nothing to heal). */
@@ -1051,6 +1060,10 @@ export interface World {
   synergiesSeen: string[];
   /** Bosses beaten on this floor without the player losing life since their entrance (M14 logros). */
   flawless: string[];
+  /** Visitors whose errand has been done on this floor (M14 (p1)), but for the ones already in the Mostrador. */
+  helped: VisitorId[];
+  /** Who this run can meet at the entrances (WorldOptions.visitors); carried from floor to floor. */
+  visitors?: VisitorPool;
   /** Whether the player has been hurt since the last boss entrance (what `flawless` reads). */
   hurtSinceIntro: boolean;
   /** Story documents picked up in this run (src/data/lore.ts), carried up from floor to floor. */
@@ -1228,6 +1241,8 @@ export interface FloorRun {
   actives: string[];
   /** Chests opened without a ticket on this floor (Perks.freeChests, the Allen key). */
   freeChests?: number;
+  /** Who waits at the entrance, and its errand (M14 (p1)). */
+  visit: Visit | null;
   /** Template letter of the boss this floor brings (src/sim/bosses.ts pickFloorBoss; M14 (j1)). */
   boss: string;
 }
@@ -1285,6 +1300,10 @@ export interface WorldOptions {
    * picks (src/sim/bosses.ts): tests and `?jefe=`. Ignored unless it is a boss's letter.
    */
   boss?: string;
+  /** Visitors the floors of this run can have at their entrance (visitorPool). Missing: none (tests, bots, the daily challenge). */
+  visitors?: VisitorPool;
+  /** Who waits at this floor's entrance, whatever the seed says (tests and `?visita=`). */
+  visit?: VisitorId;
 }
 
 /** Who is in the Mostrador this time (the profile decides; see src/sim/dialogue.ts). */
@@ -1371,6 +1390,8 @@ export function createWorld(opts: WorldOptions): World {
     killsBy: {},
     synergiesSeen: [],
     flawless: [],
+    helped: [],
+    ...(opts.visitors ? { visitors: opts.visitors } : {}),
     hurtSinceIntro: true,
     docs: [],
     emptyT: 0,
@@ -1394,6 +1415,9 @@ export function createWorld(opts: WorldOptions): World {
   layRoomBelts(w);
   if (floor) {
     floor.rooms[floor.current]!.visited = true;
+    const back = !!opts.visit && !!opts.visitors?.back.includes(opts.visit);
+    floor.visit = opts.visit ? newVisit(opts.visit, back) : pickVisit(opts.seed, w.level, opts.visitors);
+    if (floor.visit) placeVisitor(room, floor.visit.id);
     setDoorTiles(w, true);
     return w;
   }
@@ -1423,7 +1447,8 @@ export function createWorld(opts: WorldOptions): World {
  */
 export function leaveHub(w: World, seed: string): World | null {
   if (w.room.kind !== 'hub' || !w.leftHub) return null;
-  return createWorld({ seed, floor: true, level: 1, character: w.player.base.def.id, service: w.service, unlocked: w.unlocked, locked: w.locked });
+  const visitors = w.visitors ? { visitors: w.visitors } : {};
+  return createWorld({ seed, floor: true, level: 1, character: w.player.base.def.id, service: w.service, unlocked: w.unlocked, locked: w.locked, ...visitors });
 }
 
 /**
@@ -1452,12 +1477,14 @@ export function setCharacter(w: World, id: string): boolean {
 
 /** How close (px) the toaster's feet must be to a station of the hub to use it. */
 export const STATION_REACH = 30;
+/** The same for a floor's visitor (M14 (p1)): from two steps away, so the toaster does not stand in front of who is talking. */
+export const VISITOR_REACH = 46;
 
 /** The hub's station the toaster is standing at (the closest within STATION_REACH), or null. */
 export function nearStation(w: World): Station | null {
   const p = w.player;
   let best: Station | null = null;
-  let bestD = STATION_REACH;
+  let bestD = w.room.kind === 'hub' ? STATION_REACH : VISITOR_REACH;
   for (const st of w.room.stations) {
     const d = Math.hypot(st.x - p.x, st.y - p.y);
     if (d < bestD) {
@@ -1530,7 +1557,8 @@ export function winsRun(w: World): boolean {
 export function nextFloor(w: World): World | null {
   if (!w.won || !w.floor || w.level >= topLevelOf(w)) return null;
   const p = w.player;
-  const n = createWorld({ seed: `${w.seed}:planta${w.level + 1}`, floor: true, level: w.level + 1, character: p.base.def.id, service: w.service, unlocked: w.unlocked, locked: w.locked });
+  const up = { service: w.service, unlocked: w.unlocked, locked: w.locked, ...visitorsLeft(w) };
+  const n = createWorld({ seed: `${w.seed}:planta${w.level + 1}`, floor: true, level: w.level + 1, character: p.base.def.id, ...up });
   const q = n.player;
   n.player = { ...p, x: q.x, y: q.y, vx: 0, vy: 0, aim: q.aim, facing: q.facing, rollT: q.rollT, rollDirX: q.rollDirX, rollDirY: q.rollDirY, rollCooldown: 0, invulnerable: q.invulnerable };
   // What was on loan expires with the floor: the warranty and the special hearts.
@@ -1611,7 +1639,7 @@ function planFloor(seed: string, level: number, weapons: string[], locked: reado
     else if (!rooms[id]!.reward && shield) rooms[id]!.reward = 'shield';
     else if (!rooms[id]!.reward && heart) rooms[id]!.reward = 'heart';
   });
-  return { layout, current: layout.start, rooms, boss, ...lootDecks(seed, level, weapons, locked) };
+  return { layout, current: layout.start, rooms, visit: null, boss, ...lootDecks(seed, level, weapons, locked) };
 }
 
 /**
@@ -1698,6 +1726,7 @@ export function enterRoom(w: World, id: number, via: Dir): void {
   // Valoración de Cinco Estrellas and «Experiencia demostrable»: each room is rated on its own.
   w.player.starsHurt = false;
   w.player.meritHurt = false;
+  if (f.visit) f.visit.hurt = false;
   w.bullets = [];
   w.emitters = [];
   w.frost = [];
@@ -4425,6 +4454,8 @@ export function hurtPlayer(w: World, damage: number, source: number, dirX: numbe
   }
   // «Experiencia demostrable»: a hit keeps only part of it («no se valora»), and this room gives none.
   p.meritHurt = true;
+  const visit = w.floor?.visit;
+  if (visit && hurtOnErrand(visit)) w.events.push({ type: 'errand', id: visit.id, step: 'lost', rooms: 0, x: p.x, y: p.y - PLAYER_HURT_Y });
   const ab = p.def.ability;
   if (ab?.kind === 'merit' && (p.merit ?? 0) > 0) {
     const was = p.merit!;
@@ -4941,6 +4972,7 @@ function updateDoors(w: World): void {
     rateService(w);
     reviewIntern(w);
     punchOut(w);
+    advanceErrand(w);
     // The turbo lasts until the next combat room is cleared (this one, if it was already on).
     if (w.player.turbo) {
       w.player.turbo = false;
@@ -5138,7 +5170,7 @@ export function interactable(w: World): Interactable | null {
   }
   if (grabbed) return { kind: 'grab', pickup: grabbed };
   if (table) return { kind: 'tip', prop: table };
-  const st = w.room.kind === 'hub' ? nearStation(w) : null;
+  const st = nearStation(w);
   return st ? { kind: 'station', station: st } : null;
 }
 
@@ -5150,7 +5182,73 @@ function interact(w: World): void {
   else if (it.kind === 'tip') tipTable(w, it.prop);
   else if (it.kind === 'shop') buy(w, it.pickup);
   else if (it.kind === 'grab') pickUp(w, it.pickup);
+  else if (w.floor?.visit) talkToVisitor(w, it.station);
   else w.events.push({ type: 'interact', station: it.station.kind });
+}
+
+/** Where a visitor stands: against the back wall of the entrance, beside the north door, on the first clear tile. */
+function placeVisitor(room: Room, id: VisitorId): void {
+  const def = PROPS[visitorDef(id)!.prop]!;
+  const mid = Math.floor(room.cols / 2);
+  const r = BACK_WALL_ROWS;
+  for (const c of [mid + 3, mid - 4, mid + 4, mid - 5, mid + 2, mid - 3]) {
+    const x = c * TILE + TILE / 2;
+    const y = (r + 1) * TILE - 2;
+    const top = r * TILE;
+    const box = { x: x + def.box.x, y: top, w: def.box.w, h: y + def.box.y + def.box.h - top };
+    // The tile itself and the one to stand on in front of it.
+    const pad = { x: box.x - 4, y: top, w: box.w + 8, h: TILE * 2 };
+    if (room.tiles[r * room.cols + c] || room.tiles[(r + 1) * room.cols + c] || room.props.some((o) => overlaps(o.box, pad))) continue;
+    room.props.push({ def, x, y, box });
+    room.stations.push({ kind: id, x, y });
+    return;
+  }
+}
+
+/** The visitors a run can still meet upstairs: not the ones whose errand it has just done. */
+function visitorsLeft(w: World): { visitors?: VisitorPool } {
+  const v = w.visitors;
+  if (!v) return {};
+  const met = w.floor?.visit?.state === 'hecho' ? w.floor.visit.id : null;
+  return { visitors: { fresh: v.fresh.filter((id) => id !== met), back: v.back.filter((id) => id !== met) } };
+}
+
+/** The interact button at the floor's visitor: it asks, it waits (or takes the ticket it asked for), or it says thanks. */
+function talkToVisitor(w: World, st: Station): void {
+  const v = w.floor!.visit!;
+  let step: 'ask' | 'wait' | 'done' = 'wait';
+  if (v.state === 'hecho') step = 'done';
+  else if (v.state === 'nuevo') {
+    v.state = 'encargo';
+    step = 'ask';
+  } else if (visitorDef(v.id)!.errand.kind === 'ticket' && w.player.tickets > 0) {
+    w.player.tickets--;
+    v.state = 'hecho';
+    step = 'done';
+    payErrand(w, v, st.x, st.y + 6);
+  }
+  w.events.push({ type: 'visit', x: st.x, y: st.y, id: v.id, step });
+}
+
+/** A combat room was cleared: it counts for the visitor's errand or it does not. */
+function advanceErrand(w: World): void {
+  const v = w.floor?.visit;
+  const res = v ? roomForErrand(v, (w.tick - w.shutTick) * DT) : null;
+  if (!v || !res) return;
+  if (res === 'hecho') payErrand(w, v, w.player.x, w.player.y);
+  else w.events.push({ type: 'errand', id: v.id, step: res, rooms: v.rooms, x: w.player.x, y: w.player.y });
+}
+
+/** The errand is done: the prize is delivered next to (x, y), wherever the toaster is (nobody has to go back for it). */
+function payErrand(w: World, v: Visit, x: number, y: number): void {
+  const at = freeSpot(w, x, y + 18, 8);
+  if (v.back) {
+    for (let i = 0; i < VISITOR_TICKETS; i++) dropTicket(w, at.x, at.y);
+  } else {
+    w.helped.push(v.id);
+    w.pickups.push({ id: w.nextId++, kind: 'objeto', item: visitorDef(v.id)!.reward, value: 1, x: at.x, y: at.y, vx: 0, vy: 0, age: 0 });
+  }
+  w.events.push({ type: 'errand', id: v.id, step: 'hecho', rooms: v.rooms, x: at.x, y: at.y });
 }
 
 /** Picks `k` up off the floor with the interact button (a weapon, an item, an active, a ticket, a document). */

@@ -2,6 +2,7 @@
 // so tests can check them with profiles made by hand. Texts and conditions: src/data/dialogues.ts.
 
 import { CAJA, CHATARRERO, TELEFONO, TURNOS, type DialogueLine, type DialogueWhen } from '../data/dialogues.ts';
+import { visitorDef } from '../data/visitors.ts';
 import { DOWN_CAUSE_DEFAULT, DOWN_CAUSES } from '../data/texts.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import type { Profile } from './profile.ts';
@@ -31,6 +32,7 @@ export function holds(w: DialogueWhen | undefined, p: Profile): boolean {
   if (w.minFound !== undefined && p.found.items.length < w.minFound) return false;
   if (w.maxFound !== undefined && p.found.items.length >= w.maxFound) return false;
   if (w.service !== undefined && p.service !== w.service) return false;
+  if (w.visitors && !w.visitors.every((v) => p.visitors.includes(v))) return false;
   return true;
 }
 
@@ -106,5 +108,8 @@ export function stationPages(kind: StationKind, p: Profile, heard = 0): string[]
     if (!chatarreroHere(p)) return [];
     return heard ? again(CHATARRERO.again) : chatarreroPages(p) ?? [];
   }
+  // A visitor in the waiting room (M14 (p1)): only once its errand has been done.
+  const guest = p.visitors.includes(kind) ? visitorDef(kind) : undefined;
+  if (guest) return heard ? again(guest.hub.again) : [...(pickLine(guest.hub.lines, p, kind)?.pages ?? [])];
   return [];
 }

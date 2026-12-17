@@ -2898,6 +2898,39 @@ try {
   if (raffled.cards !== 2 || raffled.coupons < 10) throw new Error(`Rascar no cobra o no gasta la rasca: ${JSON.stringify(raffled)}`);
   console.log('Sala rara: el Sorteo de Fidelización cobra seis cupones por rasca y dice lo que ha tocado.');
 
+  // M14 (p1): the visitors at the entrance. The Reloj de Fichar asks, its clock runs in the next room,
+  // and the prize turns up there; the Regalo takes a ticket and leaves its bow.
+  const meet = async (id: string): Promise<void> => {
+    await page.goto(`${url}?semilla=visita&planta=1&visita=${id}`);
+    await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });
+    await page.evaluate("(() => { const w = window.__GE__.scene.world; w.noDamage = true; const c = w.room.stations[0]; w.player.x = c.x - 30; w.player.y = c.y + 26; })()");
+    await page.waitForTimeout(1200);
+    await tapKeys('KeyF');
+    await page.waitForFunction('!!window.__GE__.scene.bubble', undefined, { timeout: 3000 }).catch(() => { throw new Error(`${id} no dice nada en la entrada`); });
+    await page.waitForTimeout(500);
+  };
+  await meet('buzon');
+  await shot('66a-visita-buzon.png');
+  await meet('fichador');
+  await shot('66b-visita-reloj.png');
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; const r = w.room.doors[0]; w.player.x = r.x + r.w / 2; w.player.y = r.y + 12; })()");
+  await page.waitForFunction('window.__GE__.scene.world.doorsShut', undefined, { timeout: 8000 });
+  await page.waitForTimeout(2000);
+  await shot('66c-visita-contrarreloj.png');
+  await page.evaluate("(() => { const w = window.__GE__.scene.world; w.shutTick = w.tick; w.floor.visit.rooms = 2; for (const e of w.enemies) e.damageTaken = e.def.hp; })()");
+  await page.waitForFunction("window.__GE__.scene.world.pickups.some((k) => k.item === 'horas-extra')", undefined, { timeout: 8000 })
+    .catch(() => { throw new Error('Cumplido el encargo del Reloj, no aparecen las Horas Extra'); });
+  await page.waitForTimeout(700);
+  await shot('66d-visita-cumplida.png');
+  await meet('regalo');
+  await page.evaluate('window.__GE__.scene.bubbleT = 0; window.__GE__.scene.tillNext = []');
+  await page.waitForTimeout(300);
+  await tapKeys('KeyF');
+  await page.waitForTimeout(700);
+  if (!(await page.evaluate<boolean>("(() => { const w = window.__GE__.scene.world; return w.player.tickets === 0 && w.pickups.some((k) => k.item === 'lazo-reutilizado'); })()"))) throw new Error('El Regalo no cambia el ticket por el lazo');
+  await shot('66e-visita-regalo.png');
+  console.log('Visitas: el Buzón, el Reloj (contrarreloj y premio en la sala) y el Regalo (ticket por lazo).');
+
   // M9: the secret room keeps a story document on the floor; walking over it files it.
   await page.goto(`${url}?semilla=e2e-documento&sala=secreta`);
   await page.waitForFunction('window.__GE__ && window.__GE__.state().ready', undefined, { timeout: 20000 });

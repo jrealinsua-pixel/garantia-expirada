@@ -27,6 +27,8 @@ export interface DialogueWhen {
   maxFound?: number;
   /** Whether the Servicio Técnico's appointment has been granted (M12). */
   service?: boolean;
+  /** Visitors (src/data/visitors.ts) whose errand has been done at least once. */
+  visitors?: readonly string[];
 }
 
 /** One thing to say: one or more pages, shown one after another in the bubble. */

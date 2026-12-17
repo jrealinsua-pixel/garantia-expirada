@@ -150,6 +150,9 @@ import { keyWords, readScale, screenFlashAlpha, settings, SOFT_FLASH_TINT } from
 import { profile, saveChosen, saveDaily, saveEnding, saveFloor, saveRun } from './save.ts';
 import { dailyGift, startDaily } from '../sim/daily.ts';
 import { chatarreroHere, stationPages } from '../sim/dialogue.ts';
+import { errandRooms, visitorPool, visitPages, type VisitorPool } from '../sim/visitors.ts';
+import { visitorDef, visitorLocked } from '../data/visitors.ts';
+import { ERRAND_LOST, ERRAND_MISSED, errandCount } from '../data/texts.ts';
 import type { FallSide, PropInstance, Puddle, StationKind, TipSide } from '../sim/room.ts';
 import { departmentOf, departmentRect, isSpinning, MENU_ZONE_H, MENU_ZONE_W } from '../sim/enemies.ts';
 import { exhibited, nextExhibited, playableNow, rosterBoard, serviceBoard } from '../sim/unlocks.ts';
@@ -164,7 +167,9 @@ import { LORE } from '../data/lore.ts';
 type BoardPart = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform & Phaser.GameObjects.Components.AlphaSingle;
 
 /** What a run takes from the profile: the characters unlocked and the loot still locked (M14 (l3)). */
-const unlocksOf = (p: Profile): { unlocked: readonly string[]; locked: readonly string[] } => ({ unlocked: p.unlocked, locked: lockedContent(p.achievements) });
+const unlocksOf = (p: Profile): { unlocked: readonly string[]; locked: readonly string[]; visitors: VisitorPool } => ({ unlocked: p.unlocked, locked: lockedFor(p), visitors: visitorPool(p) });
+/** Out of this profile's loot: the achievements' prizes and the visitors' (M14 (p1)) not won yet. */
+const lockedFor = (p: Profile): string[] => [...lockedContent(p.achievements), ...visitorLocked(p.visitors)];
 
 /** How far above a station's spot of the Mostrador its bubble goes (px; the Caja uses the till's). */
 /** Frame of the `mesa` sheet for each way a tipped table faces (0 is standing). */
@@ -179,7 +184,7 @@ const variantAt = (x: number, y: number, n: number): number => (Math.floor(x / T
 const LEAKS: ReadonlySet<string> = new Set(['barril', 'garrafa']);
 /** Seconds the table takes to go over (the drawing; the simulation tips it at once). */
 const TIP_ANIM = 0.18;
-const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52 };
+const STATION_TOP: Record<StationKind, number> = { caja: 46, telefono: 50, turnos: 40, chatarrero: 46, tablon: 52, archivador: 42, cita: 52, buzon: 50, regalo: 40, fichador: 54 };
 import { BOARD_CARDS, FACE_BACK, FACE_H, FACE_W, CITA_BOXES, CITA_STAMP, CITA_W, TAPE_Y, WALL_BOARD_Y, WALL_CITA_Y, WALL_PHONE_Y, WALL_SIGN_Y } from '../art/hub.ts';
 import { Ambience } from './ambiente.ts';
 import { shadowSize } from '../art/luz.ts';
@@ -702,6 +707,9 @@ export class GameScene extends Phaser.Scene {
     this.ammoPips = [];
     this.hubViews = null;
     this.hubPending = {};
+    this.visitorView = null;
+    this.visitHeard = 0;
+    this.errandHud = null;
     this.panel = [];
     this.archiveCursor = { doc: -1, page: 0 };
     const params = new URLSearchParams(location.search);
@@ -727,6 +735,9 @@ export class GameScene extends Phaser.Scene {
     // Who plays (M13 (1)): the one on display on the tablón; ?personaje=<id> tries any character there is.
     // `?jefe=<letra>`: the boss the floor (or the room) brings instead of the seed's (M14 (j1)).
     const forcedBoss = params.get('jefe') ? { boss: params.get('jefe')! } : {};
+    // `?visita=<id>`: who waits at the entrance (M14 (p1)).
+    const visitId = visitorDef(params.get('visita') ?? '')?.id;
+    const forcedVisit = visitId ? { visit: visitId } : {};
     const asked = params.get('personaje');
     const character = asked && CHARACTERS[asked] ? asked : exhibited(profile());
     if (carried) {
@@ -751,7 +762,7 @@ export class GameScene extends Phaser.Scene {
       // A whole floor: ?semilla=<s> always gives the same one; without it, a new one each unit.
       // ?cita=1: as if the Servicio Técnico's appointment were granted (otherwise, the profile's).
       const service = level === SERVICE_LEVEL || params.get('cita') === '1' || profile().service;
-      this.world = createWorld({ seed: params.get('semilla') ?? `planta-${Date.now().toString(36)}`, floor: true, level, service, character, ...unlocksOf(profile()), ...forcedBoss });
+      this.world = createWorld({ seed: params.get('semilla') ?? `planta-${Date.now().toString(36)}`, floor: true, level, service, character, ...unlocksOf(profile()), ...forcedBoss, ...forcedVisit });
     }
     const seed = this.world.floor ? `${this.world.seed}:${this.world.floor.current}` : this.world.seed;
     this.controls = new Controls(this);
@@ -823,6 +834,7 @@ export class GameScene extends Phaser.Scene {
         continue;
       }
       const view = this.makePropView(pr);
+      if (key.startsWith('visita-')) this.visitorView = view;
       // The Centralita's low counters: each long one has the plate of the department behind it.
       if (key === 'mostrador-bajo') view.setFrame(departmentOf(room, pr.x, pr.box.y - 6) - 1);
     }
@@ -1969,6 +1981,114 @@ export class GameScene extends Phaser.Scene {
     h.phone?.setFrame(Math.floor(h.t * (this.bubble && this.hubAt === 'telefono' ? 6 : 1.2)) % 2);
   }
 
+  /** The floor's visitor (M14 (p1)): its sprite (frame 1 while it talks, or blinks now and then). */
+  private visitorView: Phaser.GameObjects.Image | null = null;
+  /** Short lines it has said since the toaster came into the room. */
+  private visitHeard = 0;
+
+  /** The visitor was spoken to: its piece, page after page, in a bubble over it. */
+  private visitorSays(e: Extract<SimEvent, { type: 'visit' }>): void {
+    const v = this.world.floor?.visit;
+    if (!v) return;
+    // Pressed again with a page up: on to the next one.
+    if (this.bubble && this.talkAt && e.step === 'wait') {
+      this.bubbleT = Math.min(this.bubbleT, 0.01);
+      return;
+    }
+    const [first, ...rest] = visitPages(v, e.step, this.visitHeard);
+    if (e.step === 'wait') this.visitHeard++;
+    if (!first) return;
+    this.talkAt = { x: e.x, y: e.y, top: STATION_TOP[e.id] };
+    this.sound2.play('recargar', { detune: -100 });
+    this.tillSay(first, rest);
+  }
+
+  private drawVisitor(): void {
+    const img = this.visitorView;
+    const st = this.world.room.stations[0];
+    if (!img || !st || this.world.room.kind === 'hub') return;
+    const mine = !!this.bubble && !!this.talkAt;
+    // Walked off: the page ends and the rest is not said.
+    if (mine && !nearStation(this.world)) {
+      this.tillNext = [];
+      this.bubbleT = Math.min(this.bubbleT, 0.01);
+    }
+    const t = this.time.now;
+    img.setFrame((mine && this.bubbleT > 0.3 ? Math.floor(t / 140) % 2 === 0 : t % 3700 < 130) ? 1 : 0);
+  }
+
+  /** The errand in hand, under the minimap: what it is, the rooms it has, and the clock running if it is against the clock. */
+  private errandHud: { g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.BitmapText; key: string; flash: number } | null = null;
+
+  private drawErrand(dt: number): void {
+    const w = this.world;
+    const v = w.floor?.visit;
+    const on = !!v && v.state === 'encargo' && !w.over && !w.won;
+    if (!on) {
+      this.errandHud?.g.setVisible(false);
+      this.errandHud?.t.setVisible(false);
+      return;
+    }
+    const def = visitorDef(v.id)!;
+    this.errandHud ??= {
+      g: this.hud(this.add.graphics()).setDepth(93990),
+      t: this.hud(this.add.bitmapText(0, 0, FONT, '', 8)).setDepth(93991).setRightAlign(),
+      key: '', flash: 0,
+    };
+    const E = this.errandHud;
+    E.flash = Math.max(0, E.flash - dt);
+    // The clock, in tenths, while the shutters are down.
+    const limit = def.errand.kind === 'fichar' && w.doorsShut && !w.intro ? def.errand.seconds : null;
+    const secs = limit === null ? 0 : (w.tick - w.shutTick) * DT;
+    const late = limit !== null && secs >= limit;
+    const spoilt = late || (v.hurt && w.doorsShut);
+    const clock = limit === null ? '' : late ? ' · TARDE' : ` · ${(Math.floor(secs * 10) / 10).toFixed(1).replace('.', ',')}`;
+    const blink = E.flash > 0 && Math.floor(E.flash * 10) % 2 === 0;
+    const key = `${v.rooms}${clock}${spoilt}${blink}`;
+    if (E.key === key) return;
+    E.key = key;
+    const scale = readScale(settings());
+    const total = errandRooms(def);
+    sized(E.t, 8 * scale).setText(fontText(def.short + clock));
+    const pw = Math.max(E.t.width, total * 9) + 8;
+    const ph = 8 * scale + (total ? 14 : 8);
+    const x = VIEW_W - 6 - pw;
+    const y = 6 + (this.mapSize?.h ?? 0) + 4;
+    E.t.setPosition(x + 4, y + 3).setTint(spoilt ? 0xff7d5c : 0xffd95a).setVisible(true);
+    E.g.clear().setVisible(true);
+    hudPlate(E.g, { x, y, w: pw, h: ph }, 1, 0.88);
+    // A box per room, ticked off.
+    for (let i = 0; i < total; i++) {
+      const bx = x + pw - 4 - (total - i) * 9 + 1;
+      const by = y + 8 * scale + 4;
+      E.g.fillStyle(blink ? 0xfffbea : 0x8790a9, 1).fillRect(bx, by, 7, 6);
+      E.g.fillStyle(i < v.rooms ? 0x64b85a : 0x161731, 1).fillRect(bx + 1, by + 1, 5, 4);
+    }
+  }
+
+  /** The errand moved on: a line over the toaster, a tick (or a cross) on its count, and the prize at the end. */
+  private errandFx(e: Extract<SimEvent, { type: 'errand' }>): void {
+    const def = visitorDef(e.id)!;
+    if (this.errandHud) {
+      this.errandHud.flash = 0.8;
+      this.errandHud.key = '';
+    }
+    const p = this.world.player;
+    const total = errandRooms(def);
+    if (e.step === 'hecho') {
+      this.sound2.play('timbre');
+      for (let i = 0; i < 12; i++) this.spark(e.x, e.y - 6, this.fx.range(0, Math.PI * 2), this.fx.range(40, 100), 1);
+      for (let i = 0; i < 4; i++) this.puff(e.x + this.fx.range(-8, 8), e.y - this.fx.range(0, 8), 0.5);
+      // (A ticket handed over: the visitor itself is saying it.)
+      if (def.errand.kind !== 'ticket') this.floatText(p.x, p.y - 44, fontText(def.done), 0xffd95a, 'encargo', -10, 2.6);
+      return;
+    }
+    if (e.step === 'cuenta') this.sound2.play('pegatina', { detune: 300 });
+    else this.sound2.play('vacio');
+    const line = e.step === 'cuenta' ? errandCount(e.rooms, total) : e.step === 'lost' ? ERRAND_LOST : ERRAND_MISSED;
+    this.floatText(p.x, p.y - 44, fontText(line), e.step === 'cuenta' ? 0xa6e070 : 0xff7d5c, 'encargo', -14, 1.4);
+  }
+
   /** Walked through a door: a quick fade to black, then the scene rebuilds itself around the next room. */
   private leaveRoom(): void {
     this.leaving = true;
@@ -1996,7 +2116,7 @@ export class GameScene extends Phaser.Scene {
       const weapons = p.arsenal.map((ws) => ws.base.id);
       saveFloor({ character: p.base.def.id, seconds: w.tick * DT, items: p.items, ...(p.active ? { active: p.active.id } : {}), weapons, killsBy: w.killsBy, ...deedsOf(w) });
       // A reward earned on this floor already turns up on the next one (not in the daily challenge).
-      if (!this.daily) w.locked = w.locked.filter((id) => lockedContent(profile().achievements).includes(id));
+      if (!this.daily) w.locked = w.locked.filter((id) => lockedFor(profile()).includes(id));
       return;
     }
     this.runRecorded = true;
@@ -2588,6 +2708,12 @@ export class GameScene extends Phaser.Scene {
           break;
         case 'bossIntroEnd':
           this.endBossIntro();
+          break;
+        case 'visit':
+          this.visitorSays(e);
+          break;
+        case 'errand':
+          this.errandFx(e);
           break;
         case 'interact':
           // At a station of the Mostrador: drawHub() makes it talk (or opens its panel).
@@ -4774,7 +4900,7 @@ export class GameScene extends Phaser.Scene {
    * that ends. Its screen mouths the words while the bubble is up.
    */
   private tillSay(text: string, then: string | readonly string[] | null = null): void {
-    if (!this.till) return;
+    if (!this.till && !this.talkAt) return;
     this.bubble?.g.destroy();
     this.bubble?.t.destroy();
     const room = this.world.room;
@@ -4782,7 +4908,7 @@ export class GameScene extends Phaser.Scene {
     const t = this.add.bitmapText(0, 0, face(8 * scale), wrapLines(fontText(text), 150 * scale, scale).join('\n'), 8 * scale).setOrigin(0.5, 1).setCenterAlign().setTint(0xf4f1e8).setDepth(86001);
     const w = Math.ceil(t.width) + 10;
     const h = Math.ceil(t.height) + 7;
-    const till = this.talkAt ?? this.till;
+    const till = this.talkAt ?? this.till!;
     // Over the till, with the tail pointing down at its screen; if that would go off the top of
     // the view or under the room's name (big text, a till against the back wall), beside it, with
     // the tail pointing at it.
@@ -4824,7 +4950,6 @@ export class GameScene extends Phaser.Scene {
 
   /** The till's face (talking, refusing or smiling) and its bubble running out. */
   private drawShop(dt: number): void {
-    if (!this.till) return;
     this.tillNoT = Math.max(0, this.tillNoT - dt);
     if (this.bubble) {
       this.bubbleT -= dt;
@@ -4839,7 +4964,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
     const talking = !!this.bubble && !this.talkAt && this.bubbleT > 0.3 && Math.floor(this.time.now / 140) % 2 === 0;
-    this.till.setFrame(this.tillNoT > 0 ? 2 : talking ? 1 : 0);
+    this.till?.setFrame(this.tillNoT > 0 ? 2 : talking ? 1 : 0);
   }
 
   /** A line that pops up from (x, y) and fades; if another is still there, it goes up over it. */
@@ -4876,7 +5001,7 @@ export class GameScene extends Phaser.Scene {
     const buy = it?.kind !== 'shop' ? null
       : it.pickup.pay === 'vida' ? `${FINANCE.verb} por ${financeHearts(it.pickup.price ?? 0)}`
       : `${it.pickup.kind === 'rasca' ? RAFFLE.verb : INTERACT_VERBS.shop} por ${shopPrice(this.world.player, it.pickup.price ?? 0)}`;
-    const verb = !it || busy ? null : it.kind === 'station' ? INTERACT_VERBS[it.station.kind] : (buy ?? INTERACT_VERBS[it.kind]);
+    const verb = !it || busy ? null : it.kind === 'station' ? this.stationVerb(it.station.kind) : (buy ?? INTERACT_VERBS[it.kind]);
     if (!verb) {
       this.prompt?.setVisible(false);
       this.promptBack?.setVisible(false);
@@ -4897,6 +5022,13 @@ export class GameScene extends Phaser.Scene {
     this.promptBack?.setPosition(x, y - 2).setSize(this.prompt.width + 6, h + 3).setVisible(true);
   }
 
+  /** What the button does at a station: a visitor still waiting for a ticket, and one in the pocket, takes it. */
+  private stationVerb(kind: StationKind): string {
+    const v = this.world.floor?.visit;
+    const def = v && v.state === 'encargo' ? visitorDef(v.id) : undefined;
+    return def?.errand.kind === 'ticket' && this.world.player.tickets > 0 ? def.verb : INTERACT_VERBS[kind];
+  }
+
   private syncView(dt: number): void {
     const w = this.world;
     this.drawPrompt();
@@ -4904,6 +5036,8 @@ export class GameScene extends Phaser.Scene {
     this.drawLift(dt);
     this.drawShop(dt);
     this.drawHub(dt);
+    this.drawVisitor();
+    this.drawErrand(dt);
     const p = w.player;
     const rolling = isRolling(p);
     // Hero body: the character's own sheet (it changes in the Mostrador when another goes on display).

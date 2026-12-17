@@ -1,0 +1,218 @@
+// M14 (p1): the visitors that wait at a floor's entrance (src/data/visitors.ts), in the style of M14c.
+// Each has a silhouette of its own (a pillar box, a parcel with a bow, a clock on legs) and two frames:
+// at rest and with the mouth open (it also blinks in that one). They stand on their bottom-centre.
+import type { Canvas } from '../../src/art/canvas.ts';
+import { INK, SHINE } from '../../src/art/paleta.ts';
+import { Paint } from '../../src/art/pintor.ts';
+import { box34 } from './planta3-nuevo.ts';
+import { rows } from './mostrador-nuevo.ts';
+
+export const BUZON_W = 30;
+export const BUZON_H = 46;
+
+/**
+ * El Buzón de Sugerencias: post-box yellow gone to mustard, on a post bolted to a plate. The flap is
+ * a heavy brow, the slot the mouth, with a sweet wrapper sticking out; below, the padlock nobody
+ * has the key to and a pen on a chain, without the pen.
+ */
+export function makeBuzon(): Canvas[] {
+  return [0, 1].map((talk) => {
+    const p = new Paint(BUZON_W, BUZON_H);
+    // The post and its plate.
+    p.rect(13, 34, 5, 9, 'acero', 4);
+    p.rect(13, 34, 2, 9, 'acero', 2);
+    p.rect(8, 42, 15, 3, 'acero', 3);
+    p.rect(8, 42, 15, 1, 'acero', 1);
+    for (const x of [9, 21]) p.px(x, 43, 'acero', 5);
+    // The body: a box with a rounded roof.
+    const { fx } = box34(p, 3, 10, 18, 25, 4, 'mostaza', { top: [0, 1], side: [5, 4], front: [1, 2, 3] });
+    const w = 18;
+    for (let i = 0; i < 3; i++) p.rect(fx + i, 6 - i, w - 2 * i, 1, 'mostaza', i === 2 ? 0 : 1);
+    p.rect(fx, 7, w, 4, 'mostaza', 1);
+    // The sign: an envelope with a smile, half scratched off.
+    p.rect(fx + 2, 10, 14, 9, 'mostaza', 3);
+    // Eyes: big, tired, looking up at whoever might have a letter.
+    for (const ex of [fx + 2, fx + 10]) {
+      p.rect(ex, 11, 6, 6, 'crema', 0);
+      p.rect(ex, 16, 6, 1, 'crema', 2);
+      if (talk) {
+        p.rect(ex, 11, 6, 4, 'mostaza', 2);
+        p.rect(ex, 15, 6, 1, 'mostaza', 5);
+      } else {
+        p.rect(ex, 11, 6, 2, 'mostaza', 2);
+        p.rect(ex, 12, 6, 1, 'mostaza', 4);
+        p.rect(ex + 2, 13, 3, 3, 'pantalla', 5);
+        p.raw(ex + 2, 13, SHINE);
+      }
+      p.rect(ex + 1, 18, 4, 1, 'mostaza', 4);
+    }
+    // The slot: the mouth, with its lip; open, the dark inside and a letter's corner.
+    const m = talk ? 5 : 2;
+    p.rect(fx + 2, 21, 14, m + 2, 'acero', 2);
+    p.rect(fx + 2, 21, 14, 1, 'acero', 0);
+    for (let y = 22; y < 22 + m; y++) for (let x = fx + 3; x < fx + 15; x++) p.raw(x, y, INK);
+    if (talk) {
+      p.rect(fx + 5, 24, 6, 3, 'crema', 1);
+      p.px(fx + 7, 25, 'crema', 3);
+      p.px(fx + 8, 25, 'crema', 3);
+    } else {
+      // The sweet wrapper.
+      rows(p, fx + 10, 22, ['aba', 'bab', '.a.'], { a: ['fucsia', 2], b: ['fucsia', 0] });
+    }
+    // The little door, its padlock and the chewing gum.
+    p.rect(fx + 3, 30, 12, 4, 'mostaza', 2);
+    p.rect(fx + 3, 30, 12, 1, 'mostaza', 4);
+    p.rect(fx + 8, 30, 3, 4, 'acero', 3);
+    p.rect(fx + 8, 30, 3, 1, 'acero', 1);
+    p.px(fx + 9, 32, 'acero', 6);
+    p.px(fx + 1, 28, 'rosa', 1);
+    p.px(fx + 2, 28, 'rosa', 2);
+    // Rust where the rain got in, on the side the light does not reach.
+    for (const [x, y] of [[4, 31], [5, 32], [5, 33], [fx + 16, 33], [fx + 17, 32]] as const) p.px(x, y, 'oxido', 1);
+    // The chain of the pen.
+    for (let i = 0; i < 11; i++) p.px(26 + (i % 4 > 1 ? 1 : 0), 17 + i, 'acero', i % 2 ? 1 : 4);
+    return p.outline();
+  });
+}
+
+export const REGALO_W = 40;
+export const REGALO_H = 40;
+
+/**
+ * El Regalo sin Ticket: a parcel with stars on paper that has been folded back along the same creases
+ * six times, sticky tape on the corners, and a bow far too big that droops like ears.
+ */
+export function makeRegalo(): Canvas[] {
+  return [0, 1].map((talk) => {
+    const p = new Paint(REGALO_W, REGALO_H);
+    const y = 15 + talk;
+    const { fx } = box34(p, 4, y, 24, 22 - talk, 5, 'violeta', { top: [1, 2], side: [5, 4], front: [2, 3, 4] });
+    // The pattern: little stars, faded.
+    for (const [i, j] of [[2, 3], [19, 4], [4, 17], [20, 16], [15, 2], [1, 11]] as const) {
+      p.px(fx + i, y + j, 'violeta', 0);
+      p.px(fx + i + 1, y + j, 'violeta', 1);
+      p.px(fx + i, y + j + 1, 'violeta', 1);
+    }
+    // Old creases, and the tape of each time it was wrapped again.
+    for (let i = 0; i < 8; i++) p.px(fx + 15 + i, y + 19 - (i >> 1), 'violeta', 5);
+    p.rect(fx + 17, y + 13, 6, 3, 'crema', 2);
+    p.rect(fx + 17, y + 13, 6, 1, 'crema', 1);
+    p.rect(5, y + 8, 3, 5, 'crema', 3);
+    // The ribbon down the middle and across the lid.
+    p.rect(fx + 10, y, 4, 21 - talk, 'turquesa', 2);
+    p.rect(fx + 10, y, 1, 21 - talk, 'turquesa', 1);
+    p.rect(fx + 13, y, 1, 21 - talk, 'turquesa', 4);
+    // Eyes either side of it: hopeful, wet.
+    for (const ex of [fx + 3, fx + 15]) {
+      if (talk) {
+        p.rect(ex, y + 8, 6, 1, 'violeta', 6);
+        p.px(ex, y + 7, 'violeta', 6);
+        p.px(ex + 5, y + 7, 'violeta', 6);
+      } else {
+        p.rect(ex, y + 5, 6, 6, 'crema', 0);
+        p.rect(ex + 1, y + 6, 4, 5, 'pantalla', 4);
+        p.rect(ex + 1, y + 9, 4, 2, 'pantalla', 2);
+        p.raw(ex + 1, y + 6, SHINE);
+        p.raw(ex + 2, y + 6, SHINE);
+      }
+      // Sorry eyebrows.
+      const up = ex < fx + 10;
+      for (let i = 0; i < 5; i++) p.px(ex + i, y + 3 - (up ? i >> 1 : (4 - i) >> 1), 'violeta', 6);
+    }
+    // The mouth, over the ribbon.
+    if (talk) {
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) if (!(j === 3 && (i === 0 || i === 5))) p.raw(fx + 9 + i, y + 13 + j, INK);
+      p.rect(fx + 10, y + 16, 4, 1, 'rosa', 2);
+    } else {
+      for (let i = 0; i < 6; i++) p.raw(fx + 9 + i, y + 14 + (i === 0 || i === 5 ? 1 : 0), INK);
+    }
+    // The bow: two loops hanging like a dog's ears, the knot, the tails.
+    const b = y - 6;
+    p.ellipsoid(fx + 4, b, 7.2, 4.6, 'turquesa', { dither: 0.2 });
+    p.ellipsoid(fx + 20, b + 1, 7.2, 4.6, 'turquesa', { dither: 0.2, bias: -0.08 });
+    for (const x of [fx + 3, fx + 20]) {
+      p.rect(x - 3, b, 6, 2, 'turquesa', 5);
+      p.rect(x - 2, b + 2, 4, 1, 'turquesa', 4);
+      p.rect(x - 2, b - 1, 4, 1, 'turquesa', 4);
+    }
+    p.ellipsoid(fx + 12, b + 0.5, 3.4, 3.6, 'turquesa', { dither: 0 });
+    p.rect(fx + 12, b + 2, 2, 1, 'turquesa', 4);
+    for (let i = 0; i < 5; i++) {
+      p.px(fx + 8 - (i >> 1), b + 4 + i, 'turquesa', 3);
+      p.px(fx + 9 - (i >> 1), b + 4 + i, 'turquesa', 1);
+    }
+    // The label: «De: / Para:», crossed out again and again.
+    const lx = 33;
+    const ly = y + 4;
+    p.px(lx - 1, ly - 1, 'laton', 1);
+    p.rect(lx, ly, 5, 8, 'crema', 1);
+    p.rect(lx, ly, 5, 1, 'crema', 0);
+    for (const j of [2, 4, 6]) p.rect(lx + 1, ly + j, 3, 1, 'granate', j === 4 ? 3 : 2);
+    return p.outline();
+  });
+}
+
+export const FICHADOR_W = 28;
+export const FICHADOR_H = 52;
+
+/**
+ * El Reloj de Fichar: a wall time clock on the two legs of a stand. The dial is one enormous eye
+ * with the hands for an eyebrow, the card slot a tight mouth with somebody's card for a tongue.
+ */
+export function makeFichador(): Canvas[] {
+  return [0, 1].map((talk) => {
+    const p = new Paint(FICHADOR_W, FICHADOR_H);
+    // The stand: two thin legs and the feet.
+    for (const x of [8, 18]) {
+      p.rect(x, 38, 2, 11, 'acero', 3);
+      p.px(x, 40, 'acero', 1);
+      p.rect(x - 2, 48, 6, 2, 'goma', 2);
+      p.rect(x - 2, 49, 6, 1, 'goma', 4);
+    }
+    p.rect(8, 43, 12, 1, 'acero', 4);
+    // The body, and the bell on top: it rings when you are late, so it rings.
+    p.ellipsoid(14.5, 4.5, 4, 3, 'laton', { dither: 0 });
+    p.rect(13, 1, 2, 1, 'laton', 2);
+    const { fx } = box34(p, 2, 7, 17, 32, 4, 'hojalata', { top: [1, 2], side: [5, 4], front: [2, 3, 4] });
+    const w = 17;
+    p.rect(fx, 7, w, 1, 'hojalata', 1);
+    // The dial: rim, face, the hour marks, the eye.
+    const cx = fx + 8.5;
+    p.ellipsoid(cx, 17, 8, 8, 'hojalata', { dither: 0, bias: -0.3 });
+    for (let y = 9; y < 26; y++) {
+      for (let x = fx; x < fx + w; x++) {
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - 17);
+        if (d < 6.8) p.px(x, y, 'crema', d > 5.8 ? 2 : 0);
+      }
+    }
+    for (const [x, y] of [[0, -5], [5, 0], [0, 5], [-5, 0]] as const) p.px(cx - 0.5 + x, 16.5 + y, 'hojalata', 5);
+    if (talk) {
+      // The lid half down, and the hands over it, five minutes later.
+      p.rect(fx + 5, 16, 7, 3, 'pantalla', 5);
+      p.raw(fx + 6, 17, SHINE);
+      p.rect(fx + 3, 14, 11, 2, 'hojalata', 4);
+      p.rect(fx + 3, 15, 11, 1, 'hojalata', 5);
+    } else {
+      p.rect(fx + 6, 14, 5, 6, 'pantalla', 5);
+      p.rect(fx + 7, 13, 3, 8, 'pantalla', 5);
+      p.rect(fx + 8, 18, 2, 2, 'pantalla', 3);
+      p.raw(fx + 7, 14, SHINE);
+      p.raw(fx + 8, 14, SHINE);
+      // The hands: at ten past ten they would look kind; they are at ten to two, frowning.
+      for (let i = 0; i < 4; i++) p.px(fx + 3 + i, 11 + (i >> 1), 'granate', 3);
+      for (let i = 0; i < 4; i++) p.px(fx + 13 - i, 11 + (i >> 1), 'granate', 3);
+    }
+    // The slot and the card that comes out of it.
+    p.rect(fx + 2, 27, 13, talk ? 5 : 3, 'goma', 4);
+    p.rect(fx + 2, 27, 13, 1, 'goma', 1);
+    for (let x = fx + 3; x < fx + 14; x++) for (let y = 28; y < (talk ? 31 : 29); y++) p.raw(x, y, INK);
+    const card = talk ? 31 : 29;
+    p.rect(fx + 5, card, 7, 7, 'crema', 1);
+    p.rect(fx + 5, card, 7, 1, 'crema', 3);
+    for (const j of [2, 4]) for (const i of [1, 3, 5]) p.px(fx + 5 + i, card + j, j === 4 && i === 5 ? 'granate' : 'azul', 3);
+    // The maker's plate and a light that is always on.
+    p.rect(fx + 14, 34, 2, 2, 'verde', 1);
+    p.rect(fx + 1, 35, 3, 1, 'laton', 1);
+    return p.outline();
+  });
+}
